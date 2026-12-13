@@ -1,5 +1,21 @@
 # Validation · 2026-12-13
 
+## Chomper's encounter rules (#43)
+
+10 new EditMode cases in `EncounterTests`:
+- **First visit:** waits for synergy, and stays off when encounters are disabled or the tank is Classic.
+- **Warning and entry:** Chomper waits off screen, can't be hit during the warning, and enters at full health.
+- **Target choice:** hungriest, then smallest, then lowest id, with fleeing fish last.
+- **Cove bite:** the fish is scared but not harmed, and its coins pause.
+- **Theft:** coins and pellets in his path are taken, and a stolen coin can't also be collected.
+- **Taps:** 8 hits with the tap cooldown drive him off, and his loot comes back as coins.
+- **Leaving in the Cove:** he leaves on his own and keeps the loot.
+- **Adventure:** he stays until driven off.
+- **Later visits:** he returns after the gap.
+- **Saves mid-encounter:** they resume the same hunt. Older saves load with Chomper idle, and an invalid phase is rejected.
+
+Unity 6000.3.15f1, isolated copy rebuilt: **88/88 EditMode**, **8/8 Play Mode**. No scene or prefab changed. Not visible in play yet: encounters stay off until #44 and #45.
+
 ## Sound settings (#9)
 
 Adds 2 EditMode cases (level to decibels with mute at the bottom, and the mixer exposing every channel volume) and 1 Play Mode case: Pause, then Sound, opens the panel in place of the pause menu; Music at 0 mutes the Music group; Effects at 0.5 sets both SFX and UI to -6 dB; Done returns to the paused menu; and a saved level loads back, with the player's own setting restored afterwards. The panel capture at 1600x900 was checked, after fixing the slider knobs, which first drew as tall bars.

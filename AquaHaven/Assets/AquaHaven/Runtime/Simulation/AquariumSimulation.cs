@@ -4,7 +4,7 @@ using UnityEngine;
 namespace AquaHaven
 {
     // One fixed-step clock. The playable rectangle is independent of screen dimensions.
-    public sealed class AquariumSimulation
+    public sealed partial class AquariumSimulation
     {
         public const float Step = 1f / 60;
         public readonly TankState State;
@@ -27,10 +27,12 @@ namespace AquaHaven
         public bool CanBuy => State.balance >= rules.Price && State.fish.Count < rules.Capacity;
         public bool Recovery => State.balance < rules.Food && !Any(State.coins) && !Any(State.food);
 
-        public AquariumSimulation(CoveBalance rules, TankState saved = null, Experiment? variant = null)
+        public AquariumSimulation(CoveBalance rules, TankState saved = null, Experiment? variant = null,
+            GameMode mode = GameMode.Cove)
         {
             this.rules = rules;
             Ecosystem = (variant ?? rules.Variant) == Experiment.Ecosystem;
+            Mode = mode;
             State = saved ?? new TankState { balance = rules.Start };
             if (saved == null) AddFish(Vector2.zero);
             State.lumiPos = LumiPath.At(State.lumiTime, rules.LumiRoam, rules.LumiLap);
@@ -175,6 +177,7 @@ namespace AquaHaven
             }
             if (Ecosystem && State.koro) MoveKoro();
             if (Ecosystem && State.lumi) MoveLumi();
+            if (Ecosystem) UpdateEncounter();
             sources[0] = new AuraSystem.Source(State.lumiPos, rules.Radius, rules.BonusRate);
             foreach (var fish in State.fish) UpdateFish(fish);
         }
@@ -202,7 +205,7 @@ namespace AquaHaven
             float best = float.MaxValue;
             foreach (var f in State.fish)
             {
-                if (f.chew > 0 || Target(f.id) >= 0 ||
+                if (f.chew > 0 || f.scared > 0 || Target(f.id) >= 0 ||
                     !Hunger.SeeksFood(f.fullness, Hunger.EatsBelow(f.id, rules.EatsBelow, rules.AppetiteSpread),
                         rules.FullFishIgnoreFood)) continue;
                 float score = (f.pos - p).sqrMagnitude + f.fullness * 16;
@@ -219,7 +222,8 @@ namespace AquaHaven
             f.fullness = Mathf.Max(0, f.fullness - Step / rules.DrainTime);
             f.empty = f.fullness <= 0 ? Mathf.Min(f.empty + Step, 1e6f) : 0;
             f.chew = Mathf.Max(0, f.chew - Step);
-            int slot = Target(f.id);
+            f.scared = Mathf.Max(0, f.scared - Step);
+            int slot = f.scared > 0 ? -1 : Target(f.id);
             if (slot >= 0)
             {
                 ref Drop pellet = ref State.food[slot];
@@ -238,8 +242,9 @@ namespace AquaHaven
             else if (f.chew <= 0)
             {
                 if ((f.pos - f.goal).sqrMagnitude < .04f) f.goal = Destination();
-                float listless = Starving(f) ? rules.StarvingSwim : 1;
-                f.pos = Vector2.MoveTowards(f.pos, f.goal, rules.Speed * listless * Step);
+                // A scared fish darts away at chase speed (#43); a starving one drifts listlessly.
+                float pace = f.scared > 0 ? rules.Chase : rules.Speed * (Starving(f) ? rules.StarvingSwim : 1);
+                f.pos = Vector2.MoveTowards(f.pos, f.goal, pace * Step);
             }
             if (f.stage < 2 && f.meals >= rules.Meals(f.stage + 1) && f.age >= rules.Age(f.stage + 1))
             {
@@ -254,7 +259,8 @@ namespace AquaHaven
                 AuraChanged?.Invoke(f);
                 if (boost > 0) State.linkSeen = true;
             }
-            float rate = Step * (f.Hungry ? .35f : 1);
+            // A scared fish makes no coins until it calms down (#43).
+            float rate = f.scared > 0 ? 0 : Step * (f.Hungry ? .35f : 1);
             f.production += rate * (1 + boost);
             // Coins' worth of production that Lumi added, shown in the HUD.
             State.lumiBonus += rate * boost / rules.Period;

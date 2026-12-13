@@ -43,7 +43,7 @@ namespace AquaHaven
                 saved = new TankStore(legacy, rules.Variant).Load();
             }
 #endif
-            Simulation = new AquariumSimulation(rules, saved);
+            Simulation = new AquariumSimulation(rules, saved, null, Mode);
             Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
             view.Configure(Simulation.Ecosystem, rules);
             Simulation.AuraChanged += OnAura;

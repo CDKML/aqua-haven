@@ -147,4 +147,7 @@ namespace AquaHaven
         static readonly string[] MusicParameters = { "MusicVolume" }, EffectParameters = { "SfxVolume", "UiVolume" },
             AmbientParameters = { "AmbientVolume" };
     }
+
+    // Chomper's encounter (#43): Idle until triggered, a telegraphed Warning, Active hunting, then Retreating off screen.
+    public enum ChomperPhase { Idle, Warning, Active, Retreating }
 }
