@@ -127,4 +127,24 @@ namespace AquaHaven
         public static float Alpha(float onSand, float grace, bool reducedMotion) =>
             reducedMotion || grace <= 0 ? 1 : Mathf.Clamp01(1 - onSand / grace);
     }
+
+    public enum SoundChannel { Music, Effects, Ambience }
+
+    // Player volume settings (#9): a 0-1 slider level to mixer decibels, muted at the bottom.
+    public static class VolumeRules
+    {
+        public const float Muted = -80;
+
+        // 20*log10 keeps the slider perceptually even; below 1% the channel is silent.
+        public static float Decibels(float level) => level <= .01f ? Muted : 20 * Mathf.Log10(Mathf.Min(1, level));
+
+        public static string Key(SoundChannel channel) => "AquaHaven.Volume." + channel;
+
+        // Exposed mixer parameters each channel drives; Effects also carries the UI taps.
+        public static string[] Parameters(SoundChannel channel) =>
+            channel == SoundChannel.Music ? MusicParameters : channel == SoundChannel.Effects ? EffectParameters : AmbientParameters;
+
+        static readonly string[] MusicParameters = { "MusicVolume" }, EffectParameters = { "SfxVolume", "UiVolume" },
+            AmbientParameters = { "AmbientVolume" };
+    }
 }

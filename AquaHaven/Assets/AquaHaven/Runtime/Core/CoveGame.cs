@@ -23,6 +23,7 @@ namespace AquaHaven
         // True once the start screen has been answered in this run, so reloads skip it. Tests set it to skip the screen.
         public static bool Launched { get; set; }
         public int Speed => Debug.isDebugBuild ? debugSpeed : 1;
+        public CoveAudio Sound => sound;
 
         void Awake()
         {
@@ -52,6 +53,7 @@ namespace AquaHaven
             Simulation.Grew += OnGrowth;
             Simulation.Collected += OnCollection;
             sound.Bind(Simulation);
+            sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
             view.Layout();
             view.Draw(Simulation.State, 0);
@@ -63,6 +65,8 @@ namespace AquaHaven
             Simulation.Paused = true;
             hud.ShowStart(true, coveSaved);
         }
+
+        void Start() => sound.ApplyVolumes();
 
         void Update()
         {

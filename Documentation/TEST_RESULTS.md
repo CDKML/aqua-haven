@@ -1,5 +1,11 @@
 # Validation · 2026-12-13
 
+## Sound settings (#9)
+
+Adds 2 EditMode cases (level to decibels with mute at the bottom, and the mixer exposing every channel volume) and 1 Play Mode case: Pause, then Sound, opens the panel in place of the pause menu; Music at 0 mutes the Music group; Effects at 0.5 sets both SFX and UI to -6 dB; Done returns to the paused menu; and a saved level loads back, with the player's own setting restored afterwards. The panel capture at 1600x900 was checked, after fixing the slider knobs, which first drew as tall bars.
+
+Unity 6000.3.15f1: **78/78 EditMode**, **8/8 Play Mode**. Still to check on the phone: dragging the sliders by touch, and that the levels survive closing the app.
+
 ## Uneaten food on the sand (#52)
 
 Adds 4 EditMode cases:

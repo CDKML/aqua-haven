@@ -28,6 +28,45 @@ namespace AquaHaven
 
         float nextCoin, nextBite, nextLink, lastCoin = -10, duckedAt = -100, musicLevel;
         int chain, voice;
+        readonly float[] levels = { 1, 1, 1 };
+        bool rememberLevels;
+
+        // Player volume (#9) is app-wide, kept in PlayerPrefs rather than a tank save.
+        // Isolated runs (tests) start at full volume and never write the player's settings.
+        public void LoadVolumes(bool remember)
+        {
+            rememberLevels = remember;
+            for (int i = 0; i < levels.Length; i++)
+                levels[i] = remember ? Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeRules.Key((SoundChannel)i), 1)) : 1;
+        }
+
+        // The mixer ignores parameter changes made during Awake, so the game applies them from Start.
+        public void ApplyVolumes()
+        {
+            for (int i = 0; i < levels.Length; i++) ApplyVolume((SoundChannel)i);
+        }
+
+        public float Volume(SoundChannel channel) => levels[(int)channel];
+
+        public void SetVolume(SoundChannel channel, float level)
+        {
+            levels[(int)channel] = Mathf.Clamp01(level);
+            ApplyVolume(channel);
+            if (rememberLevels) PlayerPrefs.SetFloat(VolumeRules.Key(channel), levels[(int)channel]);
+        }
+
+        public void SaveVolumes()
+        {
+            if (rememberLevels) PlayerPrefs.Save();
+        }
+
+        void ApplyVolume(SoundChannel channel)
+        {
+            var group = music.outputAudioMixerGroup;
+            if (!group) return;
+            float decibels = VolumeRules.Decibels(levels[(int)channel]);
+            foreach (string parameter in VolumeRules.Parameters(channel)) group.audioMixer.SetFloat(parameter, decibels);
+        }
 
         public void Bind(AquariumSimulation simulation)
         {
