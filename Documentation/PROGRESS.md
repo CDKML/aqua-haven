@@ -1,0 +1,37 @@
+# Progress · 2026-12-13
+
+## Scope and status
+
+M0 and the M1 loop are playable in [Sunlit Cove](../Game/Assets/AquaHaven/Scenes/SunlitCove.unity). An ARM64 Android development APK was built and its signature verified. The handover had seven design documents, four reference PNGs, a ZIP, README and AGENTS. No Unity project, Blender scene or Git checkout was present. Local Git checkpoint `00a94cd` preserves the brief and `6553977` records the template. The original ZIP stays local. A separate v2 handover appeared during the build and remains outside this implementation.
+
+| Step | Files and result | Validation and remaining work |
+|---|---|---|
+| M0 setup | `Game/Packages`, `ProjectSettings`, `Assets/Settings` and Editor scene builder. Installed Unity 6000.3.15f1, Universal 3D template 17.0.14, resolved URP 17.3.0, Input System 1.19.0, uGUI 2.0.0, Test Framework 1.6.0. | Project creation, import, shader compilation, landscape settings and build scene checked. Android SDK, NDK and OpenJDK present. iOS build module absent. |
+| M0 art | `ArtSource/`, `Content/Art/` and `Content/Prefabs/`. Original vector layers and a Blender 5.3.0 mesh share one gameplay camera. [Background source and prompt](../ArtSource/SunlitCove.md). | Blender render and FBX imported, facing corrected, [Unity captures](TEST_RESULTS.md) reviewed. [Provisional comparison](DECISIONS.md) awaits hardware measurements. |
+| M1 rules | `Runtime/Core`, `Simulation`, `Persistence`, `Content/Levels` and `Tests/EditMode`. Autonomous swimming, reservation, eating, hunger, growth, production, collection, shop and versioned save. | Eight EditMode tests passed. Next check mobile suspension and save recovery on hardware. |
+| M1 presentation | `Runtime/Input`, `Presentation`, `UI`, `Scenes`, `Tests/PlayMode` and `Tools/Validate.ps1`. Touch and mouse, coin arc, fin lag, heart and hunger cues, contextual guidance, safe-area HUD, motion setting, pause, restart and debug controls. | Three Play Mode tests passed. Next run the [device and playtest checklist](BACKLOG.md). |
+
+All paths under Content, Runtime, Scenes, Editor and Tests are relative to `Game/Assets/AquaHaven/`. Neither Unity nor Blender MCP was exposed. Used the installed Unity CLI 1.0.1 and batch Editor, plus Blender in background mode. The CLI advertised 1.3.0. No user tools were upgraded. Unity resolved its template packages on first import. No new cloud project, identity, login or terms acceptance. The template retains its engine diagnostics setting. There is no gameplay telemetry.
+
+## Reproduce
+
+Open the project and scene as in [README](../README.md). The ordinary play workflow requires no generation. The balance asset exposes prices, capacity, speed, nutrition, lifetimes, age and meal thresholds. In development builds pause to switch Goldie view or playback rate. Editor Play Mode also exposes Debug Speed on the Sunlit Cove root. Resume to see movement. The main save is `sunlit-cove.json` under Unity's persistent data directory with a `.bak` fallback. Tests isolate their data.
+
+With the Editor closed, run from the repository root on Windows in PowerShell 7.
+
+```powershell
+pwsh -File Tools/Validate.ps1
+pwsh -File Tools/Validate.ps1 -Android
+```
+
+The first command runs both test suites and writes reports, logs and camera captures under the ignored `Local/` directory. The second includes a local Android development build. Pass `-Editor` to specify another path to the same Editor version.
+
+For art or scene regeneration only, preserve manual changes first. The following commands regenerate owned outputs, including the scene, prefab connections, generated mesh, materials and build-scene list. The background is already tracked and the balance asset is preserved.
+
+```powershell
+pwsh -Sta -File ArtSource/Draw.ps1
+& "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --factory-startup --python-exit-code 1 --python ArtSource/Blender/goldie.py
+pwsh -File Tools/Validate.ps1 -RebuildScene
+```
+
+The Blender script starts from an empty factory file in a separate process. It saves [Goldie.blend](../ArtSource/Blender/Goldie.blend), [a transparent still](../ArtSource/Blender/Goldie.png) and the static [test FBX](../Game/Assets/AquaHaven/Content/Art/Goldie/Goldie.fbx). The vector script uses Windows WPF. Blender is unnecessary to run the committed Unity project.
