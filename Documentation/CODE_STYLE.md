@@ -4,7 +4,7 @@ These rules apply to every change. They follow Unity's C# style guide and perfor
 
 ## Repository workflow
 
-- **Issues first.** Every task is a GitHub issue in `CDKML/aqua-haven`. Its number goes in the branch name, and the pull request closes it (`Closes #12`).
+- **Issues first.** Every task is a GitHub issue in `CDKML/aqua-haven`, tracked on the [Aqua Haven board](https://github.com/users/CDKML/projects/1) with Status, Priority (P0–P2) and Size (XS–XL). Its number goes in the branch name, and the pull request closes it (`Closes #12`). Move the card along: Backlog → Ready → In progress → In review → Done. The GitHub CLI handles both, for example `gh issue create --project "Aqua Haven"` and `gh project item-edit 1 --owner CDKML --url <issue> --field Status --value "In progress"`.
 - **Branches.** `main` holds released states only. `develop` is the default branch and integrates finished work. Never commit straight to `main` or `develop`; merge through a pull request.
 
   | Kind | Name | From | Merges into |
