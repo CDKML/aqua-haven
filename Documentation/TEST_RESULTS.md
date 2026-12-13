@@ -4,6 +4,8 @@
 
 Unity 6000.3.15f1 passed **89/89 Edit Mode** and **12/12 Play Mode** tests in the isolated copy. The new encounter test checks warning playback and cancellation at entrance, seeking on resume, the entrance cue, accepted and cooldown-blocked taps, a committed lunge, and retreat with music ducking. The existing Undertow test still checks playhead continuity across pause, retreat and a loop boundary. The 17 referenced audio clips total 7.22 MiB at source size, within the 8 MiB clip budget.
 
+The Android development build reached IL2CPP native compilation and exceeded its eight-minute limit. APK size and phone-speaker balance remain unverified.
+
 ## Undertow adaptive music (#47)
 
 Unity 6000.3.15f1, isolated copy: **89/89 Edit Mode**, **11/11 Play Mode**. The prefab tests verify matched sample counts and rates, stereo PCM import, shared Music routing and the 8 MiB clip budget. The Play Mode run started a warning near the loop boundary, paused and resumed its fade, held the attack blend, checked Music mute and notification ducking, and verified the base playback position advanced through retreat and the next encounter. Phone-speaker balance remains to be checked.
