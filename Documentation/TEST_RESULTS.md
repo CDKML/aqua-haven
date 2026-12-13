@@ -1,5 +1,20 @@
 # Validation · 2026-12-13
 
+## Starving colour (#22)
+
+`FeedbackTests` adds 5 EditMode cases:
+- The warning ramp through Hungry and the grace period.
+- Fed fish stay untinted.
+- Hungry and starving tints are warm, with red well above blue.
+- Starving pulses within the hungry-to-starving range.
+- Reduced motion holds the starving tint steady.
+
+The Play Mode test now also saves a `Hunger` capture with an adult starving and a juvenile hungry.
+
+Unity 6000.3.15f1, isolated copy: **59/59 EditMode**, **6/6 Play Mode**. The first run failed to compile because a test helper was wrongly `static`; it was fixed and rerun.
+
+In the 1600×900 capture, the starving adult reads clearly red against the water. The slightly hungry juvenile is only a little warmer, so its bubble is the main cue at that stage. Not yet checked on the phone.
+
 ## First-time coach and shop row (#35)
 
 `CoachTests` adds 8 EditMode cases:

@@ -25,12 +25,37 @@ namespace AquaHaven
         public static float Need(float fullness, float peckishBelow) =>
             peckishBelow <= 0 ? 0 : Mathf.Clamp01(1 - fullness / peckishBelow);
 
+        // 0 above the Hungry line; rises through Hungry and the empty-belly grace period; 1 once starving.
+        // The last 70% of the ramp is the grace countdown, so the tint deepens right before the fish starves.
+        public static float Warning(float fullness, float emptyFor, float starveAfter)
+        {
+            if (fullness > HungryAt) return 0;
+            if (fullness > 0) return .3f * (1 - fullness / HungryAt);
+            return starveAfter <= 0 ? 1 : .3f + .7f * Mathf.Clamp01(emptyFor / starveAfter);
+        }
+
         // Proposal, off by default: sated fish leave pellets for hungrier fish.
         public static bool SeeksFood(float fullness, float satedAt, bool satedIgnoresFood) =>
             !satedIgnoresFood || fullness < satedAt;
     }
 
     // Floor coins pulse in their final seconds so the player can tell they are about to vanish.
+    // Fish body tint. A muted, cooler body while peckish; a warm coral wash once hungry that deepens through
+    // the grace period; and a slow red pulse while starving (a steady red under Reduced motion). Warm against
+    // the blue water, and always paired with the droop and the hunger bubble so colour is never the only cue.
+    public static class FishTint
+    {
+        public static Color Of(float need, float warning, bool starving, float time, bool reducedMotion,
+            Color peckish, Color hungry, Color starvingColor, float pulseRate)
+        {
+            Color tint = Color.Lerp(Color.white, peckish, need);
+            tint = Color.Lerp(tint, hungry, warning);
+            if (!starving) return tint;
+            float pulse = reducedMotion || pulseRate <= 0 ? 1 : .5f + .5f * Mathf.Sin(2 * Mathf.PI * pulseRate * time);
+            return Color.Lerp(hungry, starvingColor, pulse);
+        }
+    }
+
     public static class CoinExpiry
     {
         public static bool Warning(float floorTime, float life, float warning) =>

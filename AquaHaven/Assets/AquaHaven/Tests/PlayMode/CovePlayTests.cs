@@ -257,6 +257,14 @@ namespace AquaHaven.Tests
                 yield return Capture("Pickup",1600,900);
                 game.Pause(true);
                 yield return Capture("Paused",1600,900);
+                game.Pause(false);
+                sim.Paused = true;
+                // Hunger cue at gameplay scale: the adult starving, the new Goldie hungry.
+                State.fish[0].fullness = 0;
+                State.fish[0].empty = 99;
+                State.fish[1].fullness = .08f;
+                view.Draw(State,1);
+                yield return Capture("Hunger",1600,900);
             }
         }
 

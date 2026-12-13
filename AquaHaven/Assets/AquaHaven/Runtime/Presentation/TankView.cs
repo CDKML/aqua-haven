@@ -136,9 +136,12 @@ namespace AquaHaven
                     Mark(state.fish[i]);
                 }
                 var f = state.fish[i];
-                fish[i].Show(f, World(f.pos), clock, dt, state.reducedMotion, MeshMode,
-                    Hunger.Of(f.fullness, f.empty, rules.StarveAfter, rules.PeckishBelow, rules.SatedAt),
-                    Hunger.Need(f.fullness, rules.PeckishBelow));
+                var appetite = Hunger.Of(f.fullness, f.empty, rules.StarveAfter, rules.PeckishBelow, rules.SatedAt);
+                var tint = FishTint.Of(Hunger.Need(f.fullness, rules.PeckishBelow),
+                    Hunger.Warning(f.fullness, f.empty, rules.StarveAfter), appetite == Appetite.Starving,
+                    clock + f.id * .37f, state.reducedMotion,
+                    rules.PeckishTint, rules.HungryTint, rules.StarvingTint, rules.StarvingPulse);
+                fish[i].Show(f, World(f.pos), clock, dt, state.reducedMotion, MeshMode, appetite, tint);
             }
             for (int i = state.fish.Count; i < fish.Length && fish[i]; i++)
                 fish[i].gameObject.SetActive(false);
