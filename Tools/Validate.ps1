@@ -22,5 +22,6 @@ foreach ($mode in 'EditMode','PlayMode') {
 }
 if ($Android) {
     Invoke-CoveUnity 'android' '-quit -buildTarget Android -executeMethod AquaHaven.Editor.AndroidBuild.Development'
-    Get-Item "$root/AquaHaven/Builds/AquaHaven.apk"
+    $version = (Get-Content "$root/VERSION" -Raw).Trim()
+    Get-Item "$root/AquaHaven/Builds/AquaHaven-v$version.apk"
 }

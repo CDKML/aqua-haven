@@ -1,12 +1,29 @@
 # Progress · 2026-12-13
 
+## Playtest feedback round
+
+- Lumi drifts slowly around the upper middle of the tank, and its ring moves with it. After purchase its button shows the coins Lumi has added: `+N coins`. Lumi and Koro are limited to one each per tank.
+- Fish show hunger:
+  - a faint bubble when peckish (below 50%)
+  - a full, bobbing bubble when hungry (22% or less)
+  - a cooler, muted body as they empty
+
+  Feed fish that show a bubble.
+- A fish left empty for 10 seconds starves: it droops nose-down, greys out, slows its fins and wanders at half speed until fed. Nothing dies in the Cove.
+- Buying Lumi flashes its ring and makes Lumi hop. The ring keeps its size: Lumi boosts strength, not range. While a Goldie is inside, the ring glows and that Goldie's fins beat faster.
+- Coins on the sand pulse during their last 3 seconds; with reduced motion they fade instead.
+- The ambience is a new underwater aquarium bed. The [preview](CovePreview.wav) uses it.
+- Pause menu: `Motion: Full` / `Motion: Reduced` with an explanation, plus **Save & exit**.
+- At 12 Goldies the buy button reads "Full".
+- Tune in [Sunlit Cove.asset](../AquaHaven/Assets/AquaHaven/Content/Levels/Sunlit%20Cove.asset): Lumi roam and lap time, hunger bands, the sated-fish toggle (a proposal), and the coin warning length, rate and dim level. The asset lists these fields only after Unity re-saves it; until then the code defaults apply.
+
 ## Sunlit Cove audio
 
 Open [AquaHaven.mixer](../AquaHaven/Assets/AquaHaven.mixer) in Unity. The four groups feed Master independently. Adjust their faders during playback. The scene's Sunlit Cove → Cove audio object holds the cue assignments. Rebuilding the scene also recreates these bindings. On an older saved scene use **AquaHaven → Install Cove Audio** once outside Play Mode.
 
 | Group | Sounds |
 |---|---|
-| Ambient | Shallows, a 14-second looping water bed with distant bubbles |
+| Ambient | Shallows, a 20-second seamless aquarium bed: muffled water, soft filter hum, air-stone bubbles |
 | SFX | Pellet drop, nibble, collection, growth, Lumi link and Koro shell accent |
 | UI | Pause and resume, successful and unsuccessful purchases |
 | Music | Looping source ready for a track, currently silent |

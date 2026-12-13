@@ -108,6 +108,29 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        [UnityTest] public IEnumerator PauseMenuExplainsMotionAndOffersExit()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse,ScreenPoint("Pause"));
+                var quit = GameObject.Find("Quit");
+                Assert.NotNull(quit, "pause menu has an exit button");
+                Assert.AreEqual("Save & exit", quit.GetComponentInChildren<Text>().text);
+                var note = GameObject.Find("Motion note").GetComponent<Text>();
+                var label = GameObject.Find("Motion").GetComponentInChildren<Text>();
+                Assert.AreEqual("Motion: Full", label.text);
+                StringAssert.StartsWith("Full motion", note.text);
+                yield return Click(mouse,ScreenPoint("Motion"));
+                Assert.True(State.reducedMotion);
+                Assert.AreEqual("Motion: Reduced", label.text);
+                StringAssert.StartsWith("Reduced motion", note.text);
+                yield return Click(mouse,ScreenPoint("Resume"));
+                Assert.IsFalse(game.Simulation.Paused);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         static Vector2 ScreenPoint(string name) =>
             RectTransformUtility.WorldToScreenPoint(Camera.main,GameObject.Find(name).transform.position);
 

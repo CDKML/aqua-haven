@@ -35,7 +35,7 @@ namespace AquaHaven
 #endif
             Simulation = new AquariumSimulation(rules, saved);
             Debug.Log($"Cove experiment {rules.Variant}");
-            view.Configure(Simulation.Ecosystem, rules.Radius);
+            view.Configure(Simulation.Ecosystem, rules);
             Simulation.AuraChanged += OnAura;
             Simulation.KoroCollected += view.Snap;
             Simulation.Ate += view.Eat;
@@ -85,14 +85,15 @@ namespace AquaHaven
                 hud.Notify("Welcome, Goldie!");
                 dirty = true;
             }
-            else hud.Notify(Simulation.State.fish.Count >= rules.Capacity ? "Tank full" : "Collect more coins");
+            else hud.Notify(Simulation.State.fish.Count >= rules.Capacity
+                ? $"Tank full ({rules.Capacity} Goldies). Evolve them for bigger coins" : "Collect more coins", 2.5f);
         }
 
         void OnAura(Goldie f)
         {
             view.Mark(f);
             if (f.boost <= 0 || Simulation.State.linkSeen) return;
-            hud.Notify($"Lumi speeds up coins by {f.boost:0%}!", 4);
+            hud.Notify($"Coins +{f.boost:0%} in the ring", 2.5f);
             dirty = true;
         }
 
@@ -101,7 +102,9 @@ namespace AquaHaven
             var state = Simulation.State;
             if (lumi ? state.lumi : state.koro)
             {
-                hud.Notify(lumi ? "Inside the ring, coins come faster" : "Koro collects coins on the sand");
+                // One of each helper per tank (GAME_DESIGN: one strongest modifier of each type).
+                if (lumi) view.LumiArrived();
+                hud.Notify(lumi ? "One Lumi per tank" : "One Koro per tank");
                 return;
             }
             bool bought = lumi ? Simulation.BuyLumi() : Simulation.BuyKoro();
@@ -109,7 +112,8 @@ namespace AquaHaven
             if (bought)
             {
                 dirty = true;
-                hud.Notify(lumi ? "Lead Goldie into Lumi's ring" : "Koro collects coins on the sand", 3);
+                if (lumi) view.LumiArrived();
+                hud.Notify(lumi ? "Lumi joined!" : "Koro joined!");
             }
             else hud.Notify("Collect more coins");
         }
@@ -145,6 +149,16 @@ namespace AquaHaven
         {
             hud.Reward(point, rules.Value);
             dirty = true;
+        }
+
+        public void Quit()
+        {
+            Save();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         public void ToggleSpeed()

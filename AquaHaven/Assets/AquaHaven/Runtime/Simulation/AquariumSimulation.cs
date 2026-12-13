@@ -33,6 +33,7 @@ namespace AquaHaven
             Ecosystem = (variant ?? rules.Variant) == Experiment.Ecosystem;
             State = saved ?? new TankState { balance = rules.Start };
             if (saved == null) AddFish(Vector2.zero);
+            State.lumiPos = LumiPath.At(State.lumiTime, rules.LumiRoam, rules.LumiLap);
             // Restore an M1 tank, including coins dropped before pickup IDs existed.
             for (int i = 0; i < State.coins.Length; i++)
                 if (State.coins[i].active && State.coins[i].pickupId == 0) State.coins[i].pickupId = ++State.lastPickup;
@@ -171,9 +172,20 @@ namespace AquaHaven
                 else if (d.owner == 0) d.owner = Reserve(d.pos);
             }
             if (Ecosystem && State.koro) MoveKoro();
-            sources[0] = new AuraSystem.Source(TankState.LumiPosition, rules.Radius, rules.BonusRate);
+            if (Ecosystem && State.lumi) MoveLumi();
+            sources[0] = new AuraSystem.Source(State.lumiPos, rules.Radius, rules.BonusRate);
             foreach (var fish in State.fish) UpdateFish(fish);
         }
+
+        void MoveLumi()
+        {
+            // Wrap per lap so the clock never loses float precision in long sessions.
+            float lap = rules.LumiLap;
+            State.lumiTime = lap > 0 ? (State.lumiTime + Step) % lap : 0;
+            State.lumiPos = LumiPath.At(State.lumiTime, rules.LumiRoam, lap);
+        }
+
+        public bool Starving(Goldie f) => f.fullness <= 0 && Hunger.IsStarving(f.empty, rules.StarveAfter);
 
         int Target(int id)
         {
@@ -188,7 +200,8 @@ namespace AquaHaven
             float best = float.MaxValue;
             foreach (var f in State.fish)
             {
-                if (f.chew > 0 || Target(f.id) >= 0) continue;
+                if (f.chew > 0 || Target(f.id) >= 0 ||
+                    !Hunger.SeeksFood(f.fullness, rules.SatedAt, rules.SatedIgnoresFood)) continue;
                 float score = (f.pos - p).sqrMagnitude + f.fullness * 16;
                 if (score >= best) continue;
                 best = score;
@@ -201,6 +214,7 @@ namespace AquaHaven
         {
             f.age += Step;
             f.fullness = Mathf.Max(0, f.fullness - Step / rules.DrainTime);
+            f.empty = f.fullness <= 0 ? Mathf.Min(f.empty + Step, 1e6f) : 0;
             f.chew = Mathf.Max(0, f.chew - Step);
             int slot = Target(f.id);
             if (slot >= 0)
@@ -221,7 +235,8 @@ namespace AquaHaven
             else if (f.chew <= 0)
             {
                 if ((f.pos - f.goal).sqrMagnitude < .04f) f.goal = Destination();
-                f.pos = Vector2.MoveTowards(f.pos, f.goal, rules.Speed * Step);
+                float listless = Starving(f) ? rules.StarvingSwim : 1;
+                f.pos = Vector2.MoveTowards(f.pos, f.goal, rules.Speed * listless * Step);
             }
             if (f.stage < 2 && f.meals >= rules.Meals(f.stage + 1) && f.age >= rules.Age(f.stage + 1))
             {
@@ -236,7 +251,10 @@ namespace AquaHaven
                 AuraChanged?.Invoke(f);
                 if (boost > 0) State.linkSeen = true;
             }
-            f.production += Step * (f.Hungry ? .35f : 1) * (1 + boost);
+            float rate = Step * (f.Hungry ? .35f : 1);
+            f.production += rate * (1 + boost);
+            // Coins' worth of production that Lumi added, shown in the HUD.
+            State.lumiBonus += rate * boost / rules.Period;
             if (f.production >= rules.Period && Produce(f)) f.production = 0;
         }
 

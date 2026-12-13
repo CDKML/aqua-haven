@@ -38,18 +38,81 @@ for name, notes, length, sweep in [
         tone(sound, i * delay, note, length, .52, sweep)
     save(name, sound)
 
-# Cyclic filtered water noise with scattered distant bubbles.
-bed = [0.] * (rate*14)
-low = deep = 0
-for i in range(len(bed)):
-    low += .076 * (rng.uniform(-1, 1)-low)
-    deep += .017 * (low-deep)
-    bed[i] = (low-deep) * (.36+.08*math.sin(math.tau*i/len(bed)*3)) * min(1,i/900,(len(bed)-1-i)/900)
-for _ in range(18):
-    start = rng.uniform(0,14)
-    for n in range(rng.randint(1,3)):
-        tone(bed,start+n*.125,rng.uniform(320,820),.19,.065,230)
-save("Shallows",bed)
+# Aquarium bed heard from inside the tank: muffled water, a soft filter hum and an
+# air-stone bubble stream. Every layer is cyclic so the 20-second loop has no seam.
+length = 20
+n = rate * length
+bed = [0.] * n
+
+
+def lfo(i, cycles, phase=0.):
+    return math.sin(math.tau * (cycles * i / n + phase))
+
+
+# Muffled water: brown-ish noise through two passes of a one-pole low-pass.
+# Filters run over the noise twice and keep the second lap, so the end meets the start.
+noise = [rng.uniform(-1, 1) for _ in range(n)]
+a = b = c = 0.
+water = [0.] * n
+for lap in range(2):
+    for i in range(n):
+        a += .035 * (noise[i] - a)      # ~135 Hz
+        b += .035 * (a - b)
+        c += .0025 * (b - c)            # remove sub-rumble below ~10 Hz
+        if lap:
+            water[i] = b - c
+peak = max(map(abs, water))
+for i in range(n):
+    swell = .78 + .14 * lfo(i, 3) + .08 * lfo(i, 7, .3)
+    bed[i] += water[i] / peak * .30 * swell
+
+# Filter pump hum: 100 Hz with weak harmonics, slow beating. Integer cycles per loop.
+for i in range(n):
+    t = i / rate
+    wobble = 1 + .25 * lfo(i, 5)
+    bed[i] += .022 * wobble * (math.sin(math.tau * 100 * t) + .45 * math.sin(math.tau * 200 * t + .7)
+                               + .18 * math.sin(math.tau * 300 * t + 1.9))
+
+
+def bubble(start, hz, duration, level):
+    # A bubble rings as a damped sine whose pitch rises as it leaves the stone.
+    count = int(duration * rate)
+    s = round(start * rate)
+    phase = 0.
+    for k in range(count):
+        t = k / rate
+        phase += math.tau * hz * (1 + 1.6 * t / duration) / rate
+        env = min(1, t * 2000) * math.exp(-t / (duration * .28))
+        bed[(s + k) % n] += level * env * math.sin(phase)
+
+
+# Air stone: a dense stream of tiny bubbles whose rate breathes, plus a few larger glugs.
+t = 0.
+while t < length:
+    density = 22 + 9 * math.sin(math.tau * 2 * t / length)
+    t += rng.expovariate(density)
+    if t >= length:
+        break
+    bubble(t, rng.uniform(900, 2300), rng.uniform(.012, .03), rng.uniform(.012, .035))
+for _ in range(12):
+    start = rng.uniform(0, length)
+    for k in range(rng.randint(1, 3)):
+        bubble(start + k * rng.uniform(.06, .12), rng.uniform(260, 520), rng.uniform(.05, .09), rng.uniform(.05, .09))
+
+# Soft underwater muffling of the whole bed (bubbles included): gentle 2-pole low-pass at ~2.6 kHz.
+x = y = 0.
+smooth = [0.] * n
+for lap in range(2):
+    for i in range(n):
+        x += .5 * (bed[i] - x)
+        y += .5 * (x - y)
+        if lap:
+            smooth[i] = y
+bed = smooth
+level = max(map(abs, bed))
+bed = [s / level * .82 for s in bed]
+print("Shallows seam jump", round(abs(bed[0] - bed[-1]), 4), "rms", round(math.sqrt(sum(s*s for s in bed) / n), 3))
+save("Shallows", bed)
 
 # Small listening sample, kept outside the player build.
 preview = [sample*.32 for sample in bed[:rate*8]]
