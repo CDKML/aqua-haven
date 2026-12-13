@@ -25,6 +25,8 @@ namespace AquaHaven
         float noticeUntil, rewardAt = -10, laidOutWidth = -1, hintBaseY;
         int previousBalance = -1, previousCount, previousMeals = -1, previousAge = -1;
         string notice, growth;
+        Image coachFrame;
+        CoachTarget coached;
         bool confirmRestart;
 
         public void Bind(CoveGame owner, CoveBalance balance, TankView tank)
@@ -35,10 +37,11 @@ namespace AquaHaven
             view = tank;
             rules = balance;
             state = game.Simulation.State;
-            price.text = rules.Price.ToString();
+            price.text = $"Goldie   {rules.Price}";
             lumiLabel.text = $"Lumi   {rules.LumiPrice}";
             koroLabel.text = $"Koro   {rules.KoroPrice}";
             MenuExtras();
+            CoachFrame();
             lumi.onClick.AddListener(() => game.BuyHelper(true));
             koro.onClick.AddListener(() => game.BuyHelper(false));
             feed.onClick.AddListener(game.QuickFeed);
@@ -147,6 +150,7 @@ namespace AquaHaven
                 koroLabel.text = $"Koro  {previousPickups} caught";
             }
             LayoutHint();
+            ShowCoach();
             if (previousBalance != state.balance)
             {
                 wallet.text = state.balance.ToString("N0");
@@ -158,7 +162,7 @@ namespace AquaHaven
                 full = previousCount >= rules.Capacity;
                 goal.text = previousCount < 3 ? $"Raise 3 Goldies    {previousCount} / 3"
                     : full ? $"Tank full    {previousCount} / {rules.Capacity}" : $"Cove thriving!    {previousCount} / {rules.Capacity}";
-                price.text = full ? "Full" : rules.Price.ToString();
+                price.text = full ? "Goldie   Full" : $"Goldie   {rules.Price}";
             }
             var first = state.fish[0];
             int age = Mathf.CeilToInt(rules.Age(1) - first.age);
@@ -180,8 +184,48 @@ namespace AquaHaven
             coin.localScale = Vector3.one * (state.reducedMotion || t > .4f ? 1 : 1 + .26f*Mathf.Sin(t*7.85f));
         }
 
-        // Fit the hint between the Feed and + Goldie buttons; on narrow views lift it above them.
-        // Runs only when the safe-area width changes.
+        // Gold frame that points first-time players at the purchase to make next (#35).
+        void CoachFrame()
+        {
+            var node = new GameObject("Coach frame", typeof(RectTransform));
+            var rect = (RectTransform)node.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(-10, -10);
+            rect.offsetMax = new Vector2(10, 10);
+            coachFrame = node.AddComponent<Image>();
+            coachFrame.sprite = ((Image)feed.targetGraphic).sprite;
+            coachFrame.type = Image.Type.Sliced;
+            coachFrame.fillCenter = false;
+            // A high multiplier keeps the rounded border thin: an outline, not a filled plate.
+            coachFrame.pixelsPerUnitMultiplier = 4.5f;
+            coachFrame.color = new Color(1, .86f, .36f);
+            coachFrame.raycastTarget = false;
+            node.SetActive(false);
+        }
+
+        void ShowCoach()
+        {
+            var next = Coach.Next(state.fish.Count, rules.Capacity, state.balance, rules.Price,
+                game.Simulation.HelpersUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice);
+            if (next != coached)
+            {
+                coached = next;
+                Button target = next == CoachTarget.Goldie ? buy : next == CoachTarget.Lumi ? lumi :
+                    next == CoachTarget.Koro ? koro : null;
+                coachFrame.gameObject.SetActive(target);
+                if (target)
+                {
+                    coachFrame.transform.SetParent(target.transform, false);
+                    coachFrame.transform.SetAsLastSibling();
+                }
+            }
+            if (coached != CoachTarget.None)
+                coachFrame.transform.localScale = Vector3.one * (1 + Coach.Pulse(Time.unscaledTime, .07f, state.reducedMotion));
+        }
+
+        // Fit the hint between the Feed button and its mirror on the right (the shop row is at the top);
+        // on narrow views lift it above the button row. Runs only when the safe-area width changes.
         void LayoutHint()
         {
             float available = safe.rect.width;
@@ -190,12 +234,11 @@ namespace AquaHaven
             if (laidOutWidth < 0) hintBaseY = bar.anchoredPosition.y;
             laidOutWidth = available;
             var left = (RectTransform)feed.transform;
-            var right = (RectTransform)buy.transform;
-            float scale = HudLayout.HintScale(available, HudLayout.Span(left, available).y,
-                HudLayout.Span(right, available).x, bar.sizeDelta.x, .55f, out bool raise);
+            float leftEnd = HudLayout.Span(left, available).y;
+            float scale = HudLayout.HintScale(available, leftEnd, available - leftEnd, bar.sizeDelta.x, .55f,
+                out bool raise);
             bar.localScale = new Vector3(scale, scale, 1);
-            float lifted = Mathf.Max(HudLayout.Top(left), HudLayout.Top(right)) + HudLayout.Gap +
-                bar.sizeDelta.y * scale * bar.pivot.y;
+            float lifted = HudLayout.Top(left) + HudLayout.Gap + bar.sizeDelta.y * scale * bar.pivot.y;
             bar.anchoredPosition = new Vector2(bar.anchoredPosition.x, raise ? lifted : hintBaseY);
         }
 
@@ -208,6 +251,8 @@ namespace AquaHaven
                 foreach (var c in state.coins) if (c.active) return "Tap or swipe the coin";
             foreach (var f in state.fish) if (game.Simulation.Starving(f)) return "Starving! Feed now";
             foreach (var f in state.fish) if (f.Hungry) return "Hungry! Tap to feed";
+            string tip = Coach.Hint(coached);
+            if (tip != null) return tip;
             if (game.Simulation.HelpersUnlocked)
             {
                 if (!state.lumi) return "Lumi: faster coins in its ring";

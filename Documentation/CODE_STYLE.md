@@ -91,5 +91,5 @@ These rules apply to every change. They follow Unity's C# style guide and perfor
 ## Scenes and prefabs
 
 - **Scenes stay thin.** `SunlitCove.unity` holds one instance of `Content/Prefabs/Sunlit Cove.prefab`. That prefab nests `Aquarium camera`, `Tank` and `HUD`, and uses the `Goldie`, `Coin` and `Pellet` prefabs. Make changes in Prefab Mode, not as scene overrides, so the scene file rarely changes.
-- **The builder never overwrites edits.** *AquaHaven → Build Cove Scene* (`CoveBuilder.Build`) only creates prefabs that are missing, then rebuilds the scene around the root prefab. *AquaHaven → Rebuild Cove Prefabs (discard edits)* (`CoveBuilder.RebuildAll`) regenerates all of them from code. Use it only on purpose.
+- **The builder never overwrites edits.** *AquaHaven → Build Cove Scene* (`CoveBuilder.Build`) only creates prefabs that are missing, then rebuilds the scene around the root prefab. *AquaHaven → Rebuild Cove Prefabs (discard edits)* (`CoveBuilder.RebuildAll`) regenerates all of them from code. *Rebuild Cove Layout* (`CoveBuilder.RebuildLayout`) regenerates only Sunlit Cove, camera, Tank and HUD, for code changes to the layout; commit whichever of the four actually changed. Use both only on purpose.
 - When code adds a new serialized reference, wire it in the prefab (or extend the builder for new projects), then commit the prefab with the code.
