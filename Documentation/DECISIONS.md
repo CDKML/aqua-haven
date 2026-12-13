@@ -1,5 +1,11 @@
 # Prototype decisions · 2026-12-13
 
+## Chomper art and telegraph (#45)
+
+The in-game Chomper is a vector redraw in `ArtSource/Draw.ps1` based on the generated Chomper concept. He uses the same broad outlines and flat fills as the helpers, with a coral-plum body, a curved amber lure and a cream lower jaw. His sprite is 2.1 tank units wide at rest, inside the 2.4-unit hit diameter.
+
+The three-second warning shows a dark silhouette and a ripple on his entry side. During play he faces his travel direction, stretches on a lunge, and briefly flashes cream and recoils when hit. The cooldown holds a softer dim until the next tap can land. Reduced motion holds still and keeps the dim cue. Encounters are enabled in the Cove now that the warning, visible enemy and tap feedback are present.
+
 ## Tapping Chomper (#44)
 
 - **Touch priority** (GAME_DESIGN): UI, then Chomper, then coins, then empty water. The HUD sits above the water, so buttons already win. On the water, a press first tries Chomper, then coins; only an unused tap drops food.

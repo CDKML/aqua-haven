@@ -52,11 +52,17 @@ namespace AquaHaven
             Simulation.Produced += view.Produce;
             Simulation.Grew += OnGrowth;
             Simulation.Collected += OnCollection;
+            // Chomper visits once his art and input exist (#43, #44, #45).
+            Simulation.EncountersEnabled = true;
+            Simulation.ChomperHit += view.ChomperHit;
+            Simulation.Scared += _ => view.ChomperLunge();
+            Simulation.ChomperChanged += OnChomper;
             sound.Bind(Simulation);
             sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
             view.Layout();
             view.Draw(Simulation.State, 0);
+            view.DrawChomper(Simulation, 0);
             hud.Refresh();
             if (Launched) return;
             // On launch the tank waits behind the start screen until a mode is chosen (#29).
@@ -80,6 +86,7 @@ namespace AquaHaven
                 remainder -= AquariumSimulation.Step;
             }
             view.Draw(Simulation.State, dt);
+            view.DrawChomper(Simulation, dt);
             hud.Refresh();
             saveIn += dt;
             if ((dirty && saveIn > 1) || saveIn > 20) Save();
@@ -194,6 +201,15 @@ namespace AquaHaven
 
         // True when the press landed on Chomper, even while the tap cooldown runs, so it never feeds or collects (#44).
         public bool Strike(Vector2 screen) => Simulation.HitChomper(view.ToTank(screen));
+
+        // Words back up the warning ripple, so the telegraph reads without sound.
+        void OnChomper(ChomperPhase phase)
+        {
+            dirty = true;
+            if (phase == ChomperPhase.Warning) hud.Notify("Chomper is coming! Tap him to drive him off", 3);
+            else if (phase == ChomperPhase.Retreating)
+                hud.Notify(Simulation.Chomper.health <= 0 ? "Chomper fled and dropped his loot!" : "Chomper swam off");
+        }
 
         void OnGrowth(Goldie f)
         {

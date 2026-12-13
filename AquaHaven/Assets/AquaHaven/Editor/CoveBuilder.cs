@@ -164,8 +164,12 @@ namespace AquaHaven.Editor
             var lumi = Layer(tank.transform,"Lumi",-2,Vector3.zero);
             var koro = Layer(tank.transform,"Koro",5,Vector3.zero);
             var ring = Layer(tank.transform,"Radius",-3,Vector3.zero);
+            // Chomper above the fish, below pellets and coins (#45).
+            var chomper = Layer(tank.transform,"Chomper",15,Vector3.zero);
+            var ripple = Layer(tank.transform,"Ripple",14,Vector3.zero);
+            chomper.enabled = ripple.enabled = false;
             lumi.enabled = koro.enabled = ring.enabled = false;
-            Link(tank,"lumi",lumi,"koro",koro,"radius",ring,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
+            Link(tank,"lumi",lumi,"koro",koro,"radius",ring,"chomper",chomper,"ripple",ripple,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
                 "coinPrefab",coin,"safeHud",safe,"water",water);
             Link(game,"rules",rules,"view",tank,"hud",hud,"water",input);
             var module = new GameObject("Pointer input",typeof(EventSystem)).AddComponent<InputSystemUIInputModule>();

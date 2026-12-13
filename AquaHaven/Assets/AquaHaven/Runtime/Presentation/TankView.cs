@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace AquaHaven
 {
-    public sealed class TankView : MonoBehaviour
+    public sealed partial class TankView : MonoBehaviour
     {
         [SerializeField] Camera lens;
         [SerializeField] SpriteRenderer background, pelletPrefab, coinPrefab;
