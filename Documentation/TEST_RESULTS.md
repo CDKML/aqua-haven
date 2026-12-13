@@ -1,5 +1,11 @@
 # Validation · 2026-12-13
 
+## App icon saved in Player Settings (#39)
+
+`IconTests` adds 2 EditMode cases: the default icon is `AppIcon`, and every Android icon slot is filled, with the adaptive slots holding the background and foreground layers. *Apply App Icons* in the isolated copy changed only the icon entries in `ProjectSettings.asset`: the default icon and 18 Android slots.
+
+Unity 6000.3.15f1: **65/65 EditMode**, **6/6 Play Mode**. Still to check in the editor: Player Settings → Icon shows the Goldie.
+
 ## Hidden appetite (#10)
 
 `FeedbackTests` adds 5 EditMode cases, replacing `FullFishStillEatsByDefault`:

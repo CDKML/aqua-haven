@@ -86,9 +86,18 @@ namespace AquaHaven.Editor
             Debug.Log("Built " + path);
         }
 
-        // Icons drawn by ArtSource/DrawIcon.ps1. Applied at build time so they never depend on
-        // hand-edited Player Settings.
+        // Icons drawn by ArtSource/DrawIcon.ps1. They are saved in ProjectSettings (#39), so Unity's own
+        // Build button and Player Settings show them too, and reapplied at build time in case they drift.
         const string IconFolder = "Assets/AquaHaven/Content/Art/Icon/";
+
+        // Reapply after redrawing the icon, then commit ProjectSettings.asset.
+        [MenuItem("AquaHaven/Apply App Icons")]
+        public static void SaveIcons()
+        {
+            ApplyIcons();
+            AssetDatabase.SaveAssets();
+            Debug.Log("App icons saved to Player Settings");
+        }
 
         public static void ApplyIcons()
         {
