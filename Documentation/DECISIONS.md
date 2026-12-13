@@ -1,5 +1,13 @@
 # Prototype decisions · 2026-12-13
 
+## App icon (#17)
+
+The icon is composed from the in-game adult Goldie layers (body, fan tail, fin, at the scene offsets) over the Cove's calm water, soft light shafts, three bubbles and the sand bank. It's original art with no new style. `ArtSource/DrawIcon.ps1` regenerates 1024 px PNGs in `Content/Art/Icon/`:
+- `AppIcon`: the full icon, used as the default, legacy and round icon.
+- `AppIconBackground` and `AppIconForeground`: the Android adaptive layers. Goldie stays inside the 66% safe zone that launchers never mask.
+
+`AndroidBuild.ApplyIcons` sets the uncompressed, mip-free import settings and assigns every Android icon kind at build time, like the version, so hand-edited Player Settings are never the source.
+
 ## HUD hint layout (#2)
 
 The bottom hint was scaled by screen width alone, `clamp((width − 860) / 570, 0.55, 1)`, and never checked the Feed and + Goldie buttons beside it. On views narrower than about 1.3:1 it overlapped them. `HudLayout.HintScale` now measures both buttons:
