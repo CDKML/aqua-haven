@@ -1,0 +1,133 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace AquaHaven
+{
+    public sealed class CoveGame : MonoBehaviour
+    {
+        [SerializeField] CoveBalance rules;
+        [SerializeField] TankView view;
+        [SerializeField] CoveHud hud;
+        [SerializeField] WaterInput water;
+        [SerializeField, Range(1, 10)] int debugSpeed = 1;
+        public AquariumSimulation Simulation { get; private set; }
+        TankStore store;
+        float remainder, saveIn;
+        bool dirty;
+        public static bool IsolateSaves { get; set; }
+        public int Speed => Debug.isDebugBuild ? debugSpeed : 1;
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            if (!Application.isBatchMode && !IsolateSaves) store = new TankStore(Application.persistentDataPath);
+            Simulation = new AquariumSimulation(rules, store?.Load());
+            Simulation.Ate += view.Eat;
+            Simulation.Produced += view.Produce;
+            Simulation.Grew += OnGrowth;
+            Simulation.Collected += OnCollection;
+            hud.Bind(this, rules, view);
+            view.Layout();
+            view.Draw(Simulation.State, 0);
+            hud.Refresh();
+        }
+
+        void Update()
+        {
+            view.Layout();
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
+            float dt = Simulation.Paused ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
+            remainder += dt * Speed;
+            while (remainder >= AquariumSimulation.Step)
+            {
+                Simulation.Tick();
+                remainder -= AquariumSimulation.Step;
+            }
+            view.Draw(Simulation.State, dt);
+            hud.Refresh();
+            saveIn += dt;
+            if ((dirty && saveIn > 1) || saveIn > 20) Save();
+        }
+
+        public void Pause(bool pause)
+        {
+            water.Cancel();
+            Simulation.Paused = pause;
+            hud.ShowPause(pause);
+            if (pause) Save();
+        }
+
+        public void Buy()
+        {
+            if (Simulation.Buy())
+            {
+                hud.Notify("Welcome, Goldie!");
+                dirty = true;
+            }
+            else hud.Notify(Simulation.State.fish.Count >= rules.Capacity ? "Tank full" : "Collect more coins");
+        }
+
+        public void QuickFeed()
+        {
+            var fish = Simulation.State.fish;
+            var target = fish[0];
+            foreach (var f in fish) if (f.fullness < target.fullness) target = f;
+            Drop(view.ToScreen(new Vector2(target.pos.x, Mathf.Min(3, target.pos.y + 1.65f))));
+        }
+
+        public void Drop(Vector2 screen)
+        {
+            if (Simulation.Feed(view.ToTank(screen))) dirty = true;
+            else hud.Notify(Simulation.State.balance < rules.Food ? "Wait for a meal or collect a coin" : "Wait for a free spot");
+        }
+
+        public bool Collect(Vector2 from, Vector2 to) => Simulation.Sweep(view.ToTank(from), view.ToTank(to), .54f);
+
+        void OnGrowth(Goldie f)
+        {
+            view.Grow(f);
+            hud.Notify(f.stage == 1 ? "Goldie grew up!" : "Goldie evolved!");
+            dirty = true;
+        }
+
+        void OnCollection(Vector2 point)
+        {
+            hud.Reward(point, rules.Value);
+            dirty = true;
+        }
+
+        public void ToggleSpeed()
+        {
+            if (Debug.isDebugBuild) debugSpeed = debugSpeed == 1 ? 5 : 1;
+        }
+
+        public void Restart()
+        {
+            var fresh = new AquariumSimulation(rules);
+            fresh.State.reducedMotion = Simulation.State.reducedMotion;
+            if (store != null && !store.Save(fresh.State))
+            {
+                hud.Notify("Could not reset save");
+                return;
+            }
+            store = null;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        void Save()
+        {
+            saveIn = 0;
+            dirty = false;
+            if (store != null && !store.Save(Simulation.State)) hud.Notify("Could not save");
+        }
+
+        void OnApplicationPause(bool suspended)
+        {
+            if (suspended && Simulation != null) Pause(true);
+        }
+
+        void OnApplicationQuit() => Save();
+    }
+}

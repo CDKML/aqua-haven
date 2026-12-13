@@ -1,0 +1,206 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+
+namespace AquaHaven.Tests
+{
+    public sealed class CovePlayTests
+    {
+        CoveGame game;
+        TankView view;
+        TankState State => game.Simulation.State;
+
+        InputSettings.BackgroundBehavior previousFocus;
+        InputSettings.EditorInputBehaviorInPlayMode previousRouting;
+
+        [TearDown] public void Restore()
+        {
+            InputSystem.settings.backgroundBehavior = previousFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = previousRouting;
+            CoveGame.IsolateSaves = false;
+        }
+
+        [UnitySetUp] public IEnumerator Load()
+        {
+            CoveGame.IsolateSaves = true;
+            previousFocus = InputSystem.settings.backgroundBehavior;
+            previousRouting = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            if (Application.isBatchMode) InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            Assert.NotNull(game);
+            Assert.AreEqual(100,State.balance);
+        }
+
+        [UnityTest] public IEnumerator MouseLoopAndHudPriority()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var fish = State.fish[0];
+                var start = fish.pos;
+                yield return null;
+                yield return new WaitForSeconds(.12f);
+                Assert.AreNotEqual(start,fish.pos);
+                yield return Click(mouse,view.ToScreen(fish.pos));
+                Assert.AreEqual(95,State.balance);
+                yield return new WaitForSeconds(.2f);
+                Assert.IsTrue(State.coins[0].active);
+                yield return Click(mouse,view.ToScreen(State.coins[0].pos));
+                Assert.AreEqual(110,State.balance);
+                yield return Click(mouse,ScreenPoint("Buy Goldie"));
+                Assert.AreEqual(35,State.balance);
+                Assert.AreEqual(2,State.fish.Count);
+                yield return Click(mouse,ScreenPoint("Pause"));
+                float age = fish.age;
+                yield return new WaitForSeconds(.1f);
+                Assert.IsTrue(game.Simulation.Paused);
+                Assert.AreEqual(age,fish.age);
+                yield return Click(mouse,ScreenPoint("Resume"));
+                Assert.IsFalse(game.Simulation.Paused);
+                yield return Click(mouse,ScreenPoint("Feed cost"));
+                Assert.AreEqual(30,State.balance);
+                yield return Click(mouse,ScreenPoint("Pause"));
+                yield return Click(mouse,ScreenPoint("Restart"));
+                Assert.AreEqual(30,State.balance);
+                yield return Click(mouse,ScreenPoint("Restart"));
+                yield return null;
+                game = Object.FindFirstObjectByType<CoveGame>();
+                Assert.AreEqual(100,State.balance);
+                Assert.AreEqual(1,State.fish.Count);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        static Vector2 ScreenPoint(string name) =>
+            RectTransformUtility.WorldToScreenPoint(Camera.main,GameObject.Find(name).transform.position);
+
+        static IEnumerator Click(Mouse mouse,Vector2 p)
+        {
+            InputSystem.QueueStateEvent(mouse,new MouseState { position=p, buttons=1 });
+            InputSystem.Update();
+            Assert.True(mouse.leftButton.isPressed);
+            var events = EventSystem.current;
+            var input = (InputSystemUIInputModule)events.currentInputModule;
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position=p },hits);
+            Assert.IsNotEmpty(hits);
+            Assert.IsTrue(input.leftClick.action.IsPressed());
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse,new MouseState { position=p });
+            InputSystem.Update();
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator TouchFeedAndSwipe()
+        {
+            var touch = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                var p = view.ToScreen(State.fish[0].pos);
+                yield return Finger(touch,p,UnityEngine.InputSystem.TouchPhase.Began);
+                yield return Finger(touch,p,UnityEngine.InputSystem.TouchPhase.Ended);
+                yield return new WaitForSeconds(.2f);
+                Assert.AreEqual(95,State.balance);
+                p = view.ToScreen(State.coins[0].pos);
+                yield return Finger(touch,p - Vector2.right * Screen.width * .15f,UnityEngine.InputSystem.TouchPhase.Began);
+                yield return Finger(touch,p + Vector2.right * Screen.width * .15f,UnityEngine.InputSystem.TouchPhase.Moved);
+                yield return Finger(touch,p + Vector2.right * Screen.width * .15f,UnityEngine.InputSystem.TouchPhase.Ended);
+                Assert.AreEqual(110,State.balance);
+            }
+            finally { InputSystem.RemoveDevice(touch); }
+        }
+
+        static IEnumerator Finger(Touchscreen touch,Vector2 p,UnityEngine.InputSystem.TouchPhase phase)
+        {
+            InputSystem.QueueStateEvent(touch,new TouchState { touchId=1, phase=phase, position=p });
+            InputSystem.Update();
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator GrowthPurchaseAndComparison()
+        {
+            var sim = game.Simulation;
+            var fish = State.fish[0];
+            float startAge = fish.age;
+            yield return new WaitForSeconds(.1f);
+            Assert.Greater(fish.age,startAge);
+            for (int i=0; i<3; i++)
+            {
+                Assert.True(sim.Feed(fish.pos));
+                for (int j=0; j<60; j++) sim.Tick();
+            }
+            for (int i=0; i<3300 && fish.age < 55.1f; i++) sim.Tick();
+            Assert.AreEqual(1,fish.stage);
+            Assert.True(State.coins[0].active);
+            Assert.True(sim.Buy());
+            Assert.True(sim.Feed(new Vector2(4,2)));
+            sim.Paused = true;
+            yield return null;
+            // Allow the presentation's growth easing to finish without disturbing the test fixture.
+            view.Draw(State,1);
+            yield return null;
+            if (Application.isBatchMode && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                yield return Capture("SunlitCove",1600,900);
+                view.MeshMode = true;
+                yield return Capture("GoldieMesh",1600,900);
+                view.MeshMode = false;
+                yield return Capture("Wide",2200,900);
+                yield return Capture("Phone",848,477);
+                sim.Paused = false;
+                Assert.True(sim.Sweep(State.coins[0].pos,State.coins[0].pos,.54f));
+                sim.Paused = true;
+                yield return Capture("Pickup",1600,900);
+                game.Pause(true);
+                yield return Capture("Paused",1600,900);
+            }
+        }
+
+        static IEnumerator Capture(string name,int w,int h)
+        {
+            var cam = Camera.main;
+            var target = RenderTexture.GetTemporary(w,h,24);
+            var scaler = Object.FindFirstObjectByType<CanvasScaler>();
+            scaler.enabled = false;
+            var canvas = scaler.GetComponent<Canvas>();
+            cam.targetTexture = target;
+            canvas.scaleFactor = h / 900f;
+            foreach (var label in canvas.GetComponentsInChildren<Text>()) label.SetAllDirty();
+            yield return null;
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var tank = Object.FindFirstObjectByType<TankView>();
+            Assert.AreEqual(w/2f, tank.ToScreen(Vector2.zero).x, 1);
+            Assert.AreEqual(h*.517f, tank.ToScreen(Vector2.zero).y, 1);
+            cam.Render();
+            var active = RenderTexture.active;
+            RenderTexture.active = target;
+            var frame = new Texture2D(w,h,TextureFormat.RGB24,false);
+            frame.ReadPixels(new Rect(0,0,w,h),0,0);
+            frame.Apply();
+            var folder = Path.GetFullPath("../Local");
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
+            RenderTexture.active = active;
+            cam.targetTexture = null;
+            RenderTexture.ReleaseTemporary(target);
+            Object.Destroy(frame);
+            scaler.enabled = true;
+        }
+    }
+}

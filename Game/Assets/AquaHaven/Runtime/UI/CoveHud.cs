@@ -1,0 +1,127 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AquaHaven
+{
+    public sealed class CoveHud : MonoBehaviour
+    {
+        [SerializeField] Text wallet, goal, hint, foodCost, price, reward, speedLabel, motionLabel, modelLabel;
+        [SerializeField] Button feed, buy, pause, resume, speed, motion, model, restart;
+        [SerializeField] GameObject menu;
+        [SerializeField] Transform coin;
+        RectTransform safe;
+        Camera uiCamera;
+        CoveBalance rules;
+        CoveGame game;
+        TankView view;
+        TankState state;
+        float noticeUntil, rewardAt = -10;
+        int previousBalance = -1, previousCount, previousMeals = -1, previousAge = -1;
+        string notice, growth;
+        bool confirmRestart;
+
+        public void Bind(CoveGame owner, CoveBalance balance, TankView tank)
+        {
+            safe = (RectTransform)transform;
+            uiCamera = GetComponentInParent<Canvas>().worldCamera;
+            game = owner;
+            view = tank;
+            rules = balance;
+            state = game.Simulation.State;
+            price.text = rules.Price.ToString();
+            feed.onClick.AddListener(game.QuickFeed);
+            buy.onClick.AddListener(game.Buy);
+            pause.onClick.AddListener(() => game.Pause(true));
+            resume.onClick.AddListener(() => game.Pause(false));
+            restart.onClick.AddListener(() =>
+            {
+                if (confirmRestart) game.Restart();
+                confirmRestart = true;
+                restart.GetComponentInChildren<Text>().text = "Confirm reset";
+            });
+            motion.onClick.AddListener(() => { state.reducedMotion = !state.reducedMotion; MenuLabels(); });
+            speed.gameObject.SetActive(Debug.isDebugBuild);
+            model.gameObject.SetActive(Debug.isDebugBuild);
+            speed.onClick.AddListener(() => { game.ToggleSpeed(); MenuLabels(); });
+            model.onClick.AddListener(() => { view.MeshMode = !view.MeshMode; MenuLabels(); });
+            ShowPause(false);
+        }
+
+        void MenuLabels()
+        {
+            speedLabel.text = "Speed  " + game.Speed + "x";
+            modelLabel.text = view.MeshMode ? "Goldie  3D" : "Goldie  2D";
+            motionLabel.text = state.reducedMotion ? "Motion reduced" : "Full motion";
+        }
+
+        public void ShowPause(bool active)
+        {
+            menu.SetActive(active);
+            if (!active) return;
+            confirmRestart = false;
+            restart.GetComponentInChildren<Text>().text = "Restart";
+            MenuLabels();
+        }
+
+        public void Notify(string message)
+        {
+            notice = message;
+            noticeUntil = Time.unscaledTime + 1.65f;
+        }
+
+        public void Reward(Vector2 p, int amount)
+        {
+            rewardAt = Time.unscaledTime;
+            reward.text = "+" + amount;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, view.ToScreen(p), uiCamera, out Vector2 local);
+            reward.rectTransform.anchoredPosition = local;
+        }
+
+        public void Refresh()
+        {
+            float available = safe.rect.width;
+            hint.transform.parent.localScale = Vector3.one * Mathf.Clamp((available - 860) / 570, .55f, 1);
+            if (previousBalance != state.balance)
+            {
+                wallet.text = state.balance.ToString("N0");
+                previousBalance = state.balance;
+            }
+            if (previousCount != state.fish.Count)
+            {
+                previousCount = state.fish.Count;
+                goal.text = previousCount < 3 ? $"Raise 3 Goldies    {previousCount} / 3" : $"Cove thriving!    {previousCount} Goldies";
+            }
+            var first = state.fish[0];
+            int age = Mathf.CeilToInt(rules.Age(1) - first.age);
+            if (previousMeals != first.meals || previousAge != age)
+            {
+                previousMeals = first.meals;
+                previousAge = age;
+                if (first.stage == 0) growth = first.meals >= rules.Meals(1)
+                    ? $"Growing up in {Mathf.Max(0,age)}s" : $"Feed Goldie    {first.meals} / {rules.Meals(1)}";
+            }
+            bool free = game.Simulation.Recovery;
+            if (free) foodCost.text = "Free";
+            else if (foodCost.text == "Free" || foodCost.text == "") foodCost.text = rules.Food.ToString();
+            hint.text = Time.unscaledTime < noticeUntil ? notice : Instruction(first);
+            float t = (Time.unscaledTime - rewardAt) * 1.25f;
+            reward.enabled = t < 1;
+            if (!state.reducedMotion && t < 1)
+                reward.rectTransform.anchoredPosition += Vector2.up * (Time.unscaledDeltaTime * 80);
+            coin.localScale = Vector3.one * (state.reducedMotion || t > .4f ? 1 : 1 + .26f*Mathf.Sin(t*7.85f));
+        }
+
+        string Instruction(Goldie first)
+        {
+            if (state.balance < rules.Food && !game.Simulation.Recovery)
+                foreach (var drop in state.coins) if (drop.active) return "Collect a coin to buy food";
+            if (!state.firstMeal) return "Tap the water to feed Goldie";
+            if (state.collected == 0)
+                foreach (var c in state.coins) if (c.active) return "Tap or swipe the coin";
+            foreach (var f in state.fish) if (f.Hungry) return "Hungry! Tap to feed";
+            if (first.stage == 0) return growth;
+            if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
+            return first.stage == 2 ? "Tap or swipe to gather coins" : "Keep feeding to evolve";
+        }
+    }
+}

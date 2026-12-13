@@ -1,0 +1,12 @@
+{
+  "name": "AquaHaven.PlayMode",
+  "references": [
+    "AquaHaven",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": []
+}

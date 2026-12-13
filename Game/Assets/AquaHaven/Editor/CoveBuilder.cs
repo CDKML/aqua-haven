@@ -1,0 +1,325 @@
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace AquaHaven.Editor
+{
+    // One-time authoring tool. Rebuild only in a clean checkout, as the scene and prefabs are generated.
+    public static class CoveBuilder
+    {
+        const string Root = "Assets/AquaHaven/";
+        const string Content = Root + "Content/";
+        const string Art = Content + "Art/";
+        const string ScenePath = Root + "Scenes/SunlitCove.unity";
+        const string Cream = "FFF0D0", Dark = "123949", Gold = "F5C84C";
+        static Sprite chip;
+        static Font font;
+
+        public static void Build()
+        {
+            foreach (var dir in new[] { Root+"Scenes", Content+"Prefabs", Content+"Levels" })
+                Directory.CreateDirectory(dir);
+            AssetDatabase.Refresh();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            foreach (var target in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.NamedBuildTarget.Standalone })
+                PlayerSettings.SetApplicationIdentifier(target, "com.aquahaven.prototype");
+            PlayerSettings.productName = "Aqua Haven";
+            PlayerSettings.companyName = "Aqua Haven";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.defaultScreenWidth = 1600;
+            PlayerSettings.defaultScreenHeight = 900;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+
+            foreach (string file in Directory.GetFiles(Art,"*.png"))
+            {
+                string name = Path.GetFileNameWithoutExtension(file);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(Art + name + ".png");
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.textureType = TextureImporterType.Sprite;
+                settings.spriteMode = (int)SpriteImportMode.Single;
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                settings.spriteAlignment = (int)SpriteAlignment.Custom;
+                settings.spritePivot = name == "Fan" ? new Vector2(189,232)/512 :
+                    name == "Wing" ? new Vector2(279,225)/512 : Vector2.one * .5f;
+                settings.spritePixelsPerUnit = name == "Pellet" ? 350 : name == "Coin" ? 180 :
+                    name == "Chip" ? 100 : name == "SunlitCove" ? 100 : 200;
+                if (name == "Chip") settings.spriteBorder = Vector4.one * 56;
+                settings.mipmapEnabled = name.StartsWith("Goldie") || name == "Fan" || name == "Wing";
+                settings.filterMode = FilterMode.Bilinear;
+                settings.alphaIsTransparency = true;
+                importer.SetTextureSettings(settings);
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var rules = AssetDatabase.LoadAssetAtPath<CoveBalance>(Content+"Levels/Sunlit Cove.asset");
+            if (!rules)
+            {
+                rules = ScriptableObject.CreateInstance<CoveBalance>();
+                AssetDatabase.CreateAsset(rules, Content+"Levels/Sunlit Cove.asset");
+            }
+            var lens = new GameObject("Aquarium camera",typeof(AudioListener)).AddComponent<Camera>();
+            lens.tag = "MainCamera";
+            lens.orthographic = true;
+            lens.orthographicSize = 5;
+            lens.transform.position = new Vector3(0,0,-10);
+            lens.clearFlags = CameraClearFlags.SolidColor;
+            lens.backgroundColor = Tint("245C7A");
+            lens.allowHDR = false;
+            lens.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            var game = new GameObject("Sunlit Cove").AddComponent<CoveGame>();
+            var tank = new GameObject("Tank").AddComponent<TankView>();
+            var bg = Layer(tank.transform, "SunlitCove", -100, new Vector3(0,0,3));
+            bg.transform.localScale = new Vector3(17.78f/bg.sprite.bounds.size.x,10/bg.sprite.bounds.size.y,1);
+            var prefab = BuildGoldie();
+            var food = SavePrefab(Layer(null,"Pellet",20,Vector3.zero).gameObject).GetComponent<SpriteRenderer>();
+            var coin = SavePrefab(Layer(null,"Coin",30,Vector3.zero).gameObject).GetComponent<SpriteRenderer>();
+
+            var canvas = new GameObject("HUD",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)).GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = lens;
+            canvas.planeDistance = 2;
+            canvas.sortingOrder = 100;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1600,900);
+            scaler.matchWidthOrHeight = 1;
+            var safe = Full(canvas.transform,"Safe area");
+            var water = Full(safe,"Water");
+            water.gameObject.AddComponent<Image>().color = Color.clear;
+            var input = water.gameObject.AddComponent<WaterInput>();
+            Link(input, "game", game);
+            var hud = BuildHud(safe,canvas.transform);
+            Link(tank,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
+                "coinPrefab",coin,"safeHud",safe,"water",water);
+            Link(game,"rules",rules,"view",tank,"hud",hud,"water",input);
+            var module = new GameObject("Pointer input",typeof(EventSystem)).AddComponent<InputSystemUIInputModule>();
+            module.actionsAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(
+                "Assets/InputSystem_Actions.inputactions");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] {new EditorBuildSettingsScene(ScenePath,true)};
+            AssetDatabase.SaveAssets();
+            Debug.Log("Cove built with " + UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline +
+                      ", POST " + lens.GetUniversalAdditionalCameraData().renderPostProcessing);
+        }
+
+        static Sprite SpriteOf(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art+name+".png");
+
+        static void Link(Object target, params object[] fields)
+        {
+            var obj = new SerializedObject(target);
+            for (int i = 0; i < fields.Length; i += 2)
+            {
+                var field = obj.FindProperty((string)fields[i]);
+                if (fields[i+1] is Sprite[] sprites)
+                {
+                    field.arraySize = sprites.Length;
+                    for (int j=0; j<sprites.Length; j++) field.GetArrayElementAtIndex(j).objectReferenceValue = sprites[j];
+                }
+                else field.objectReferenceValue = (Object)fields[i+1];
+            }
+            obj.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static SpriteRenderer Layer(Transform parent,string name,int order,Vector3 pos)
+        {
+            var layer = new GameObject(name).AddComponent<SpriteRenderer>();
+            layer.transform.SetParent(parent,false);
+            layer.transform.localPosition = pos;
+            layer.sprite = SpriteOf(name);
+            layer.sortingOrder = order;
+            return layer;
+        }
+
+        static GameObject SavePrefab(GameObject obj)
+        {
+            var asset = PrefabUtility.SaveAsPrefabAsset(obj,Content+"Prefabs/"+obj.name+".prefab");
+            Object.DestroyImmediate(obj);
+            return asset;
+        }
+
+        static GameObject MeshTest()
+        {
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(Art+"Goldie/Goldie.fbx");
+            var parts = source.GetComponentsInChildren<MeshFilter>();
+            var lips = parts.First(p=>p.name=="Lips");
+            var mesh = new Mesh { name = "Goldie matte" };
+            mesh.CombineMeshes(parts.Select(p=>new CombineInstance {
+                mesh = p.sharedMesh, transform = p.transform.localToWorldMatrix
+            }).ToArray());
+            Vector3 lip = lips.transform.TransformPoint(lips.sharedMesh.bounds.center);
+            float sign = Mathf.Sign(lip.x - mesh.bounds.center.x);
+            float scale = 2.36f / mesh.bounds.size.x;
+            var verts = mesh.vertices;
+            Vector3 center = mesh.bounds.center;
+            for (int i=0; i<verts.Length; i++)
+                verts[i] = Vector3.Scale(verts[i] - center,new Vector3(sign,1,1))*scale;
+            mesh.vertices = verts;
+            mesh.RecalculateBounds();
+            Debug.Log($"Goldie mesh {mesh.triangles.Length/3} triangles, {mesh.colors32.Length} painted vertices, bounds {mesh.bounds.size}, X correction {sign}");
+            AssetDatabase.CreateAsset(mesh,Art+"Goldie/Matte.asset");
+            var mat = new Material(Shader.Find("AquaHaven/Matte paint"));
+            AssetDatabase.CreateAsset(mat,Art+"Goldie/Matte.mat");
+            var model = new GameObject("GoldieMesh");
+            model.AddComponent<MeshFilter>().sharedMesh = mesh;
+            model.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return SavePrefab(model);
+        }
+
+        static GoldieView BuildGoldie()
+        {
+            var fish = new GameObject("Goldie").AddComponent<GoldieView>();
+            var pose = new GameObject("Pose", typeof(UnityEngine.Rendering.SortingGroup)).transform;
+            pose.SetParent(fish.transform,false);
+            var body = Layer(pose,"Goldie0",2,Vector3.zero);
+            var tail = Layer(pose,"Fan",1,new Vector3(-.335f,-.12f,0));
+            var wing = Layer(pose,"Wing",3,new Vector3(.115f,-.155f,0));
+            var signal = Layer(fish.transform,"Heart",10,Vector3.up);
+            signal.enabled = false;
+            Link(fish,"body",body,"tail",tail,"wing",wing,"signal",signal,"heart",SpriteOf("Heart"),
+                "hungry",SpriteOf("Hungry"),"portrait",pose,"meshPrefab",MeshTest(),
+                "stages",new[] {body.sprite,SpriteOf("Goldie1"),SpriteOf("Goldie2")});
+            return SavePrefab(fish.gameObject).GetComponent<GoldieView>();
+        }
+
+        static Color Tint(string hex)
+        {
+            ColorUtility.TryParseHtmlString("#"+hex,out var color);
+            return color;
+        }
+
+        static RectTransform Box(Transform parent,string name,float x,float y,float width,float height,
+            float ax=.5f,float ay=.5f)
+        {
+            var r = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
+            r.SetParent(parent,false);
+            r.anchorMin = r.anchorMax = new Vector2(ax,ay);
+            r.sizeDelta = new Vector2(width,height);
+            r.anchoredPosition = new Vector2(x,y);
+            return r;
+        }
+
+        static RectTransform Full(Transform parent,string name)
+        {
+            var r = Box(parent,name,0,0,0,0);
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            return r;
+        }
+
+        static Image Panel(RectTransform r,string color,bool hit=false)
+        {
+            var img = r.gameObject.AddComponent<Image>();
+            img.sprite = chip;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1.25f;
+            img.color = Tint(color);
+            img.raycastTarget = hit;
+            return img;
+        }
+
+        static RectTransform ButtonBox(RectTransform r,string color)
+        {
+            var button = r.gameObject.AddComponent<Button>();
+            Panel(r,"102D3D",true);
+            var fill = Box(r,"Face",0,3,r.sizeDelta.x-10,r.sizeDelta.y-14);
+            button.targetGraphic = Panel(fill,color);
+            button.navigation = new Navigation {mode=Navigation.Mode.None};
+            return fill;
+        }
+
+        static Text Label(Transform parent,string message,float x,float y,float width,int size,string color=Cream)
+        {
+            var label = Box(parent,"Label",x,y,width,size*1.6f).gameObject.AddComponent<Text>();
+            label.raycastTarget = false;
+            label.font = font;
+            label.fontSize = size;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = size*2/3;
+            label.resizeTextMaxSize = size;
+            label.color = Tint(color);
+            label.text = message;
+            return label;
+        }
+
+        static Image Icon(Transform parent,string sprite,float x,float y,float size)
+        {
+            var i = Box(parent,sprite,x,y,size,size).gameObject.AddComponent<Image>();
+            i.sprite = SpriteOf(sprite);
+            i.raycastTarget = false;
+            return i;
+        }
+
+        static Button MenuButton(RectTransform parent,string title,float x,float y,string color=Cream)
+        {
+            var r = Box(parent,title,x,y,340,114);
+            Label(ButtonBox(r,color),title,0,0,314,35,Dark);
+            return r.GetComponent<Button>();
+        }
+
+        static CoveHud BuildHud(RectTransform safe,Transform canvas)
+        {
+            var hud = safe.gameObject.AddComponent<CoveHud>();
+            var funds = Box(safe,"Balance",156,-76,248,96,0,1);
+            Panel(funds,Dark);
+            var coin = Icon(funds,"Coin",-73,0,82);
+            var wallet = Label(funds,"100",31,1,148,48);
+            var goalBar = Box(safe,"Goal",0,-76,458,90,.5f,1);
+            Panel(goalBar,"123949E0");
+            var goal = Label(goalBar,"Raise 3 Goldies    1 / 3",0,0,415,36);
+            var pause = Box(safe,"Pause",-88,-78,119,114,1,1);
+            var face = ButtonBox(pause,Dark);
+            foreach (int side in new[] {-1,1}) Panel(Box(face,"Bar",side*14,0,14,43),Cream).pixelsPerUnitMultiplier = 9;
+            var food = Box(safe,"Feed cost",173,81,285,109,0,0);
+            var feedButton = food.gameObject.AddComponent<Button>();
+            feedButton.targetGraphic = Panel(food,Dark,true);
+            feedButton.navigation = new Navigation {mode=Navigation.Mode.None};
+            Icon(food,"Pellet",-94,0,62);
+            Label(food,"Feed",-16,0,88,34);
+            Icon(food,"Coin",52,0,42);
+            var cost = Label(food,"",98,0,62,34);
+            var guide = Box(safe,"Hint",0,81,562,84,.5f,0);
+            Panel(guide,"123949E0");
+            var hint = Label(guide,"Tap the water to feed Goldie",0,0,528,33);
+            var shop = Box(safe,"Buy Goldie",-220,83,378,121,1,0);
+            var buy = ButtonBox(shop,Cream);
+            Label(buy,"+ Goldie",-59,0,214,44,Dark);
+            Icon(buy,"Coin",73,0,57);
+            var price = Label(buy,"75",132,0,74,40,Dark);
+            var reward = Label(safe,"",0,0,160,52,"FFF1A4");
+            var outline = reward.gameObject.AddComponent<Outline>();
+            outline.effectColor = Tint(Dark);
+            outline.effectDistance = new Vector2(3,-3);
+            var menu = Full(canvas,"Pause menu");
+            menu.gameObject.AddComponent<Image>().color = Tint("092439CA");
+            var plate = Box(menu,"Menu",0,0,826,618);
+            Panel(plate,Dark);
+            Label(plate,"Sunlit Cove",0,221,730,62);
+            Label(plate,"PAUSED",0,149,400,25,Gold);
+            var resume = MenuButton(plate,"Resume",-181,48, Gold);
+            var motion = MenuButton(plate,"Motion",181,48);
+            var restart = MenuButton(plate,"Restart",-181,-85);
+            var speed = MenuButton(plate,"Speed",181,-85);
+            var model = MenuButton(plate,"Goldie  2D",0,-214);
+            Link(hud,"wallet",wallet,"goal",goal,"hint",hint,"foodCost",cost,"price",price,
+                "reward",reward,"feed",feedButton,"buy",shop.GetComponent<Button>(),"pause",pause.GetComponent<Button>(),
+                "menu",menu.gameObject,"coin",coin.transform,"resume",resume,"motion",motion,"model",model,
+                "speed",speed,"restart",restart,"speedLabel",speed.GetComponentInChildren<Text>(),
+                "modelLabel",model.GetComponentInChildren<Text>(),"motionLabel",motion.GetComponentInChildren<Text>());
+            menu.gameObject.SetActive(false);
+            return hud;
+        }
+    }
+}

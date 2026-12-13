@@ -22,12 +22,10 @@ namespace AquaHaven
             if (saved == null) AddFish(Vector2.zero);
         }
 
-        static bool Any(Drop[] pool) => FreeCount(pool) != pool.Length;
-        static int FreeCount(Drop[] pool)
+        static bool Any(Drop[] pool)
         {
-            int free = 0;
-            foreach (var drop in pool) if (!drop.active) free++;
-            return free;
+            foreach (var drop in pool) if (drop.active) return true;
+            return false;
         }
 
         float RandomUnit()

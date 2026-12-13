@@ -1,0 +1,58 @@
+using UnityEngine;
+
+namespace AquaHaven
+{
+    public sealed class GoldieView : MonoBehaviour
+    {
+        [SerializeField] SpriteRenderer body, tail, wing, signal;
+        [SerializeField] Sprite[] stages;
+        [SerializeField] Sprite heart, hungry;
+        [SerializeField] Transform portrait;
+        [SerializeField] GameObject meshPrefab;
+        Transform mesh;
+        Vector3 last;
+        float facing = 1, turn = 1, joy, pop, growth, size;
+        bool placed;
+
+        public void Eat() => joy = .85f;
+        public void Produce() => pop = .38f;
+        public void Grow() => growth = 1;
+
+        public void Show(Goldie f, Vector3 pos, float time, float dt, bool simple, bool useMesh)
+        {
+            float wanted = f.stage == 0 ? .6f : f.stage == 1 ? 1 : 1.4f;
+            if (!placed || simple) size = wanted;
+            size = Mathf.MoveTowards(size, wanted, dt * .9f);
+            if (placed && Mathf.Abs(pos.x - last.x) > .0001f) facing = Mathf.Sign(pos.x - last.x);
+            placed = true;
+            last = pos;
+            turn = simple ? facing : Mathf.MoveTowards(turn, facing, 8 * dt);
+            float phase = time * 5 + f.id * 2;
+            float wave = simple ? 0 : Mathf.Sin(phase);
+            joy = Mathf.Max(0, joy - dt);
+            growth = Mathf.Max(0, growth - dt);
+            pop = Mathf.Max(0, pop - dt);
+            float recoil = simple ? 0 : Mathf.Sin(pop / .38f * Mathf.PI);
+            float puff = simple ? 0 : .12f * recoil + .09f * Mathf.Sin(growth * Mathf.PI) +
+                .065f * Mathf.Sin(f.chew * 15);
+            float flip = Mathf.Sign(turn) * Mathf.Lerp(.36f, 1, Mathf.Abs(turn));
+            transform.position = pos + new Vector3(-facing * recoil * .16f, wave * .036f);
+            portrait.localScale = new Vector3(flip * size * (1 - puff), size * (1 + puff), 1);
+            portrait.localRotation = Quaternion.Euler(0, 0, facing * (wave * 3 + recoil * 8));
+            body.sprite = stages[f.stage];
+            tail.transform.localRotation = Quaternion.Euler(0, 0, wave * 11);
+            tail.transform.localScale = new Vector3((.94f + wave * .085f) * (f.stage == 2 ? 1.17f : 1), 1, 1);
+            wing.transform.localRotation = Quaternion.Euler(0, 0, simple ? 0 : Mathf.Sin(phase - .85f) * 16);
+            signal.enabled = joy > 0 || f.Hungry;
+            signal.sprite = joy > 0 ? heart : hungry;
+            signal.transform.localPosition = Vector3.up * (size * .93f + .3f + (joy > 0 && !simple ? (.85f-joy)*.38f : 0));
+            body.enabled = tail.enabled = wing.enabled = !useMesh;
+            if (useMesh && !mesh) mesh = Instantiate(meshPrefab, portrait).transform;
+            if (mesh)
+            {
+                if (mesh.gameObject.activeSelf != useMesh) mesh.gameObject.SetActive(useMesh);
+                mesh.localRotation = Quaternion.Euler(0, wave * 11, 0);
+            }
+        }
+    }
+}

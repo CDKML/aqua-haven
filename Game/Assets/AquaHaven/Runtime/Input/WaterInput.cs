@@ -1,0 +1,41 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace AquaHaven
+{
+    // Behind the HUD in the canvas. A press on a button can never start a water gesture.
+    public sealed class WaterInput : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        [SerializeField] CoveGame game;
+        int? pointer;
+        Vector2 start, previous;
+        bool consumed;
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (pointer.HasValue || e.button != PointerEventData.InputButton.Left || game.Simulation.Paused) return;
+            pointer = e.pointerId;
+            start = previous = e.position;
+            consumed = game.Collect(previous, previous);
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (pointer != e.pointerId) return;
+            consumed |= game.Collect(previous, e.position);
+            previous = e.position;
+        }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+            if (pointer != e.pointerId) return;
+            OnDrag(e);
+            pointer = null;
+            if (!consumed && !e.dragging && (e.position - start).magnitude < Screen.height * .025f)
+                game.Drop(e.position);
+        }
+
+        public void Cancel() => pointer = null;
+        void OnDisable() => Cancel();
+    }
+}
