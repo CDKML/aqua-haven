@@ -281,6 +281,69 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(touch); }
         }
 
+        // #44: a tap on Chomper hits him and costs nothing; a drag past him collects but never hits.
+        [UnityTest] public IEnumerator TapsDriveChomperOff()
+        {
+            var sim = game.Simulation;
+            var c = sim.Chomper;
+            // Hunting with no target, he holds still at the centre, so the test can aim.
+            c.phase = (int)ChomperPhase.Active;
+            c.health = 8;
+            c.pos = Vector2.zero;
+            c.target = 0;
+            c.retarget = 1000;
+            c.timer = 0;
+            foreach (var f in State.fish) f.pos = f.goal = new Vector2(-6, 2);
+            int balance = State.balance, hits = 0;
+            sim.ChomperHit += () => hits++;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var touch = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                var at = view.ToScreen(c.pos);
+                yield return Click(mouse,at);
+                Assert.AreEqual(7,c.health,"a mouse click hits");
+                c.hitCooldown = 10;
+                yield return Click(mouse,at);
+                Assert.AreEqual(7,c.health,"no damage while the tap cooldown runs");
+                c.hitCooldown = 0;
+                // Off centre but inside the hitbox, which is larger than his body.
+                var edge = view.ToScreen(c.pos + Vector2.up * (sim.ChomperHitRadius * .8f));
+                yield return Finger(touch,edge,UnityEngine.InputSystem.TouchPhase.Began);
+                yield return Finger(touch,edge,UnityEngine.InputSystem.TouchPhase.Ended);
+                Assert.AreEqual(6,c.health,"a touch tap hits");
+                Assert.AreEqual(2,hits);
+                foreach (var pellet in State.food) Assert.False(pellet.active,"a tap on Chomper never drops food");
+                Assert.AreEqual(balance,State.balance,"hitting Chomper costs nothing");
+
+                // A coin inside the hitbox but outside his reach: a drag through both collects it and does no damage.
+                State.coins[0] = new Drop { active = true, pos = new Vector2(1, 0), pickupId = ++State.lastPickup };
+                c.hitCooldown = 0;
+                yield return Finger(touch,view.ToScreen(new Vector2(-4, 0)),UnityEngine.InputSystem.TouchPhase.Began);
+                yield return Finger(touch,view.ToScreen(new Vector2(4, 0)),UnityEngine.InputSystem.TouchPhase.Moved);
+                yield return Finger(touch,view.ToScreen(new Vector2(4, 0)),UnityEngine.InputSystem.TouchPhase.Ended);
+                Assert.False(State.coins[0].active);
+                Assert.Greater(State.balance,balance,"the drag collected the coin");
+                Assert.AreEqual(6,c.health,"a drag never damages Chomper");
+
+                // Taps until he leaves.
+                for (int i = 5; i >= 0; i--)
+                {
+                    c.hitCooldown = 0;
+                    var p = view.ToScreen(c.pos);
+                    yield return Finger(touch,p,UnityEngine.InputSystem.TouchPhase.Began);
+                    yield return Finger(touch,p,UnityEngine.InputSystem.TouchPhase.Ended);
+                    Assert.AreEqual(i,c.health,$"tap {6 - i} of the last 6");
+                }
+                Assert.AreEqual(ChomperPhase.Retreating,c.Phase);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(touch);
+            }
+        }
+
         static IEnumerator Finger(Touchscreen touch,Vector2 p,UnityEngine.InputSystem.TouchPhase phase)
         {
             InputSystem.QueueStateEvent(touch,new TouchState { touchId=1, phase=phase, position=p });

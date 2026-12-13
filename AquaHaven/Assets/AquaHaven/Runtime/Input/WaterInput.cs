@@ -16,7 +16,9 @@ namespace AquaHaven
             if (pointer.HasValue || e.button != PointerEventData.InputButton.Left || game.Simulation.Paused) return;
             pointer = e.pointerId;
             start = previous = e.position;
-            consumed = game.Collect(previous, previous);
+            // Touch priority (GAME_DESIGN): UI, handled by the HUD above, then Chomper, then coins, then empty water.
+            // A press on Chomper is used up: no coin, and no food on release. Drags only ever collect (#44).
+            consumed = game.Strike(previous) || game.Collect(previous, previous);
         }
 
         public void OnDrag(PointerEventData e)

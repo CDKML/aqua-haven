@@ -192,6 +192,9 @@ namespace AquaHaven
 
         public bool Collect(Vector2 from, Vector2 to) => Simulation.Sweep(view.ToTank(from), view.ToTank(to), .54f);
 
+        // True when the press landed on Chomper, even while the tap cooldown runs, so it never feeds or collects (#44).
+        public bool Strike(Vector2 screen) => Simulation.HitChomper(view.ToTank(screen));
+
         void OnGrowth(Goldie f)
         {
             view.Grow(f);

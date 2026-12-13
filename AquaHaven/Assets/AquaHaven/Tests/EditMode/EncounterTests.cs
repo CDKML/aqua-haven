@@ -173,6 +173,18 @@ namespace AquaHaven.Tests
             Assert.AreEqual(2, dropped, "the stolen coins come back");
         }
 
+        [Test] public void CooldownSignalRunsFromOneToZero()
+        {
+            StartHunt();
+            Assert.Zero(sim.ChomperCooldown);
+            Assert.True(sim.HitChomper(Chomper.pos));
+            Assert.AreEqual(1, sim.ChomperCooldown, 1e-4f, "full right after a hit");
+            sim.Tick();
+            Assert.That(sim.ChomperCooldown, Is.InRange(.01f, .99f));
+            Ticks(Ticks(rules.ChomperTapCooldown) + 1);
+            Assert.Zero(sim.ChomperCooldown, "ready for the next tap");
+        }
+
         [Test] public void InTheCoveItLeavesOnItsOwnKeepingTheLoot()
         {
             StartHunt();
