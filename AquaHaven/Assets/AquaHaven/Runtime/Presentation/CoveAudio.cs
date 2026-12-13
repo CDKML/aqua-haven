@@ -7,11 +7,12 @@ namespace AquaHaven
     // round-robin over a fixed pool of voices. The music sources keep one timeline for the whole tank.
     public sealed class CoveAudio : MonoBehaviour
     {
-        [SerializeField] AudioSource ambient, effects, ui, music, undertow;
+        [SerializeField] AudioSource ambient, effects, ui, music, undertow, chomperWarning;
         [Tooltip("Pooled voices for pitched cues; each pickup takes the next one so its pitch never bends another")]
         [SerializeField] AudioSource[] voices;
         [SerializeField] AudioClip pellet, nibble, pearl, growth, aura, shell;
         [SerializeField] AudioClip click, confirm, back;
+        [SerializeField] AudioClip chomperEntrance, chomperTap, chomperLunge, encounterClear;
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
@@ -22,18 +23,18 @@ namespace AquaHaven
         [SerializeField, Range(0, .1f)] float detune = .025f;
 
         [Header("Music ducking (#21)")]
-        [Tooltip("Music level while a notification plays (growth, a purchase)")]
+        [Tooltip("Music level during notifications and key encounter cues")]
         [SerializeField, Range(0, 1)] float duckDepth = .55f;
         [SerializeField, Min(0)] float duckHold = .6f, duckRelease = 1.2f;
 
-        float nextCoin, nextBite, nextLink, lastCoin = -10, duckedAt = -100, musicLevel;
+        float nextCoin, nextBite, nextLink, nextChomperTap, lastCoin = -10, duckedAt = -100, musicLevel;
         const float RetreatFadeDuration = 4;
         const float AfterglowReduction = .32f;
         AquariumSimulation simulation;
         ChomperPhase musicPhase;
         float warningDuration, intensity, warningFrom, retreatFrom, retreatElapsed = RetreatFadeDuration;
         double scheduledMusicStart = double.NegativeInfinity;
-        bool hasUndertow, startMusicOnResume;
+        bool hasUndertow, startMusicOnResume, warningStarted;
         int chain, voice;
         readonly float[] levels = { 1, 1, 1 };
         bool rememberLevels;
@@ -83,18 +84,20 @@ namespace AquaHaven
             simulation.Grew += OnGrowth;
             simulation.AuraChanged += OnLink;
             simulation.KoroCollected += OnKoro;
+            simulation.ChomperChanged += OnChomperChanged;
+            simulation.ChomperHit += OnChomperHit;
+            simulation.Scared += OnChomperLunge;
+            musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
             hasUndertow = music.clip && undertow && undertow.clip;
             if (hasUndertow)
             {
                 this.warningDuration = warningDuration;
-                musicPhase = simulation.Chomper.Phase;
                 intensity = musicPhase == ChomperPhase.Active ? 1 :
                     musicPhase == ChomperPhase.Warning ? WarningIntensity() : 0;
-                simulation.ChomperChanged += OnChomperChanged;
             }
             ApplyMusicMix(1);
-            enabled = hasUndertow && musicPhase == ChomperPhase.Warning;
+            enabled = musicPhase == ChomperPhase.Warning;
             ambient.Play();
             StartMusic();
         }
@@ -112,7 +115,10 @@ namespace AquaHaven
 
         void OnDestroy()
         {
-            if (hasUndertow) simulation.ChomperChanged -= OnChomperChanged;
+            if (simulation == null) return;
+            simulation.ChomperChanged -= OnChomperChanged;
+            simulation.ChomperHit -= OnChomperHit;
+            simulation.Scared -= OnChomperLunge;
         }
 
         public void Feed() => effects.PlayOneShot(pellet, .55f);
@@ -129,6 +135,7 @@ namespace AquaHaven
             if (paused)
             {
                 ambient.Pause();
+                StopChomperWarning();
                 if (scheduledMusicStart > AudioSettings.dspTime)
                 {
                     // A pause before the first sample cancels both scheduled starts.
@@ -210,6 +217,7 @@ namespace AquaHaven
 
         void OnChomperChanged(ChomperPhase phase)
         {
+            if (phase != ChomperPhase.Warning) StopChomperWarning();
             if (phase == ChomperPhase.Warning) warningFrom = intensity;
             if ((musicPhase is ChomperPhase.Warning or ChomperPhase.Active) &&
                 (phase is ChomperPhase.Retreating or ChomperPhase.Idle))
@@ -217,8 +225,44 @@ namespace AquaHaven
                 retreatFrom = intensity;
                 retreatElapsed = 0;
             }
+            if (phase == ChomperPhase.Active && chomperEntrance) effects.PlayOneShot(chomperEntrance, .62f);
+            if (phase == ChomperPhase.Retreating && encounterClear)
+            {
+                effects.PlayOneShot(encounterClear, .62f);
+                Duck();
+            }
             musicPhase = phase;
             enabled = true;
+        }
+
+        void OnChomperHit()
+        {
+            if (chomperTap) Limited(chomperTap, .65f, ref nextChomperTap, .075f);
+        }
+
+        void OnChomperLunge(Goldie fish)
+        {
+            if (chomperLunge) effects.PlayOneShot(chomperLunge, .62f);
+        }
+
+        void UpdateChomperWarning()
+        {
+            if (warningStarted || !chomperWarning || !chomperWarning.clip || simulation.Paused) return;
+            warningStarted = true;
+            var clip = chomperWarning.clip;
+            // A saved or paused warning resumes at the corresponding point in the telegraph.
+            int sample = Mathf.Max(0, Mathf.FloorToInt(simulation.Chomper.timer * clip.frequency));
+            if (sample >= clip.samples) return;
+            chomperWarning.timeSamples = sample;
+            chomperWarning.Play();
+            Duck();
+        }
+
+        void StopChomperWarning()
+        {
+            if (!warningStarted) return;
+            chomperWarning.Stop();
+            warningStarted = false;
         }
 
         float WarningIntensity()
@@ -235,6 +279,7 @@ namespace AquaHaven
 
         void Update()
         {
+            if (musicPhase == ChomperPhase.Warning) UpdateChomperWarning();
             if (hasUndertow && !simulation.Paused)
             {
                 switch (musicPhase)
@@ -253,9 +298,8 @@ namespace AquaHaven
             }
             float since = Time.unscaledTime - duckedAt;
             ApplyMusicMix(SoundRules.Duck(since, duckHold, duckRelease, duckDepth));
-            enabled = since < duckHold + duckRelease ||
-                hasUndertow && (musicPhase == ChomperPhase.Warning ||
-                    (musicPhase == ChomperPhase.Active ? intensity < 1 : retreatElapsed < RetreatFadeDuration));
+            enabled = since < duckHold + duckRelease || musicPhase == ChomperPhase.Warning ||
+                hasUndertow && (musicPhase == ChomperPhase.Active ? intensity < 1 : retreatElapsed < RetreatFadeDuration);
         }
     }
 }

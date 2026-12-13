@@ -263,6 +263,135 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &3194520585341327730
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3565107523676470991}
+  - component: {fileID: 7755847052979774210}
+  m_Layer: 0
+  m_Name: Chomper warning
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3565107523676470991
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3194520585341327730}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7556796841061111748}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &7755847052979774210
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3194520585341327730}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -1450627018104964621, guid: 3ecfcc05bfab00240a1dba25a953b2c6, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: d996bfde75570a14893853df2c525a74, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.48
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &3924372431973662742
 GameObject:
   m_ObjectHideFlags: 0
@@ -301,6 +430,7 @@ Transform:
   - {fileID: 1399727734122430581}
   - {fileID: 2163778682534936342}
   - {fileID: 857186427155670333}
+  - {fileID: 3565107523676470991}
   m_Father: {fileID: 4228705425310494581}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8112007260155637099
@@ -320,6 +450,7 @@ MonoBehaviour:
   ui: {fileID: 3296522461249533072}
   music: {fileID: 7641342130552349331}
   undertow: {fileID: 8317426325146905078}
+  chomperWarning: {fileID: 7755847052979774210}
   voices:
   - {fileID: 1062561176093394547}
   - {fileID: 5894341103614546794}
@@ -333,6 +464,10 @@ MonoBehaviour:
   click: {fileID: 8300000, guid: fe14e21487cb1df4c94be190e4bff519, type: 3}
   confirm: {fileID: 8300000, guid: f0b4886bea21c724bbd44b155919f881, type: 3}
   back: {fileID: 8300000, guid: b5e3cf2cf973b1c44b0e2295ee78715b, type: 3}
+  chomperEntrance: {fileID: 8300000, guid: 1bfc9017ddf76154aaf8f976722762d3, type: 3}
+  chomperTap: {fileID: 8300000, guid: 6ee527de7e3f9e1449d5929ef5b27b61, type: 3}
+  chomperLunge: {fileID: 8300000, guid: aa894a2a84907644e80680a3c2eb466a, type: 3}
+  encounterClear: {fileID: 8300000, guid: 40dbeef779144ed4c88c5b88c5eff344, type: 3}
   coinGain: 0.34
   chainWindow: 0.7
   chainCap: 5

@@ -1,5 +1,11 @@
 # Prototype decisions · 2026-12-13
 
+## Chomper sound effects (#47)
+
+The warning plays on its own SFX source during the on-screen telegraph. Leaving the warning stops its remaining audio. Resuming a paused or saved warning seeks to the current encounter timer. The warning and retreat cues briefly duck both music layers using the existing notification mix.
+
+Entrance plays when the attack begins. Tap audio follows accepted damage and has a 75 ms audio limit on top of the simulation's hit cooldown. The lunge plays when Chomper scares a fish. The encounter-clear cue marks the start of retreat, whether Chomper was driven off or left on his own.
+
 ## Undertow adaptive music (#47)
 
 Afterglow and Undertow loop together on the Music group. The two clips share the same 32-second timeline and begin on the same DSP clock time. Undertow starts silent. Its gain follows Chomper's warning timer, holds through the attack, and fades over four seconds from the start of retreat. Afterglow dips to 68% at full intensity and then returns to its Cove level. Neither playhead changes on a phase change.

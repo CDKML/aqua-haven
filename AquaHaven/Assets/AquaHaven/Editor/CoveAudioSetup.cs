@@ -71,6 +71,9 @@ namespace AquaHaven.Editor
             data.FindProperty("undertow").objectReferenceValue = undertow;
             Channel("UI","ui",.5f,false);
             Channel("SFX","effects",.76f,false);
+            var warning = Source("Chomper warning", "SFX", .48f, false);
+            warning.clip = Clip("ChomperWarning.wav");
+            data.FindProperty("chomperWarning").objectReferenceValue = warning;
             var voices = data.FindProperty("voices");
             voices.arraySize = Voices;
             for (int i = 0; i < Voices; i++)
@@ -86,6 +89,10 @@ namespace AquaHaven.Editor
             Link("click","click_002.ogg");
             Link("confirm","confirmation_001.ogg");
             Link("back","back_001.ogg");
+            Link("chomperEntrance", "ChomperEntrance.wav");
+            Link("chomperTap", "ChomperTap.wav");
+            Link("chomperLunge", "ChomperLunge.wav");
+            Link("encounterClear", "EncounterClear.wav");
             data.ApplyModifiedPropertiesWithoutUndo();
             var target = new SerializedObject(game);
             target.FindProperty("sound").objectReferenceValue = controller;
