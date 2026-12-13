@@ -61,8 +61,8 @@ Three visual growth stages remain; test one explicit adult branch choice at M5: 
 
 ## Modes and commercial scope
 Approved 2026-12-13 (#42): the player picks one of two modes on a start screen (#29), each with its own save.
-- **Cove:** cozy and endless. No fish is ever lost, and starving stays soft. After the first synergy, Chomper visits now and then. It scares fish (they flee and pause coin production for a few seconds) and steals floor coins and sinking pellets, and taps drive it off.
-- **Adventure:** the short Sunlit Cove story with real stakes: Chomper and Bloo encounters, starvation after a telegraphed grace period (#7), and restoration at the end (M4). Proposal: a Chomper bite can take an adventure-scoped fish, never a persistent one.
+- **Cove:** cozy and endless. No fish is ever lost, and starving stays soft. After the first synergy, Chomper visits now and then. It scares fish (they flee and pause coin production for a few seconds) and steals floor coins and sinking pellets. It leaves on its own after about 20 s with what it took; driving it off sooner with taps makes it drop everything it stole.
+- **Adventure:** the short Sunlit Cove story with real stakes: Chomper and Bloo encounters, where Chomper stays until driven off by taps or Bloo, starvation after a telegraphed grace period (#7), and restoration at the end (M4). Proposal: a Chomper bite can take an adventure-scoped fish, never a persistent one.
 - **Developer setting:** Classic and Ecosystem stay an experiment setting, not a player choice (proposal).
 
 MVP: one short adventure in Sunlit Cove with persistent local restoration progress. Later: peaceful sanctuary mode, campaign, challenges, survival, sandbox. No forced ads, energy gates or paid survival; cosmetics/expansions/premium unlock are later business-model experiments. Target Android first, then iOS. See RETENTION_STRATEGY.md for measurement; >40% D1 is a target, not a guarantee.

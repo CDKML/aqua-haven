@@ -6,6 +6,10 @@ The owner chose this on 2026-12-13, before the M3 encounter work. The game gets 
 - **Cove:** cozy and endless. Chomper scares fish (they flee and pause coin production for a few seconds) and steals floor coins and sinking pellets. It never hurts a fish, and taps drive it off.
 - **Adventure:** the short Sunlit Cove story with real stakes: Chomper and Bloo, starvation (#7) and restoration (M4).
 
+**Dealing with Chomper:** 8 taps, or Bloo, drive him off. He retreats and never dies on screen.
+- **Cove:** he also leaves on his own after about 20 s with whatever he stole, so ignoring him only costs a few coins. Driving him off sooner makes him drop everything he stole, a small reward for fighting back.
+- **Adventure:** he stays until driven off, and surviving the encounter counts toward restoration.
+
 Rejected: building M3 into the current Cove first and splitting Adventure out later. That would have meant removing stakes from the Cove again for the cozy mode.
 
 **Proposals,** tunable and open to change in review:
