@@ -83,8 +83,16 @@ namespace AquaHaven.Editor
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"Android build {path} failed: {report.summary.result}");
-            Debug.Log("Built " + path);
+            long bytes = new FileInfo(path).Length;
+            if (!WithinBudget(bytes))
+                throw new InvalidOperationException(
+                    $"{path} is {bytes / 1048576f:0.0} MB, over the {SizeBudgetMB} MB download budget");
+            Debug.Log($"Built {path} ({bytes / 1048576f:0.0} MB of {SizeBudgetMB} MB)");
         }
+
+        // Download budget: small enough to install over mobile data without a Wi-Fi prompt.
+        public const int SizeBudgetMB = 100;
+        public static bool WithinBudget(long bytes) => bytes <= SizeBudgetMB * 1048576L;
 
         // Icons drawn by ArtSource/DrawIcon.ps1. They are saved in ProjectSettings (#39), so Unity's own
         // Build button and Player Settings show them too, and reapplied at build time in case they drift.

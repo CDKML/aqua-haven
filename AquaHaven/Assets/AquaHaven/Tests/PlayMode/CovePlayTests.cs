@@ -47,21 +47,31 @@ namespace AquaHaven.Tests
         {
             var audio = game.GetComponentInChildren<CoveAudio>();
             Assert.NotNull(audio);
+            // Four channels plus three pooled coin voices on the SFX group (#20).
             var channels = audio.GetComponentsInChildren<AudioSource>();
-            Assert.AreEqual(4, channels.Length);
+            Assert.AreEqual(7, channels.Length);
             foreach (var channel in channels)
             {
                 Assert.NotNull(channel.outputAudioMixerGroup);
-                Assert.AreEqual(channel.name, channel.outputAudioMixerGroup.name);
+                string group = channel.name.StartsWith("SFX voice") ? "SFX" : channel.name;
+                Assert.AreEqual(group, channel.outputAudioMixerGroup.name);
                 Assert.AreEqual("AquaHaven",channel.outputAudioMixerGroup.audioMixer.name);
+                Assert.False(channel.playOnAwake);
             }
             var water = audio.transform.Find("Ambient").GetComponent<AudioSource>();
             Assert.True(water.loop);
             Assert.Greater(water.clip.length, 10);
+            // Afterglow loops on the Music channel, under the effects (#21).
+            var music = audio.transform.Find("Music").GetComponent<AudioSource>();
+            var effects = audio.transform.Find("SFX").GetComponent<AudioSource>();
+            Assert.AreEqual("Afterglow", music.clip.name);
+            Assert.True(music.loop);
+            Assert.Less(music.volume, effects.volume);
             game.Drop(view.ToScreen(State.fish[0].pos));
             yield return null;
             game.Pause(true);
             Assert.False(water.isPlaying);
+            Assert.False(music.isPlaying);
             game.Pause(false);
             audio.Purchase(true);
             yield return null;

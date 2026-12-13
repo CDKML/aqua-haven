@@ -99,4 +99,25 @@ namespace AquaHaven
             return TankState.LumiPosition + new Vector2(roam.x * Mathf.Sin(a), roam.y * Mathf.Sin(2 * a));
         }
     }
+
+    // Sound rules (#20, #21), pure so they can be tested without audio hardware.
+    public static class SoundRules
+    {
+        // Pickups within the window build a chain; each link raises the chime a semitone, up to the cap.
+        public static int Chain(int previous, float sinceLast, float window, int cap) =>
+            sinceLast <= window ? Mathf.Min(previous + 1, cap) : 0;
+
+        // Semitones up for the chain, times a small detune (random01 in 0..1, spread as a fraction).
+        public static float Pitch(int chain, float random01, float spread) =>
+            Mathf.Pow(2, chain / 12f) * (1 + spread * (2 * random01 - 1));
+
+        // Music level multiplier after a notification: held at depth, then eased back to 1 over release.
+        public static float Duck(float sinceEvent, float hold, float release, float depth)
+        {
+            if (sinceEvent < 0) return 1;
+            if (sinceEvent <= hold) return depth;
+            if (release <= 0) return 1;
+            return Mathf.Lerp(depth, 1, Mathf.SmoothStep(0, 1, (sinceEvent - hold) / release));
+        }
+    }
 }
