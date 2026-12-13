@@ -20,6 +20,7 @@ namespace AquaHaven
         public static readonly Vector2 LumiPosition = new Vector2(0, 1.45f);
         public List<Goldie> fish = new List<Goldie>(30);
         public Drop[] food = new Drop[16], coins = new Drop[64];
+        public Encounter chomper = new Encounter();
 
         public bool Valid()
         {
@@ -30,9 +31,11 @@ namespace AquaHaven
                 Goldie f = fish[i];
                 if (f == null || f.id != i+1 || f.species != "goldie" || !Inside(f.pos) || !Inside(f.goal) ||
                     f.stage < 0 || f.stage > 2 || f.meals < 0 || !(f.fullness >= 0 && f.fullness <= 1) ||
-                    !TimeValid(f.age) || !TimeValid(f.production) || !TimeValid(f.chew) || !TimeValid(f.empty)) return false;
+                    !TimeValid(f.age) || !TimeValid(f.production) || !TimeValid(f.chew) || !TimeValid(f.empty) ||
+                    !TimeValid(f.scared)) return false;
             }
             if (!TimeValid(lumiTime) || !TimeValid(lumiBonus)) return false;
+            if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (!(Mathf.Abs(koroX) <= 8) || cooldownTicks < 0 || lastPickup < 0 || koroPickups < 0) return false;
             foreach (Drop d in food)
                 if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || d.owner < 0 || d.owner > fish.Count)) return false;
@@ -54,8 +57,29 @@ namespace AquaHaven
         public float age, fullness = .55f, production, chew;
         // Seconds spent completely empty; resets on any meal.
         public float empty;
+        // Seconds left fleeing Chomper (#43): no food, no coin production.
+        public float scared;
         [NonSerialized] public float boost;
         public bool Hungry => fullness <= Hunger.HungryAt;
+    }
+
+    // Chomper's encounter (#43). Older saves load the defaults: idle, no encounter yet.
+    [Serializable]
+    public sealed class Encounter
+    {
+        public int phase, health, target, loot, count, side;
+        public float timer, hitCooldown, lungeCooldown, retarget, nextIn;
+        public Vector2 pos;
+
+        public ChomperPhase Phase => (ChomperPhase)phase;
+
+        public bool Valid(int fishCount) =>
+            phase >= 0 && phase <= (int)ChomperPhase.Retreating && health >= 0 && health <= 999 && loot >= 0 &&
+            count >= 0 && target >= 0 && target <= fishCount && side >= -1 && side <= 1 &&
+            Mathf.Abs(pos.x) <= 11 && Mathf.Abs(pos.y) <= 3 && Time(timer) && Time(hitCooldown) &&
+            Time(lungeCooldown) && retarget < 1e8f && retarget > -1 && Time(nextIn);
+
+        static bool Time(float t) => t >= 0 && t < 1e8f;
     }
 
     [Serializable]

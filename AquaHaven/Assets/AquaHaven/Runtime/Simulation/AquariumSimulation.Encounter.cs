@@ -1,0 +1,169 @@
+using System;
+using UnityEngine;
+
+namespace AquaHaven
+{
+    // Chomper's encounter (#43, DECISIONS #42). Pure rules on the fixed clock; the view and input come later (#44, #45).
+    // Cove: Chomper scares fish and steals coins and food, never hurts a fish, and leaves on its own after a while.
+    // Driving it off with taps makes it drop what it stole. Adventure: it stays until driven off.
+    public sealed partial class AquariumSimulation
+    {
+        // Chomper waits just off screen, outside the playable rectangle (|x| <= 8).
+        const float OffScreen = 10;
+
+        public readonly GameMode Mode;
+        // Off until Chomper has art (#45), so coins never vanish without a visible cause.
+        public bool EncountersEnabled { get; set; }
+        public Encounter Chomper => State.chomper;
+        public event Action<ChomperPhase> ChomperChanged;
+        public event Action<Goldie> Scared;
+        public event Action<Vector2> Stolen;
+        public event Action ChomperHit;
+
+        void UpdateEncounter()
+        {
+            var c = State.chomper;
+            switch (c.Phase)
+            {
+                case ChomperPhase.Idle:
+                    if (!EncountersEnabled) return;
+                    // The first visit follows the first synergy: a Goldie in Lumi's ring with Koro owned.
+                    if (c.count == 0 ? !(State.linkSeen && State.koro) : (c.nextIn = Mathf.Max(0, c.nextIn - Step)) > 0) return;
+                    c.side = RandomUnit() < .5f ? -1 : 1;
+                    c.pos = new Vector2(c.side * OffScreen, (RandomUnit() - .5f) * 4);
+                    c.timer = 0;
+                    Enter(c, ChomperPhase.Warning);
+                    return;
+                case ChomperPhase.Warning:
+                    if ((c.timer += Step) < rules.ChomperWarning) return;
+                    c.timer = 0;
+                    c.health = rules.ChomperHealth;
+                    c.retarget = 0;
+                    c.loot = 0;
+                    Enter(c, ChomperPhase.Active);
+                    return;
+                case ChomperPhase.Active:
+                    Hunt(c);
+                    return;
+                case ChomperPhase.Retreating:
+                    c.pos = Vector2.MoveTowards(c.pos, new Vector2(c.side * OffScreen, c.pos.y), rules.ChomperRetreatSpeed * Step);
+                    if (Mathf.Abs(c.pos.x) < OffScreen) return;
+                    c.count++;
+                    c.nextIn = rules.ChomperGap(RandomUnit());
+                    c.target = c.loot = 0;
+                    Enter(c, ChomperPhase.Idle);
+                    return;
+            }
+        }
+
+        void Enter(Encounter c, ChomperPhase phase)
+        {
+            c.phase = (int)phase;
+            ChomperChanged?.Invoke(phase);
+        }
+
+        void Hunt(Encounter c)
+        {
+            c.timer += Step;
+            c.hitCooldown = Mathf.Max(0, c.hitCooldown - Step);
+            c.lungeCooldown = Mathf.Max(0, c.lungeCooldown - Step);
+            if ((c.retarget -= Step) <= 0)
+            {
+                c.target = MostVulnerable();
+                c.retarget = rules.ChomperRetarget;
+            }
+            Goldie prey = c.target > 0 ? State.fish[c.target - 1] : null;
+            c.pos = Vector2.MoveTowards(c.pos, prey != null ? prey.pos : Vector2.zero, rules.ChomperSpeed * Step);
+            Steal(c);
+            float reach = rules.ChomperLungeRange;
+            if (prey != null && c.lungeCooldown <= 0 && (prey.pos - c.pos).sqrMagnitude <= reach * reach) Bite(c, prey);
+            if (Mode == GameMode.Cove && c.timer >= rules.ChomperCoveLeave) Retreat(c, false);
+        }
+
+        // Hungriest first, then the smallest, then the lowest id; fish already fleeing come last.
+        int MostVulnerable()
+        {
+            Goldie best = null;
+            foreach (var f in State.fish)
+                if (best == null || MoreVulnerable(f, best)) best = f;
+            return best?.id ?? 0;
+        }
+
+        static bool MoreVulnerable(Goldie a, Goldie b)
+        {
+            bool aScared = a.scared > 0, bScared = b.scared > 0;
+            if (aScared != bScared) return bScared;
+            if (a.fullness != b.fullness) return a.fullness < b.fullness;
+            if (a.stage != b.stage) return a.stage < b.stage;
+            return a.id < b.id;
+        }
+
+        // Cove bite: the fish flees and pauses coin production; it is never hurt (DECISIONS #42).
+        // Adventure bites with real stakes need adventure-scoped fish (#7) and are not built yet.
+        void Bite(Encounter c, Goldie prey)
+        {
+            c.lungeCooldown = rules.ChomperLungeCooldown;
+            c.retarget = 0;
+            prey.scared = rules.ChomperScare;
+            Vector2 away = prey.pos - c.pos;
+            if (away.sqrMagnitude < .0001f) away = Vector2.right * -c.side;
+            Vector2 flee = prey.pos + away.normalized * 4;
+            prey.goal = new Vector2(Mathf.Clamp(flee.x, -6.5f, 6.5f), Mathf.Clamp(flee.y, -2.3f, 2.3f));
+            // Release any pellet it had claimed so another fish can take it.
+            for (int i = 0; i < State.food.Length; i++)
+                if (State.food[i].owner == prey.id) State.food[i].owner = 0;
+            Scared?.Invoke(prey);
+        }
+
+        // Chomper eats pellets and pockets coins in its path. Retiring the slot first keeps each item counted once.
+        void Steal(Encounter c)
+        {
+            float r2 = rules.ChomperStealRadius * rules.ChomperStealRadius;
+            for (int i = 0; i < State.food.Length; i++)
+            {
+                ref Drop pellet = ref State.food[i];
+                if (!pellet.active || (pellet.pos - c.pos).sqrMagnitude > r2) continue;
+                pellet.active = false;
+                Stolen?.Invoke(pellet.pos);
+            }
+            for (int i = 0; i < State.coins.Length; i++)
+            {
+                ref Drop coin = ref State.coins[i];
+                if (!coin.active || (coin.pos - c.pos).sqrMagnitude > r2) continue;
+                coin.active = false;
+                c.loot = (int)Math.Min(int.MaxValue, (long)c.loot + rules.Value);
+                Stolen?.Invoke(coin.pos);
+            }
+        }
+
+        // A tap on Chomper hits it instead of dropping food. Returns true whenever the tap landed on Chomper,
+        // even during the tap cooldown, so input never also feeds or collects with it.
+        public bool HitChomper(Vector2 p)
+        {
+            var c = State.chomper;
+            float r = rules.ChomperHitRadius;
+            if (Paused || c.Phase != ChomperPhase.Active || (p - c.pos).sqrMagnitude > r * r) return false;
+            if (c.hitCooldown > 0) return true;
+            c.hitCooldown = rules.ChomperTapCooldown;
+            c.health--;
+            ChomperHit?.Invoke();
+            if (c.health <= 0) Retreat(c, true);
+            return true;
+        }
+
+        // Driven off, Chomper drops what it stole as coins; leaving on its own (Cove), it keeps it.
+        void Retreat(Encounter c, bool drivenOff)
+        {
+            if (drivenOff)
+            {
+                var at = new Vector2(Mathf.Clamp(c.pos.x, -7, 7), Mathf.Clamp(c.pos.y, -2.5f, 2.5f));
+                for (int n = c.loot / rules.Value, i = 0; i < n; i++)
+                    if (!Spawn(State.coins, at + new Vector2((i - (n - 1) * .5f) * .45f, 0))) break;
+            }
+            c.loot = 0;
+            c.target = 0;
+            c.side = c.pos.x < 0 ? -1 : 1;
+            Enter(c, ChomperPhase.Retreating);
+        }
+    }
+}

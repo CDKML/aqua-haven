@@ -1,5 +1,21 @@
 # Prototype decisions · 2026-12-13
 
+## Chomper's encounter rules (#43)
+
+Pure rules on the fixed 60 Hz clock, in `AquariumSimulation.Encounter.cs`, saved with the tank. A save made mid-encounter resumes the same hunt. All values are on the Sunlit Cove balance asset.
+
+- **Phases:** Idle → Warning (3 s, cannot be hit) → Active → Retreating off screen → Idle. Each change raises `ChomperChanged`, which the telegraph (#45) and the Undertow music layer (#47) will follow.
+- **When:** the first visit comes after the first synergy (a Goldie in Lumi's ring with Koro owned). After that, a random 180–300 s after each visit. Ecosystem only; Classic has no threat.
+- **Target:** the most vulnerable fish, re-chosen every second. Hungriest first, then smallest, then lowest id; fish already fleeing come last.
+- **Cove bite:** Chomper lunges within 0.9 units, then waits 2.5 s. The bitten fish flees at chase speed for 3 s, drops any pellet it claimed and makes no coins meanwhile. It loses no fullness and is never lost.
+- **Theft:** pellets and coins within 0.7 units of Chomper vanish. Each stolen coin adds its value to his loot.
+- **Taps:** 8 hits drive him off, at most one per 0.12 s, and he drops his loot as coins. A tap on him never also feeds or collects.
+- **Leaving:** in the Cove he leaves on his own after 20 s and keeps the loot. In Adventure he stays until driven off.
+- **Off for now:** `EncountersEnabled` stays false in the game until Chomper has art (#45) and tap input (#44), so nothing vanishes without a visible cause.
+- **Not built yet:**
+  - Adventure bites with real stakes wait for adventure-scoped fish (#7).
+  - Bloo (#46) and the encounter audio (#47) will hook into these events.
+
 ## Sound settings (#9)
 
 The pause menu gains **Sound**, which opens a panel with three sliders over the paused tank. **Done** returns to the pause menu.

@@ -36,6 +36,30 @@ namespace AquaHaven
         [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
         [SerializeField, Min(0)] float lumiLapSeconds = 30;
 
+        [Header("Chomper encounter (M3, #43)")]
+        [Tooltip("Seconds of warning before Chomper swims in")]
+        [SerializeField, Min(0)] float chomperWarning = 3;
+        [Tooltip("Taps to drive Chomper off")]
+        [SerializeField, Min(1)] int chomperHealth = 8;
+        [Tooltip("Taps faster than this count once, so mashing does not trivialise the encounter")]
+        [SerializeField, Min(0)] float chomperTapCooldown = .12f;
+        [SerializeField, Min(.1f)] float chomperSpeed = 2.2f, chomperRetreatSpeed = 6;
+        [Tooltip("Chomper lunges at its target within this distance, then waits the cooldown")]
+        [SerializeField, Min(.1f)] float chomperLungeRange = .9f;
+        [SerializeField, Min(0)] float chomperLungeCooldown = 2.5f;
+        [Tooltip("Seconds between choices of the most vulnerable fish")]
+        [SerializeField, Min(Step)] float chomperRetarget = 1;
+        [Tooltip("Cove: a bitten fish flees and makes no coins for this long; it is never hurt")]
+        [SerializeField, Min(0)] float chomperScare = 3;
+        [Tooltip("Chomper eats pellets and takes coins within this distance of it")]
+        [SerializeField, Min(0)] float chomperStealRadius = .7f;
+        [Tooltip("A tap this close to Chomper hits it instead of dropping food")]
+        [SerializeField, Min(.1f)] float chomperHitRadius = 1.2f;
+        [Tooltip("Cove: Chomper leaves on its own after this long, keeping what it stole")]
+        [SerializeField, Min(1)] float chomperCoveLeave = 20;
+        [Tooltip("Seconds between encounters after the first, chosen at random in this range")]
+        [SerializeField] Vector2 chomperGap = new Vector2(180, 300);
+
         [Header("Hunger cue")]
         [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
         [SerializeField, Range(Hunger.HungryAt, 1)] float peckishBelow = .5f;
@@ -96,6 +120,19 @@ namespace AquaHaven
         public int Capacity => capacity;
         public float FoodLife => foodLifetime;
         public float FoodOnSand => foodOnSandSeconds;
+        public float ChomperWarning => chomperWarning;
+        public int ChomperHealth => chomperHealth;
+        public float ChomperTapCooldown => chomperTapCooldown;
+        public float ChomperSpeed => chomperSpeed;
+        public float ChomperRetreatSpeed => chomperRetreatSpeed;
+        public float ChomperLungeRange => chomperLungeRange;
+        public float ChomperLungeCooldown => chomperLungeCooldown;
+        public float ChomperRetarget => chomperRetarget;
+        public float ChomperScare => chomperScare;
+        public float ChomperStealRadius => chomperStealRadius;
+        public float ChomperHitRadius => chomperHitRadius;
+        public float ChomperCoveLeave => chomperCoveLeave;
+        public float ChomperGap(float random01) => Mathf.Lerp(Mathf.Min(chomperGap.x, chomperGap.y), Mathf.Max(chomperGap.x, chomperGap.y), random01);
         public float DrainTime => fullBellySeconds;
         public float Nutrition => nutrition;
         public float Speed => swimSpeed;
