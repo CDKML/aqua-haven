@@ -8,7 +8,7 @@ In a playtest, a first-time player did not notice she could buy more fish: + Gol
 
 **Coach.** `Coach.Next` points out each purchase once, the first time it is affordable: a second Goldie, then Lumi, then Koro. A thin gold frame pulses around that button (still under Reduced motion), and the hint names it. The coach is worked out from the saved tank, so it needs no extra settings and stops after the purchase. Hunger alerts still come first. Restart counts as a new player.
 
-**Builder.** `CoveBuilder.RebuildLayout` (menu *Rebuild Cove Layout*) regenerates only the Sunlit Cove, camera, Tank and HUD prefabs and keeps Goldie, Coin and Pellet. Regenerating renumbers their internal IDs, so the four prefabs always change together.
+**Builder.** `CoveBuilder.RebuildLayout` (menu *Rebuild Cove Layout*) regenerates only the Sunlit Cove, camera, Tank and HUD prefabs and keeps Goldie, Coin and Pellet. In this change, only `HUD.prefab` differed; the others came out identical, with stable internal IDs.
 
 ## Scene built from prefabs (#30)
 
