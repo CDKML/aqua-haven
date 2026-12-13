@@ -1,5 +1,17 @@
 # Prototype decisions · 2026-12-13
 
+## Release signing (#19)
+
+Release builds are signed with one upload key, and Google Play distributes them with Play App Signing. The key lives outside the repository. Its path and password reach Unity only through `AQUAHAVEN_KEYSTORE`, `AQUAHAVEN_KEYSTORE_PASS` and, optionally, `AQUAHAVEN_KEY_ALIAS` and `AQUAHAVEN_KEY_PASS`.
+
+`AndroidBuild.Release` writes two files:
+- an App Bundle, for Play
+- a release APK, for sharing directly
+
+It then clears the custom keystore from Player Settings, so nothing about the key is saved in `ProjectSettings.asset`. The existing IL2CPP / ARM64 configuration already meets Play's 64-bit requirement.
+
+**Open decision (owner):** the package name `com.aquahaven.prototype` becomes permanent at the first Play upload. Steps are in `RELEASING.md`.
+
 ## App icon (#17)
 
 The icon is composed from the in-game adult Goldie layers (body, fan tail, fin, at the scene offsets) over the Cove's calm water, soft light shafts, three bubbles and the sand bank. It's original art with no new style. `ArtSource/DrawIcon.ps1` regenerates 1024 px PNGs in `Content/Art/Icon/`:
