@@ -16,7 +16,7 @@ Release builds are signed with one upload key, and Google Play distributes them 
 
 It then clears the custom keystore from Player Settings, so nothing about the key is saved in `ProjectSettings.asset`. The existing IL2CPP / ARM64 configuration already meets Play's 64-bit requirement.
 
-**Open decision (owner):** the package name `com.aquahaven.prototype` becomes permanent at the first Play upload. Steps are in `RELEASING.md`.
+**Package name (#33, owner decision):** `com.cdkgames.aquahaven`. It replaces `com.aquahaven.prototype` and is permanent after the first Play upload. `CoveBuilder.PackageName` holds it, and `VersionTests` guards it. Android treats a different package as a separate app, so the old prototype install and its save stay separate: uninstall it from test phones. Steps are in `RELEASING.md`.
 
 ## App icon (#17)
 
@@ -102,4 +102,4 @@ Compare the [sprite](Screenshots/SunlitCove.png) and [mesh](Screenshots/GoldieMe
 - Pool limits are 16 pellets and 64 coins, with lazily reused renderers. The proposed playtest cap is 12 fish. The higher 30-fish target is a stress case. Input uses the project Input System actions and uGUI raycasts. Food is committed on tap release so a swipe that starts in empty water can collect safely.
 - Keep the proposed prices, 45-second adult minimum and 8-second production interval. Add **one** first-meal coin per tank to test the early reward hypothesis. Evolution requires six total meals and 90 seconds. Meals still count when full. Hunger below or at 22% throttles production to 35%. No deaths or offline drain. A player below food cost can drop one free pellet when no food or coin remains.
 - Three Goldies is a sandbox goal. The victory rule with a threat belongs to M2. Local JSON v1 includes currency, fish, active drops, reservations and timing. Save on pause and quit, every 20 seconds and after changes with a one-second write throttle. Invalid data falls back to a backup, then to a fresh tank. No accounts, cloud saves, backend, monetization or game analytics were added.
-- The package identifier `com.aquahaven.prototype` is temporary. Keep the final name and store identifiers open. Android and iOS allow landscape rotations. The mobile URP preset uses 0.8 render scale. The 60 FPS frame-rate request and >40% D1 objective are targets only.
+- The package identifier `com.aquahaven.prototype` is temporary (superseded by `com.cdkgames.aquahaven` in #33). Keep the final name and store identifiers open. Android and iOS allow landscape rotations. The mobile URP preset uses 0.8 render scale. The 60 FPS frame-rate request and >40% D1 objective are targets only.
