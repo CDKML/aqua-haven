@@ -1,5 +1,18 @@
 # Validation · 2026-12-13
 
+## First-time coach and shop row (#35)
+
+`CoachTests` adds 8 EditMode cases:
+- The second Goldie is pointed out only once affordable, and never after it is bought.
+- A full tank is never pointed out.
+- Lumi and then Koro appear only when unlocked and affordable; Koro waits for Lumi.
+- Every target has a hint.
+- The pulse stays in range and holds still under Reduced motion.
+
+Unity 6000.3.15f1, isolated copy, after `RebuildLayout`: **54/54 EditMode**, **6/6 Play Mode**.
+
+The 1600×900 captures show **Goldie 75 · Lumi 100 · Koro 125** in the top row. The first capture showed the coach frame as a solid yellow plate. With a thinner sliced border, the second shows a gold outline with square corners around Goldie. Not yet tried on the phone.
+
 ## Scene built from prefabs (#30)
 
 `CoveBuilder.Build` generated `Sunlit Cove.prefab` with nested `Aquarium camera`, `Tank` and `HUD` prefabs, and reused the existing Goldie, Coin and Pellet prefabs unchanged. `SunlitCove.unity` shrank from 6,057 to 183 lines: it is now one prefab instance. Unity 6000.3.15f1 passed **46/46 EditMode** and **6/6 Play Mode** in the isolated copy, and the builder made no other asset or ProjectSettings changes.

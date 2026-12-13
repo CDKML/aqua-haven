@@ -1,5 +1,15 @@
 # Prototype decisions · 2026-12-13
 
+## First-time coach and shop row (#35)
+
+In a playtest, a first-time player did not notice she could buy more fish: + Goldie sat alone in the bottom-right corner.
+
+**Shop row.** + Goldie now sits in the top shop row as **Goldie 75**, in the same style as Lumi and Koro, with a picture and price. Until the helpers unlock, the goal bar sits beside it; after that, Lumi and Koro take its place. The bottom bar keeps only Feed and the hint. The hint mirrors Feed's width on both sides, so it never overlaps a button.
+
+**Coach.** `Coach.Next` points out each purchase once, the first time it is affordable: a second Goldie, then Lumi, then Koro. A thin gold frame pulses around that button (still under Reduced motion), and the hint names it. The coach is worked out from the saved tank, so it needs no extra settings and stops after the purchase. Hunger alerts still come first. Restart counts as a new player.
+
+**Builder.** `CoveBuilder.RebuildLayout` (menu *Rebuild Cove Layout*) regenerates only the Sunlit Cove, camera, Tank and HUD prefabs and keeps Goldie, Coin and Pellet. Regenerating renumbers their internal IDs, so the four prefabs always change together.
+
 ## Scene built from prefabs (#30)
 
 The owner asked for prefabs, so the scene no longer has to change all the time. The Cove scene now holds only an instance of `Sunlit Cove.prefab`. Inside it, the camera, Tank and HUD are nested prefabs, and the links between them (the HUD's camera, the tank's safe area and water input) are saved on the root prefab.

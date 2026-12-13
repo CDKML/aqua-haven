@@ -30,10 +30,23 @@ namespace AquaHaven.Editor
 
         // Non-destructive: reuses every existing prefab and only creates what is missing.
         [MenuItem("AquaHaven/Build Cove Scene")]
-        public static void Build() => Build(false);
+        public static void Build() => Build(false, false);
 
         // Regenerates every Cove prefab from code, discarding hand edits.
-        public static void RebuildAll() => Build(true);
+        public static void RebuildAll() => Build(true, true);
+
+        // Regenerates only the layout prefabs (Sunlit Cove, camera, Tank, HUD), keeping Goldie, Coin and
+        // Pellet. Use it when code changes the HUD or tank layout.
+        public static void RebuildLayout() => Build(true, false);
+
+        [MenuItem("AquaHaven/Rebuild Cove Layout (discard layout edits)")]
+        static void RebuildLayoutFromMenu()
+        {
+            if (EditorUtility.DisplayDialog("Rebuild Cove layout",
+                "Regenerate the Sunlit Cove, Tank, HUD and camera prefabs from code? Hand edits to them are lost; " +
+                "Goldie, Coin and Pellet are kept.", "Rebuild", "Cancel"))
+                RebuildLayout();
+        }
 
         [MenuItem("AquaHaven/Rebuild Cove Prefabs (discard edits)")]
         static void RebuildFromMenu()
@@ -44,14 +57,14 @@ namespace AquaHaven.Editor
                 RebuildAll();
         }
 
-        static void Build(bool overwrite)
+        static void Build(bool overwrite, bool overwriteParts)
         {
             foreach (var dir in new[] { Root+"Scenes", Content+"Prefabs", Content+"Levels" })
                 Directory.CreateDirectory(dir);
             AssetDatabase.Refresh();
             Configure();
             var cove = overwrite ? null : AssetDatabase.LoadAssetAtPath<GameObject>(CovePrefab);
-            if (!cove) cove = BuildCove(overwrite);
+            if (!cove) cove = BuildCove(overwriteParts);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             PrefabUtility.InstantiatePrefab(cove, scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -354,11 +367,14 @@ namespace AquaHaven.Editor
             return r.GetComponent<Button>();
         }
 
-        static Button Helper(Transform parent,string name,float x,out Text label)
+        // Shop row slots along the top, between the balance and the pause button (#35).
+        const float ShopStep = 296;
+
+        static Button Helper(Transform parent,string name,float x,out Text label,string sprite=null)
         {
             var rect = Box(parent,"Buy "+name,x,-77,283,108,.5f,1);
             var face = ButtonBox(rect,Cream);
-            Icon(face,name,-95,0,78);
+            Icon(face,sprite ?? name,-95,0,78);
             label = Label(face,name,37,0,184,32,Dark);
             return rect.GetComponent<Button>();
         }
@@ -370,7 +386,8 @@ namespace AquaHaven.Editor
             Panel(funds,Dark);
             var coin = Icon(funds,"Coin",-73,0,82);
             var wallet = Label(funds,"100",31,1,148,48);
-            var goalBar = Box(safe,"Goal",0,-76,458,90,.5f,1);
+            // Until helpers unlock, the goal sits in the shop row beside + Goldie; Lumi and Koro replace it.
+            var goalBar = Box(safe,"Goal",ShopStep/2+12,-76,458,90,.5f,1);
             Panel(goalBar,"123949E0");
             var goal = Label(goalBar,"Raise 3 Goldies    1 / 3",0,0,415,36);
             var pause = Box(safe,"Pause",-88,-78,119,114,1,1);
@@ -387,11 +404,7 @@ namespace AquaHaven.Editor
             var guide = Box(safe,"Hint",0,81,562,84,.5f,0);
             Panel(guide,"123949E0");
             var hint = Label(guide,"Tap the water to feed Goldie",0,0,528,33);
-            var shop = Box(safe,"Buy Goldie",-220,83,378,121,1,0);
-            var buy = ButtonBox(shop,Cream);
-            Label(buy,"+ Goldie",-59,0,214,44,Dark);
-            Icon(buy,"Coin",73,0,57);
-            var price = Label(buy,"75",132,0,74,40,Dark);
+            var buyGoldie = Helper(safe,"Goldie",-ShopStep,out Text price,"Goldie1");
             var reward = Label(safe,"",0,0,160,52,"FFF1A4");
             var outline = reward.gameObject.AddComponent<Outline>();
             outline.effectColor = Tint(Dark);
@@ -407,10 +420,10 @@ namespace AquaHaven.Editor
             var restart = MenuButton(plate,"Restart",-181,-85);
             var speed = MenuButton(plate,"Speed",181,-85);
             var model = MenuButton(plate,"Goldie  2D",0,-214);
-            var lumi = Helper(safe,"Lumi",-97,out Text lumiLabel);
-            var koro = Helper(safe,"Koro",198,out Text koroLabel);
+            var lumi = Helper(safe,"Lumi",0,out Text lumiLabel);
+            var koro = Helper(safe,"Koro",ShopStep,out Text koroLabel);
             Link(hud,"lumi",lumi,"koro",koro,"lumiLabel",lumiLabel,"koroLabel",koroLabel,"wallet",wallet,"goal",goal,"hint",hint,"foodCost",cost,"price",price,
-                "reward",reward,"feed",feedButton,"buy",shop.GetComponent<Button>(),"pause",pause.GetComponent<Button>(),
+                "reward",reward,"feed",feedButton,"buy",buyGoldie,"pause",pause.GetComponent<Button>(),
                 "menu",menu.gameObject,"coin",coin.transform,"resume",resume,"motion",motion,"model",model,
                 "speed",speed,"restart",restart,"speedLabel",speed.GetComponentInChildren<Text>(),
                 "modelLabel",model.GetComponentInChildren<Text>(),"motionLabel",motion.GetComponentInChildren<Text>());
