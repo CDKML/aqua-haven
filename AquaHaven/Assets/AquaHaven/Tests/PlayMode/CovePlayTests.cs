@@ -50,13 +50,14 @@ namespace AquaHaven.Tests
         {
             var audio = game.GetComponentInChildren<CoveAudio>();
             Assert.NotNull(audio);
-            // Four channels plus three pooled coin voices on the SFX group (#20).
+            // Four mixer groups, the Undertow layer and three pooled coin voices.
             var channels = audio.GetComponentsInChildren<AudioSource>();
-            Assert.AreEqual(7, channels.Length);
+            Assert.AreEqual(8, channels.Length);
             foreach (var channel in channels)
             {
                 Assert.NotNull(channel.outputAudioMixerGroup);
-                string group = channel.name.StartsWith("SFX voice") ? "SFX" : channel.name;
+                string group = channel.name.StartsWith("SFX voice") ? "SFX" :
+                    channel.name == "Undertow" ? "Music" : channel.name;
                 Assert.AreEqual(group, channel.outputAudioMixerGroup.name);
                 Assert.AreEqual("AquaHaven",channel.outputAudioMixerGroup.audioMixer.name);
                 Assert.False(channel.playOnAwake);
@@ -79,6 +80,90 @@ namespace AquaHaven.Tests
             audio.Purchase(true);
             yield return null;
             Assert.AreEqual(95,State.balance);
+        }
+
+        [UnityTest] public IEnumerator UndertowFollowsChomperWithoutRestartingMusic()
+        {
+            var audio = game.Sound;
+            var music = audio.transform.Find("Music").GetComponent<AudioSource>();
+            var undertow = audio.transform.Find("Undertow").GetComponent<AudioSource>();
+            var sim = game.Simulation;
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.True(music.isPlaying && undertow.isPlaying);
+            float calm = music.volume;
+            Assert.Greater(calm, 0);
+            Assert.Zero(undertow.volume);
+            AssertMusicAligned(music, undertow);
+
+            // Start the warning mid-phrase, just before a loop boundary.
+            int offset = music.clip.samples - music.clip.frequency / 2;
+            music.timeSamples = undertow.timeSamples = offset;
+            State.linkSeen = State.koro = true;
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Warning, sim.Chomper.Phase);
+            for (int i = 0; i < 90; i++) sim.Tick();
+            yield return null;
+            Assert.That(undertow.volume / calm, Is.InRange(.45f, .60f));
+            Assert.That(music.timeSamples, Is.GreaterThan(offset - music.clip.frequency / 4));
+            AssertMusicAligned(music, undertow);
+
+            game.Pause(true);
+            float pausedGain = undertow.volume;
+            int pausedSample = music.timeSamples;
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.False(music.isPlaying || undertow.isPlaying);
+            Assert.AreEqual(pausedSample, music.timeSamples);
+            Assert.AreEqual(pausedGain, undertow.volume);
+            game.Pause(false);
+            yield return new WaitForSecondsRealtime(.65f);
+            Assert.That(music.timeSamples, Is.InRange(1, music.clip.frequency * 2), "the base traverses the loop boundary");
+            AssertMusicAligned(music, undertow);
+
+            for (int i = 0; i < 180 && sim.Chomper.Phase == ChomperPhase.Warning; i++) sim.Tick();
+            yield return null;
+            Assert.AreEqual(ChomperPhase.Active, sim.Chomper.Phase);
+            Assert.That(undertow.volume, Is.EqualTo(calm).Within(.001f));
+            Assert.That(music.volume, Is.EqualTo(calm * .68f).Within(.001f));
+            audio.SetVolume(SoundChannel.Music, 0);
+            var mixer = undertow.outputAudioMixerGroup.audioMixer;
+            Assert.True(mixer.GetFloat("MusicVolume", out float muted));
+            Assert.AreEqual(-80, muted);
+            audio.SetVolume(SoundChannel.Music, 1);
+            audio.Purchase(true);
+            yield return null;
+            Assert.That(undertow.volume, Is.EqualTo(calm * .55f).Within(.002f));
+            Assert.That(music.volume, Is.EqualTo(calm * .68f * .55f).Within(.002f));
+
+            int beforeRetreat = music.timeSamples;
+            sim.Chomper.timer = 999;
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Retreating, sim.Chomper.Phase);
+            yield return new WaitForSecondsRealtime(2.1f);
+            Assert.That(undertow.volume, Is.InRange(calm * .25f, calm * .65f));
+            Assert.Greater(music.timeSamples, beforeRetreat);
+            AssertMusicAligned(music, undertow);
+            yield return new WaitForSecondsRealtime(2.1f);
+            Assert.That(undertow.volume, Is.Zero.Within(.001f));
+            Assert.That(music.volume, Is.EqualTo(calm).Within(.001f));
+
+            // A second visit reuses the already-running layers.
+            sim.Chomper.nextIn = 0;
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Warning, sim.Chomper.Phase);
+            int secondWarningSample = music.timeSamples;
+            for (int i = 0; i < 90; i++) sim.Tick();
+            yield return null;
+            Assert.That(undertow.volume, Is.GreaterThan(calm * .4f));
+            Assert.GreaterOrEqual(music.timeSamples, secondWarningSample);
+            AssertMusicAligned(music, undertow);
+        }
+
+        static void AssertMusicAligned(AudioSource music, AudioSource undertow)
+        {
+            int distance = Mathf.Abs(music.timeSamples - undertow.timeSamples);
+            distance = Mathf.Min(distance, music.clip.samples - distance);
+            // Unity can report two adjacent DSP buffers when sampling two sources on the main thread.
+            Assert.Less(distance, music.clip.frequency / 10);
         }
 
         [UnityTest] public IEnumerator MouseLoopAndHudPriority()

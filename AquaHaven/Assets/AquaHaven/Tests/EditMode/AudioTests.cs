@@ -12,7 +12,7 @@ namespace AquaHaven.Tests
         const string Cove = "Assets/AquaHaven/Content/Prefabs/Sunlit Cove.prefab";
 
         static bool IsLoop(string path) =>
-            Path.GetFileNameWithoutExtension(path) is "Afterglow" or "Shallows";
+            Path.GetFileNameWithoutExtension(path) is "Afterglow" or "Undertow" or "Shallows";
 
         // PCM decompressed on load: no decoding while playing, clean chimes, exact loop seam.
         // Effects mono, loops stereo.
@@ -65,6 +65,24 @@ namespace AquaHaven.Tests
             Assert.AreEqual("Afterglow", music.clip.name);
             Assert.True(music.loop);
             Assert.Less(music.volume, effects.volume, "music sits under the effects");
+            var undertow = (AudioSource)data.FindProperty("undertow").objectReferenceValue;
+            Assert.NotNull(undertow);
+            Assert.AreEqual("Undertow", undertow.clip.name);
+            Assert.AreSame(music.outputAudioMixerGroup, undertow.outputAudioMixerGroup);
+            Assert.True(undertow.loop);
+            Assert.False(undertow.playOnAwake);
+            Assert.Zero(undertow.volume);
+            Assert.AreEqual(music.pitch, undertow.pitch);
+            Assert.AreEqual(2, music.clip.channels);
+            Assert.AreEqual(music.clip.channels, undertow.clip.channels);
+            Assert.AreEqual(music.clip.samples, undertow.clip.samples);
+            Assert.AreEqual(music.clip.frequency, undertow.clip.frequency);
+            foreach (var source in new[] { music, undertow })
+            {
+                var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(source.clip));
+                Assert.False(importer.loadInBackground, source.name);
+                Assert.True(importer.defaultSampleSettings.preloadAudioData, source.name);
+            }
             var voices = data.FindProperty("voices");
             Assert.AreEqual(3, voices.arraySize);
             for (int i = 0; i < voices.arraySize; i++)

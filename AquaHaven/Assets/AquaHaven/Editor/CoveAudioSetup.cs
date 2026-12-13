@@ -66,6 +66,9 @@ namespace AquaHaven.Editor
             Channel("Ambient","ambient",.32f,true).clip = Clip("Shallows.wav");
             // Music sits under the ambience and effects: a lower trim than SFX (#21).
             Channel("Music","music",.25f,true).clip = Clip("Afterglow.wav");
+            var undertow = Source("Undertow", "Music", 0, true);
+            undertow.clip = Clip("Undertow.wav");
+            data.FindProperty("undertow").objectReferenceValue = undertow;
             Channel("UI","ui",.5f,false);
             Channel("SFX","effects",.76f,false);
             var voices = data.FindProperty("voices");

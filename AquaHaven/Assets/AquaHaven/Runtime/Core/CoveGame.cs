@@ -57,7 +57,7 @@ namespace AquaHaven
             Simulation.ChomperHit += view.ChomperHit;
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
-            sound.Bind(Simulation);
+            sound.Bind(Simulation, rules.ChomperWarning);
             sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
             view.Layout();

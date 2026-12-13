@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## Undertow adaptive music (#47)
+
+Unity 6000.3.15f1, isolated copy: **89/89 Edit Mode**, **11/11 Play Mode**. The prefab tests verify matched sample counts and rates, stereo PCM import, shared Music routing and the 8 MiB clip budget. The Play Mode run started a warning near the loop boundary, paused and resumed its fade, held the attack blend, checked Music mute and notification ducking, and verified the base playback position advanced through retreat and the next encounter. Phone-speaker balance remains to be checked.
+
 ## Chomper art and telegraph (#45)
 
 The [848 × 477 Sunlit Cove render](Screenshots/ChomperLineupPhone.png) shows the vector redraw next to an adult Goldie, Lumi, Koro and a coin. The mouth, teeth and amber lure remain readable at that scale. Unity rendered the preview with the production tank camera and a seeded lineup. Chomper uses the configured width of 2.1 tank units, about 100 px at this resolution.

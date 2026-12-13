@@ -11,7 +11,7 @@ namespace AquaHaven.Editor
     public sealed class AudioImportRules : AssetPostprocessor
     {
         public const string Folder = "Assets/AquaHaven/Content/Audio/";
-        static readonly string[] Loops = { "Afterglow", "Shallows" };
+        static readonly string[] Loops = { "Afterglow", "Undertow", "Shallows" };
 
         public static bool IsLoop(string path) =>
             System.Array.IndexOf(Loops, System.IO.Path.GetFileNameWithoutExtension(path)) >= 0;
@@ -26,7 +26,8 @@ namespace AquaHaven.Editor
         {
             bool loop = IsLoop(path);
             importer.forceToMono = !loop;
-            importer.loadInBackground = loop;
+            // Both music layers must be ready for the same scheduled start.
+            importer.loadInBackground = loop && System.IO.Path.GetFileNameWithoutExtension(path) == "Shallows";
             var settings = importer.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.DecompressOnLoad;
             settings.compressionFormat = AudioCompressionFormat.PCM;
