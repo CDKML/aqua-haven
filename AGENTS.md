@@ -1,6 +1,6 @@
 # Aqua Haven — Codex project instructions
 
-Read `README.md` and the documents under `Documentation/` before making architectural or art decisions. The working title is provisional. The project is an original mobile aquarium arcade-management game inspired by Insaniquarium, not a clone of its assets, characters, code or branding.
+Read `README.md`, `Documentation/COMPETITIVE_ANALYSIS.md` and the documents under `Documentation/` before making architectural or art decisions. The working title is provisional. The project is an original mobile aquarium arcade-management game inspired by Insaniquarium, not a clone of its assets, characters, code or branding.
 
 ## Operating rules
 - Inspect the existing repository, Unity version, packages and available MCP tools before modifying anything. Do not assume a Unity project or Blender scene already exists. If absent, report that and establish the project in an appropriate directory without overwriting existing files.
@@ -13,3 +13,6 @@ Read `README.md` and the documents under `Documentation/` before making architec
 
 ## First task for Codex
 Inspect project and MCP availability. Produce a concise implementation plan, then build milestone M0/M1 from `Documentation/DEVELOPMENT_ROADMAP.md` if feasible. Create one Goldie visual test using Blender MCP or a reproducible script if available, and one Unity test scene with a neutral aquarium, feeding, growth and coin collection. Use placeholders where necessary. Do not spend the first iteration generating all six production models. Run tests or document why they cannot be run. Record chosen rendering path and rationale as a provisional decision.
+
+## v2 strategy update
+GAME_DESIGN.md and DEVELOPMENT_ROADMAP.md define the revised gameplay scope. Preserve the existing visual direction. The unique mechanic to validate is ecosystem synergy, not a larger feature list. Inspect current milestone progress before acting: complete M0/M1 if unfinished, otherwise build M2 (Goldie + Lumi + Koro). Do not restart an existing working project. Record decisions and tests in Documentation/DECISIONS.md, PROGRESS.md, BACKLOG.md and TEST_RESULTS.md if present; create them only as needed. Competitor figures are historical reported claims, not verified internal analytics.

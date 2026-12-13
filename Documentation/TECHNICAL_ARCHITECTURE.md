@@ -27,3 +27,9 @@ Use assembly definitions where useful. One bootstrap composition root; scene-loc
 
 ## Tests
 EditMode: spend insufficient funds, exact-once collection, hunger/growth, food reservation, bounded movement, save/load roundtrip and invalid data. PlayMode: touch routing, fish purchase, first feeding/coin, pause, win/lose, pool reset, aspect/safe area, restart. Device: frame pacing, memory, thermal behavior, visibility and touch accuracy. Record actual results.
+
+## M2–M6 additions (v2)
+- Add local AuraSystem with configurable radius, strongest modifier per type, and deterministic simulation tick ordering. Production progress accumulates at adjusted rate; no duplicate payouts on aura transition. Keep presentation indicators event-driven. Koro calls CoinSystem.TryCollect using the same stable pickup ID and atomic validation as touch.
+- Tests: aura enter/exit, strongest modifier, pause, pooled state reset, Koro/player same-tick collection, no duplicate food, unchanged baseline when synergy disabled. Profile spatial queries before introducing a grid.
+- Add bounded ThreatDirector encounter and defender cooldown in M3; restoration objective state in M4; evolution branch stable IDs in M5; persistence migration and telemetry in M6. Save restoration and branch state; never simulate offline starvation.
+- Keep experiment variant configurable and logged. No backend required until privacy and analytics design is reviewed.

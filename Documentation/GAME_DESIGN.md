@@ -1,18 +1,21 @@
-# Game design
+# Game design v2 — living ecosystem adventure
+
+## Product promise
+A cozy aquarium adventure in which creatures form useful relationships and protect a habitat the player restores. Inspired by Insaniquarium's immediate arcade loop, not a remake. Preserve approved painterly visuals and six core silhouettes. See COMPETITIVE_ANALYSIS.md for rationale. All new mechanics and numerical values are proposals to validate, not proven retention drivers.
 
 ## Pillars
-1. A living tank: creatures have visible needs, personality, growth and meaningful roles.
-2. Satisfying active loop: feed, collect, reinvest, defend, unlock.
-3. Cozy between threats: calm environment, controlled bursts of chaos.
-4. Visible progress: richer tanks and a collection worth returning to.
+1. Living ecosystem: visible, discoverable interactions between species, not merely independent generators.
+2. Satisfying active loop: feed, grow, collect, reinvest, combine, defend, restore.
+3. Attachment and discovery: individual expressions, meaningful evolution, persistent sanctuary.
+4. Cozy between threats: optional peaceful play later; no punishment for offline absence.
 
-## Core loop
-Tap empty water to drop food; fish detect and seek it. Feed to sustain hunger and advance growth. Mature producers periodically spawn coins that fall; tap or drag to collect. Spend coins to buy fish, improve feeding and unlock the next objective. Periodic enemies interrupt the loop; tap to repel, with defenders assisting. Complete a tank-specific objective to progress. A persistent collection and decor layer is a later feature.
+## First playable loop
+Tap empty water to drop food. Fish seek and consume it; feed to grow; mature producers spawn falling coins. Tap or drag to collect. Buy more fish, then unlock a support and collector; see production and collection change visibly. Introduce a telegraphed threat and a defender. Complete a restoration objective that changes the scenery. Save progress and show a clear next goal. M1 remains a Goldie-only baseline; introduce synergy at M2, not before the core works.
 
-Touch priority: UI > enemy > collectible > empty water. Long press inspect is optional; do not make basic interactions depend on it. No pinch-to-zoom in MVP. Provide enlarged touch targets and avoid accidental food drops when swiping coins.
+Touch priority: UI > enemy > collectible > empty water. A drag gesture collects but never drops food. Expand hitboxes beyond artwork; resolve overlapping targets deterministically; no basic action requires long press or pinch. Test on actual phones. Food reservations and expiry must avoid double consumption or ignored reachable food.
 
-## Prototype balance (proposals, tune in playtests)
-| Parameter | Initial value |
+## Prototype balance (starting hypotheses)
+| Parameter | Value |
 |---|---:|
 | Starting coins | 100 |
 | Initial Goldie | 1 juvenile |
@@ -24,11 +27,36 @@ Touch priority: UI > enemy > collectible > empty water. Long press inspect is op
 | Juvenile to adult | 3 successful feeds, minimum 45 s |
 | Adult coin spawn | every 8 s, worth 15 |
 | Coin floor lifetime | 10 s |
-| First enemy | after 150 s, telegraphed 3 s |
-| Enemy health | 8 taps, with cooldown to prevent accidental bursts |
-| Victory | survive first enemy and own 3 living Goldies |
+| Lumi purchase | 100 coins (tune unlock timing) |
+| Koro purchase | 125 coins (tune unlock timing) |
+| Lumi production modifier | +25% rate within radius 2 adult Goldie lengths |
+| Koro floor pickup | one coin per second maximum initially |
+| First threat (M3) | after first synergy, 3 s warning |
+| Enemy health | 8 taps, configurable cooldown |
+| First restoration objective | survive encounter, purchase support/collector, earn 100 cumulative coins after unlock |
 
-Prevent softlocks: guarantee first food and early rewards; free recovery pellet if no coins and no reachable income; restart without penalty. Hunger initially causes reduced production and a clear warning; test whether starvation death belongs in adventure only. Offline tank never loses fish. Values above are hypotheses, not established design.
+Guarantee first food and early tutorial reward; recovery pellet if no coins or reachable income. Hunger slows production; test starvation only in adventure, never offline. Provide restart without penalty. Balance prices/timing to prevent softlocks; tutorial rewards must be excluded from economy exploits. Numbers are deliberately adjustable.
 
-## Modes
-MVP: one short adventure level. Later: campaign, persistent virtual aquarium, challenge, survival, sandbox. Breeding/genetics, rare variants, bosses and additional biomes are post-validation. No multiplayer in initial scope. Avoid forced ads, energy gates and pay-to-win; cosmetic or premium unlock options later, not implemented in MVP.
+## Species interaction contract
+| Species (working name) | Role | Interaction |
+|---|---|---|
+| Goldie | Producer | Well-fed fish produce coins; Lumi boosts local rate |
+| Lumi | Support | Periodic production aura; show affected fish with restrained icon/pulse |
+| Koro | Collector | Picks up floor coins; optional later streak speed boost |
+| Bloo | Defender | Repels threat near allies with cooldown; show protection radius during danger |
+| Sera | Rare producer | Later pearl production bonus for nearby distinct species |
+| Momo | Food assistant | Later distributes existing pellets to hungry fish; no free duplication |
+
+M2 only: Goldie, Lumi, Koro. Use configurable radii, maximum one strongest modifier of each type, deterministic ordering, no multiplicative stacking. Apply production modifier to progress rate (not retroactive coin grants); preserve progress when leaving aura. Koro uses the same atomic collect operation as player input. Show a short, contextual explanation when the first link activates. Prototype with placeholders before production assets. Later test plant food production, energy and additional synergies independently; no general-purpose graph engine yet.
+
+## Threats and defense
+Chomper pursues vulnerable fish; Bloo repels or interrupts it. Direct player taps remain responsive, but composition should matter. Adventure encounter is bounded, telegraphed and recoverable; no permanent loss of favorite persistent fish. Later concepts: Eelshade disrupts support, Bubble Thief steals uncollected coins, Inkling obscures tank, Reefcrab threatens habitat structures, Parasite Swarm reduces productivity. Not all are required; no upgradeable laser clone.
+
+## Restoration and progression
+Sunlit Cove starts sparse. First restoration adds visible plant/ruin detail at edges while preserving 65–75% open swim area. Later chapters: Emerald Forest (kelp), Forgotten Kingdom (ruins), Amethyst Caverns (rare evolution), Midnight Abyss (advanced defense). Restoration is a visible reward linked to objectives, not arbitrary decor purchases. Narrative: revive abandoned marine sanctuaries. Keep story optional and brief.
+
+## Evolution and ownership (after synergy validation)
+Three visual growth stages remain; test one explicit adult branch choice at M5: Royal (higher coin value), Swift (higher frequency), Guardian (support/defense). Balance sidegrades rather than one dominant choice; communicate trade-offs before selection. Later environmental triggers and rare variants may add discovery. Optional personality traits affect animations first; small gameplay effects only after testing. No breeding, trading or multiplayer in MVP.
+
+## Modes and commercial scope
+MVP: one short adventure in Sunlit Cove with persistent local restoration progress. Later: peaceful sanctuary mode, campaign, challenges, survival, sandbox. No forced ads, energy gates or paid survival; cosmetics/expansions/premium unlock are later business-model experiments. Target Android first, then iOS. See RETENTION_STRATEGY.md for measurement; >40% D1 is a target, not a guarantee.
