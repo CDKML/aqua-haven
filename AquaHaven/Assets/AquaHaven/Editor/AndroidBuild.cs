@@ -21,11 +21,41 @@ namespace AquaHaven.Editor
             AliasVar = "AQUAHAVEN_KEY_ALIAS", KeyPassVar = "AQUAHAVEN_KEY_PASS", DefaultAlias = "upload";
 
         // Debug-signed development APK for installing over USB: Builds/AquaHaven-v<version>.apk.
-        public static void Development()
+        public static void Development() => BuildDevelopment();
+
+        static string BuildDevelopment()
         {
             string version = Prepare(out int code);
-            Build($"Builds/AquaHaven-v{version}.apk", false, BuildOptions.Development);
+            string path = $"Builds/AquaHaven-v{version}.apk";
+            Build(path, false, BuildOptions.Development);
             Debug.Log($"Built development APK {version} (code {code})");
+            return path;
+        }
+
+        // Use this instead of Unity's Build button (#57): it sets the version, reapplies the icons
+        // and names the APK by version, then shows it in Explorer.
+        [MenuItem("AquaHaven/Build Android APK")]
+        static void DevelopmentFromMenu()
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            {
+                if (!EditorUtility.DisplayDialog("Build Android APK", "Switch the project to Android first? This can take a few minutes.",
+                    "Switch to Android", "Cancel")) return;
+                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                {
+                    EditorUtility.DisplayDialog("Build Android APK", "Could not switch to Android. Is Android Build Support installed?", "OK");
+                    return;
+                }
+            }
+            try
+            {
+                EditorUtility.RevealInFinder(Path.GetFullPath(BuildDevelopment()));
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorUtility.DisplayDialog("Build Android APK failed", e.Message, "OK");
+            }
         }
 
         // Upload-key-signed release builds: an App Bundle for Google Play and an APK for sharing directly.
