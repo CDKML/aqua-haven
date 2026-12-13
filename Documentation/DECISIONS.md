@@ -1,5 +1,14 @@
 # Prototype decisions · 2026-12-13
 
+## Starving colour (#22)
+
+In a playtest, a fish about to starve was hard to spot: its grey-blue tint blended into the water. The body tint now runs through three warm stages, which contrast with the blue tank:
+- **Peckish:** the same muted, cool tint as before.
+- **Hungry:** a coral wash. It stays faint while the fish still has food in its belly, then deepens through the empty-belly grace period (`Hunger.Warning`).
+- **Starving:** a slow pulse between coral and red. With Reduced motion on, it holds a steady red.
+
+Colour is never the only cue: the droop, the slower fins and the hunger bubble stay. The three colours and the pulse rate are in `CoveBalance` (*Hunger cue*), so they can be tuned in the Inspector. Starving is still the sandbox consequence; fish don't die.
+
 ## First-time coach and shop row (#35)
 
 In a playtest, a first-time player did not notice she could buy more fish: + Goldie sat alone in the bottom-right corner.

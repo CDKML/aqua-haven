@@ -43,6 +43,14 @@ namespace AquaHaven
         [SerializeField, Min(0)] float starvingAfterSeconds = 10;
         [Tooltip("Soft sandbox consequence: a starving fish wanders listlessly at this fraction of its speed (no death, per GAME_DESIGN)")]
         [SerializeField, Range(.1f, 1)] float starvingSwimFactor = .5f;
+        [Tooltip("Body tint while peckish: muted and slightly cool")]
+        [SerializeField] Color peckishTint = new Color(.74f, .78f, .86f, 1);
+        [Tooltip("Warm warning wash once hungry; it deepens through the grace period")]
+        [SerializeField] Color hungryTint = new Color(1, .62f, .55f, 1);
+        [Tooltip("Starving tint; the body pulses between the hungry and this colour")]
+        [SerializeField] Color starvingTint = new Color(.9f, .32f, .32f, 1);
+        [Tooltip("Pulses per second while starving; Reduced motion holds the starving tint steady")]
+        [SerializeField, Min(0)] float starvingPulseRate = 1.2f;
 
         [Header("Coin expiry warning")]
         [SerializeField, Min(0)] float coinWarningSeconds = 3;
@@ -64,6 +72,10 @@ namespace AquaHaven
         public bool SatedIgnoresFood => satedFishIgnoreFood;
         public float StarveAfter => starvingAfterSeconds;
         public float StarvingSwim => starvingSwimFactor;
+        public Color PeckishTint => peckishTint;
+        public Color HungryTint => hungryTint;
+        public Color StarvingTint => starvingTint;
+        public float StarvingPulse => starvingPulseRate;
         public float CoinWarning => Mathf.Min(coinWarningSeconds, floorLifetime);
         public float CoinPulse => coinPulseRate;
         public float CoinDim => coinDimAlpha;

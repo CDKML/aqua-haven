@@ -14,9 +14,6 @@ namespace AquaHaven
         Vector3 last;
         float facing = 1, turn = 1, joy, pop, growth, size;
         bool placed;
-        // Muted, cooler body as hunger rises: restrained, readable at gameplay scale.
-        static readonly Color Famished = new Color(.74f, .78f, .86f, 1);
-        static readonly Color Faint = new Color(.62f, .66f, .74f, 1);
         const float PeckishAlpha = .5f;
         float stroke, droop;
 
@@ -25,7 +22,7 @@ namespace AquaHaven
         public void Grow() => growth = 1;
 
         public void Show(Goldie f, Vector3 pos, float time, float dt, bool simple, bool useMesh,
-            Appetite appetite, float need)
+            Appetite appetite, Color tint)
         {
             float wanted = f.stage == 0 ? .6f : f.stage == 1 ? 1 : 1.4f;
             if (!placed || simple) size = wanted;
@@ -66,7 +63,6 @@ namespace AquaHaven
             signal.transform.localScale = Vector3.one * (joy > 0 || urgent ? 1 : .8f);
             float bob = urgent && !simple ? .07f * Mathf.Sin(time * (starving ? 8 : 4) + f.id) : 0;
             signal.transform.localPosition = Vector3.up * (size * .93f + .3f + bob + (joy > 0 && !simple ? (.85f-joy)*.38f : 0));
-            Color tint = Color.Lerp(Color.Lerp(Color.white, Famished, need), Faint, droop);
             body.color = tail.color = wing.color = tint;
             body.enabled = tail.enabled = wing.enabled = !useMesh;
             if (useMesh && !mesh) mesh = Instantiate(meshPrefab, portrait).transform;

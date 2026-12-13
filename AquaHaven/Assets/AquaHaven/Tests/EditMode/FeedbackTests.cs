@@ -90,6 +90,54 @@ namespace AquaHaven.Tests
             Assert.True(copy.Valid());
         }
 
+        [Test] public void WarningRisesThroughHungryAndTheGracePeriod()
+        {
+            Assert.Zero(Hunger.Warning(.5f, 0, 10));
+            Assert.Zero(Hunger.Warning(Hunger.HungryAt, 0, 10));
+            Assert.AreEqual(.15f, Hunger.Warning(Hunger.HungryAt / 2, 0, 10), 1e-5f);
+            Assert.AreEqual(.3f, Hunger.Warning(0, 0, 10), 1e-5f);
+            Assert.AreEqual(.65f, Hunger.Warning(0, 5, 10), 1e-5f);
+            Assert.AreEqual(1, Hunger.Warning(0, 10, 10), 1e-5f);
+            Assert.AreEqual(1, Hunger.Warning(0, 99, 10), 1e-5f);
+            Assert.AreEqual(1, Hunger.Warning(0, 0, 0), 1e-5f);
+        }
+
+        Color Tint(float need, float warning, bool starving, float time, bool reduced) =>
+            FishTint.Of(need, warning, starving, time, reduced, rules.PeckishTint, rules.HungryTint, rules.StarvingTint, 1);
+
+        [Test] public void FedFishKeepTheirOwnColours() => Assert.AreEqual(Color.white, Tint(0, 0, false, 3, false));
+
+        [Test] public void HungryFishTurnWarmNotGrey()
+        {
+            var peckish = Tint(1, 0, false, 0, false);
+            var hungry = Tint(1, 1, false, 0, false);
+            Assert.AreEqual(rules.PeckishTint, peckish);
+            Assert.AreEqual(rules.HungryTint, hungry);
+            // Warm against the blue water: red clearly above blue, unlike the old grey-blue tint.
+            Assert.Greater(hungry.r - hungry.b, .3f);
+            Assert.Greater(rules.StarvingTint.r - rules.StarvingTint.b, .3f);
+        }
+
+        [Test] public void StarvingPulsesBetweenHungryAndStarvingTints()
+        {
+            float minG = 1, maxG = 0;
+            for (float t = 0; t < 1; t += .05f)
+            {
+                var c = Tint(1, 1, true, t, false);
+                minG = Mathf.Min(minG, c.g);
+                maxG = Mathf.Max(maxG, c.g);
+                Assert.GreaterOrEqual(c.g, rules.StarvingTint.g - 1e-4f);
+                Assert.LessOrEqual(c.g, rules.HungryTint.g + 1e-4f);
+            }
+            Assert.Greater(maxG - minG, .2f);
+        }
+
+        [Test] public void StarvingHoldsSteadyUnderReducedMotion()
+        {
+            for (float t = 0; t < 1; t += .1f)
+                Assert.AreEqual(rules.StarvingTint, Tint(1, 1, true, t, true));
+        }
+
         [Test] public void NeedTintRisesOnlyBelowPeckish()
         {
             Assert.Zero(Hunger.Need(.5f, .5f));
