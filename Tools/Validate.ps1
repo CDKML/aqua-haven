@@ -1,6 +1,6 @@
 # Run from the repository root with Unity closed.
 param([string]$Editor = "C:/Program Files/Unity/Hub/Editor/6000.3.15f1/Editor/Unity.exe",
-      [switch]$RebuildScene, [switch]$Android)
+      [switch]$RebuildScene, [switch]$Android, [switch]$Release)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/..").Path
 $work = Join-Path $root 'Local'
@@ -20,8 +20,14 @@ foreach ($mode in 'EditMode','PlayMode') {
     if ($run.result -ne 'Passed' -or [int]$run.passed -lt 1) { throw "Check $xml" }
     Write-Output "$mode passed $($run.passed) tests"
 }
+$version = (Get-Content "$root/VERSION" -Raw).Trim()
 if ($Android) {
     Invoke-CoveUnity 'android' '-quit -buildTarget Android -executeMethod AquaHaven.Editor.AndroidBuild.Development'
-    $version = (Get-Content "$root/VERSION" -Raw).Trim()
     Get-Item "$root/AquaHaven/Builds/AquaHaven-v$version.apk"
+}
+if ($Release) {
+    # Needs AQUAHAVEN_KEYSTORE and AQUAHAVEN_KEYSTORE_PASS in this session; see Tools/NewUploadKey.ps1.
+    if (-not $env:AQUAHAVEN_KEYSTORE -or -not $env:AQUAHAVEN_KEYSTORE_PASS) { throw 'Set AQUAHAVEN_KEYSTORE and AQUAHAVEN_KEYSTORE_PASS first' }
+    Invoke-CoveUnity 'release' '-quit -buildTarget Android -executeMethod AquaHaven.Editor.AndroidBuild.Release'
+    Get-Item "$root/AquaHaven/Builds/AquaHaven-v$version.aab", "$root/AquaHaven/Builds/AquaHaven-v$version-release.apk"
 }

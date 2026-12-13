@@ -13,28 +13,77 @@ namespace AquaHaven.Editor
         // Repository-root VERSION file (MAJOR.MINOR.PATCH) is the single source of truth.
         const string VersionFile = "../VERSION";
 
+        static readonly string[] Scenes = { "Assets/AquaHaven/Scenes/SunlitCove.unity" };
+
+        // Upload key, read from the environment so no path or password is ever stored in the project.
+        // Create the key once with Tools/NewUploadKey.ps1.
+        const string KeystoreVar = "AQUAHAVEN_KEYSTORE", StorePassVar = "AQUAHAVEN_KEYSTORE_PASS",
+            AliasVar = "AQUAHAVEN_KEY_ALIAS", KeyPassVar = "AQUAHAVEN_KEY_PASS", DefaultAlias = "upload";
+
+        // Debug-signed development APK for installing over USB: Builds/AquaHaven-v<version>.apk.
         public static void Development()
+        {
+            string version = Prepare(out int code);
+            Build($"Builds/AquaHaven-v{version}.apk", false, BuildOptions.Development);
+            Debug.Log($"Built development APK {version} (code {code})");
+        }
+
+        // Upload-key-signed release builds: an App Bundle for Google Play and an APK for sharing directly.
+        public static void Release()
+        {
+            string version = Prepare(out int code);
+            string keystore = Environment.GetEnvironmentVariable(KeystoreVar);
+            string storePass = Environment.GetEnvironmentVariable(StorePassVar);
+            if (string.IsNullOrEmpty(keystore) || string.IsNullOrEmpty(storePass))
+                throw new InvalidOperationException($"Set {KeystoreVar} and {StorePassVar}; see Tools/NewUploadKey.ps1");
+            if (!File.Exists(keystore)) throw new InvalidOperationException("Keystore not found: " + keystore);
+            string alias = Environment.GetEnvironmentVariable(AliasVar);
+            string keyPass = Environment.GetEnvironmentVariable(KeyPassVar);
+            try
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = Path.GetFullPath(keystore);
+                PlayerSettings.Android.keystorePass = storePass;
+                PlayerSettings.Android.keyaliasName = string.IsNullOrEmpty(alias) ? DefaultAlias : alias;
+                PlayerSettings.Android.keyaliasPass = string.IsNullOrEmpty(keyPass) ? storePass : keyPass;
+                Build($"Builds/AquaHaven-v{version}.aab", true, BuildOptions.None);
+                Build($"Builds/AquaHaven-v{version}-release.apk", false, BuildOptions.None);
+            }
+            finally
+            {
+                // Leave Player Settings as they were: no keystore path or password survives the build.
+                PlayerSettings.Android.useCustomKeystore = false;
+                PlayerSettings.Android.keystoreName = PlayerSettings.Android.keystorePass = "";
+                PlayerSettings.Android.keyaliasName = PlayerSettings.Android.keyaliasPass = "";
+                EditorUserBuildSettings.buildAppBundle = false;
+                AssetDatabase.SaveAssets();
+            }
+            Debug.Log($"Built release bundle and APK {version} (code {code})");
+        }
+
+        static string Prepare(out int code)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                 throw new InvalidOperationException("Run the Editor with -buildTarget Android.");
-            string version = ReadVersion(VersionFile, out int code);
+            string version = ReadVersion(VersionFile, out code);
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = code;
             ApplyIcons();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Builds");
-            EditorUserBuildSettings.buildAppBundle = false;
-            string apk = $"Builds/AquaHaven-v{version}.apk";
+            return version;
+        }
+
+        static void Build(string path, bool bundle, BuildOptions options)
+        {
+            EditorUserBuildSettings.buildAppBundle = bundle;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/AquaHaven/Scenes/SunlitCove.unity" },
-                locationPathName = apk,
-                target = BuildTarget.Android,
-                options = BuildOptions.Development
+                scenes = Scenes, locationPathName = path, target = BuildTarget.Android, options = options
             });
             if (report.summary.result != BuildResult.Succeeded)
-                throw new InvalidOperationException("Android build failed: " + report.summary.result);
-            Debug.Log($"Built {apk} (version {version}, code {code})");
+                throw new InvalidOperationException($"Android build {path} failed: {report.summary.result}");
+            Debug.Log("Built " + path);
         }
 
         // Icons drawn by ArtSource/DrawIcon.ps1. Applied at build time so they never depend on
