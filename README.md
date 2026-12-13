@@ -1,8 +1,26 @@
-# AquaHaven (working title)
-A mobile aquarium adventure blending active arcade management, creature synergies, collection and habitat restoration. Target: Android first, iOS later; landscape. Goal: >40% day-one retention, subject to measurement, not a promise.
+# AquaHaven
 
-## Getting started
-Copy this documentation pack into the root of your game repository (or open this folder in Codex for a new project). Give Codex the instruction: **Read AGENTS.md and all design documents, inspect available Unity and Blender MCP tools, then execute the first vertical-slice milestone.**
+AquaHaven is a cozy aquarium arcade game for landscape mobile play. Feed Goldie, collect coins, and build a tank where creatures work together. Android is the first target.
+
+![Sunlit Cove gameplay with Goldie inside Lumi’s boost ring while Koro collects a coin on the sand](Documentation/Screenshots/Ecosystem.png)
+
+*Unity prototype capture. Lumi boosts nearby Goldies’ coin production, and Koro collects coins that settle on the sand.*
+
+## Play the prototype
+
+1. Open the `AquaHaven/` folder in Unity Hub with Unity **6000.3.15f1**.
+2. Open `Assets/AquaHaven/Scenes/SunlitCove.unity` and enter Play Mode.
+3. Choose **Cove**, then tap the water to feed Goldie. Tap or drag across coins to collect them and spend them on fish and helpers.
+
+The Cove is playable. Adventure is planned to introduce Chomper, Bloo, and habitat restoration. See the [development roadmap](Documentation/DEVELOPMENT_ROADMAP.md) and [prototype progress](Documentation/PROGRESS.md) for what’s built and what’s next.
+
+## Goldie grows
+
+![A young Goldie and an adult Goldie swim in Sunlit Cove with a pellet and a falling coin](Documentation/Screenshots/SunlitCove.png)
+
+*Unity prototype capture. Feeding helps Goldie grow, and adult Goldies produce coins.*
+
+## Project documentation
 
 | Document | Scope |
 |---|---|
@@ -15,9 +33,5 @@ Copy this documentation pack into the root of your game repository (or open this
 | [BLENDER_PIPELINE](Documentation/BLENDER_PIPELINE.md) | Asset production and MCP |
 | [RETENTION_STRATEGY](Documentation/RETENTION_STRATEGY.md) | Onboarding, telemetry, experiments |
 | [DEVELOPMENT_ROADMAP](Documentation/DEVELOPMENT_ROADMAP.md) | Milestones and acceptance criteria |
-
-## Decision status
-Established direction: middle ground between overly glossy fantasy and ultra-minimal cartoon; readable painterly characters, muted water, distinctive silhouettes; six core characters; Sunlit Cove first. Proposed: exact economy and combat values, final UI, 2D/2.5D pipeline, technical architecture and retention experiments. No executable Unity project or Blender models are included. Reference PNGs are generated concept art and may have inconsistent labels or hex values; the written specs take precedence.
-
-## v2 update
-The strategic differentiator is living ecosystem synergies. Existing art references are unchanged. M2 adds Lumi and Koro before M3 combat; subsequent milestones test restoration, evolution and retention. See the revised roadmap. Merge documentation into an existing repository rather than replacing implementation files.
+| [PROGRESS](Documentation/PROGRESS.md) | Playable features and editor controls |
+| [TEST_RESULTS](Documentation/TEST_RESULTS.md) | Unity test runs, gameplay captures and device checks |
