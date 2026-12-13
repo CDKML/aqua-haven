@@ -50,13 +50,13 @@ namespace AquaHaven.Tests
         {
             var audio = game.GetComponentInChildren<CoveAudio>();
             Assert.NotNull(audio);
-            // Four mixer groups, the Undertow layer and three pooled coin voices.
+            // Four mixer groups, Undertow, the warning source and three pooled coin voices.
             var channels = audio.GetComponentsInChildren<AudioSource>();
-            Assert.AreEqual(8, channels.Length);
+            Assert.AreEqual(9, channels.Length);
             foreach (var channel in channels)
             {
                 Assert.NotNull(channel.outputAudioMixerGroup);
-                string group = channel.name.StartsWith("SFX voice") ? "SFX" :
+                string group = channel.name.StartsWith("SFX voice") || channel.name == "Chomper warning" ? "SFX" :
                     channel.name == "Undertow" ? "Music" : channel.name;
                 Assert.AreEqual(group, channel.outputAudioMixerGroup.name);
                 Assert.AreEqual("AquaHaven",channel.outputAudioMixerGroup.audioMixer.name);
@@ -103,17 +103,17 @@ namespace AquaHaven.Tests
             Assert.AreEqual(ChomperPhase.Warning, sim.Chomper.Phase);
             for (int i = 0; i < 90; i++) sim.Tick();
             yield return null;
-            Assert.That(undertow.volume / calm, Is.InRange(.45f, .60f));
+            Assert.That(EncounterBlend(music, undertow), Is.InRange(.45f, .60f));
             Assert.That(music.timeSamples, Is.GreaterThan(offset - music.clip.frequency / 4));
             AssertMusicAligned(music, undertow);
 
             game.Pause(true);
-            float pausedGain = undertow.volume;
+            float pausedBlend = EncounterBlend(music, undertow);
             int pausedSample = music.timeSamples;
             yield return new WaitForSecondsRealtime(.2f);
             Assert.False(music.isPlaying || undertow.isPlaying);
             Assert.AreEqual(pausedSample, music.timeSamples);
-            Assert.AreEqual(pausedGain, undertow.volume);
+            Assert.That(EncounterBlend(music, undertow), Is.EqualTo(pausedBlend).Within(.001f));
             game.Pause(false);
             yield return new WaitForSecondsRealtime(.65f);
             Assert.That(music.timeSamples, Is.InRange(1, music.clip.frequency * 2), "the base traverses the loop boundary");
@@ -122,8 +122,8 @@ namespace AquaHaven.Tests
             for (int i = 0; i < 180 && sim.Chomper.Phase == ChomperPhase.Warning; i++) sim.Tick();
             yield return null;
             Assert.AreEqual(ChomperPhase.Active, sim.Chomper.Phase);
-            Assert.That(undertow.volume, Is.EqualTo(calm).Within(.001f));
-            Assert.That(music.volume, Is.EqualTo(calm * .68f).Within(.001f));
+            Assert.That(EncounterBlend(music, undertow), Is.EqualTo(1).Within(.001f));
+            Assert.That(music.volume / undertow.volume, Is.EqualTo(.68f).Within(.001f));
             audio.SetVolume(SoundChannel.Music, 0);
             var mixer = undertow.outputAudioMixerGroup.audioMixer;
             Assert.True(mixer.GetFloat("MusicVolume", out float muted));
@@ -153,9 +153,74 @@ namespace AquaHaven.Tests
             int secondWarningSample = music.timeSamples;
             for (int i = 0; i < 90; i++) sim.Tick();
             yield return null;
-            Assert.That(undertow.volume, Is.GreaterThan(calm * .4f));
+            Assert.That(EncounterBlend(music, undertow), Is.GreaterThan(.4f));
             Assert.GreaterOrEqual(music.timeSamples, secondWarningSample);
             AssertMusicAligned(music, undertow);
+        }
+
+        static float EncounterBlend(AudioSource music, AudioSource undertow) =>
+            undertow.volume / (music.volume + .32f * undertow.volume);
+
+        [UnityTest] public IEnumerator ChomperCuesFollowWarningAndCommittedActions()
+        {
+            var audio = game.Sound;
+            var warning = audio.transform.Find("Chomper warning").GetComponent<AudioSource>();
+            var effects = audio.transform.Find("SFX").GetComponent<AudioSource>();
+            var music = audio.transform.Find("Music").GetComponent<AudioSource>();
+            var sim = game.Simulation;
+            float calm = music.volume;
+            Assert.False(warning.isPlaying);
+            State.linkSeen = State.koro = true;
+            sim.Tick();
+            yield return null;
+            Assert.AreEqual(ChomperPhase.Warning, sim.Chomper.Phase);
+            Assert.True(warning.isPlaying);
+            Assert.Less(music.volume, calm, "warning ducks the music");
+            yield return new WaitForSecondsRealtime(.3f);
+
+            game.Pause(true);
+            Assert.False(warning.isPlaying);
+            float elapsed = sim.Chomper.timer;
+            yield return new WaitForSecondsRealtime(.12f);
+            Assert.AreEqual(elapsed, sim.Chomper.timer);
+            game.Pause(false);
+            yield return null;
+            Assert.True(warning.isPlaying);
+            Assert.Greater(warning.time, elapsed - .1f, "resume seeks into the warning");
+
+            // Advance the telegraph independently of the audio clock to exercise cancellation.
+            sim.Chomper.timer = 999;
+            sim.Tick();
+            yield return null;
+            Assert.AreEqual(ChomperPhase.Active, sim.Chomper.Phase);
+            Assert.False(warning.isPlaying, "entrance stops a warning that is still audible");
+            Assert.True(effects.isPlaying, "entrance");
+
+            effects.Stop();
+            sim.Chomper.lungeCooldown = 999;
+            Assert.True(sim.HitChomper(sim.Chomper.pos));
+            yield return null;
+            Assert.True(effects.isPlaying, "a damaging tap plays the impact");
+            effects.Stop();
+            Assert.True(sim.HitChomper(sim.Chomper.pos));
+            yield return null;
+            Assert.False(effects.isPlaying, "a tap absorbed by the simulation cooldown is silent");
+
+            var fish = State.fish[0];
+            sim.Chomper.pos = fish.pos + Vector2.right * .2f;
+            sim.Chomper.retarget = sim.Chomper.lungeCooldown = 0;
+            sim.Tick();
+            yield return null;
+            Assert.Greater(fish.scared, 0);
+            Assert.True(effects.isPlaying, "a committed lunge");
+            effects.Stop();
+
+            sim.Chomper.timer = 999;
+            sim.Tick();
+            yield return null;
+            Assert.AreEqual(ChomperPhase.Retreating, sim.Chomper.Phase);
+            Assert.True(effects.isPlaying, "retreat");
+            Assert.That(music.volume, Is.LessThan(calm * .68f), "retreat also ducks music");
         }
 
         static void AssertMusicAligned(AudioSource music, AudioSource undertow)
