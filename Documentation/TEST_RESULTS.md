@@ -36,7 +36,7 @@ The written palette, quiet center and sparse amphora and arch guided comparison 
 
 ## Android build
 
-The batch Editor returned success and logged `Build Finished, Result: Success.` The local development artifact is `Game/Builds/AquaHaven.apk` (45,973,868 bytes, intentionally ignored by Git). Android SDK build-tools 36.0.0 reported package `com.aquahaven.prototype`, version 0.1.0, minimum API 25, target API 36 and `arm64-v8a`. The app is debuggable. APK Signature Scheme v2 verification exited 0 with one signer.
+The batch Editor returned success and logged `Build Finished, Result: Success.` The local development artifact is `AquaHaven/Builds/AquaHaven.apk` (45,973,868 bytes, intentionally ignored by Git). Android SDK build-tools 36.0.0 reported package `com.aquahaven.prototype`, version 0.1.0, minimum API 25, target API 36 and `arm64-v8a`. The app is debuggable. APK Signature Scheme v2 verification exited 0 with one signer.
 
 SHA-256 `58604D374143C6BF4D586A80D95257A3708F2BE0E8DFC33C693693724F398AE2`
 

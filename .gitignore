@@ -21,3 +21,12 @@
 *.blend[0-9]*
 /Local/
 .DS_Store
+/AquaHaven/[Ll]ibrary/
+/AquaHaven/[Tt]emp/
+/AquaHaven/[Oo]bj/
+/AquaHaven/.utmp/
+/AquaHaven/[Ll]ogs/
+/AquaHaven/[Uu]ser[Ss]ettings/
+/AquaHaven/[Mm]emoryCaptures/
+/AquaHaven/[Rr]ecordings/
+/AquaHaven/[Bb]uild*/

@@ -5,7 +5,7 @@ using namespace System.Windows.Media.Imaging
 param([switch]$HelpersOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
-$root = Join-Path $PSScriptRoot '../Game/Assets/AquaHaven/Content/Art'
+$root = Join-Path $PSScriptRoot '../AquaHaven/Assets/AquaHaven/Content/Art'
 New-Item -ItemType Directory -Force $root | Out-Null
 $ink = '612C23'
 function Paint-Shape($fill,$path,$line=$null,$weight=5) {

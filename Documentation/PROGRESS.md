@@ -2,24 +2,24 @@
 
 ## M2 · Sunlit Cove ecosystem
 
-The root handover and design files now match v2. Open **Game/** in Unity 6000.3.15f1 and play [Sunlit Cove](../Game/Assets/AquaHaven/Scenes/SunlitCove.unity). Tap water or **Feed**. Collect by tap or swipe and buy fish with **+ Goldie**. Three meals and 45 seconds yield an adult, six meals and 90 seconds yield the evolved form. Pause for restart, reduced motion or development controls.
+The project uses the v2 design and the AquaHaven name. Open **AquaHaven/** in Unity 6000.3.15f1 and play [Sunlit Cove](../AquaHaven/Assets/AquaHaven/Scenes/SunlitCove.unity). Tap water or **Feed**. Collect by tap or swipe and buy fish with **+ Goldie**. Three meals and 45 seconds yield an adult, six meals and 90 seconds yield the evolved form. Pause for restart, reduced motion or development controls.
 
 Once an adult appears, the goal bar becomes the helper shop. Save 100 coins for Lumi and 125 for Koro. Lead Goldie into the dotted ring with food and watch for mint chevrons. Let a coin settle and watch Koro scuttle over. Tap an owned helper's HUD button for a reminder.
 
-Set **Variant** before Play on [Sunlit Cove.asset](../Game/Assets/AquaHaven/Content/Levels/Sunlit%20Cove.asset) to compare Ecosystem and Classic. The latter uses a separate local save. Inspect the same asset to tune helper prices, radius, rate bonus, speed and pickup interval. Regenerate the four placeholder PNGs with `pwsh -Sta -File ArtSource/Draw.ps1 -HelpersOnly`. No new packages or MCP connections. The earlier APK is M1 only.
+Set **Variant** before Play on [Sunlit Cove.asset](../AquaHaven/Assets/AquaHaven/Content/Levels/Sunlit%20Cove.asset) to compare Ecosystem and Classic. The latter uses a separate local save. Inspect the same asset to tune helper prices, radius, rate bonus, speed and pickup interval. Regenerate the four placeholder PNGs with `pwsh -Sta -File ArtSource/Draw.ps1 -HelpersOnly`. No new packages or MCP connections. The earlier APK is M1 only.
 
 ## M0/M1 history
 
-M0 and the M1 loop are playable in [Sunlit Cove](../Game/Assets/AquaHaven/Scenes/SunlitCove.unity). An ARM64 Android development APK was built and its signature verified. The handover had seven design documents, four reference PNGs, a ZIP, README and AGENTS. No Unity project, Blender scene or Git checkout was present. Local Git checkpoint `00a94cd` preserves the brief and `6553977` records the template. The original ZIP stays local. A separate v2 handover appeared during the build and remains outside this implementation.
+M0 and the M1 loop are playable in [Sunlit Cove](../AquaHaven/Assets/AquaHaven/Scenes/SunlitCove.unity). An ARM64 Android development APK was built and its signature verified. The handover had seven design documents, four reference PNGs, a ZIP, README and AGENTS. No Unity project, Blender scene or Git checkout was present. Local Git checkpoint `00a94cd` preserves the brief and `6553977` records the template. The original ZIP stays local. A separate v2 handover appeared during the build and remains outside this implementation.
 
 | Step | Files and result | Validation and remaining work |
 |---|---|---|
-| M0 setup | `Game/Packages`, `ProjectSettings`, `Assets/Settings` and Editor scene builder. Installed Unity 6000.3.15f1, Universal 3D template 17.0.14, resolved URP 17.3.0, Input System 1.19.0, uGUI 2.0.0, Test Framework 1.6.0. | Project creation, import, shader compilation, landscape settings and build scene checked. Android SDK, NDK and OpenJDK present. iOS build module absent. |
+| M0 setup | `AquaHaven/Packages`, `ProjectSettings`, `Assets/Settings` and Editor scene builder. Installed Unity 6000.3.15f1, Universal 3D template 17.0.14, resolved URP 17.3.0, Input System 1.19.0, uGUI 2.0.0, Test Framework 1.6.0. | Project creation, import, shader compilation, landscape settings and build scene checked. Android SDK, NDK and OpenJDK present. iOS build module absent. |
 | M0 art | `ArtSource/`, `Content/Art/` and `Content/Prefabs/`. Original vector layers and a Blender 5.3.0 mesh share one gameplay camera. [Background source and prompt](../ArtSource/SunlitCove.md). | Blender render and FBX imported, facing corrected, [Unity captures](TEST_RESULTS.md) reviewed. [Provisional comparison](DECISIONS.md) awaits hardware measurements. |
 | M1 rules | `Runtime/Core`, `Simulation`, `Persistence`, `Content/Levels` and `Tests/EditMode`. Autonomous swimming, reservation, eating, hunger, growth, production, collection, shop and versioned save. | Eight EditMode tests passed. Next check mobile suspension and save recovery on hardware. |
 | M1 presentation | `Runtime/Input`, `Presentation`, `UI`, `Scenes`, `Tests/PlayMode` and `Tools/Validate.ps1`. Touch and mouse, coin arc, fin lag, heart and hunger cues, contextual guidance, safe-area HUD, motion setting, pause, restart and debug controls. | Three Play Mode tests passed. Next run the [device and playtest checklist](BACKLOG.md). |
 
-All paths under Content, Runtime, Scenes, Editor and Tests are relative to `Game/Assets/AquaHaven/`. Neither Unity nor Blender MCP was exposed. Used the installed Unity CLI 1.0.1 and batch Editor, plus Blender in background mode. The CLI advertised 1.3.0. No user tools were upgraded. Unity resolved its template packages on first import. No new cloud project, identity, login or terms acceptance. The template retains its engine diagnostics setting. There is no gameplay telemetry.
+All paths under Content, Runtime, Scenes, Editor and Tests are relative to `AquaHaven/Assets/AquaHaven/`. Neither Unity nor Blender MCP was exposed. Used the installed Unity CLI 1.0.1 and batch Editor, plus Blender in background mode. The CLI advertised 1.3.0. No user tools were upgraded. Unity resolved its template packages on first import. No new cloud project, identity, login or terms acceptance. The template retains its engine diagnostics setting. There is no gameplay telemetry.
 
 ## Reproduce
 
@@ -42,4 +42,4 @@ pwsh -Sta -File ArtSource/Draw.ps1
 pwsh -File Tools/Validate.ps1 -RebuildScene
 ```
 
-The Blender script starts from an empty factory file in a separate process. It saves [Goldie.blend](../ArtSource/Blender/Goldie.blend), [a transparent still](../ArtSource/Blender/Goldie.png) and the static [test FBX](../Game/Assets/AquaHaven/Content/Art/Goldie/Goldie.fbx). The vector script uses Windows WPF. Blender is unnecessary to run the committed Unity project.
+The Blender script starts from an empty factory file in a separate process. It saves [Goldie.blend](../ArtSource/Blender/Goldie.blend), [a transparent still](../ArtSource/Blender/Goldie.png) and the static [test FBX](../AquaHaven/Assets/AquaHaven/Content/Art/Goldie/Goldie.fbx). The vector script uses Windows WPF. Blender is unnecessary to run the committed Unity project.

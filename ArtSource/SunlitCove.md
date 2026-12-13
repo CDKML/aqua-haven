@@ -1,6 +1,6 @@
 # Sunlit Cove background
 
-The built-in image_gen tool generated [the unmodified plate](../Game/Assets/AquaHaven/Content/Art/SunlitCove.png) for this prototype. The brief requested 2048 × 1152. The delivered dimensions can be checked in Unity's texture inspector. The four design references remain outside the player. Goldie and the interactive art are separate assets drawn with Draw.ps1 or authored by Blender.
+The built-in image_gen tool generated [the unmodified plate](../AquaHaven/Assets/AquaHaven/Content/Art/SunlitCove.png) for this prototype. The brief requested 2048 × 1152. The delivered dimensions can be checked in Unity's texture inspector. The four design references remain outside the player. Goldie and the interactive art are separate assets drawn with Draw.ps1 or authored by Blender.
 
 ## Generation prompt
 

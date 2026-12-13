@@ -23,7 +23,16 @@ namespace AquaHaven
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             if (!Application.isBatchMode && !IsolateSaves) store = new TankStore(Application.persistentDataPath, rules.Variant);
-            Simulation = new AquariumSimulation(rules, store?.Load());
+            var saved = store?.Load();
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+            // Windows derives the save path from both company and product names.
+            if (store != null && saved == null)
+            {
+                var legacy = System.IO.Path.Combine(Application.persistentDataPath, "..", "..", "Aqua Haven", "Aqua Haven");
+                saved = new TankStore(legacy, rules.Variant).Load();
+            }
+#endif
+            Simulation = new AquariumSimulation(rules, saved);
             Debug.Log($"Cove experiment {rules.Variant}");
             view.Configure(Simulation.Ecosystem, rules.Radius);
             Simulation.AuraChanged += OnAura;

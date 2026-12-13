@@ -1,4 +1,4 @@
-# Aqua Haven (working title)
+# AquaHaven (working title)
 A mobile aquarium adventure blending active arcade management, creature synergies, collection and habitat restoration. Target: Android first, iOS later; landscape. Goal: >40% day-one retention, subject to measurement, not a promise.
 
 ## Getting started

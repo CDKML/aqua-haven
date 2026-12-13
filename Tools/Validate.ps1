@@ -7,7 +7,7 @@ $work = Join-Path $root 'Local'
 New-Item -ItemType Directory -Force $work | Out-Null
 function Invoke-CoveUnity([string]$name,[string]$options) {
     $log = Join-Path $work "$name.log"
-    $process = Start-Process -FilePath $Editor -WindowStyle Hidden -Wait -PassThru -ArgumentList "-batchmode -projectPath `"$root/Game`" -logFile `"$log`" $options"
+    $process = Start-Process -FilePath $Editor -WindowStyle Hidden -Wait -PassThru -ArgumentList "-batchmode -projectPath `"$root/AquaHaven`" -logFile `"$log`" $options"
     if ($process.ExitCode -ne 0 -or (Select-String $log -Pattern 'error CS\d+|Shader error in')) {
         throw "$name failed. Inspect $log"
     }
@@ -22,5 +22,5 @@ foreach ($mode in 'EditMode','PlayMode') {
 }
 if ($Android) {
     Invoke-CoveUnity 'android' '-quit -buildTarget Android -executeMethod AquaHaven.Editor.AndroidBuild.Development'
-    Get-Item "$root/Game/Builds/AquaHaven.apk"
+    Get-Item "$root/AquaHaven/Builds/AquaHaven.apk"
 }

@@ -6,7 +6,7 @@ from mathutils import Vector
 
 source = Path(__file__).resolve().parent
 root = source.parents[1]
-export = root / "Game/Assets/AquaHaven/Content/Art/Goldie"
+export = root / "AquaHaven/Assets/AquaHaven/Content/Art/Goldie"
 export.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

@@ -1,4 +1,4 @@
-# Aqua Haven — Codex project instructions
+# AquaHaven — Codex project instructions
 
 Read `README.md`, `Documentation/COMPETITIVE_ANALYSIS.md` and the documents under `Documentation/` before making architectural or art decisions. The working title is provisional. The project is an original mobile aquarium arcade-management game inspired by Insaniquarium, not a clone of its assets, characters, code or branding.
 

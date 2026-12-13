@@ -4,7 +4,7 @@ namespace AquaHaven
 {
     public enum Experiment { Ecosystem, Classic }
 
-    [CreateAssetMenu(menuName = "Aqua Haven/Cove balance")]
+    [CreateAssetMenu(menuName = "AquaHaven/Cove balance")]
     public sealed class CoveBalance : ScriptableObject
     {
         [Header("Shop")]

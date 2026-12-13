@@ -29,8 +29,8 @@ namespace AquaHaven.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             foreach (var target in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.NamedBuildTarget.Standalone })
                 PlayerSettings.SetApplicationIdentifier(target, "com.aquahaven.prototype");
-            PlayerSettings.productName = "Aqua Haven";
-            PlayerSettings.companyName = "Aqua Haven";
+            PlayerSettings.productName = "AquaHaven";
+            PlayerSettings.companyName = "AquaHaven";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
