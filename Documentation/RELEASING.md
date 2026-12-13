@@ -2,6 +2,12 @@
 
 Development APKs are signed with Unity's debug key, which belongs to one machine. Anyone installing them sees "unknown app" and Play Protect warnings, and an update can fail if that key ever changes. Release builds use a single **upload key** instead, and Google Play re-signs what testers download (Play App Signing).
 
+## Development APK for your own phone
+
+In Unity, use **AquaHaven → Build Android APK**, not File → Build. It writes `Builds/AquaHaven-v<version>.apk` with the version from `VERSION` and the Goldie icons reapplied, checks the 100 MB budget, and opens the folder. Unity's own Build button only uses whatever Player Settings hold at that moment, which once produced an APK with Unity's default icon (#57).
+
+If the phone still shows an old icon after installing, uninstall the app first: many launchers keep the cached icon when an app is reinstalled over itself.
+
 ## One-time setup (owner)
 1. **Create the upload key.** Run `powershell -File Tools/NewUploadKey.ps1` and choose a strong password when `keytool` asks. It writes `%USERPROFILE%\.aquahaven\aquahaven-upload.jks`, outside the repo. Back up the file and its password together, for example in a password manager. Never commit or share either.
 2. **Open a Google Play Console developer account.** There is a one-time fee and identity checks. Only the owner can do this.

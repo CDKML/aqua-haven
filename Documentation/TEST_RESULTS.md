@@ -1,5 +1,11 @@
 # Validation · 2026-12-13
 
+## Build menu (#57)
+
+The menu item itself needs the open editor, so the isolated copy ran the build it calls (`AndroidBuild.Development`). It wrote `AquaHaven-v0.1.15.apk` (48.4 MB of 100 MB), and the APK holds the Goldie in `app_icon`, `app_icon_round` and the adaptive foreground. The earlier `Builds/AquaHaven.apk` from Unity's Build button held only the default Unity icon.
+
+Unity 6000.3.15f1, before the start screen merge: **71/71 EditMode**, **6/6 Play Mode**. This change touches only an editor script and docs, not the start screen files. Still to check: clicking the menu in the editor.
+
 ## Start screen (#29)
 
 Adds 1 EditMode case (each mode keeps its own save file, and the Cove keeps the pre-mode names) and 1 Play Mode case: the start screen shows on launch over the paused tank with the game controls hidden, Adventure cannot be tapped, choosing Cove starts play, *Main menu* in the pause menu returns to the start screen, and choosing Adventure reloads the scene with its own tank. Captures at 1600x900 and 848x477 checked; the pause menu now lays out its visible buttons two per row.
