@@ -37,8 +37,12 @@ namespace AquaHaven
         [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
         [SerializeField, Range(Hunger.HungryAt, 1)] float peckishBelow = .5f;
         [SerializeField, Range(Hunger.HungryAt, 1)] float satedAt = .9f;
-        [Tooltip("Proposal, off by default: fish at or above the sated line ignore pellets")]
-        [SerializeField] bool satedFishIgnoreFood;
+        [Tooltip("Hidden appetite: fish ignore pellets until their fullness drops below their threshold")]
+        [SerializeField] bool fullFishIgnoreFood = true;
+        [Tooltip("Hidden appetite threshold; never shown. Kept above the Peckish line so fish eat before the bubble shows")]
+        [SerializeField, Range(Hunger.HungryAt, 1)] float eatsBelow = .65f;
+        [Tooltip("Each fish's threshold differs by up to this much, so feeding can't be timed exactly")]
+        [SerializeField, Range(0, .2f)] float appetiteSpread = .05f;
         [Tooltip("Seconds a fish can stay empty before it starves; the Hungry stage is the warning")]
         [SerializeField, Min(0)] float starvingAfterSeconds = 10;
         [Tooltip("Soft sandbox consequence: a starving fish wanders listlessly at this fraction of its speed (no death, per GAME_DESIGN)")]
@@ -69,7 +73,10 @@ namespace AquaHaven
         public float LumiLap => lumiLapSeconds;
         public float PeckishBelow => peckishBelow;
         public float SatedAt => Mathf.Max(peckishBelow, satedAt);
-        public bool SatedIgnoresFood => satedFishIgnoreFood;
+        public bool FullFishIgnoreFood => fullFishIgnoreFood;
+        // Never below the Peckish line: a fish always eats before its hunger bubble shows.
+        public float EatsBelow => Mathf.Clamp(eatsBelow, peckishBelow + appetiteSpread, 1);
+        public float AppetiteSpread => appetiteSpread;
         public float StarveAfter => starvingAfterSeconds;
         public float StarvingSwim => starvingSwimFactor;
         public Color PeckishTint => peckishTint;

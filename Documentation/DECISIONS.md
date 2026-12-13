@@ -1,5 +1,15 @@
 # Prototype decisions · 2026-12-13
 
+## Hidden appetite (#10)
+
+Approved by the owner on 2026-12-13, replacing the off-by-default "sated fish ignore food" proposal. Goldies eat only when their fullness is below a hidden threshold:
+- **Just fed:** pellets sink past the fish and expire as before, so overfeeding wastes coins. The player learns the rhythm and decides how much food to drop.
+- **Threshold:** `CoveBalance.eatsBelow` 0.65, kept above the Peckish line (0.5), so a fish eats again before its hunger bubble shows. It is never shown on screen.
+- **Per fish:** each fish's threshold is shifted by up to ±0.05 (`appetiteSpread`) using a hash of its id. This draws nothing from the simulation's random numbers, so replays and saves are unchanged.
+- **Switch:** `fullFishIgnoreFood` (on) can turn the rule off for comparison.
+
+Pacing effect, with no other numbers changed: a new Goldie (0.55 full) takes its first pellet, then ignores food for about 19 s; after later meals it waits about 26 s. The third meal lands around 45 s, matching the adult age gate. The sixth meal lands around two minutes, so Evolved now comes about 30 s later than its 90 s age gate. Tune `eatsBelow` or `nutrition` if that feels slow.
+
 ## Starving colour (#22)
 
 In a playtest, a fish about to starve was hard to spot: its grey-blue tint blended into the water. The body tint now runs through three warm stages, which contrast with the blue tank:

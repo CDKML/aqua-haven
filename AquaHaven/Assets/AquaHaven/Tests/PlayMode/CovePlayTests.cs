@@ -228,11 +228,14 @@ namespace AquaHaven.Tests
             float startAge = fish.age;
             yield return new WaitForSeconds(.1f);
             Assert.Greater(fish.age,startAge);
+            // Growth gates, not appetite (#10): make the fish hungry enough before each pellet.
             for (int i=0; i<3; i++)
             {
+                fish.fullness = .5f;
                 Assert.True(sim.Feed(fish.pos));
                 for (int j=0; j<60; j++) sim.Tick();
             }
+            fish.fullness = 1;
             for (int i=0; i<3300 && fish.age < 55.1f; i++) sim.Tick();
             Assert.AreEqual(1,fish.stage);
             Assert.True(State.coins[0].active);

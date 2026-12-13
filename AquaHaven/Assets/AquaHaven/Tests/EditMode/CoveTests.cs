@@ -34,12 +34,15 @@ namespace AquaHaven.Tests
         }
         [Test] public void MealsAndTimeGateBothTransitions()
         {
+            // Growth gates, not appetite (#10): make the fish hungry enough before each pellet.
             for (int i = 0; i < 6; i++)
             {
+                First.fullness = .5f;
                 sim.Feed(First.pos);
                 Seconds(1);
             }
             Assert.AreEqual(6, First.meals);
+            First.fullness = 1;
             Assert.Zero(First.stage);
             Seconds(40);
             Assert.AreEqual(1, First.stage);
