@@ -22,7 +22,7 @@ namespace AquaHaven
         CoveGame game;
         TankView view;
         TankState state;
-        float noticeUntil, rewardAt = -10;
+        float noticeUntil, rewardAt = -10, laidOutWidth = -1, hintBaseY;
         int previousBalance = -1, previousCount, previousMeals = -1, previousAge = -1;
         string notice, growth;
         bool confirmRestart;
@@ -146,8 +146,7 @@ namespace AquaHaven
                 previousPickups = state.koroPickups;
                 koroLabel.text = $"Koro  {previousPickups} caught";
             }
-            float available = safe.rect.width;
-            hint.transform.parent.localScale = Vector3.one * Mathf.Clamp((available - 860) / 570, .55f, 1);
+            LayoutHint();
             if (previousBalance != state.balance)
             {
                 wallet.text = state.balance.ToString("N0");
@@ -179,6 +178,25 @@ namespace AquaHaven
             if (!state.reducedMotion && t < 1)
                 reward.rectTransform.anchoredPosition += Vector2.up * (Time.unscaledDeltaTime * 80);
             coin.localScale = Vector3.one * (state.reducedMotion || t > .4f ? 1 : 1 + .26f*Mathf.Sin(t*7.85f));
+        }
+
+        // Fit the hint between the Feed and + Goldie buttons; on narrow views lift it above them.
+        // Runs only when the safe-area width changes.
+        void LayoutHint()
+        {
+            float available = safe.rect.width;
+            if (Mathf.Approximately(available, laidOutWidth)) return;
+            var bar = (RectTransform)hint.transform.parent;
+            if (laidOutWidth < 0) hintBaseY = bar.anchoredPosition.y;
+            laidOutWidth = available;
+            var left = (RectTransform)feed.transform;
+            var right = (RectTransform)buy.transform;
+            float scale = HudLayout.HintScale(available, HudLayout.Span(left, available).y,
+                HudLayout.Span(right, available).x, bar.sizeDelta.x, .55f, out bool raise);
+            bar.localScale = new Vector3(scale, scale, 1);
+            float lifted = Mathf.Max(HudLayout.Top(left), HudLayout.Top(right)) + HudLayout.Gap +
+                bar.sizeDelta.y * scale * bar.pivot.y;
+            bar.anchoredPosition = new Vector2(bar.anchoredPosition.x, raise ? lifted : hintBaseY);
         }
 
         string Instruction(Goldie first)

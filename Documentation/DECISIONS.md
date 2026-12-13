@@ -1,5 +1,13 @@
 # Prototype decisions · 2026-12-13
 
+## HUD hint layout (#2)
+
+The bottom hint was scaled by screen width alone, `clamp((width − 860) / 570, 0.55, 1)`, and never checked the Feed and + Goldie buttons beside it. On views narrower than about 1.3:1 it overlapped them. `HudLayout.HintScale` now measures both buttons:
+- The hint shrinks to fit the gap between them, keeping a 12-unit margin.
+- If it would drop below 55%, it sits just above the button row at up to full size instead.
+
+Layout re-runs only when the safe-area width changes. At 16:9 to 22:9 the hint stays full size, in the row. Feed and + Goldie themselves still overlap below about 0.8:1, which is outside the supported landscape range.
+
 ## Playtest feedback round
 
 - **Lumi drifts.** Lumi was pinned to the constant `TankState.LumiPosition`, with only a scale pulse, so it looked static. It now drifts in a slow figure-eight around that point. The drift spans ±3.2 × ±0.55 tank units, takes 30 s per lap and peaks at about 0.67 units/s. The aura ring travels with it. The path is a pure function of a saved, lap-wrapped clock (`lumiTime`), so it is deterministic and restores exactly. The farthest drift is 3.25 units, inside the 4.6 radius, so a fish at the centre point never leaves the ring. Setting `lumiRoam` to zero restores the fixed Lumi. *Reversible; confirm in playtest that a moving ring still reads clearly.*
