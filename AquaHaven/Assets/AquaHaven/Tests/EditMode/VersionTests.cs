@@ -23,5 +23,14 @@ namespace AquaHaven.Tests
             Assert.AreEqual(code, PlayerSettings.Android.bundleVersionCode,
                 "Android Bundle Version Code must be MAJOR*10000 + MINOR*100 + PATCH");
         }
+
+        // The Google Play package name is permanent after the first upload (#33).
+        [Test] public void PackageNameIsThePermanentPlayIdentifier()
+        {
+            const string package = "com.cdkgames.aquahaven";
+            Assert.AreEqual(package, PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android));
+            Assert.AreEqual(package, PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS));
+            Assert.AreEqual(package, PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone));
+        }
     }
 }

@@ -22,6 +22,8 @@ namespace AquaHaven.Editor
         const string Prefabs = Content + "Prefabs/";
         const string CovePrefab = Prefabs + "Sunlit Cove.prefab";
         const string ScenePath = Root + "Scenes/SunlitCove.unity";
+        // Permanent once uploaded to Google Play (#33).
+        public const string PackageName = "com.cdkgames.aquahaven";
         const string Cream = "FFF0D0", Dark = "123949", Gold = "F5C84C";
         static Sprite chip;
         static Font font;
@@ -62,7 +64,7 @@ namespace AquaHaven.Editor
         static void Configure()
         {
             foreach (var target in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.NamedBuildTarget.Standalone })
-                PlayerSettings.SetApplicationIdentifier(target, "com.aquahaven.prototype");
+                PlayerSettings.SetApplicationIdentifier(target, PackageName);
             PlayerSettings.productName = "AquaHaven";
             PlayerSettings.companyName = "AquaHaven";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
