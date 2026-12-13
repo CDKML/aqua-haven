@@ -1,5 +1,21 @@
 # Validation · 2026-12-13
 
+## Tapping Chomper (#44)
+
+New tests:
+- **PlayMode, `TapsDriveChomperOff`:** with Chomper held at the centre, it checks that:
+  - a mouse click hits him;
+  - a click during the cooldown does no damage;
+  - a touch tap near the edge of the hitbox hits;
+  - no tap on him drops food or costs anything;
+  - a touch drag through him collects a coin but does no damage;
+  - six more taps drive him off.
+- **EditMode, `CooldownSignalRunsFromOneToZero`:** the cooldown signal starts at 1 after a hit and falls to 0.
+
+Unity 6000.3.15f1, isolated copy rebuilt: **89/89 EditMode**, **9/9 Play Mode**. No scene or prefab changed.
+
+Test note: in the first run, mouse clicks sent after a touch drag in the same test did not reach the water, so the last taps use touch. A phone has no mouse, so this only affects the test.
+
 ## Chomper's encounter rules (#43)
 
 10 new EditMode cases in `EncounterTests`:
