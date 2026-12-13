@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## HUD hint layout (#2)
+
+`HudLayoutTests` checks safe-area widths of 700, 1000, 1200, 1600, 1800 and 2200 canvas units. At each width the hint either clears both buttons by the 12-unit margin, or is lifted and fits the width. It also checks the RectTransform span and top helpers against the scene's + Goldie rect. Unity 6000.3.15f1 passed **46/46 EditMode** (9 new) and **6/6 Play Mode** in the isolated copy. Not checked by eye in the live editor or on a phone.
+
 ## Playtest feedback round
 
 Unity 6000.3.15f1 passed **37/37 EditMode and 6/6 Play Mode** tests, with no C# errors. The run used an isolated copy under Local/AudioCheck because the editor had the project open. `FeedbackTests` added 23 EditMode cases:
