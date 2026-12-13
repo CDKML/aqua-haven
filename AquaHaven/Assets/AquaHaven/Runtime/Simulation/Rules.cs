@@ -120,4 +120,11 @@ namespace AquaHaven
             return Mathf.Lerp(depth, 1, Mathf.SmoothStep(0, 1, (sinceEvent - hold) / release));
         }
     }
+
+    // Pellets on the sand fade out over their grace period; Reduced motion keeps them steady until they go (#52).
+    public static class PelletFade
+    {
+        public static float Alpha(float onSand, float grace, bool reducedMotion) =>
+            reducedMotion || grace <= 0 ? 1 : Mathf.Clamp01(1 - onSand / grace);
+    }
 }

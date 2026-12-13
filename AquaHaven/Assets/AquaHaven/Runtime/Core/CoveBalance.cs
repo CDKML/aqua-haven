@@ -14,6 +14,9 @@ namespace AquaHaven
         [Header("Food and hunger")]
         [SerializeField, Min(1)] float foodLifetime = 12, fullBellySeconds = 75;
         [SerializeField, Range(.01f, 1)] float nutrition = .35f;
+        [Tooltip("Seconds an uneaten pellet lies on the sand before it vanishes; a fish already reaching for it can still eat it (#52)")]
+        [SerializeField, Min(Step)] float foodOnSandSeconds = .5f;
+        const float Step = 1f / 60;
         [Header("Goldie")]
         [SerializeField, Min(.1f)] float swimSpeed = 1.15f, chaseSpeed = 3.8f;
         [SerializeField, Min(1)] int adultMeals = 3, evolvedMeals = 6;
@@ -92,6 +95,7 @@ namespace AquaHaven
         public int Price => goldiePrice;
         public int Capacity => capacity;
         public float FoodLife => foodLifetime;
+        public float FoodOnSand => foodOnSandSeconds;
         public float DrainTime => fullBellySeconds;
         public float Nutrition => nutrition;
         public float Speed => swimSpeed;

@@ -1,5 +1,16 @@
 # Prototype decisions · 2026-12-13
 
+## Uneaten food vanishes on the sand (#52)
+
+The owner asked on 2026-12-13 for uneaten food to disappear once it reaches the sand, instead of lying there until its 12 s lifetime ends.
+
+How it works:
+- **Grace period:** a pellet vanishes after lying on the sand for `foodOnSandSeconds` in `CoveBalance`, default 0.5 s, so a fish already swimming to it can still eat it.
+- **Fade:** the pellet fades out over that time. Reduced motion keeps it steady until it goes.
+- **No new sound.**
+- **Still the same:** the 12 s lifetime still applies to pellets that never land. Free food when the player is broke returns as soon as the pellet is gone. A fish that owned the pellet goes back to wandering or takes another pellet.
+- **Old saves:** pellets already on the sand count their grace from when the save loads.
+
 ## Start screen (#29)
 
 On launch, a start screen sits over the paused tank, with the game controls hidden. It shows the title and two mode cards, each with a one-line description:

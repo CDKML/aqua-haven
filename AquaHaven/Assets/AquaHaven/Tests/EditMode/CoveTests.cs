@@ -20,6 +20,57 @@ namespace AquaHaven.Tests
         {
             for (int i = 0; i < count * 60; i++) sim.Tick();
         }
+        void Ticks(int count)
+        {
+            for (int i = 0; i < count; i++) sim.Tick();
+        }
+
+        // #52: an uneaten pellet vanishes after a short grace on the sand, not at the end of its lifetime.
+        [Test] public void UneatenFoodVanishesOnTheSand()
+        {
+            First.fullness = 1; // full fish ignore food, so nobody eats this pellet
+            Assert.True(sim.Feed(new Vector2(6, -2.5f)));
+            Ticks(52); // 0.5 units at 0.58 per second: on the sand after about 52 ticks
+            Assert.AreEqual(-3, State.food[0].pos.y, .001f);
+            Assert.True(State.food[0].active);
+            Ticks(Mathf.FloorToInt(rules.FoodOnSand * 60) - 2);
+            Assert.True(State.food[0].active, "still there during the grace");
+            Ticks(4);
+            Assert.False(State.food[0].active, "gone after the grace");
+            Assert.Less(State.food[0].age, rules.FoodLife);
+        }
+
+        [Test] public void HungryFishCanStillEatDuringTheGrace()
+        {
+            First.fullness = .2f;
+            First.pos = new Vector2(4.6f, -3);
+            Assert.True(sim.Feed(new Vector2(6, -2.99f)));
+            Ticks(Mathf.CeilToInt(rules.FoodOnSand * 60));
+            Assert.False(State.food[0].active);
+            Assert.AreEqual(1, First.meals, "eaten, not vanished");
+        }
+
+        [Test] public void FreeFoodReturnsAfterAPelletVanishes()
+        {
+            First.fullness = 1;
+            State.balance = 0;
+            Assert.True(sim.Recovery);
+            Assert.True(sim.Feed(new Vector2(6, -2.9f)), "free food when broke");
+            Assert.False(sim.Recovery);
+            Seconds(1);
+            Assert.False(State.food[0].active);
+            Assert.True(sim.Recovery, "the player is never stuck without food");
+            Assert.Zero(State.balance);
+        }
+
+        [Test] public void PelletsFadeOnTheSandUnlessMotionIsReduced()
+        {
+            Assert.AreEqual(1, PelletFade.Alpha(0, .5f, false));
+            Assert.AreEqual(.5f, PelletFade.Alpha(.25f, .5f, false), .001f);
+            Assert.AreEqual(0, PelletFade.Alpha(.6f, .5f, false));
+            Assert.AreEqual(1, PelletFade.Alpha(.25f, .5f, true));
+        }
+
         [Test] public void OneCoinOneCreditAndNoOverdraft()
         {
             Assert.True(sim.Feed(First.pos));

@@ -21,7 +21,7 @@ Touch priority: UI > enemy > collectible > empty water. A drag gesture collects 
 | Initial Goldie | 1 juvenile |
 | Food pellet | 5 coins |
 | Goldie purchase | 75 coins |
-| Food lifetime | 12 s |
+| Food lifetime | 12 s, or 0.5 s after it lands on the sand uneaten (#52) |
 | Hunger drain full-to-empty | 75 s |
 | Food restore | 35% |
 | Hidden appetite (eats only below) | 65% full, ±5% per fish, never shown |
