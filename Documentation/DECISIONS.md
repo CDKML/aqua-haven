@@ -80,6 +80,8 @@ The icon is composed from the in-game adult Goldie layers (body, fan tail, fin, 
 
 `AndroidBuild.ApplyIcons` sets the uncompressed, mip-free import settings and assigns every Android icon kind at build time, like the version, so hand-edited Player Settings are never the source.
 
+**Saved in Player Settings (#39).** Applying the icons only at build time left Player Settings showing *Default Icon: None*, and builds from Unity's own Build button got Unity's default icon. The icons are now saved in `ProjectSettings.asset`: the default icon plus every Android legacy, round and adaptive slot. *AquaHaven → Apply App Icons* (`AndroidBuild.SaveIcons`) reapplies them after `ArtSource/DrawIcon.ps1` redraws the art; commit `ProjectSettings.asset` afterwards. The build still reapplies them, and `IconTests` fails if any slot is empty.
+
 ## HUD hint layout (#2)
 
 The bottom hint was scaled by screen width alone, `clamp((width − 860) / 570, 0.55, 1)`, and never checked the Feed and + Goldie buttons beside it. On views narrower than about 1.3:1 it overlapped them. `HudLayout.HintScale` now measures both buttons:
