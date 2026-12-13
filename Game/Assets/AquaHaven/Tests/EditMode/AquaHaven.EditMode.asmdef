@@ -1,0 +1,14 @@
+{
+  "name": "AquaHaven.EditMode",
+  "references": [
+    "AquaHaven",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
