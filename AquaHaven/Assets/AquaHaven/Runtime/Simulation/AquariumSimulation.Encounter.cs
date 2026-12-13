@@ -19,6 +19,9 @@ namespace AquaHaven
         public event Action<Goldie> Scared;
         public event Action<Vector2> Stolen;
         public event Action ChomperHit;
+        public float ChomperHitRadius => rules.ChomperHitRadius;
+        // 1 just after a hit, falling to 0 when the next tap can land: the view dims Chomper's hit flash while it runs (#44, #45).
+        public float ChomperCooldown => rules.ChomperTapCooldown > 0 ? State.chomper.hitCooldown / rules.ChomperTapCooldown : 0;
 
         void UpdateEncounter()
         {

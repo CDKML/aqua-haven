@@ -1,5 +1,13 @@
 # Prototype decisions · 2026-12-13
 
+## Tapping Chomper (#44)
+
+- **Touch priority** (GAME_DESIGN): UI, then Chomper, then coins, then empty water. The HUD sits above the water, so buttons already win. On the water, a press first tries Chomper, then coins; only an unused tap drops food.
+- **Hits on press:** a press on Chomper counts as a hit at once. The gesture is then used up: no coin and no food, even while the tap cooldown runs.
+- **Drags** only ever collect coins and never damage him, including a drag that starts elsewhere and passes over him.
+- **Hitbox:** a circle of 1.2 units (`ChomperHitRadius` on the balance asset). His art (#45) must stay inside it, so the hitbox is always larger than the body.
+- **Feedback:** the simulation raises `ChomperHit` on each hit, and `ChomperCooldown` runs from 1 to 0 while the next tap can't land yet. #45 draws both, with his art.
+
 ## Chomper's encounter rules (#43)
 
 Pure rules on the fixed 60 Hz clock, in `AquariumSimulation.Encounter.cs`, saved with the tank. A save made mid-encounter resumes the same hunt. All values are on the Sunlit Cove balance asset.
