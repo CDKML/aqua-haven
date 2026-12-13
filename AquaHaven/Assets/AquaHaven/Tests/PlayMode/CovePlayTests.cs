@@ -26,11 +26,14 @@ namespace AquaHaven.Tests
             InputSystem.settings.backgroundBehavior = previousFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = previousRouting;
             CoveGame.IsolateSaves = false;
+            CoveGame.Launched = false;
+            CoveGame.Mode = GameMode.Cove;
         }
 
         [UnitySetUp] public IEnumerator Load()
         {
             CoveGame.IsolateSaves = true;
+            CoveGame.Launched = true;
             previousFocus = InputSystem.settings.backgroundBehavior;
             previousRouting = InputSystem.settings.editorInputBehaviorInPlayMode;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -139,6 +142,48 @@ namespace AquaHaven.Tests
                 Assert.IsFalse(game.Simulation.Paused);
             }
             finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        [UnityTest] public IEnumerator StartScreenChoosesModeAndReturns()
+        {
+            CoveGame.Launched = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var start = GameObject.Find("Start screen");
+            Assert.NotNull(start, "the start screen shows on launch");
+            Assert.True(game.Simulation.Paused);
+            var coveCard = GameObject.Find("Cove mode");
+            CollectionAssert.Contains(System.Array.ConvertAll(coveCard.GetComponentsInChildren<Text>(), t => t.text), "New tank");
+            Assert.False(GameObject.Find("Adventure mode").GetComponent<Button>().interactable, "Adventure is coming soon");
+            Assert.Zero(Object.FindFirstObjectByType<CoveHud>().GetComponent<CanvasGroup>().alpha, "game controls hide behind the start screen");
+            yield return Capture("Start",1600,900);
+            yield return Capture("StartPhone",848,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse,ScreenPoint("Cove mode"));
+                Assert.False(start.activeSelf);
+                Assert.AreEqual(1, Object.FindFirstObjectByType<CoveHud>().GetComponent<CanvasGroup>().alpha, "controls return");
+                Assert.False(game.Simulation.Paused);
+                yield return Click(mouse,ScreenPoint("Pause"));
+                yield return Capture("PauseMenu",1600,900);
+                yield return Click(mouse,ScreenPoint("Main menu"));
+                Assert.True(start.activeSelf);
+                Assert.True(game.Simulation.Paused);
+                Assert.IsNull(GameObject.Find("Pause menu"));
+                yield return Click(mouse,ScreenPoint("Cove mode"));
+                Assert.False(game.Simulation.Paused);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+            // Another mode reloads the scene with that mode's own tank and skips the start screen.
+            game.Choose(GameMode.Adventure);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameMode.Adventure, CoveGame.Mode);
+            Assert.False(game, "the Cove scene was replaced");
+            Assert.NotNull(Object.FindFirstObjectByType<CoveGame>());
+            Assert.IsNull(GameObject.Find("Start screen"));
         }
 
         static Vector2 ScreenPoint(string name) =>

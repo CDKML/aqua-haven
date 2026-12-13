@@ -15,26 +15,35 @@ namespace AquaHaven
         public AquariumSimulation Simulation { get; private set; }
         TankStore store;
         float remainder, saveIn;
-        bool dirty;
+        bool dirty, coveSaved;
+        const string LastMode = "AquaHaven.Mode";
         public static bool IsolateSaves { get; set; }
+        // The mode being played; each mode loads its own save.
+        public static GameMode Mode { get; set; }
+        // True once the start screen has been answered in this run, so reloads skip it. Tests set it to skip the screen.
+        public static bool Launched { get; set; }
         public int Speed => Debug.isDebugBuild ? debugSpeed : 1;
 
         void Awake()
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
-            if (!Application.isBatchMode && !IsolateSaves) store = new TankStore(Application.persistentDataPath, rules.Variant);
+            if (!Application.isBatchMode && !IsolateSaves)
+            {
+                if (!Launched) Mode = PlayerPrefs.GetInt(LastMode) == (int)GameMode.Adventure ? GameMode.Adventure : GameMode.Cove;
+                store = new TankStore(Application.persistentDataPath, rules.Variant, Mode);
+            }
             var saved = store?.Load();
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
             // Windows derives the save path from both company and product names.
-            if (store != null && saved == null)
+            if (store != null && saved == null && Mode == GameMode.Cove)
             {
                 var legacy = System.IO.Path.Combine(Application.persistentDataPath, "..", "..", "Aqua Haven", "Aqua Haven");
                 saved = new TankStore(legacy, rules.Variant).Load();
             }
 #endif
             Simulation = new AquariumSimulation(rules, saved);
-            Debug.Log($"Cove experiment {rules.Variant}");
+            Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
             view.Configure(Simulation.Ecosystem, rules);
             Simulation.AuraChanged += OnAura;
             Simulation.KoroCollected += view.Snap;
@@ -47,12 +56,18 @@ namespace AquaHaven
             view.Layout();
             view.Draw(Simulation.State, 0);
             hud.Refresh();
+            if (Launched) return;
+            // On launch the tank waits behind the start screen until a mode is chosen (#29).
+            coveSaved = store != null && (Mode == GameMode.Cove ? saved != null
+                : new TankStore(Application.persistentDataPath, rules.Variant).Exists);
+            Simulation.Paused = true;
+            hud.ShowStart(true, coveSaved);
         }
 
         void Update()
         {
             view.Layout();
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
+            if (!hud.AtStart && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
             float dt = Simulation.Paused ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
             remainder += dt * Speed;
             while (remainder >= AquariumSimulation.Step)
@@ -74,6 +89,41 @@ namespace AquaHaven
             sound.Click();
             hud.ShowPause(pause);
             if (pause) Save();
+        }
+
+        public void Choose(GameMode mode)
+        {
+            Launched = true;
+            sound.Click();
+            if (store != null)
+            {
+                PlayerPrefs.SetInt(LastMode, (int)mode);
+                PlayerPrefs.Save();
+            }
+            if (mode == Mode)
+            {
+                hud.ShowStart(false, coveSaved);
+                Simulation.Paused = false;
+                return;
+            }
+            // Another mode loads its own tank: save this one and reload the scene.
+            Save();
+            Mode = mode;
+            store = null;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        // Back to the start screen from the pause menu; the tank stays paused behind it.
+        public void Home()
+        {
+            water.Cancel();
+            Simulation.Paused = true;
+            Save();
+            if (Mode == GameMode.Cove && store != null) coveSaved = true;
+            sound.Click();
+            sound.Pause(false);
+            hud.ShowPause(false);
+            hud.ShowStart(true, coveSaved);
         }
 
         public void Buy()
@@ -188,7 +238,9 @@ namespace AquaHaven
 
         void OnApplicationPause(bool suspended)
         {
-            if (suspended && Simulation != null) Pause(true);
+            if (!suspended || Simulation == null) return;
+            if (hud.AtStart) Save();
+            else Pause(true);
         }
 
         void OnApplicationQuit() => Save();

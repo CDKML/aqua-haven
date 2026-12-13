@@ -123,5 +123,29 @@ namespace AquaHaven.Tests
             }
             finally { Directory.Delete(dir, true); }
         }
+
+        [Test] public void EachModeKeepsItsOwnSave()
+        {
+            // The Cove keeps the pre-mode file names, so existing tanks load as the Cove (#29).
+            Assert.AreEqual("sunlit-cove.json", TankStore.FileName(Experiment.Ecosystem, GameMode.Cove));
+            Assert.AreEqual("sunlit-cove-adventure.json", TankStore.FileName(Experiment.Ecosystem, GameMode.Adventure));
+            Assert.AreEqual("classic.json", TankStore.FileName(Experiment.Classic, GameMode.Cove));
+            string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString())).FullName;
+            try
+            {
+                var cove = new TankStore(dir);
+                var adventure = new TankStore(dir, Experiment.Ecosystem, GameMode.Adventure);
+                Assert.False(cove.Exists);
+                sim.Buy();
+                Assert.True(cove.Save(State));
+                Assert.True(cove.Exists);
+                Assert.False(adventure.Exists);
+                Assert.IsNull(adventure.Load());
+                Assert.True(adventure.Save(new AquariumSimulation(rules).State));
+                Assert.AreEqual(2, cove.Load().fish.Count);
+                Assert.AreEqual(1, adventure.Load().fish.Count);
+            }
+            finally { Directory.Delete(dir, true); }
+        }
     }
 }

@@ -420,15 +420,48 @@ namespace AquaHaven.Editor
             var restart = MenuButton(plate,"Restart",-181,-85);
             var speed = MenuButton(plate,"Speed",181,-85);
             var model = MenuButton(plate,"Goldie  2D",0,-214);
+            // CoveHud arranges the visible menu buttons at runtime; this position is a placeholder.
+            var home = MenuButton(plate,"Main menu",0,-214);
+            var start = BuildStart(canvas,out Button cove,out Button adventure,out Text coveAction);
             var lumi = Helper(safe,"Lumi",0,out Text lumiLabel);
             var koro = Helper(safe,"Koro",ShopStep,out Text koroLabel);
             Link(hud,"lumi",lumi,"koro",koro,"lumiLabel",lumiLabel,"koroLabel",koroLabel,"wallet",wallet,"goal",goal,"hint",hint,"foodCost",cost,"price",price,
                 "reward",reward,"feed",feedButton,"buy",buyGoldie,"pause",pause.GetComponent<Button>(),
                 "menu",menu.gameObject,"coin",coin.transform,"resume",resume,"motion",motion,"model",model,
                 "speed",speed,"restart",restart,"speedLabel",speed.GetComponentInChildren<Text>(),
-                "modelLabel",model.GetComponentInChildren<Text>(),"motionLabel",motion.GetComponentInChildren<Text>());
+                "modelLabel",model.GetComponentInChildren<Text>(),"motionLabel",motion.GetComponentInChildren<Text>(),
+                "home",home,"start",start,"cove",cove,"adventure",adventure,"coveAction",coveAction);
             menu.gameObject.SetActive(false);
             return hud;
+        }
+
+        // Start screen (#29): the player picks a mode; each mode keeps its own save.
+        static GameObject BuildStart(Transform canvas,out Button cove,out Button adventure,out Text coveAction)
+        {
+            var start = Full(canvas,"Start screen");
+            start.gameObject.AddComponent<Image>().color = Tint("092439E6");
+            Label(start,"Aqua Haven",0,262,900,78,Gold);
+            Label(start,"Choose how to play",0,184,700,30);
+            cove = ModeCard(start,"Cove mode","Cove",-290,Gold,
+                "Cozy and endless. Raise your fish at your own pace; none is ever lost.",out coveAction);
+            adventure = ModeCard(start,"Adventure mode","Adventure",290,Cream,
+                "The Sunlit Cove story: guard your fish from Chomper and restore the reef.",out Text soon);
+            soon.text = "Coming soon";
+            start.gameObject.SetActive(false);
+            return start.gameObject;
+        }
+
+        static Button ModeCard(RectTransform parent,string name,string title,float x,string color,string about,
+            out Text action)
+        {
+            var r = Box(parent,name,x,-70,540,340);
+            var face = ButtonBox(r,color);
+            Label(face,title,0,104,480,46,Dark);
+            var text = Label(face,about,0,6,470,27,Dark);
+            text.fontStyle = FontStyle.Normal;
+            text.rectTransform.sizeDelta = new Vector2(470,100);
+            action = Label(face,"New tank",0,-108,480,34,Dark);
+            return r.GetComponent<Button>();
         }
     }
 }

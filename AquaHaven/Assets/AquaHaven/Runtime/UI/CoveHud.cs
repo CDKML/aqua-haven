@@ -13,6 +13,10 @@ namespace AquaHaven
         [Tooltip("Optional; created next to Restart when the scene predates it")]
         [SerializeField] Button quit;
         [SerializeField] Text motionNote;
+        [Header("Start screen (#29)")]
+        [SerializeField] GameObject start;
+        [SerializeField] Button cove, adventure, home;
+        [SerializeField] Text coveAction;
         int previousPickups = -1, previousBonus = -1;
         bool full;
         [SerializeField] Transform coin;
@@ -26,8 +30,10 @@ namespace AquaHaven
         int previousBalance = -1, previousCount, previousMeals = -1, previousAge = -1;
         string notice, growth;
         Image coachFrame;
+        CanvasGroup controls;
         CoachTarget coached;
         bool confirmRestart;
+        public bool AtStart => start.activeSelf;
 
         public void Bind(CoveGame owner, CoveBalance balance, TankView tank)
         {
@@ -60,7 +66,53 @@ namespace AquaHaven
             model.gameObject.SetActive(Debug.isDebugBuild);
             speed.onClick.AddListener(() => { game.ToggleSpeed(); MenuLabels(); });
             model.onClick.AddListener(() => { view.MeshMode = !view.MeshMode; MenuLabels(); });
+            home.onClick.AddListener(game.Home);
+            cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
+            // Adventure shows as "Coming soon" until the M3 encounter lands (#42).
+            adventure.interactable = false;
+            ArrangeMenu();
             ShowPause(false);
+            start.SetActive(false);
+        }
+
+        // Visible menu buttons sit two per row and a lone last button is centred, so hidden
+        // debug buttons leave no holes. A fourth row (debug builds only) makes the plate taller.
+        void ArrangeMenu()
+        {
+            const float top = 48, row = 133, column = 181;
+            Button[] order = { resume, motion, restart, home, quit, speed, model };
+            int count = 0, index = 0;
+            foreach (var button in order) if (button.gameObject.activeSelf) count++;
+            foreach (var button in order)
+            {
+                if (!button.gameObject.activeSelf) continue;
+                float x = index == count - 1 && count % 2 == 1 ? 0 : index % 2 == 0 ? -column : column;
+                ((RectTransform)button.transform).anchoredPosition = new Vector2(x, top - row * (index / 2));
+                index++;
+            }
+            int rows = (count + 1) / 2;
+            motionNote.rectTransform.anchoredPosition = new Vector2(0, top - row * (rows - 1) - 70);
+            float extra = Mathf.Max(0, rows - 3) * row;
+            if (extra <= 0) return;
+            var plate = (RectTransform)restart.transform.parent;
+            foreach (RectTransform child in plate) child.anchoredPosition += Vector2.up * (extra / 2);
+            plate.sizeDelta += Vector2.up * extra;
+        }
+
+        public void ShowStart(bool active, bool coveSaved)
+        {
+            start.SetActive(active);
+            // The game controls hide behind the start screen, so nothing there looks tappable.
+            if (!controls)
+            {
+                controls = GetComponent<CanvasGroup>();
+                if (!controls) controls = gameObject.AddComponent<CanvasGroup>();
+            }
+            controls.alpha = active ? 0 : 1;
+            controls.blocksRaycasts = !active;
+            if (!active) return;
+            menu.SetActive(false);
+            coveAction.text = coveSaved ? "Continue" : "New tank";
         }
 
         // The pause menu gains an exit button and a one-line motion explanation.
@@ -73,8 +125,6 @@ namespace AquaHaven
                 quit = Instantiate(restart, plate);
                 quit.name = "Quit";
                 quit.onClick = new Button.ButtonClickedEvent();
-                ((RectTransform)quit.transform).anchoredPosition = new Vector2(181, -214);
-                ((RectTransform)model.transform).anchoredPosition = new Vector2(-181, -214);
             }
             quit.GetComponentInChildren<Text>().text = "Save & exit";
 #if UNITY_IOS
