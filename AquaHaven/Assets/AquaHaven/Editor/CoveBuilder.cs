@@ -4,29 +4,63 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace AquaHaven.Editor
 {
-    // One-time authoring tool. Rebuild only in a clean checkout, as the scene and prefabs are generated.
+    // Authoring tool. The scene holds a single instance of the "Sunlit Cove" prefab, which nests the
+    // camera, Tank and HUD prefabs. Edit those prefabs in Prefab Mode; Build never overwrites a prefab
+    // that already exists, so hand edits survive. Only RebuildAll regenerates them from code.
     public static class CoveBuilder
     {
         const string Root = "Assets/AquaHaven/";
         const string Content = Root + "Content/";
         const string Art = Content + "Art/";
+        const string Prefabs = Content + "Prefabs/";
+        const string CovePrefab = Prefabs + "Sunlit Cove.prefab";
         const string ScenePath = Root + "Scenes/SunlitCove.unity";
         const string Cream = "FFF0D0", Dark = "123949", Gold = "F5C84C";
         static Sprite chip;
         static Font font;
 
-        public static void Build()
+        // Non-destructive: reuses every existing prefab and only creates what is missing.
+        [MenuItem("AquaHaven/Build Cove Scene")]
+        public static void Build() => Build(false);
+
+        // Regenerates every Cove prefab from code, discarding hand edits.
+        public static void RebuildAll() => Build(true);
+
+        [MenuItem("AquaHaven/Rebuild Cove Prefabs (discard edits)")]
+        static void RebuildFromMenu()
+        {
+            if (EditorUtility.DisplayDialog("Rebuild Cove prefabs",
+                "Regenerate the Sunlit Cove, Tank, HUD, camera, Goldie, Coin and Pellet prefabs from code? " +
+                "Hand edits to them are lost.", "Rebuild", "Cancel"))
+                RebuildAll();
+        }
+
+        static void Build(bool overwrite)
         {
             foreach (var dir in new[] { Root+"Scenes", Content+"Prefabs", Content+"Levels" })
                 Directory.CreateDirectory(dir);
             AssetDatabase.Refresh();
+            Configure();
+            var cove = overwrite ? null : AssetDatabase.LoadAssetAtPath<GameObject>(CovePrefab);
+            if (!cove) cove = BuildCove(overwrite);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            PrefabUtility.InstantiatePrefab(cove, scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] {new EditorBuildSettingsScene(ScenePath,true)};
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Cove scene holds {CovePrefab}" + (overwrite ? " (prefabs rebuilt)" : ""));
+        }
+
+        // Project-wide settings and sprite imports the Cove relies on.
+        static void Configure()
+        {
             foreach (var target in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.NamedBuildTarget.Standalone })
                 PlayerSettings.SetApplicationIdentifier(target, "com.aquahaven.prototype");
             PlayerSettings.productName = "AquaHaven";
@@ -60,6 +94,12 @@ namespace AquaHaven.Editor
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.SaveAndReimport();
             }
+        }
+
+        // Generates the root prefab with nested camera, Tank and HUD prefabs. Cross-prefab links
+        // (camera, safe area, water input) are stored as overrides on the root prefab.
+        static GameObject BuildCove(bool overwrite)
+        {
             chip = SpriteOf("Chip");
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var rules = AssetDatabase.LoadAssetAtPath<CoveBalance>(Content+"Levels/Sunlit Cove.asset");
@@ -68,7 +108,9 @@ namespace AquaHaven.Editor
                 rules = ScriptableObject.CreateInstance<CoveBalance>();
                 AssetDatabase.CreateAsset(rules, Content+"Levels/Sunlit Cove.asset");
             }
+            var game = new GameObject("Sunlit Cove").AddComponent<CoveGame>();
             var lens = new GameObject("Aquarium camera",typeof(AudioListener)).AddComponent<Camera>();
+            lens.transform.SetParent(game.transform,false);
             lens.tag = "MainCamera";
             lens.orthographic = true;
             lens.orthographicSize = 5;
@@ -77,15 +119,19 @@ namespace AquaHaven.Editor
             lens.backgroundColor = Tint("245C7A");
             lens.allowHDR = false;
             lens.GetUniversalAdditionalCameraData().renderPostProcessing = false;
-            var game = new GameObject("Sunlit Cove").AddComponent<CoveGame>();
             var tank = new GameObject("Tank").AddComponent<TankView>();
+            tank.transform.SetParent(game.transform,false);
             var bg = Layer(tank.transform, "SunlitCove", -100, new Vector3(0,0,3));
             bg.transform.localScale = new Vector3(17.78f/bg.sprite.bounds.size.x,10/bg.sprite.bounds.size.y,1);
-            var prefab = BuildGoldie();
-            var food = SavePrefab(Layer(null,"Pellet",20,Vector3.zero).gameObject).GetComponent<SpriteRenderer>();
-            var coin = SavePrefab(Layer(null,"Coin",30,Vector3.zero).gameObject).GetComponent<SpriteRenderer>();
+            var prefab = Existing<GoldieView>("Goldie", overwrite);
+            if (!prefab) prefab = BuildGoldie();
+            var food = Existing<SpriteRenderer>("Pellet", overwrite);
+            if (!food) food = SavePrefab(Layer(null,"Pellet",20,Vector3.zero).gameObject).GetComponent<SpriteRenderer>();
+            var coin = Existing<SpriteRenderer>("Coin", overwrite);
+            if (!coin) coin = SavePrefab(Layer(null,"Coin",30,Vector3.zero).gameObject).GetComponent<SpriteRenderer>();
 
             var canvas = new GameObject("HUD",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)).GetComponent<Canvas>();
+            canvas.transform.SetParent(game.transform,false);
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = lens;
             canvas.planeDistance = 2;
@@ -108,14 +154,44 @@ namespace AquaHaven.Editor
                 "coinPrefab",coin,"safeHud",safe,"water",water);
             Link(game,"rules",rules,"view",tank,"hud",hud,"water",input);
             var module = new GameObject("Pointer input",typeof(EventSystem)).AddComponent<InputSystemUIInputModule>();
-            module.actionsAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(
-                "Assets/InputSystem_Actions.inputactions");
+            module.transform.SetParent(game.transform,false);
+            UseAssetActions(module, "Assets/InputSystem_Actions.inputactions");
             CoveAudioSetup.AddTo(game);
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] {new EditorBuildSettingsScene(ScenePath,true)};
-            AssetDatabase.SaveAssets();
-            Debug.Log("Cove built with " + UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline +
-                      ", POST " + lens.GetUniversalAdditionalCameraData().renderPostProcessing);
+            // Nested prefabs first, then the root that holds them and the links between them.
+            foreach (var part in new GameObject[] { lens.gameObject, tank.gameObject, canvas.gameObject })
+                PrefabUtility.SaveAsPrefabAssetAndConnect(part, Prefabs + part.name + ".prefab", InteractionMode.AutomatedAction);
+            var cove = PrefabUtility.SaveAsPrefabAsset(game.gameObject, CovePrefab);
+            Object.DestroyImmediate(game.gameObject);
+            return cove;
+        }
+
+        // Setting actionsAsset makes runtime-only InputActionReferences, which a scene can embed but a
+        // prefab cannot. Swap each one for the matching reference stored inside the actions asset.
+        static void UseAssetActions(InputSystemUIInputModule module, string path)
+        {
+            module.actionsAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(path);
+            var stored = AssetDatabase.LoadAllAssetsAtPath(path).OfType<InputActionReference>().ToArray();
+            // The property setters ignore a reference to the same action, so write the fields directly.
+            var data = new SerializedObject(module);
+            foreach (string field in new[] { "m_PointAction", "m_MoveAction", "m_SubmitAction", "m_CancelAction",
+                "m_LeftClickAction", "m_MiddleClickAction", "m_RightClickAction", "m_ScrollWheelAction",
+                "m_TrackedDevicePositionAction", "m_TrackedDeviceOrientationAction" })
+            {
+                var property = data.FindProperty(field);
+                var current = property.objectReferenceValue as InputActionReference;
+                if (!current || current.action == null) continue;
+                var match = stored.FirstOrDefault(s => s.action != null && s.action.id == current.action.id);
+                if (!match) throw new System.InvalidOperationException($"No stored reference for {current.action.name} in {path}");
+                property.objectReferenceValue = match;
+            }
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static T Existing<T>(string name, bool overwrite) where T : Component
+        {
+            if (overwrite) return null;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + name + ".prefab");
+            return asset ? asset.GetComponent<T>() : null;
         }
 
         static Sprite SpriteOf(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art+name+".png");

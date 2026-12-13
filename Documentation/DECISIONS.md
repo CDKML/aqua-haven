@@ -1,5 +1,11 @@
 # Prototype decisions · 2026-12-13
 
+## Scene built from prefabs (#30)
+
+The owner asked for prefabs, so the scene no longer has to change all the time. The Cove scene now holds only an instance of `Sunlit Cove.prefab`. Inside it, the camera, Tank and HUD are nested prefabs, and the links between them (the HUD's camera, the tank's safe area and water input) are saved on the root prefab.
+
+`CoveBuilder.Build` is now non-destructive: it reuses every existing prefab. Regenerating from code is a separate, confirmed menu item, `RebuildAll`. The same split is how `ApplyIcons` avoids hand-edited settings, which become the source of truth only where intended.
+
 ## Release signing (#19)
 
 Release builds are signed with one upload key, and Google Play distributes them with Play App Signing. The key lives outside the repository. Its path and password reach Unity only through `AQUAHAVEN_KEYSTORE`, `AQUAHAVEN_KEYSTORE_PASS` and, optionally, `AQUAHAVEN_KEY_ALIAS` and `AQUAHAVEN_KEY_PASS`.

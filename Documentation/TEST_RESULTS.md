@@ -1,5 +1,11 @@
 # Validation · 2026-12-13
 
+## Scene built from prefabs (#30)
+
+`CoveBuilder.Build` generated `Sunlit Cove.prefab` with nested `Aquarium camera`, `Tank` and `HUD` prefabs, and reused the existing Goldie, Coin and Pellet prefabs unchanged. `SunlitCove.unity` shrank from 6,057 to 183 lines: it is now one prefab instance. Unity 6000.3.15f1 passed **46/46 EditMode** and **6/6 Play Mode** in the isolated copy, and the builder made no other asset or ProjectSettings changes.
+
+The first attempt failed 4 Play Mode tests because the UI input module's action references were runtime-only and were saved as empty in the prefab. The builder now stores the `.inputactions` asset's own references. It hasn't been opened in the live editor yet.
+
 ## App icon and v0.1.3 build (#17)
 
 Unity 6000.3.15f1 passed **46/46 EditMode** and **6/6 Play Mode**, and built `AquaHaven-v0.1.3.apk` (46,638,135 bytes) in the isolated copy with no compile errors. The APK contains `app_icon`, `app_icon_round` and the adaptive `ic_launcher_background`/`ic_launcher_foreground` at every density from ldpi to xxxhdpi. The extracted xxxhdpi icon is the new Goldie art. Unity warns that round and legacy icons are deprecated in favour of adaptive ones; both are still filled for older launchers. Not yet seen on a phone's home screen.
