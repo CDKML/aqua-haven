@@ -1,5 +1,13 @@
 # Validation · 2026-12-13
 
+## Chomper art and telegraph (#45)
+
+The [848 × 477 Sunlit Cove render](Screenshots/ChomperLineupPhone.png) shows the vector redraw next to an adult Goldie, Lumi, Koro and a coin. The mouth, teeth and amber lure remain readable at that scale. Unity rendered the preview with the production tank camera and a seeded lineup. Chomper uses the configured width of 2.1 tank units, about 100 px at this resolution.
+
+`ChomperTelegraphsHuntsAndFlashes` checks the entry ripple, active hunt, full-opacity sprite inside the hit diameter, and feedback after a tap. Only the rebuilt Tank prefab and the two new sprite import settings were carried into the branch. Physical phone playback remains to be checked.
+
+Unity 6000.3.15f1, isolated copy with the selected branch assets: **89/89 EditMode**, **11/11 Play Mode** (10 project tests and one temporary lineup capture check).
+
 ## Tapping Chomper (#44)
 
 New tests:
@@ -12,7 +20,7 @@ New tests:
   - six more taps drive him off.
 - **EditMode, `CooldownSignalRunsFromOneToZero`:** the cooldown signal starts at 1 after a hit and falls to 0.
 
-Unity 6000.3.15f1, isolated copy rebuilt: **89/89 EditMode**, **9/9 Play Mode**. No scene or prefab changed.
+Unity 6000.3.15f1, isolated copy using its existing scene and prefabs: **89/89 EditMode**, **9/9 Play Mode**.
 
 Test note: in the first run, mouse clicks sent after a touch drag in the same test did not reach the water, so the last taps use touch. A phone has no mouse, so this only affects the test.
 
@@ -30,7 +38,7 @@ Test note: in the first run, mouse clicks sent after a touch drag in the same te
 - **Later visits:** he returns after the gap.
 - **Saves mid-encounter:** they resume the same hunt. Older saves load with Chomper idle, and an invalid phase is rejected.
 
-Unity 6000.3.15f1, isolated copy rebuilt: **88/88 EditMode**, **8/8 Play Mode**. No scene or prefab changed. Not visible in play yet: encounters stay off until #44 and #45.
+Unity 6000.3.15f1, isolated copy using its existing scene and prefabs: **88/88 EditMode**, **8/8 Play Mode**. At this step encounters were disabled pending tap input and art.
 
 ## Sound settings (#9)
 

@@ -281,6 +281,52 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(touch); }
         }
 
+        // #45: the first synergy brings the warning, then Chomper hunts; captures for the art review.
+        [UnityTest] public IEnumerator ChomperTelegraphsHuntsAndFlashes()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            Assert.True(sim.EncountersEnabled,"encounters are on in play");
+            var body = GameObject.Find("Chomper").GetComponent<SpriteRenderer>();
+            var ripple = GameObject.Find("Ripple").GetComponent<SpriteRenderer>();
+            Assert.False(body.enabled);
+            State.fish[0].stage = 1;
+            State.fish[0].fullness = .3f;
+            State.linkSeen = State.koro = true;
+            for (int i = 0; i < 120; i++) sim.Tick();
+            Assert.AreEqual(ChomperPhase.Warning,sim.Chomper.Phase);
+            sim.Paused = true;
+            view.DrawChomper(sim,.016f);
+            Assert.True(ripple.enabled,"the ripple marks his entry edge");
+            Assert.True(body.enabled);
+            Assert.Less(body.color.a,1,"a dark shape, not yet the real Chomper");
+            Assert.AreEqual(sim.Chomper.side,Mathf.Sign(body.transform.position.x),"he waits on his entry side");
+            bool capture = Application.isBatchMode && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+            if (capture) yield return Capture("ChomperWarning",1600,900);
+            sim.Paused = false;
+            for (int i = 0; i < 600 && sim.Chomper.Phase == ChomperPhase.Warning; i++) sim.Tick();
+            // Bring him on screen beside his prey for the capture.
+            sim.Chomper.pos = State.fish[0].pos + new Vector2(2.4f * -sim.Chomper.side, 0);
+            sim.Chomper.lungeCooldown = 100;
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Active,sim.Chomper.Phase);
+            sim.Paused = true;
+            view.DrawChomper(sim,.016f);
+            Assert.False(ripple.enabled);
+            Assert.AreEqual(1,body.color.a,1e-4f);
+            float width = body.bounds.size.x / (view.ToWorldUnit() * 2 * sim.ChomperHitRadius);
+            Assert.That(width,Is.InRange(.6f,1f),"his body stays inside the hitbox");
+            if (capture) yield return Capture("Chomper",1600,900);
+            sim.Paused = false;
+            Assert.True(sim.HitChomper(sim.Chomper.pos));
+            sim.Paused = true;
+            view.ChomperHit();
+            view.DrawChomper(sim,.016f);
+            Assert.Less(body.color.g,1,"dimmed while the tap cooldown runs");
+            if (capture) yield return Capture("ChomperHit",1600,900);
+            sim.Paused = false;
+        }
+
         // #44: a tap on Chomper hits him and costs nothing; a drag past him collects but never hits.
         [UnityTest] public IEnumerator TapsDriveChomperOff()
         {
@@ -356,6 +402,7 @@ namespace AquaHaven.Tests
         {
             var sim = game.Simulation;
             if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            sim.EncountersEnabled = false; // this test is about helpers; Chomper has his own (#45)
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {

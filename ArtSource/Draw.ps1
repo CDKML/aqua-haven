@@ -72,6 +72,47 @@ Save-Drawing Radius 512 {
         $dc.Pop()
     }
 }
+# Chomper (#45): vector redraw of Documentation/References/ChomperConcept.png. Grumpy, pushy angler, faces right like Goldie.
+# Silhouette cues: curved lure, stubborn brow, jutting lower jaw.
+Save-Drawing Chomper 512 {
+    $line = '4A1E1E'
+    # Tail and fins behind the body.
+    Paint-Shape EE6B60 'M112 284 Q78 248 42 246 Q30 252 40 270 L64 292 L42 318 Q32 340 48 346 Q82 342 112 300 Z' $line 9
+    Paint-Shape C9474C 'M104 290 L66 280 Q74 300 66 318 Z'
+    Paint-Shape EE6B60 'M140 212 Q132 160 156 130 Q176 126 190 140 Q206 126 222 136 Q240 150 250 172 Z' $line 9
+    Paint-Shape '' 'M172 160 Q196 168 214 188 M164 182 Q184 186 200 200' C9474C 8
+    Paint-Shape EE6B60 'M170 362 Q150 386 154 414 Q176 420 204 386 Z M262 370 Q262 400 274 422 Q300 416 306 380 Z' $line 8
+    # Lure stalk, behind the head.
+    Paint-Shape '' 'M290 178 C300 112 338 80 386 82 C424 84 444 110 440 136' $line 24
+    Paint-Shape '' 'M290 178 C300 112 338 80 386 82 C424 84 444 110 440 136' B84455 12
+    # Wedge body.
+    Paint-Shape B84455 'M108 292 C140 238 186 194 250 174 C318 152 376 176 398 232 C410 262 412 290 406 312 L392 386 C340 410 260 410 208 392 C164 376 128 336 108 292 Z' $line 10
+    Paint-Shape 8C2E42 'M112 296 C170 300 220 290 270 310 C300 322 330 330 352 330 L360 392 C300 412 230 404 190 384 C150 364 124 330 112 296 Z'
+    Paint-Shape '' 'M212 206 Q258 182 300 186' F5C59A 13
+    Paint-Oval F5C59A 182 252 13 9
+    # Jutting lower jaw with blunt teeth.
+    Paint-Shape F9E3C2 'M340 276 L352 252 L362 276 Z M372 272 L386 238 L396 270 Z M404 274 L416 252 L426 276 Z' $line 6
+    Paint-Shape F5C59A 'M256 330 C300 336 350 312 420 288 Q448 282 446 304 C440 346 398 386 330 394 C292 398 262 380 250 356 Q246 336 256 330 Z' $line 9
+    Paint-Shape E49B78 'M262 366 C306 382 380 368 430 322 C420 360 384 390 330 394 C298 396 274 386 262 366 Z'
+    # Cheek, eye and stubborn brow.
+    Paint-Oval F07F74 222 292 24 15
+    Paint-Shape '' 'M214 288 l-4 8 M226 288 l-4 8' C9474C 4
+    Paint-Oval FBEBD0 296 278 40 40 $line 9
+    Paint-Oval 2A1414 308 286 19 22
+    Paint-Oval FFFFF1 314 276 6 6
+    Paint-Shape '' 'M258 236 Q300 230 340 260 Q352 248 350 236' $line 10
+    # Lure bulb: muted amber, one small highlight, no glow.
+    Paint-Oval F5AA45 440 168 36 36 $line 9
+    Paint-Shape E08A35 'M408 178 Q440 208 474 176 Q466 202 440 204 Q414 202 408 178 Z'
+    Paint-Shape '' 'M434 152 Q444 146 452 152' FFF2D7 7
+}
+# Warning ripple (#45): soft rings that pulse where Chomper will enter.
+Save-Drawing Ripple 256 {
+    foreach ($ring in @(@(120,'55'), @(88,'88'), @(56,'BB'))) {
+        $pen = [Pen]::new([Brush]"#$($ring[1])B8E3E8", 9)
+        $dc.DrawEllipse($null,$pen,[Point]::new(128,128),$ring[0],$ring[0])
+    }
+}
 if ($HelpersOnly) { return }
 # 512 square canvas. Tail hinge at (189,280), side fin at (279,287).
 Save-Drawing Fan 512 {
