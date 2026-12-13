@@ -10,8 +10,11 @@ namespace AquaHaven
         [SerializeField] GameObject menu;
         [SerializeField] Button lumi, koro;
         [SerializeField] Text lumiLabel, koroLabel;
-        int previousPickups = -1;
-        bool linked;
+        [Tooltip("Optional; created next to Restart when the scene predates it")]
+        [SerializeField] Button quit;
+        [SerializeField] Text motionNote;
+        int previousPickups = -1, previousBonus = -1;
+        bool full;
         [SerializeField] Transform coin;
         RectTransform safe;
         Camera uiCamera;
@@ -35,6 +38,7 @@ namespace AquaHaven
             price.text = rules.Price.ToString();
             lumiLabel.text = $"Lumi   {rules.LumiPrice}";
             koroLabel.text = $"Koro   {rules.KoroPrice}";
+            MenuExtras();
             lumi.onClick.AddListener(() => game.BuyHelper(true));
             koro.onClick.AddListener(() => game.BuyHelper(false));
             feed.onClick.AddListener(game.QuickFeed);
@@ -48,6 +52,7 @@ namespace AquaHaven
                 restart.GetComponentInChildren<Text>().text = "Confirm reset";
             });
             motion.onClick.AddListener(() => { state.reducedMotion = !state.reducedMotion; MenuLabels(); });
+            quit.onClick.AddListener(game.Quit);
             speed.gameObject.SetActive(Debug.isDebugBuild);
             model.gameObject.SetActive(Debug.isDebugBuild);
             speed.onClick.AddListener(() => { game.ToggleSpeed(); MenuLabels(); });
@@ -55,11 +60,46 @@ namespace AquaHaven
             ShowPause(false);
         }
 
+        // The pause menu gains an exit button and a one-line motion explanation.
+        // Built from existing menu pieces so scenes generated before this change need no rebuild.
+        void MenuExtras()
+        {
+            var plate = (RectTransform)restart.transform.parent;
+            if (!quit)
+            {
+                quit = Instantiate(restart, plate);
+                quit.name = "Quit";
+                quit.onClick = new Button.ButtonClickedEvent();
+                ((RectTransform)quit.transform).anchoredPosition = new Vector2(181, -214);
+                ((RectTransform)model.transform).anchoredPosition = new Vector2(-181, -214);
+            }
+            quit.GetComponentInChildren<Text>().text = "Save & exit";
+#if UNITY_IOS
+            quit.gameObject.SetActive(false); // iOS apps must not close themselves.
+#endif
+            if (!motionNote)
+            {
+                motionNote = Instantiate(motionLabel, plate);
+                motionNote.name = "Motion note";
+                var box = motionNote.rectTransform;
+                box.anchorMin = box.anchorMax = box.pivot = new Vector2(.5f, .5f);
+                box.sizeDelta = new Vector2(760, 34);
+                box.anchoredPosition = new Vector2(0, -284);
+                motionNote.color = new Color(1, .96f, .86f, .85f); // cream on the dark menu plate
+                motionNote.fontStyle = FontStyle.Normal;
+                motionNote.resizeTextMaxSize = 22;
+                motionNote.resizeTextMinSize = 14;
+            }
+        }
+
         void MenuLabels()
         {
             speedLabel.text = "Speed  " + game.Speed + "x";
             modelLabel.text = view.MeshMode ? "Goldie  3D" : "Goldie  2D";
-            motionLabel.text = state.reducedMotion ? "Motion reduced" : "Full motion";
+            motionLabel.text = state.reducedMotion ? "Motion: Reduced" : "Motion: Full";
+            motionNote.text = state.reducedMotion
+                ? "Reduced motion: no wobble, spins or pulses. Tap Motion to restore."
+                : "Full motion: fish wobble, coins spin. Tap Motion to calm animations.";
         }
 
         public void ShowPause(bool active)
@@ -94,15 +134,17 @@ namespace AquaHaven
                 koro.gameObject.SetActive(shop);
             }
             if (goal.transform.parent.gameObject.activeSelf == shop) goal.transform.parent.gameObject.SetActive(!shop);
-            if (state.lumi && !linked)
+            // Owned helpers show their live effect: Lumi's rate and the whole coins it has added so far.
+            int bonus = Mathf.FloorToInt(state.lumiBonus);
+            if (state.lumi && previousBonus != bonus)
             {
-                lumiLabel.text = $"Lumi  +{rules.BonusRate:0%}";
-                linked = true;
+                previousBonus = bonus;
+                lumiLabel.text = $"+{bonus} coins";
             }
             if (state.koro && previousPickups != state.koroPickups)
             {
                 previousPickups = state.koroPickups;
-                koroLabel.text = $"Koro   {previousPickups} caught";
+                koroLabel.text = $"Koro  {previousPickups} caught";
             }
             float available = safe.rect.width;
             hint.transform.parent.localScale = Vector3.one * Mathf.Clamp((available - 860) / 570, .55f, 1);
@@ -114,7 +156,10 @@ namespace AquaHaven
             if (previousCount != state.fish.Count)
             {
                 previousCount = state.fish.Count;
-                goal.text = previousCount < 3 ? $"Raise 3 Goldies    {previousCount} / 3" : $"Cove thriving!    {previousCount} Goldies";
+                full = previousCount >= rules.Capacity;
+                goal.text = previousCount < 3 ? $"Raise 3 Goldies    {previousCount} / 3"
+                    : full ? $"Tank full    {previousCount} / {rules.Capacity}" : $"Cove thriving!    {previousCount} / {rules.Capacity}";
+                price.text = full ? "Full" : rules.Price.ToString();
             }
             var first = state.fish[0];
             int age = Mathf.CeilToInt(rules.Age(1) - first.age);
@@ -143,15 +188,17 @@ namespace AquaHaven
             if (!state.firstMeal) return "Tap the water to feed Goldie";
             if (state.collected == 0)
                 foreach (var c in state.coins) if (c.active) return "Tap or swipe the coin";
+            foreach (var f in state.fish) if (game.Simulation.Starving(f)) return "Starving! Feed now";
             foreach (var f in state.fish) if (f.Hungry) return "Hungry! Tap to feed";
             if (game.Simulation.HelpersUnlocked)
             {
-                if (!state.lumi) return "Lumi helps Goldie make coins";
+                if (!state.lumi) return "Lumi: faster coins in its ring";
                 if (!state.linkSeen) return "Feed Goldie inside Lumi's ring";
-                if (!state.koro) return "Koro gathers fallen coins";
+                if (!state.koro) return "Koro picks up fallen coins for you";
             }
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
+            if (full) return "Tank full: evolve your Goldies";
             return first.stage == 2 ? "Tap or swipe to gather coins" : "Keep feeding to evolve";
         }
     }

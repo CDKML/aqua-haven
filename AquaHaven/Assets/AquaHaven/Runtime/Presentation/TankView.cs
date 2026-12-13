@@ -12,16 +12,31 @@ namespace AquaHaven
         readonly GoldieView[] fish = new GoldieView[30];
         readonly SpriteRenderer[] pellets = new SpriteRenderer[16], coins = new SpriteRenderer[64];
         [SerializeField] SpriteRenderer lumi, koro, radius;
-        float range, snap;
+        float range, snap, lumiTilt;
+        Vector2 lumiLast;
         bool ecosystem;
+        CoveBalance rules;
 
-        public void Configure(bool enabledVariant, float auraRadius)
+        public void Configure(bool enabledVariant, CoveBalance balance)
         {
             ecosystem = enabledVariant;
-            range = auraRadius;
+            rules = balance;
+            range = balance.Radius;
         }
 
-        public void Mark(Goldie f) => fish[f.id-1]?.Mark(f.boost > 0);
+        // Lumi changes production strength, never the radius: the ring keeps its size and
+        // shows strength with brightness. It flashes on arrival and on each new link, and glows while linked.
+        float flash, ringGlow;
+        Color ringBase;
+        bool ringCached;
+
+        public void Mark(Goldie f)
+        {
+            if (fish[f.id-1]) fish[f.id-1].Mark(f.boost > 0);
+            if (f.boost > 0) flash = Mathf.Max(flash, .45f);
+        }
+
+        public void LumiArrived() => flash = 1.2f;
         public void Snap() => snap = .4f;
 
         void DrawHelpers(TankState state, float dt)
@@ -30,13 +45,35 @@ namespace AquaHaven
             koro.enabled = ecosystem && state.koro;
             if (lumi.enabled)
             {
-                var center = World(TankState.LumiPosition);
+                Vector2 at = state.lumiPos;
+                var center = World(at);
                 lumi.transform.position = radius.transform.position = center;
-                Vector3 edge = World(TankState.LumiPosition + Vector2.one * range);
+                Vector3 edge = World(at + Vector2.one * range);
                 Vector3 span = (edge - center) * (2f / radius.sprite.bounds.size.x);
                 radius.transform.localScale = new Vector3(span.x, span.y, 1);
-                float pulse = state.reducedMotion ? 0 : .055f * Mathf.Sin(clock * 3);
+                if (!ringCached)
+                {
+                    ringBase = radius.color;
+                    ringCached = true;
+                }
+                bool linked = false;
+                foreach (var f in state.fish) linked |= f.boost > 0;
+                flash = Mathf.Max(0, flash - dt);
+                ringGlow = Mathf.MoveTowards(ringGlow, linked ? 1 : 0, 2 * dt);
+                float burst = Mathf.Clamp01(flash / 1.2f);
+                Color ring = ringBase;
+                ring.a = Mathf.Clamp01(ringBase.a * (1 + .6f * ringGlow + 1.6f * burst));
+                radius.color = ring;
+                lumi.color = Color.Lerp(Color.white, new Color(.85f, 1, .95f, 1), Mathf.Max(burst, .5f * ringGlow));
+                // Arrival hop: a quick squash-and-stretch on Lumi itself, not on the ring.
+                float hop = state.reducedMotion ? 0 : .3f * burst * Mathf.Sin(flash * 9);
+                float pulse = state.reducedMotion ? 0 : .055f * Mathf.Sin(clock * (3 + 2 * ringGlow)) + hop;
                 lumi.transform.localScale = new Vector3(1 + pulse, 1 - pulse, 1);
+                // Lean gently into the drift; a jellyfish trails its bell rather than turning.
+                float lean = state.reducedMotion || dt <= 0 ? 0 : Mathf.Clamp((at.x - lumiLast.x) / dt * -9, -12, 12);
+                lumiTilt = Mathf.MoveTowards(lumiTilt, lean, 30 * dt);
+                lumi.transform.localRotation = Quaternion.Euler(0, 0, lumiTilt);
+                lumiLast = at;
             }
             if (koro.enabled)
             {
@@ -83,9 +120,9 @@ namespace AquaHaven
             return lens.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -lens.transform.position.z));
         }
 
-        public void Eat(Goldie f) => fish[f.id-1]?.Eat();
-        public void Grow(Goldie f) => fish[f.id-1]?.Grow();
-        public void Produce(Goldie f) => fish[f.id-1]?.Produce();
+        public void Eat(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Eat(); }
+        public void Grow(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Grow(); }
+        public void Produce(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Produce(); }
 
         public void Draw(TankState state, float dt)
         {
@@ -99,15 +136,17 @@ namespace AquaHaven
                     Mark(state.fish[i]);
                 }
                 var f = state.fish[i];
-                fish[i].Show(f, World(f.pos), clock, dt, state.reducedMotion, MeshMode);
+                fish[i].Show(f, World(f.pos), clock, dt, state.reducedMotion, MeshMode,
+                    Hunger.Of(f.fullness, f.empty, rules.StarveAfter, rules.PeckishBelow, rules.SatedAt),
+                    Hunger.Need(f.fullness, rules.PeckishBelow));
             }
             for (int i = state.fish.Count; i < fish.Length && fish[i]; i++)
                 fish[i].gameObject.SetActive(false);
-            DrawPool(state.food, pellets, pelletPrefab, false);
-            DrawPool(state.coins, coins, coinPrefab, !state.reducedMotion);
+            DrawPool(state.food, pellets, pelletPrefab, false, false);
+            DrawPool(state.coins, coins, coinPrefab, true, state.reducedMotion);
         }
 
-        void DrawPool(Drop[] pool, SpriteRenderer[] views, SpriteRenderer prefab, bool spin)
+        void DrawPool(Drop[] pool, SpriteRenderer[] views, SpriteRenderer prefab, bool coin, bool simple)
         {
             for (int i = 0; i < pool.Length; i++)
             {
@@ -122,7 +161,12 @@ namespace AquaHaven
                 var point = World(pool[i].pos);
                 point.z = -1;
                 view.transform.position = point;
+                bool spin = coin && !simple;
                 view.transform.localScale = new Vector3(spin ? .9f + .1f*Mathf.Cos(pool[i].age*6) : 1, 1, 1);
+                if (!coin) continue;
+                Color tint = prefab.color;
+                tint.a *= CoinExpiry.Alpha(pool[i].floor, rules.FloorLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple);
+                view.color = tint;
             }
         }
     }

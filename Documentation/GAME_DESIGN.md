@@ -35,7 +35,7 @@ Touch priority: UI > enemy > collectible > empty water. A drag gesture collects 
 | Enemy health | 8 taps, configurable cooldown |
 | First restoration objective | survive encounter, purchase support/collector, earn 100 cumulative coins after unlock |
 
-Guarantee first food and early tutorial reward; recovery pellet if no coins or reachable income. Hunger slows production; test starvation only in adventure, never offline. Provide restart without penalty. Balance prices/timing to prevent softlocks; tutorial rewards must be excluded from economy exploits. Numbers are deliberately adjustable.
+Guarantee first food and early tutorial reward; recovery pellet if no coins or reachable income. Hunger slows production; test starvation only in adventure, never offline. Approved 2026-12-13: starvation can kill only in adventure mode, only adventure-scoped fish, and only after a clearly telegraphed grace period. The sandbox Cove uses a soft starving state: listless, slowed production, no death. Provide restart without penalty. Balance prices/timing to prevent softlocks; tutorial rewards must be excluded from economy exploits. Numbers are deliberately adjustable.
 
 ## Species interaction contract
 | Species (working name) | Role | Interaction |

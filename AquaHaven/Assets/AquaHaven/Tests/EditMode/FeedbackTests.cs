@@ -1,0 +1,250 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace AquaHaven.Tests
+{
+    // Playtest feedback: Lumi drift, hunger cue and food seeking, coin expiry warning.
+    public sealed class FeedbackTests
+    {
+        CoveBalance rules;
+        AquariumSimulation sim;
+        TankState Tank => sim.State;
+        Goldie First => Tank.fish[0];
+
+        [SetUp] public void Setup()
+        {
+            rules = ScriptableObject.CreateInstance<CoveBalance>();
+            sim = new AquariumSimulation(rules);
+        }
+        [TearDown] public void Cleanup() => Object.DestroyImmediate(rules);
+
+        void Set(string field, bool value)
+        {
+            var data = new SerializedObject(rules);
+            data.FindProperty(field).boolValue = value;
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        void Seconds(float count)
+        {
+            for (int i = 0; i < Mathf.RoundToInt(count * 60); i++) sim.Tick();
+        }
+
+        [TestCase(0f, 0f, Appetite.Hungry)]
+        [TestCase(0f, 9.9f, Appetite.Hungry)]
+        [TestCase(0f, 10f, Appetite.Starving)]
+        [TestCase(.1f, 50f, Appetite.Hungry)]
+        [TestCase(.22f, 0f, Appetite.Hungry)]
+        [TestCase(.3f, 0f, Appetite.Peckish)]
+        [TestCase(.5f, 0f, Appetite.Content)]
+        [TestCase(.89f, 0f, Appetite.Content)]
+        [TestCase(.9f, 0f, Appetite.Sated)]
+        [TestCase(1f, 0f, Appetite.Sated)]
+        public void AppetiteBands(float fullness, float emptyFor, Appetite expected) =>
+            Assert.AreEqual(expected, Hunger.Of(fullness, emptyFor, rules.StarveAfter, rules.PeckishBelow, rules.SatedAt));
+
+        Appetite Now(Goldie f) => Hunger.Of(f.fullness, f.empty, rules.StarveAfter, rules.PeckishBelow, rules.SatedAt);
+
+        // Peckish -> Hungry (warning) -> Starving after the configured grace, and one meal recovers.
+        [Test] public void HungerStagesProgressAndAMealRecovers()
+        {
+            First.fullness = .3f;
+            First.chew = 1000;
+            Seconds(5);
+            Assert.AreEqual(Appetite.Peckish, Now(First));
+            Seconds(2);
+            Assert.AreEqual(Appetite.Hungry, Now(First));
+            Seconds(25);   // 32 s: empty for about 9.5 s, still the warning stage
+            Assert.AreEqual(Appetite.Hungry, Now(First));
+            Assert.False(sim.Starving(First));
+            Seconds(1);
+            Assert.AreEqual(Appetite.Starving, Now(First));
+            Assert.True(sim.Starving(First));
+            Assert.AreEqual(1, Tank.fish.Count, "no death in the Cove sandbox");
+
+            First.chew = 0;
+            Assert.True(sim.Feed(First.pos));
+            Seconds(1);
+            Assert.AreEqual(1, First.meals);
+            Assert.Zero(First.empty);
+            Assert.AreEqual(Appetite.Peckish, Now(First));
+        }
+
+        [Test] public void StarvingFishWanderListlessly()
+        {
+            Tank.balance = 500;
+            Assert.True(sim.Buy());
+            var fed = Tank.fish[1];
+            foreach (var f in Tank.fish) f.goal = new Vector2(7, f == fed ? 1 : -1);
+            First.pos = new Vector2(-6, -1);
+            fed.pos = new Vector2(-6, 1);
+            fed.fullness = 1;
+            First.fullness = 0;
+            First.empty = rules.StarveAfter;
+            Seconds(1);
+            Assert.AreEqual(rules.Speed, fed.pos.x + 6, .02f);
+            Assert.AreEqual(rules.Speed * rules.StarvingSwim, First.pos.x + 6, .02f);
+            var copy = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(Tank));
+            Assert.AreEqual(First.empty, copy.fish[0].empty);
+            Assert.True(copy.Valid());
+        }
+
+        [Test] public void NeedTintRisesOnlyBelowPeckish()
+        {
+            Assert.Zero(Hunger.Need(.5f, .5f));
+            Assert.Zero(Hunger.Need(.8f, .5f));
+            Assert.AreEqual(.5f, Hunger.Need(.25f, .5f), 1e-5f);
+            Assert.AreEqual(1, Hunger.Need(0, .5f));
+            Assert.True(new Goldie { fullness = Hunger.HungryAt }.Hungry);
+        }
+
+        // Answers the playtest question: by default a full fish still chases and eats food.
+        [Test] public void FullFishStillEatsByDefault()
+        {
+            Assert.False(rules.SatedIgnoresFood);
+            First.fullness = 1;
+            Assert.True(sim.Feed(First.pos));
+            Seconds(1);
+            Assert.AreEqual(1, First.meals);
+        }
+
+        [Test] public void SatedFishLeaveFoodForHungryFishWhenEnabled()
+        {
+            Set("satedFishIgnoreFood", true);
+            Tank.balance = 500;
+            Assert.True(sim.Buy());
+            var hungry = Tank.fish[1];
+            First.pos = Vector2.zero;
+            First.fullness = 1;
+            hungry.pos = new Vector2(4, 0);
+            hungry.fullness = .3f;
+            Assert.True(sim.Feed(new Vector2(0, .2f)));
+            Seconds(3);
+            Assert.Zero(First.meals);
+            Assert.AreEqual(1, hungry.meals);
+        }
+
+        [Test] public void LoneSatedFishLetsPelletExpire()
+        {
+            Set("satedFishIgnoreFood", true);
+            First.fullness = 1;
+            Assert.True(sim.Feed(First.pos + Vector2.up));
+            for (int i = 0; i < (rules.FoodLife + .5f) * 60; i++)
+            {
+                First.fullness = 1;
+                sim.Tick();
+            }
+            Assert.Zero(First.meals);
+            foreach (var pellet in Tank.food) Assert.False(pellet.active);
+        }
+
+        [Test] public void CoinPulseTiming()
+        {
+            const float life = 10, warn = 3, rate = 2.5f, dim = .25f;
+            Assert.AreEqual(1, CoinExpiry.Alpha(0, life, warn, rate, dim, false), "falling coins never warn");
+            Assert.AreEqual(1, CoinExpiry.Alpha(6.99f, life, warn, rate, dim, false));
+            Assert.False(CoinExpiry.Warning(6.99f, life, warn));
+            Assert.True(CoinExpiry.Warning(7, life, warn));
+            Assert.AreEqual(1, CoinExpiry.Alpha(7, life, warn, rate, dim, false), 1e-5f, "pulse starts bright");
+            // First dim point: rate * (e + e^2 / 2w) = .5
+            float e = (Mathf.Sqrt(1 + 2 * .5f / (rate * warn)) - 1) * warn;
+            Assert.AreEqual(dim, CoinExpiry.Alpha(7 + e, life, warn, rate, dim, false), 1e-3f);
+            Assert.AreEqual(1, CoinExpiry.Alpha(5, life, 0, rate, dim, false), "zero warning disables it");
+        }
+
+        [Test] public void CoinPulseAcceleratesAndReducedMotionFades()
+        {
+            const float life = 10, warn = 3, rate = 2.5f;
+            // Cycles completed in the first and last second of the window.
+            float Phase(float elapsed) => rate * (elapsed + elapsed * elapsed / (2 * warn));
+            Assert.Greater(Phase(3) - Phase(2), 1.5f * (Phase(1) - Phase(0)));
+            Assert.AreEqual(.625f, CoinExpiry.Alpha(8.5f, life, warn, rate, .25f, true), 1e-5f);
+            float last = 1;
+            for (float t = 7; t <= 10; t += .25f)
+            {
+                float alpha = CoinExpiry.Alpha(t, life, warn, rate, .25f, true);
+                Assert.LessOrEqual(alpha, last);
+                last = alpha;
+            }
+        }
+
+        [Test] public void FloorCoinWarnsBeforeItExpires()
+        {
+            Tank.coins[0] = new Drop { active = true, age = 5, pos = new Vector2(2, -3), pickupId = ++Tank.lastPickup };
+            Seconds(rules.FloorLife - rules.CoinWarning - .1f);
+            Assert.False(CoinExpiry.Warning(Tank.coins[0].floor, rules.FloorLife, rules.CoinWarning));
+            Seconds(.2f);
+            Assert.True(Tank.coins[0].active);
+            Assert.True(CoinExpiry.Warning(Tank.coins[0].floor, rules.FloorLife, rules.CoinWarning));
+            Seconds(rules.CoinWarning);
+            Assert.False(Tank.coins[0].active);
+        }
+
+        void OwnLumi()
+        {
+            Tank.balance = 500;
+            First.stage = 1;
+            First.chew = 1000;
+            First.fullness = 1;
+            Assert.True(sim.BuyLumi());
+        }
+
+        [Test] public void LumiBonusIsMeasuredAndHelpersCapAtOne()
+        {
+            OwnLumi();
+            First.pos = TankState.LumiPosition;
+            int balance = Tank.balance;
+            Assert.False(sim.BuyLumi(), "one Lumi per tank");
+            Assert.True(sim.BuyKoro());
+            Assert.False(sim.BuyKoro(), "one Koro per tank");
+            Assert.AreEqual(balance - rules.KoroPrice, Tank.balance);
+            Seconds(40);
+            // Always inside the ring and never hungry: Lumi adds BonusRate / Period coins per second.
+            Assert.AreEqual(40 * rules.BonusRate / rules.Period, Tank.lumiBonus, .02f);
+        }
+
+        [Test] public void LumiStaysHomeUntilBought()
+        {
+            First.chew = 1000;
+            Seconds(5);
+            Assert.AreEqual(TankState.LumiPosition, Tank.lumiPos);
+            Assert.Zero(Tank.lumiTime);
+        }
+
+        [Test] public void LumiDriftsWithinItsRoamAndLoops()
+        {
+            OwnLumi();
+            Vector2 start = Tank.lumiPos;
+            Seconds(5);
+            Assert.Greater((Tank.lumiPos - start).magnitude, 1, "Lumi visibly moves in five seconds");
+            float maxX = 0;
+            for (int i = 0; i < rules.LumiLap * 60; i++)
+            {
+                sim.Tick();
+                Vector2 offset = Tank.lumiPos - TankState.LumiPosition;
+                Assert.LessOrEqual(Mathf.Abs(offset.x), rules.LumiRoam.x + 1e-4f);
+                Assert.LessOrEqual(Mathf.Abs(offset.y), rules.LumiRoam.y + 1e-4f);
+                maxX = Mathf.Max(maxX, offset.x);
+            }
+            Assert.AreEqual(rules.LumiRoam.x, maxX, .01f);
+            Assert.Less(Tank.lumiTime, rules.LumiLap);
+        }
+
+        [Test] public void AuraFollowsLumiAndRestoresFromSave()
+        {
+            OwnLumi();
+            // Lumi reaches the right edge of its figure-eight a quarter lap in.
+            First.pos = TankState.LumiPosition + new Vector2(rules.LumiRoam.x + rules.Radius - .6f, 0);
+            sim.Tick();
+            Assert.Zero(First.boost);
+            Seconds(rules.LumiLap / 4);
+            Assert.AreEqual(rules.BonusRate, First.boost);
+
+            var copy = new AquariumSimulation(rules, JsonUtility.FromJson<TankState>(JsonUtility.ToJson(Tank)));
+            Assert.AreEqual(Tank.lumiPos.x, copy.State.lumiPos.x, 1e-4f);
+            Assert.AreEqual(Tank.lumiPos.y, copy.State.lumiPos.y, 1e-4f);
+            Assert.True(copy.State.Valid());
+        }
+    }
+}

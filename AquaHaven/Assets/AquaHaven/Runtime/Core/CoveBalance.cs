@@ -29,6 +29,26 @@ namespace AquaHaven
         [SerializeField, Min(.1f)] float auraRadius = 4.6f;
         [SerializeField, Range(0, 1)] float rateBonus = .25f;
         [SerializeField, Min(.1f)] float koroSpeed = 4, pickupInterval = 1;
+        [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
+        [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
+        [SerializeField, Min(0)] float lumiLapSeconds = 30;
+
+        [Header("Hunger cue")]
+        [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
+        [SerializeField, Range(Hunger.HungryAt, 1)] float peckishBelow = .5f;
+        [SerializeField, Range(Hunger.HungryAt, 1)] float satedAt = .9f;
+        [Tooltip("Proposal, off by default: fish at or above the sated line ignore pellets")]
+        [SerializeField] bool satedFishIgnoreFood;
+        [Tooltip("Seconds a fish can stay empty before it starves; the Hungry stage is the warning")]
+        [SerializeField, Min(0)] float starvingAfterSeconds = 10;
+        [Tooltip("Soft sandbox consequence: a starving fish wanders listlessly at this fraction of its speed (no death, per GAME_DESIGN)")]
+        [SerializeField, Range(.1f, 1)] float starvingSwimFactor = .5f;
+
+        [Header("Coin expiry warning")]
+        [SerializeField, Min(0)] float coinWarningSeconds = 3;
+        [Tooltip("Pulses per second at the start of the warning; doubles by the end")]
+        [SerializeField, Min(.1f)] float coinPulseRate = 2.5f;
+        [SerializeField, Range(0, 1)] float coinDimAlpha = .25f;
 
         public Experiment Variant => variant;
         public int LumiPrice => lumiPrice;
@@ -37,6 +57,16 @@ namespace AquaHaven
         public float BonusRate => rateBonus;
         public float KoroSpeed => koroSpeed;
         public float Interval => pickupInterval;
+        public Vector2 LumiRoam => lumiRoam;
+        public float LumiLap => lumiLapSeconds;
+        public float PeckishBelow => peckishBelow;
+        public float SatedAt => Mathf.Max(peckishBelow, satedAt);
+        public bool SatedIgnoresFood => satedFishIgnoreFood;
+        public float StarveAfter => starvingAfterSeconds;
+        public float StarvingSwim => starvingSwimFactor;
+        public float CoinWarning => Mathf.Min(coinWarningSeconds, floorLifetime);
+        public float CoinPulse => coinPulseRate;
+        public float CoinDim => coinDimAlpha;
 
         public int Start => startingCoins;
         public int Food => foodPrice;
