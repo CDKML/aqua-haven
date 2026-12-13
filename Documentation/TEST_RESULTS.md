@@ -1,5 +1,15 @@
 # Validation · 2026-12-13
 
+## Uneaten food on the sand (#52)
+
+Adds 4 EditMode cases:
+- An uneaten pellet stays through the grace on the sand, then vanishes before its 12 s lifetime.
+- A hungry fish reaching the pellet during the grace still eats it.
+- Free food when broke returns once the pellet is gone.
+- The fade rule, held steady under Reduced motion.
+
+Unity 6000.3.15f1: **76/76 EditMode**, **7/7 Play Mode**. Still to check on the phone: whether 0.5 s feels right.
+
 ## Build menu (#57)
 
 The menu item itself needs the open editor, so the isolated copy ran the build it calls (`AndroidBuild.Development`). It wrote `AquaHaven-v0.1.15.apk` (48.4 MB of 100 MB), and the APK holds the Goldie in `app_icon`, `app_icon_round` and the adaptive foreground. The earlier `Builds/AquaHaven.apk` from Unity's Build button held only the default Unity icon.

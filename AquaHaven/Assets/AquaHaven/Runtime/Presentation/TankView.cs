@@ -145,7 +145,7 @@ namespace AquaHaven
             }
             for (int i = state.fish.Count; i < fish.Length && fish[i]; i++)
                 fish[i].gameObject.SetActive(false);
-            DrawPool(state.food, pellets, pelletPrefab, false, false);
+            DrawPool(state.food, pellets, pelletPrefab, false, state.reducedMotion);
             DrawPool(state.coins, coins, coinPrefab, true, state.reducedMotion);
         }
 
@@ -166,9 +166,10 @@ namespace AquaHaven
                 view.transform.position = point;
                 bool spin = coin && !simple;
                 view.transform.localScale = new Vector3(spin ? .9f + .1f*Mathf.Cos(pool[i].age*6) : 1, 1, 1);
-                if (!coin) continue;
                 Color tint = prefab.color;
-                tint.a *= CoinExpiry.Alpha(pool[i].floor, rules.FloorLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple);
+                tint.a *= coin
+                    ? CoinExpiry.Alpha(pool[i].floor, rules.FloorLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple)
+                    : PelletFade.Alpha(pool[i].floor, rules.FoodOnSand, simple);
                 view.color = tint;
             }
         }

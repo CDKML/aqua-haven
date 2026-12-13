@@ -168,7 +168,9 @@ namespace AquaHaven
                 if (!d.active) continue;
                 d.age += Step;
                 d.pos.y = Mathf.Max(-3, d.pos.y - .58f * Step);
-                if (d.age >= rules.FoodLife) d.active = false;
+                // Uneaten food vanishes once it has lain on the sand for the grace period (#52).
+                if (d.pos.y <= -3) d.floor += Step;
+                if (d.age >= rules.FoodLife || d.floor >= rules.FoodOnSand) d.active = false;
                 else if (d.owner == 0) d.owner = Reserve(d.pos);
             }
             if (Ecosystem && State.koro) MoveKoro();
