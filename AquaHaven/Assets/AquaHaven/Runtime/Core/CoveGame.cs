@@ -7,6 +7,7 @@ namespace AquaHaven
     public sealed class CoveGame : MonoBehaviour
     {
         [SerializeField] CoveBalance rules;
+        [SerializeField] CoveAudio sound;
         [SerializeField] TankView view;
         [SerializeField] CoveHud hud;
         [SerializeField] WaterInput water;
@@ -41,6 +42,7 @@ namespace AquaHaven
             Simulation.Produced += view.Produce;
             Simulation.Grew += OnGrowth;
             Simulation.Collected += OnCollection;
+            sound.Bind(Simulation);
             hud.Bind(this, rules, view);
             view.Layout();
             view.Draw(Simulation.State, 0);
@@ -68,13 +70,17 @@ namespace AquaHaven
         {
             water.Cancel();
             Simulation.Paused = pause;
+            sound.Pause(pause);
+            sound.Click();
             hud.ShowPause(pause);
             if (pause) Save();
         }
 
         public void Buy()
         {
-            if (Simulation.Buy())
+            bool bought = Simulation.Buy();
+            sound.Purchase(bought);
+            if (bought)
             {
                 hud.Notify("Welcome, Goldie!");
                 dirty = true;
@@ -98,7 +104,9 @@ namespace AquaHaven
                 hud.Notify(lumi ? "Inside the ring, coins come faster" : "Koro collects coins on the sand");
                 return;
             }
-            if (lumi ? Simulation.BuyLumi() : Simulation.BuyKoro())
+            bool bought = lumi ? Simulation.BuyLumi() : Simulation.BuyKoro();
+            sound.Purchase(bought);
+            if (bought)
             {
                 dirty = true;
                 hud.Notify(lumi ? "Lead Goldie into Lumi's ring" : "Koro collects coins on the sand", 3);
@@ -116,7 +124,11 @@ namespace AquaHaven
 
         public void Drop(Vector2 screen)
         {
-            if (Simulation.Feed(view.ToTank(screen))) dirty = true;
+            if (Simulation.Feed(view.ToTank(screen)))
+            {
+                sound.Feed();
+                dirty = true;
+            }
             else hud.Notify(Simulation.State.balance < rules.Food ? "Wait for a meal or collect a coin" : "Wait for a free spot");
         }
 

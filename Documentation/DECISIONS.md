@@ -1,5 +1,9 @@
 # Prototype decisions · 2026-12-13
 
+## Audio starter mix
+
+Use the native Unity mixer and four scene-local 2D sources. The simulation owns rewards. Presentation listens to events and limits repeated pickup, bite and aura cues to one per 75 ms, 90 ms and four seconds respectively. Pausing suspends the loops and stops current effects while leaving UI feedback available. Source trims set initial relative levels. Player-facing settings and a soundtrack remain open.
+
 These are reversible implementation choices for the first playtest. The design documents still define the approved direction.
 
 ## M2 · Ecosystem experiment

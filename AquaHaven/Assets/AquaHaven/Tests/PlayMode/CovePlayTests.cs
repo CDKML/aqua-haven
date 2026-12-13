@@ -43,6 +43,31 @@ namespace AquaHaven.Tests
             Assert.AreEqual(100,State.balance);
         }
 
+        [UnityTest] public IEnumerator AudioRoutesAndCues()
+        {
+            var audio = game.GetComponentInChildren<CoveAudio>();
+            Assert.NotNull(audio);
+            var channels = audio.GetComponentsInChildren<AudioSource>();
+            Assert.AreEqual(4, channels.Length);
+            foreach (var channel in channels)
+            {
+                Assert.NotNull(channel.outputAudioMixerGroup);
+                Assert.AreEqual(channel.name, channel.outputAudioMixerGroup.name);
+                Assert.AreEqual("AquaHaven",channel.outputAudioMixerGroup.audioMixer.name);
+            }
+            var water = audio.transform.Find("Ambient").GetComponent<AudioSource>();
+            Assert.True(water.loop);
+            Assert.Greater(water.clip.length, 10);
+            game.Drop(view.ToScreen(State.fish[0].pos));
+            yield return null;
+            game.Pause(true);
+            Assert.False(water.isPlaying);
+            game.Pause(false);
+            audio.Purchase(true);
+            yield return null;
+            Assert.AreEqual(95,State.balance);
+        }
+
         [UnityTest] public IEnumerator MouseLoopAndHudPriority()
         {
             var mouse = InputSystem.AddDevice<Mouse>();

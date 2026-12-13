@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## Audio starter mix
+
+Unity 6000.3.15f1 passed 14 EditMode and 5 Play Mode tests in an isolated copy under Local/AudioCheck. AudioRoutesAndCues checked four output assignments, mixer identity, loop length, pause and gameplay balance while invoking playback. The offline preview peaked at 0.344 before WAV scaling. These checks do not measure perceived loudness, device latency or speaker playback.
+
 ## M2 · Ecosystem
 
 Unity 6000.3.15f1 on Windows passed **14/14 EditMode and 4/4 Play Mode** tests. The first helper click test ran before the new buttons registered with the canvas. Waiting for the canvas pass fixed the timing. The rerun passed the full Play Mode suite without C# or shader errors.

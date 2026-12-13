@@ -1,5 +1,18 @@
 # Progress · 2026-12-13
 
+## Sunlit Cove audio
+
+Open [AquaHaven.mixer](../AquaHaven/Assets/AquaHaven.mixer) in Unity. The four groups feed Master independently. Adjust their faders during playback. The scene's Sunlit Cove → Cove audio object holds the cue assignments. Rebuilding the scene also recreates these bindings. On an older saved scene use **AquaHaven → Install Cove Audio** once outside Play Mode.
+
+| Group | Sounds |
+|---|---|
+| Ambient | Shallows, a 14-second looping water bed with distant bubbles |
+| SFX | Pellet drop, nibble, collection, growth, Lumi link and Koro shell accent |
+| UI | Pause and resume, successful and unsuccessful purchases |
+| Music | Looping source ready for a track, currently silent |
+
+The [eight-second preview](CovePreview.wav) mixes the original WAVs offline. Run [audio.py](../ArtSource/audio.py) with Python 3 to regenerate them. Four OGG files come from [Kenney Interface Sounds 1.0](https://kenney.nl/assets/interface-sounds) under [CC0](../AquaHaven/Assets/AquaHaven/Content/Audio/License.txt). The project keeps the supplied license. The preview excludes those UI and shell accents.
+
 ## M2 · Sunlit Cove ecosystem
 
 The project uses the v2 design and the AquaHaven name. Open **AquaHaven/** in Unity 6000.3.15f1 and play [Sunlit Cove](../AquaHaven/Assets/AquaHaven/Scenes/SunlitCove.unity). Tap water or **Feed**. Collect by tap or swipe and buy fish with **+ Goldie**. Three meals and 45 seconds yield an adult, six meals and 90 seconds yield the evolved form. Pause for restart, reduced motion or development controls.
