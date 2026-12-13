@@ -1,5 +1,11 @@
 # Prototype decisions · 2026-12-13
 
+## Undertow adaptive music (#47)
+
+Afterglow and Undertow loop together on the Music group. The two clips share the same 32-second timeline and begin on the same DSP clock time. Undertow starts silent. Its gain follows Chomper's warning timer, holds through the attack, and fades over four seconds from the start of retreat. Afterglow dips to 68% at full intensity and then returns to its Cove level. Neither playhead changes on a phase change.
+
+The tank pause freezes the fade. The pause menu pauses both sources together, and the Music slider and existing notification ducking apply to both layers. The first pass uses the audition's blend levels. Final balance still needs a phone-speaker check.
+
 ## Chomper art and telegraph (#45)
 
 The in-game Chomper is a vector redraw in `ArtSource/Draw.ps1` based on the generated Chomper concept. He uses the same broad outlines and flat fills as the helpers, with a coral-plum body, a curved amber lure and a cream lower jaw. His sprite is 2.1 tank units wide at rest, inside the 2.4-unit hit diameter.
