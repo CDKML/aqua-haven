@@ -24,6 +24,7 @@ Touch priority: UI > enemy > collectible > empty water. A drag gesture collects 
 | Food lifetime | 12 s |
 | Hunger drain full-to-empty | 75 s |
 | Food restore | 35% |
+| Hidden appetite (eats only below) | 65% full, ±5% per fish, never shown |
 | Juvenile to adult | 3 successful feeds, minimum 45 s |
 | Adult coin spawn | every 8 s, worth 15 |
 | Coin floor lifetime | 10 s |
@@ -35,7 +36,7 @@ Touch priority: UI > enemy > collectible > empty water. A drag gesture collects 
 | Enemy health | 8 taps, configurable cooldown |
 | First restoration objective | survive encounter, purchase support/collector, earn 100 cumulative coins after unlock |
 
-Guarantee first food and early tutorial reward; recovery pellet if no coins or reachable income. Hunger slows production; test starvation only in adventure, never offline. Approved 2026-12-13: starvation can kill only in adventure mode, only adventure-scoped fish, and only after a clearly telegraphed grace period. The sandbox Cove uses a soft starving state: listless, slowed production, no death. Provide restart without penalty. Balance prices/timing to prevent softlocks; tutorial rewards must be excluded from economy exploits. Numbers are deliberately adjustable.
+Guarantee first food and early tutorial reward; recovery pellet if no coins or reachable income. Approved 2026-12-13 (#10): Goldies eat only below a hidden appetite threshold, so a just-fed fish lets pellets sink past it and overfeeding wastes coins; the threshold sits above the Peckish cue, so a fish eats again before its hunger bubble shows. Hunger slows production; test starvation only in adventure, never offline. Approved 2026-12-13: starvation can kill only in adventure mode, only adventure-scoped fish, and only after a clearly telegraphed grace period. The sandbox Cove uses a soft starving state: listless, slowed production, no death. Provide restart without penalty. Balance prices/timing to prevent softlocks; tutorial rewards must be excluded from economy exploits. Numbers are deliberately adjustable.
 
 ## Species interaction contract
 | Species (working name) | Role | Interaction |

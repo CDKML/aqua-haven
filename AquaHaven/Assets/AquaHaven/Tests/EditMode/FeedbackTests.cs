@@ -147,19 +147,65 @@ namespace AquaHaven.Tests
             Assert.True(new Goldie { fullness = Hunger.HungryAt }.Hungry);
         }
 
-        // Answers the playtest question: by default a full fish still chases and eats food.
-        [Test] public void FullFishStillEatsByDefault()
+        float Threshold(Goldie f) => Hunger.EatsBelow(f.id, rules.EatsBelow, rules.AppetiteSpread);
+
+        // #10: the hidden appetite is on by default. A just-fed fish lets the pellet sink past it.
+        [Test] public void JustFedFishIgnoresFoodByDefault()
         {
-            Assert.False(rules.SatedIgnoresFood);
+            Assert.True(rules.FullFishIgnoreFood);
+            Assert.True(sim.Feed(First.pos));
+            Seconds(1);
+            Assert.AreEqual(1, First.meals);
+            Assert.GreaterOrEqual(First.fullness, Threshold(First));
+            Assert.True(sim.Feed(First.pos + Vector2.up));
+            Seconds(2);
+            Assert.AreEqual(1, First.meals, "a second pellet straight away is wasted");
+        }
+
+        // The pellet still sinking is taken as soon as the fish drops below its threshold.
+        [Test] public void FishEatsAgainOnceBelowItsThreshold()
+        {
+            First.fullness = Threshold(First) + .01f;
+            Assert.True(sim.Feed(new Vector2(First.pos.x, Mathf.Min(First.pos.y + 1.5f, 2.9f))));
+            Seconds(.2f);
+            Assert.Zero(First.meals);
+            First.fullness = Threshold(First) - .01f;
+            Seconds(3);
+            Assert.AreEqual(1, First.meals);
+        }
+
+        // Hidden, but always above the Peckish cue: a fish eats before its hunger bubble shows.
+        [Test] public void ThresholdStaysAbovePeckishAndVariesPerFish()
+        {
+            float min = 1, max = 0;
+            for (int id = 1; id <= 40; id++)
+            {
+                float t = Hunger.EatsBelow(id, rules.EatsBelow, rules.AppetiteSpread);
+                Assert.Greater(t, rules.PeckishBelow);
+                Assert.LessOrEqual(Mathf.Abs(t - rules.EatsBelow), rules.AppetiteSpread + 1e-5f);
+                Assert.AreEqual(t, Hunger.EatsBelow(id, rules.EatsBelow, rules.AppetiteSpread), "deterministic");
+                min = Mathf.Min(min, t);
+                max = Mathf.Max(max, t);
+            }
+            Assert.Greater(max - min, rules.AppetiteSpread);
+            Assert.AreEqual(rules.EatsBelow, Hunger.EatsBelow(7, rules.EatsBelow, 0));
+        }
+
+        // The rule can be switched off: then a full fish eats again (the old behaviour).
+        [Test] public void FullFishEatsWhenTheRuleIsOff()
+        {
+            Set("fullFishIgnoreFood", false);
             First.fullness = 1;
             Assert.True(sim.Feed(First.pos));
             Seconds(1);
             Assert.AreEqual(1, First.meals);
         }
 
-        [Test] public void SatedFishLeaveFoodForHungryFishWhenEnabled()
+        // A fresh Goldie (fullness .55) is hungry enough for its first pellet.
+        [Test] public void NewFishTakesItsFirstPellet() => Assert.Less(new Goldie().fullness, Threshold(First));
+
+        [Test] public void FullFishLeaveFoodForHungryFish()
         {
-            Set("satedFishIgnoreFood", true);
             Tank.balance = 500;
             Assert.True(sim.Buy());
             var hungry = Tank.fish[1];
@@ -173,9 +219,8 @@ namespace AquaHaven.Tests
             Assert.AreEqual(1, hungry.meals);
         }
 
-        [Test] public void LoneSatedFishLetsPelletExpire()
+        [Test] public void LoneFullFishLetsPelletExpire()
         {
-            Set("satedFishIgnoreFood", true);
             First.fullness = 1;
             Assert.True(sim.Feed(First.pos + Vector2.up));
             for (int i = 0; i < (rules.FoodLife + .5f) * 60; i++)

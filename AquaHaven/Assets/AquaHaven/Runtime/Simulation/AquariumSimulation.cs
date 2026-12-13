@@ -201,7 +201,8 @@ namespace AquaHaven
             foreach (var f in State.fish)
             {
                 if (f.chew > 0 || Target(f.id) >= 0 ||
-                    !Hunger.SeeksFood(f.fullness, rules.SatedAt, rules.SatedIgnoresFood)) continue;
+                    !Hunger.SeeksFood(f.fullness, Hunger.EatsBelow(f.id, rules.EatsBelow, rules.AppetiteSpread),
+                        rules.FullFishIgnoreFood)) continue;
                 float score = (f.pos - p).sqrMagnitude + f.fullness * 16;
                 if (score >= best) continue;
                 best = score;

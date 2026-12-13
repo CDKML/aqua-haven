@@ -1,5 +1,18 @@
 # Validation · 2026-12-13
 
+## Hidden appetite (#10)
+
+`FeedbackTests` adds 5 EditMode cases, replacing `FullFishStillEatsByDefault`:
+- A just-fed fish lets a second pellet sink past it.
+- A fish takes a pellet that is still sinking as soon as it drops below its threshold.
+- Every threshold stays above the Peckish line, within ±spread, and is the same every run, and fish differ.
+- With the rule off, a full fish eats again.
+- A new Goldie takes its first pellet.
+
+The existing sated-fish tests now run with the rule's default. Two growth-gate tests, `MealsAndTimeGateBothTransitions` and the Play Mode growth test, set the fish hungry before each pellet, because they test growth rather than appetite.
+
+Unity 6000.3.15f1, isolated copy: **63/63 EditMode**, **6/6 Play Mode**. Not yet playtested on the phone: does it feel strategic rather than unresponsive?
+
 ## Starving colour (#22)
 
 `FeedbackTests` adds 5 EditMode cases:

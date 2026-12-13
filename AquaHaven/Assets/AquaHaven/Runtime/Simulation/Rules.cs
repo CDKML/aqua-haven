@@ -34,9 +34,24 @@ namespace AquaHaven
             return starveAfter <= 0 ? 1 : .3f + .7f * Mathf.Clamp01(emptyFor / starveAfter);
         }
 
-        // Proposal, off by default: sated fish leave pellets for hungrier fish.
-        public static bool SeeksFood(float fullness, float satedAt, bool satedIgnoresFood) =>
-            !satedIgnoresFood || fullness < satedAt;
+        // Hidden appetite (#10): a fish eats only below its threshold, which sits above the Peckish cue so a fish
+        // starts eating again before its hunger bubble shows. Each fish's threshold is shifted by up to ±spread,
+        // derived from its id (no RNG draw, so replays and saves are unchanged), so feeding can't be timed exactly.
+        public static float EatsBelow(int fishId, float eatsBelow, float spread) =>
+            Mathf.Clamp01(eatsBelow + spread * (2 * Unit(fishId) - 1));
+
+        public static bool SeeksFood(float fullness, float threshold, bool fullFishIgnoreFood) =>
+            !fullFishIgnoreFood || fullness < threshold;
+
+        // Deterministic 0..1 from an integer (integer hash: identical on every platform).
+        static float Unit(int id)
+        {
+            uint h = unchecked((uint)id * 2654435761u);
+            h ^= h >> 15;
+            h = unchecked(h * 2246822519u);
+            h ^= h >> 13;
+            return (h & 0xFFFF) / 65535f;
+        }
     }
 
     // Floor coins pulse in their final seconds so the player can tell they are about to vanish.
