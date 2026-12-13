@@ -1,5 +1,21 @@
 # Prototype decisions · 2026-12-13
 
+## Sound settings (#9)
+
+The pause menu gains **Sound**, which opens a panel with three sliders over the paused tank. **Done** returns to the pause menu.
+
+| Slider | Mixer channels it drives |
+|---|---|
+| Music | Music |
+| Effects | SFX, plus UI taps and buttons |
+| Ambience | Ambient |
+
+- **Range:** each slider runs from 0 to 1 and maps to decibels as 20·log10(level), so the steps sound even. Below 1% the channel mutes (−80 dB).
+- **Mixer:** the mixer exposes `MusicVolume`, `SfxVolume`, `UiVolume` and `AmbientVolume`. Levels apply from `CoveGame.Start`, because the mixer ignores changes made during `Awake`.
+- **Where they're kept:** levels are app-wide, in PlayerPrefs (`AquaHaven.Volume.<channel>`), not in a tank save. Since #29 each mode has its own tank, and volume should not change between them. They are written on **Done**, or when the menu closes.
+- **Ducking still works:** the in-game trims and music ducking still run on the audio sources, under these mixer faders.
+- **Tests** never read or write the player's settings, apart from one check that restores the previous value.
+
 ## Uneaten food vanishes on the sand (#52)
 
 The owner asked on 2026-12-13 for uneaten food to disappear once it reaches the sand, instead of lying there until its 12 s lifetime ends.
@@ -69,7 +85,7 @@ The old clips stay in the project for comparison. Unity packs only referenced cl
 
 **Size budget:** an APK or AAB over **100 MB** fails the build (`AndroidBuild.SizeBudgetMB`), so the game stays installable over mobile data without a Wi-Fi prompt.
 
-Player volume controls remain #9.
+Player volume controls arrived in #9 (see "Sound settings").
 
 ## Hidden appetite (#10)
 

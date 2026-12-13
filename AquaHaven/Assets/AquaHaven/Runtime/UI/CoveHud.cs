@@ -17,6 +17,11 @@ namespace AquaHaven
         [SerializeField] GameObject start;
         [SerializeField] Button cove, adventure, home;
         [SerializeField] Text coveAction;
+        [Header("Sound settings (#9)")]
+        [SerializeField] Button sound, soundDone;
+        [SerializeField] GameObject soundPanel;
+        [Tooltip("Music, Effects and Ambience, in SoundChannel order")]
+        [SerializeField] Slider[] volumes;
         int previousPickups = -1, previousBonus = -1;
         bool full;
         [SerializeField] Transform coin;
@@ -67,6 +72,7 @@ namespace AquaHaven
             speed.onClick.AddListener(() => { game.ToggleSpeed(); MenuLabels(); });
             model.onClick.AddListener(() => { view.MeshMode = !view.MeshMode; MenuLabels(); });
             home.onClick.AddListener(game.Home);
+            SoundPanel();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure shows as "Coming soon" until the M3 encounter lands (#42).
             adventure.interactable = false;
@@ -80,7 +86,7 @@ namespace AquaHaven
         void ArrangeMenu()
         {
             const float top = 48, row = 133, column = 181;
-            Button[] order = { resume, motion, restart, home, quit, speed, model };
+            Button[] order = { resume, motion, restart, home, sound, quit, speed, model };
             int count = 0, index = 0;
             foreach (var button in order) if (button.gameObject.activeSelf) count++;
             foreach (var button in order)
@@ -155,8 +161,36 @@ namespace AquaHaven
                 : "Full motion: fish wobble, coins spin. Tap Motion to calm animations.";
         }
 
+        // Sound opens a panel over the pause menu; Done returns to it (#9).
+        void SoundPanel()
+        {
+            var audio = game.Sound;
+            for (int i = 0; i < volumes.Length; i++)
+            {
+                var channel = (SoundChannel)i;
+                volumes[i].SetValueWithoutNotify(audio.Volume(channel));
+                volumes[i].onValueChanged.AddListener(level => audio.SetVolume(channel, level));
+            }
+            sound.onClick.AddListener(() => ShowSound(true));
+            soundDone.onClick.AddListener(() => ShowSound(false));
+        }
+
+        void ShowSound(bool active)
+        {
+            game.Sound.Click();
+            if (!active) game.Sound.SaveVolumes();
+            soundPanel.SetActive(active);
+            menu.SetActive(!active);
+            if (!active) MenuLabels();
+        }
+
         public void ShowPause(bool active)
         {
+            if (soundPanel.activeSelf)
+            {
+                soundPanel.SetActive(false);
+                game.Sound.SaveVolumes();
+            }
             menu.SetActive(active);
             if (!active) return;
             confirmRestart = false;

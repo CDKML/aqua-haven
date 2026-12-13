@@ -104,5 +104,27 @@ namespace AquaHaven.Tests
             Assert.AreEqual(1, SoundRules.Duck(1.8f, .6f, 1.2f, .55f), 1e-5f);
             Assert.AreEqual(1, SoundRules.Duck(.7f, .6f, 0, .55f));
         }
+
+        // Player volume (#9): slider level to decibels, muted at the bottom, Effects carries the UI taps.
+        [Test] public void VolumeLevelsMapToDecibels()
+        {
+            Assert.AreEqual(0, VolumeRules.Decibels(1), 1e-4f);
+            Assert.AreEqual(-6.02f, VolumeRules.Decibels(.5f), .01f);
+            Assert.AreEqual(-20, VolumeRules.Decibels(.1f), .01f);
+            Assert.AreEqual(VolumeRules.Muted, VolumeRules.Decibels(0));
+            Assert.AreEqual(VolumeRules.Muted, VolumeRules.Decibels(.005f));
+            Assert.AreEqual(0, VolumeRules.Decibels(2), 1e-4f);
+            CollectionAssert.AreEqual(new[] { "SfxVolume", "UiVolume" }, VolumeRules.Parameters(SoundChannel.Effects));
+            Assert.AreEqual("AquaHaven.Volume.Music", VolumeRules.Key(SoundChannel.Music));
+        }
+
+        [Test] public void MixerExposesEveryChannelVolume()
+        {
+            var mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>("Assets/AquaHaven.mixer");
+            Assert.NotNull(mixer);
+            for (int i = 0; i < 3; i++)
+                foreach (string parameter in VolumeRules.Parameters((SoundChannel)i))
+                    Assert.True(mixer.GetFloat(parameter, out _), parameter + " is exposed");
+        }
     }
 }

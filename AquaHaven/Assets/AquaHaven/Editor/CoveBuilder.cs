@@ -217,10 +217,10 @@ namespace AquaHaven.Editor
             for (int i = 0; i < fields.Length; i += 2)
             {
                 var field = obj.FindProperty((string)fields[i]);
-                if (fields[i+1] is Sprite[] sprites)
+                if (fields[i+1] is Object[] items)
                 {
-                    field.arraySize = sprites.Length;
-                    for (int j=0; j<sprites.Length; j++) field.GetArrayElementAtIndex(j).objectReferenceValue = sprites[j];
+                    field.arraySize = items.Length;
+                    for (int j=0; j<items.Length; j++) field.GetArrayElementAtIndex(j).objectReferenceValue = items[j];
                 }
                 else field.objectReferenceValue = (Object)fields[i+1];
             }
@@ -422,6 +422,8 @@ namespace AquaHaven.Editor
             var model = MenuButton(plate,"Goldie  2D",0,-214);
             // CoveHud arranges the visible menu buttons at runtime; this position is a placeholder.
             var home = MenuButton(plate,"Main menu",0,-214);
+            var sound = MenuButton(plate,"Sound",0,-214);
+            var soundPanel = BuildSound(canvas,out Button soundDone,out Slider[] volumes);
             var start = BuildStart(canvas,out Button cove,out Button adventure,out Text coveAction);
             var lumi = Helper(safe,"Lumi",0,out Text lumiLabel);
             var koro = Helper(safe,"Koro",ShopStep,out Text koroLabel);
@@ -430,9 +432,64 @@ namespace AquaHaven.Editor
                 "menu",menu.gameObject,"coin",coin.transform,"resume",resume,"motion",motion,"model",model,
                 "speed",speed,"restart",restart,"speedLabel",speed.GetComponentInChildren<Text>(),
                 "modelLabel",model.GetComponentInChildren<Text>(),"motionLabel",motion.GetComponentInChildren<Text>(),
-                "home",home,"start",start,"cove",cove,"adventure",adventure,"coveAction",coveAction);
+                "home",home,"start",start,"cove",cove,"adventure",adventure,"coveAction",coveAction,
+                "sound",sound,"soundDone",soundDone,"soundPanel",soundPanel,"volumes",volumes);
             menu.gameObject.SetActive(false);
             return hud;
+        }
+
+        // Sound settings (#9): one slider per channel, in SoundChannel order; the far left mutes.
+        static GameObject BuildSound(Transform canvas,out Button done,out Slider[] volumes)
+        {
+            var panel = Full(canvas,"Sound settings");
+            panel.gameObject.AddComponent<Image>().color = Tint("092439CA");
+            var plate = Box(panel,"Sound plate",0,0,826,618);
+            Panel(plate,Dark);
+            Label(plate,"Sound",0,221,730,62);
+            string[] names = { "Music", "Effects", "Ambience" };
+            volumes = new Slider[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                float y = 100 - 112 * i;
+                var label = Label(plate,names[i],-250,y,220,34);
+                label.alignment = TextAnchor.MiddleLeft;
+                volumes[i] = VolumeSlider(plate,names[i]+" volume",95,y);
+            }
+            done = MenuButton(plate,"Done",0,-214,Gold);
+            panel.gameObject.SetActive(false);
+            return panel.gameObject;
+        }
+
+        static Slider VolumeSlider(RectTransform parent,string name,float x,float y)
+        {
+            var root = Box(parent,name,x,y,460,72);
+            var track = Full(root,"Track");
+            track.offsetMin = new Vector2(0,26);
+            track.offsetMax = new Vector2(0,-26);
+            Panel(track,"0B2230",true).pixelsPerUnitMultiplier = 6;
+            var fillArea = Full(root,"Fill area");
+            fillArea.offsetMin = new Vector2(0,26);
+            fillArea.offsetMax = new Vector2(-26,-26);
+            var fill = Full(fillArea,"Fill");
+            Panel(fill,Gold).pixelsPerUnitMultiplier = 6;
+            var handleArea = Full(root,"Handle area");
+            handleArea.offsetMin = new Vector2(26,0);
+            handleArea.offsetMax = new Vector2(-26,0);
+            var handle = Box(handleArea,"Handle",0,0,56,56);
+            var knob = Panel(handle,Cream,true);
+            knob.pixelsPerUnitMultiplier = 2;
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = knob;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0;
+            slider.maxValue = 1;
+            slider.value = 1;
+            slider.navigation = new Navigation {mode=Navigation.Mode.None};
+            // The slider stretches the handle to the row height; a negative height leaves a 52 px round knob.
+            handle.sizeDelta = new Vector2(52,-20);
+            return slider;
         }
 
         // Start screen (#29): the player picks a mode; each mode keeps its own save.

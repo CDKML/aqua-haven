@@ -121,6 +121,60 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        // #9: the Sound panel drives the mixer, and saved levels are read back on load.
+        [UnityTest] public IEnumerator SoundSettingsDriveTheMixer()
+        {
+            var audio = game.Sound;
+            var mixer = audio.GetComponentInChildren<AudioSource>().outputAudioMixerGroup.audioMixer;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse,ScreenPoint("Pause"));
+                yield return Click(mouse,ScreenPoint("Sound"));
+                Assert.NotNull(GameObject.Find("Sound settings"));
+                Assert.IsNull(GameObject.Find("Pause menu"), "the panel replaces the pause menu");
+                yield return Capture("SoundSettings",1600,900);
+                var music = GameObject.Find("Music volume").GetComponent<Slider>();
+                var effects = GameObject.Find("Effects volume").GetComponent<Slider>();
+                Assert.AreEqual(1, music.value);
+                music.value = 0;
+                effects.value = .5f;
+                Assert.True(mixer.GetFloat("MusicVolume", out float musicDb));
+                Assert.AreEqual(VolumeRules.Muted, musicDb, .01f);
+                mixer.GetFloat("SfxVolume", out float sfxDb);
+                mixer.GetFloat("UiVolume", out float uiDb);
+                Assert.AreEqual(-6.02f, sfxDb, .05f);
+                Assert.AreEqual(-6.02f, uiDb, .05f, "UI taps follow Effects");
+                Assert.AreEqual(0, audio.Volume(SoundChannel.Music));
+                yield return Click(mouse,ScreenPoint("Done"));
+                Assert.IsNull(GameObject.Find("Sound settings"));
+                Assert.NotNull(GameObject.Find("Pause menu"));
+                Assert.True(game.Simulation.Paused, "Done returns to the pause menu, still paused");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                audio.SetVolume(SoundChannel.Music, 1);
+                audio.SetVolume(SoundChannel.Effects, 1);
+            }
+            // Saved levels load back; the player's own setting is restored afterwards.
+            string key = VolumeRules.Key(SoundChannel.Ambience);
+            bool had = PlayerPrefs.HasKey(key);
+            float previous = PlayerPrefs.GetFloat(key, 1);
+            try
+            {
+                PlayerPrefs.SetFloat(key, .25f);
+                audio.LoadVolumes(true);
+                Assert.AreEqual(.25f, audio.Volume(SoundChannel.Ambience), 1e-4f);
+            }
+            finally
+            {
+                if (had) PlayerPrefs.SetFloat(key, previous);
+                else PlayerPrefs.DeleteKey(key);
+                audio.LoadVolumes(false);
+            }
+        }
+
         [UnityTest] public IEnumerator PauseMenuExplainsMotionAndOffersExit()
         {
             var mouse = InputSystem.AddDevice<Mouse>();
