@@ -1,5 +1,21 @@
 # Prototype decisions · 2026-12-13
 
+## Start screen (#29)
+
+On launch, a start screen sits over the paused tank, with the game controls hidden. It shows the title and two mode cards, each with a one-line description:
+- **Cove** reads *Continue* when a Cove save exists, otherwise *New tank*.
+- **Adventure** shows *Coming soon* and can't be tapped until the M3 encounter lands.
+
+How it works:
+- **Saves:** each mode keeps its own file. The Cove keeps the original names (`sunlit-cove.json`, `classic.json`), so existing tanks open as the Cove. Adventure uses `sunlit-cove-adventure.json`.
+- **Switching:** choosing the mode already loaded just resumes. Choosing the other mode saves, then reloads the scene with that mode's tank.
+- **Last choice:** remembered in `PlayerPrefs`, and that mode's tank waits behind the start screen on the next launch.
+- **Back to the start screen:** the pause menu gains *Main menu*. The visible menu buttons now sit two per row, with a lone last button centred, so the hidden debug buttons no longer leave gaps.
+
+**Classic and Ecosystem** were never a player choice. They stay the `CoveBalance` *Variant* field, a developer setting (the #42 proposal), so nothing changed for them.
+
+**Not yet:** Adventure has no rules of its own until #7 and #43, so its *Coming soon* card stays disabled.
+
 ## Cove and Adventure modes; what Chomper does (#42)
 
 The owner chose this on 2026-12-13, before the M3 encounter work. The game gets two modes, chosen on a start screen (#29), which is now built first:

@@ -31,7 +31,8 @@ Touch priority: UI > enemy > collectible > empty water. A drag gesture collects 
 | Lumi purchase | 100 coins (tune unlock timing) |
 | Koro purchase | 125 coins (tune unlock timing) |
 | Lumi production modifier | +25% rate within radius 2 adult Goldie lengths |
-| Koro floor pickup | one coin per second maximum initially |
+| Koro floor pickup | one coin per second maximum initially; waits until a coin lands |
+| Upgrades | see PROGRESSION.md (proposal, #53) |
 | First threat (M3) | after first synergy, 3 s warning |
 | Enemy health | 8 taps, configurable cooldown |
 | First restoration objective | survive encounter, purchase support/collector, earn 100 cumulative coins after unlock |

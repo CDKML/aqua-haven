@@ -7,8 +7,14 @@ namespace AquaHaven
     public sealed class TankStore
     {
         readonly string file;
-        public TankStore(string directory, Experiment mode = Experiment.Ecosystem) =>
-            file = Path.Combine(directory, mode == Experiment.Classic ? "classic.json" : "sunlit-cove.json");
+        public TankStore(string directory, Experiment variant = Experiment.Ecosystem, GameMode mode = GameMode.Cove) =>
+            file = Path.Combine(directory, FileName(variant, mode));
+
+        // The Cove keeps the original file names, so tanks saved before modes existed load as the Cove.
+        public static string FileName(Experiment variant, GameMode mode) =>
+            (variant == Experiment.Classic ? "classic" : "sunlit-cove") + (mode == GameMode.Adventure ? "-adventure" : "") + ".json";
+
+        public bool Exists => File.Exists(file) || File.Exists(file + ".bak");
 
         public TankState Load() => Read(file) ?? Read(file + ".bak");
 
