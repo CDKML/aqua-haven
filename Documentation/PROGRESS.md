@@ -1,6 +1,14 @@
 # Progress · 2026-12-13
 
-## Scope and status
+## M2 · Sunlit Cove ecosystem
+
+The root handover and design files now match v2. Open **Game/** in Unity 6000.3.15f1 and play [Sunlit Cove](../Game/Assets/AquaHaven/Scenes/SunlitCove.unity). Tap water or **Feed**. Collect by tap or swipe and buy fish with **+ Goldie**. Three meals and 45 seconds yield an adult, six meals and 90 seconds yield the evolved form. Pause for restart, reduced motion or development controls.
+
+Once an adult appears, the goal bar becomes the helper shop. Save 100 coins for Lumi and 125 for Koro. Lead Goldie into the dotted ring with food and watch for mint chevrons. Let a coin settle and watch Koro scuttle over. Tap an owned helper's HUD button for a reminder.
+
+Set **Variant** before Play on [Sunlit Cove.asset](../Game/Assets/AquaHaven/Content/Levels/Sunlit%20Cove.asset) to compare Ecosystem and Classic. The latter uses a separate local save. Inspect the same asset to tune helper prices, radius, rate bonus, speed and pickup interval. Regenerate the four placeholder PNGs with `pwsh -Sta -File ArtSource/Draw.ps1 -HelpersOnly`. No new packages or MCP connections. The earlier APK is M1 only.
+
+## M0/M1 history
 
 M0 and the M1 loop are playable in [Sunlit Cove](../Game/Assets/AquaHaven/Scenes/SunlitCove.unity). An ARM64 Android development APK was built and its signature verified. The handover had seven design documents, four reference PNGs, a ZIP, README and AGENTS. No Unity project, Blender scene or Git checkout was present. Local Git checkpoint `00a94cd` preserves the brief and `6553977` records the template. The original ZIP stays local. A separate v2 handover appeared during the build and remains outside this implementation.
 
@@ -15,7 +23,7 @@ All paths under Content, Runtime, Scenes, Editor and Tests are relative to `Game
 
 ## Reproduce
 
-Open the project and scene as in [README](../README.md). The ordinary play workflow requires no generation. The balance asset exposes prices, capacity, speed, nutrition, lifetimes, age and meal thresholds. In development builds pause to switch Goldie view or playback rate. Editor Play Mode also exposes Debug Speed on the Sunlit Cove root. Resume to see movement. The main save is `sunlit-cove.json` under Unity's persistent data directory with a `.bak` fallback. Tests isolate their data.
+Open the project and scene as above. The ordinary play workflow requires no generation. The balance asset exposes prices, capacity, speed, nutrition, lifetimes, age and meal thresholds. In development builds pause to switch Goldie view or playback rate. Editor Play Mode also exposes Debug Speed on the Sunlit Cove root. Resume to see movement. The main save is `sunlit-cove.json` under Unity's persistent data directory with a `.bak` fallback. Tests isolate their data.
 
 With the Editor closed, run from the repository root on Windows in PowerShell 7.
 

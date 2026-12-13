@@ -100,7 +100,11 @@ namespace AquaHaven.Editor
             var input = water.gameObject.AddComponent<WaterInput>();
             Link(input, "game", game);
             var hud = BuildHud(safe,canvas.transform);
-            Link(tank,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
+            var lumi = Layer(tank.transform,"Lumi",-2,Vector3.zero);
+            var koro = Layer(tank.transform,"Koro",5,Vector3.zero);
+            var ring = Layer(tank.transform,"Radius",-3,Vector3.zero);
+            lumi.enabled = koro.enabled = ring.enabled = false;
+            Link(tank,"lumi",lumi,"koro",koro,"radius",ring,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
                 "coinPrefab",coin,"safeHud",safe,"water",water);
             Link(game,"rules",rules,"view",tank,"hud",hud,"water",input);
             var module = new GameObject("Pointer input",typeof(EventSystem)).AddComponent<InputSystemUIInputModule>();
@@ -186,7 +190,9 @@ namespace AquaHaven.Editor
             var wing = Layer(pose,"Wing",3,new Vector3(.115f,-.155f,0));
             var signal = Layer(fish.transform,"Heart",10,Vector3.up);
             signal.enabled = false;
-            Link(fish,"body",body,"tail",tail,"wing",wing,"signal",signal,"heart",SpriteOf("Heart"),
+            var boost = Layer(fish.transform,"Boost",11,Vector3.up);
+            boost.enabled = false;
+            Link(fish,"boost",boost,"body",body,"tail",tail,"wing",wing,"signal",signal,"heart",SpriteOf("Heart"),
                 "hungry",SpriteOf("Hungry"),"portrait",pose,"meshPrefab",MeshTest(),
                 "stages",new[] {body.sprite,SpriteOf("Goldie1"),SpriteOf("Goldie2")});
             return SavePrefab(fish.gameObject).GetComponent<GoldieView>();
@@ -269,6 +275,15 @@ namespace AquaHaven.Editor
             return r.GetComponent<Button>();
         }
 
+        static Button Helper(Transform parent,string name,float x,out Text label)
+        {
+            var rect = Box(parent,"Buy "+name,x,-77,283,108,.5f,1);
+            var face = ButtonBox(rect,Cream);
+            Icon(face,name,-95,0,78);
+            label = Label(face,name,37,0,184,32,Dark);
+            return rect.GetComponent<Button>();
+        }
+
         static CoveHud BuildHud(RectTransform safe,Transform canvas)
         {
             var hud = safe.gameObject.AddComponent<CoveHud>();
@@ -313,7 +328,9 @@ namespace AquaHaven.Editor
             var restart = MenuButton(plate,"Restart",-181,-85);
             var speed = MenuButton(plate,"Speed",181,-85);
             var model = MenuButton(plate,"Goldie  2D",0,-214);
-            Link(hud,"wallet",wallet,"goal",goal,"hint",hint,"foodCost",cost,"price",price,
+            var lumi = Helper(safe,"Lumi",-97,out Text lumiLabel);
+            var koro = Helper(safe,"Koro",198,out Text koroLabel);
+            Link(hud,"lumi",lumi,"koro",koro,"lumiLabel",lumiLabel,"koroLabel",koroLabel,"wallet",wallet,"goal",goal,"hint",hint,"foodCost",cost,"price",price,
                 "reward",reward,"feed",feedButton,"buy",shop.GetComponent<Button>(),"pause",pause.GetComponent<Button>(),
                 "menu",menu.gameObject,"coin",coin.transform,"resume",resume,"motion",motion,"model",model,
                 "speed",speed,"restart",restart,"speedLabel",speed.GetComponentInChildren<Text>(),

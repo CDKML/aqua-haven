@@ -2,6 +2,14 @@
 
 These are reversible implementation choices for the first playtest. The design documents still define the approved direction.
 
+## M2 · Ecosystem experiment
+
+The v2 roadmap supersedes the earlier encounter order. Ecosystem is the default and extends the existing save with optional fields. Classic isolates its balance and progress in `classic.json`. The Inspector choice applies on scene load and is logged locally. Use fresh tanks for comparisons.
+
+Prototype assumptions are one of each helper after any Goldie reaches adulthood, a fixed Lumi in the upper center, and Koro starting at floor center. Prices are 100 and 125. The 4.6-unit radius approximates two adult body lengths and projects with the tank coordinates. Each tick evaluates mature Goldies after movement. Only the strongest applicable bonus adjusts future progress. A transition updates the chevrons. The first activation displays an explanation.
+
+Koro targets the nearest settled coin after expiry checks, breaking ties by pool order. Travel speed is four tank units per second and the minimum pickup interval is 60 ticks. The player and Koro both claim a slot and generation ID on the simulation thread. The slot retires before reward callbacks. New drops get fresh IDs, including when a pooled slot is reused.
+
 ## M0 · Rendering comparison
 
 Use **layered native sprites provisionally** in an orthographic URP Universal Renderer. The same camera can draw the alternative mesh. The measured comparison here is of character assets on that renderer. A dedicated URP 2D Renderer and hardware frame costs remain untested.

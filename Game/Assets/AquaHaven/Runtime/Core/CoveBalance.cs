@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace AquaHaven
 {
+    public enum Experiment { Ecosystem, Classic }
+
     [CreateAssetMenu(menuName = "Aqua Haven/Cove balance")]
     public sealed class CoveBalance : ScriptableObject
     {
@@ -20,6 +22,21 @@ namespace AquaHaven
         [SerializeField, Min(1)] int coinValue = 15;
         [SerializeField, Min(.25f)] float productionPeriod = 8, floorLifetime = 10;
         [SerializeField] bool firstMealBonus = true;
+
+        [Header("M2 experiment")]
+        [SerializeField] Experiment variant;
+        [SerializeField, Min(1)] int lumiPrice = 100, koroPrice = 125;
+        [SerializeField, Min(.1f)] float auraRadius = 4.6f;
+        [SerializeField, Range(0, 1)] float rateBonus = .25f;
+        [SerializeField, Min(.1f)] float koroSpeed = 4, pickupInterval = 1;
+
+        public Experiment Variant => variant;
+        public int LumiPrice => lumiPrice;
+        public int KoroPrice => koroPrice;
+        public float Radius => auraRadius;
+        public float BonusRate => rateBonus;
+        public float KoroSpeed => koroSpeed;
+        public float Interval => pickupInterval;
 
         public int Start => startingCoins;
         public int Food => foodPrice;

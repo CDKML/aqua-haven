@@ -4,7 +4,8 @@ namespace AquaHaven
 {
     public sealed class GoldieView : MonoBehaviour
     {
-        [SerializeField] SpriteRenderer body, tail, wing, signal;
+        [SerializeField] SpriteRenderer body, tail, wing, signal, boost;
+        public void Mark(bool boosted) => boost.enabled = boosted;
         [SerializeField] Sprite[] stages;
         [SerializeField] Sprite heart, hungry;
         [SerializeField] Transform portrait;
@@ -43,6 +44,7 @@ namespace AquaHaven
             tail.transform.localRotation = Quaternion.Euler(0, 0, wave * 11);
             tail.transform.localScale = new Vector3((.94f + wave * .085f) * (f.stage == 2 ? 1.17f : 1), 1, 1);
             wing.transform.localRotation = Quaternion.Euler(0, 0, simple ? 0 : Mathf.Sin(phase - .85f) * 16);
+            boost.transform.localPosition = new Vector3(-.6f * facing * size, .85f * size, -1);
             signal.enabled = joy > 0 || f.Hungry;
             signal.sprite = joy > 0 ? heart : hungry;
             signal.transform.localPosition = Vector3.up * (size * .93f + .3f + (joy > 0 && !simple ? (.85f-joy)*.38f : 0));

@@ -1,6 +1,15 @@
 # Validation · 2026-12-13
 
-## Editor and gameplay
+## M2 · Ecosystem
+
+Unity 6000.3.15f1 on Windows passed **14/14 EditMode and 4/4 Play Mode** tests. The first helper click test ran before the new buttons registered with the canvas. Waiting for the canvas pass fixed the timing. The rerun passed the full Play Mode suite without C# or shader errors.
+
+- A controlled 2,520-tick run held one well-fed adult in range for 42 simulated seconds. Classic produced 5 coins, Ecosystem produced 6 and Koro caught 5 by the cutoff. The configured 25% progress bonus is continuous. Counts depend on the observation window.
+- Covered range boundary, entry, exit, retained progress, strongest-only overlaps, frozen pause and cooldown, airborne exclusion, one-second pickup limit, both player/Koro claim orders and stale IDs after reuse.
+- The [1600 × 900 Play Mode capture](Screenshots/Ecosystem.png) uses a seeded adult and 300 coins. Virtual mouse clicks purchased Lumi and Koro for 225 total. Koro's pickup credited 15 once, bringing the wallet to 90 before another feed. The test accelerated simulation ticks and held the scene for capture. Existing touch and mouse regressions passed.
+- All ten installed handover Markdown files were hash-checked against v2. The Android package below predates M2. Physical device behavior, unassisted discovery time and retention remain unmeasured.
+
+## M0/M1 · Editor and gameplay
 
 Unity 6000.3.15f1 on Windows. The final scene generation and both test runs completed with no reported C# compilation or shader errors. `Tools/Validate.ps1` runs the full suites and regenerates local NUnit XML. Reports and raw machine logs stay out of Git.
 

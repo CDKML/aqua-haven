@@ -95,7 +95,7 @@ namespace AquaHaven.Tests
             var input = (InputSystemUIInputModule)events.currentInputModule;
             var hits = new System.Collections.Generic.List<RaycastResult>();
             events.RaycastAll(new PointerEventData(events) { position=p },hits);
-            Assert.IsNotEmpty(hits);
+            Assert.IsNotEmpty(hits, $"No hit at {p} on {Screen.width} x {Screen.height}");
             Assert.IsTrue(input.leftClick.action.IsPressed());
             yield return null;
             yield return null;
@@ -130,6 +130,47 @@ namespace AquaHaven.Tests
             InputSystem.Update();
             yield return null;
             yield return null;
+        }
+
+        [UnityTest] public IEnumerator HelperPurchasesAndMovement()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var adult = State.fish[0];
+                State.balance = 300;
+                adult.stage = 1;
+                adult.fullness = 1;
+                adult.pos = new Vector2(-3,0);
+                adult.goal = new Vector2(5,0);
+                // The shop is activated during Update and registered by the next canvas pass.
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                yield return Click(mouse,ScreenPoint("Buy Lumi"));
+                yield return Click(mouse,ScreenPoint("Buy Koro"));
+                Assert.True(State.lumi && State.koro && State.linkSeen);
+                Assert.AreEqual(75,State.balance);
+                Assert.AreEqual(.25f,adult.boost);
+                adult.production = 8;
+                sim.Tick();
+                for(int i=0;i<500 && State.koroPickups==0;i++) sim.Tick();
+                Assert.AreEqual(1,State.koroPickups);
+                Assert.AreEqual(90,State.balance);
+                adult.goal = new Vector2(-4,0);
+                adult.production = 8;
+                sim.Tick();
+                for (int i=0;i<102;i++) sim.Tick();
+                Assert.True(sim.Feed(new Vector2(-3,1)));
+                sim.Paused = true;
+                view.Draw(State,1);
+                yield return null;
+                if (Application.isBatchMode && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    yield return Capture("Ecosystem",1600,900);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
         }
 
         [UnityTest] public IEnumerator GrowthPurchaseAndComparison()

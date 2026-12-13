@@ -2,6 +2,7 @@
 using namespace System.Windows
 using namespace System.Windows.Media
 using namespace System.Windows.Media.Imaging
+param([switch]$HelpersOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $root = Join-Path $PSScriptRoot '../Game/Assets/AquaHaven/Content/Art'
@@ -33,6 +34,45 @@ function Save-Drawing($name,$size,$draw) {
     try { $png.Save($stream) } finally { $stream.Dispose() }
 }
 
+Save-Drawing Lumi 256 {
+    foreach ($x in 69,106,144,181) {
+        $dc.PushTransform([TranslateTransform]::new($x,0))
+        Paint-Shape '' 'M0 128 Q19 160 0 181 Q-12 198 2 212' 17465B 25
+        Paint-Shape '' 'M0 128 Q19 160 0 181 Q-12 198 2 212' 91EFE0 14
+        $dc.Pop()
+    }
+    Paint-Shape 7ED6C2 'M20 134 C20 -14 231 -12 236 134 Q215 169 178 148 Q132 179 82 148 Q38 165 20 134 Z' '173E52' 8
+    Paint-Shape BCF5DF 'M35 113 Q62 7 162 44 Q100 38 76 81 Z'
+    Paint-Shape '' 'M70 109 Q83 126 95 109 M158 109 Q171 126 184 109 M116 125 Q128 138 140 125' '173E52' 7
+    Paint-Oval F49685 66 132 12 6
+    Paint-Oval F49685 190 132 12 6
+}
+Save-Drawing Koro 256 {
+    Paint-Oval F2B56C 136 107 88 89 612C23 8
+    Paint-Shape '' 'M60 116 C36 12 214 -14 206 103 C203 176 95 153 113 90 Q134 57 161 89 Q168 111 145 109' B96542 13
+    Paint-Shape '' 'M81 68 Q113 23 165 42' FFE4AC 12
+    Paint-Shape '' 'M84 190 Q59 191 52 224 M114 190 L99 227 M154 189 L172 227 M182 184 Q207 191 215 218' 772F2B 17
+    Paint-Oval D95C59 125 168 75 41 612C23 7
+    foreach ($x in 88,156) {
+        Paint-Oval F9E3C2 $x 145 21 25 612C23 6
+        Paint-Oval 382226 ($x-5) 149 10 14
+    }
+    Paint-Shape '' 'M111 182 Q122 173 134 182' 612C23 6
+    Paint-Shape EF7452 'M56 195 Q-1 178 15 125 L34 147 L46 118 Q84 151 56 195 M194 200 Q172 158 218 134 L219 160 L245 148 Q247 193 194 200' 612C23 7
+}
+Save-Drawing Boost 128 {
+    Paint-Oval 154659 64 64 58 58 B7F7DA 6
+    Paint-Shape '' 'M34 65 L64 36 L94 65 M34 94 L64 65 L94 94' 9FF1D7 12
+}
+Save-Drawing Radius 512 {
+    Paint-Oval 137ED6C2 256 256 251 251 917ED6C2 3
+    for ($i=0; $i -lt 48; $i++) {
+        $dc.PushTransform([RotateTransform]::new($i*7.5,256,256))
+        Paint-Oval D1BBF5DC 256 5 4 4
+        $dc.Pop()
+    }
+}
+if ($HelpersOnly) { return }
 # 512 square canvas. Tail hinge at (189,280), side fin at (279,287).
 Save-Drawing Fan 512 {
     Paint-Shape F9E3C2 'M214 265 C155 285 139 172 47 200 Q-8 221 28 238 C66 252 -3 279 48 303 C81 317 38 346 78 362 Q131 385 171 315 L214 300 Z' $ink 8

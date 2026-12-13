@@ -10,6 +10,11 @@ namespace AquaHaven
         public int version = 1;
         public int balance, seed = 391, collected;
         public bool firstMeal, reducedMotion;
+        public bool lumi, koro, linkSeen;
+        public float koroX;
+        public int cooldownTicks, koroPickups;
+        public long lastPickup;
+        public static readonly Vector2 LumiPosition = new Vector2(0, 1.45f);
         public List<Goldie> fish = new List<Goldie>(30);
         public Drop[] food = new Drop[16], coins = new Drop[64];
 
@@ -24,6 +29,7 @@ namespace AquaHaven
                     f.stage < 0 || f.stage > 2 || f.meals < 0 || !(f.fullness >= 0 && f.fullness <= 1) ||
                     !TimeValid(f.age) || !TimeValid(f.production) || !TimeValid(f.chew)) return false;
             }
+            if (!(Mathf.Abs(koroX) <= 8) || cooldownTicks < 0 || lastPickup < 0 || koroPickups < 0) return false;
             foreach (Drop d in food)
                 if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || d.owner < 0 || d.owner > fish.Count)) return false;
             foreach (Drop d in coins)
@@ -42,6 +48,7 @@ namespace AquaHaven
         public Vector2 pos, goal;
         public int id, stage, meals;
         public float age, fullness = .55f, production, chew;
+        [NonSerialized] public float boost;
         public bool Hungry => fullness <= .22f;
     }
 
@@ -49,6 +56,7 @@ namespace AquaHaven
     public struct Drop
     {
         public bool active;
+        public long pickupId;
         public Vector2 pos;
         public int owner;
         public float age, floor;

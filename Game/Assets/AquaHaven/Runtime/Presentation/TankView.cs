@@ -11,6 +11,42 @@ namespace AquaHaven
         [SerializeField] RectTransform water;
         readonly GoldieView[] fish = new GoldieView[30];
         readonly SpriteRenderer[] pellets = new SpriteRenderer[16], coins = new SpriteRenderer[64];
+        [SerializeField] SpriteRenderer lumi, koro, radius;
+        float range, snap;
+        bool ecosystem;
+
+        public void Configure(bool enabledVariant, float auraRadius)
+        {
+            ecosystem = enabledVariant;
+            range = auraRadius;
+        }
+
+        public void Mark(Goldie f) => fish[f.id-1]?.Mark(f.boost > 0);
+        public void Snap() => snap = .4f;
+
+        void DrawHelpers(TankState state, float dt)
+        {
+            lumi.enabled = radius.enabled = ecosystem && state.lumi;
+            koro.enabled = ecosystem && state.koro;
+            if (lumi.enabled)
+            {
+                var center = World(TankState.LumiPosition);
+                lumi.transform.position = radius.transform.position = center;
+                Vector3 edge = World(TankState.LumiPosition + Vector2.one * range);
+                Vector3 span = (edge - center) * (2f / radius.sprite.bounds.size.x);
+                radius.transform.localScale = new Vector3(span.x, span.y, 1);
+                float pulse = state.reducedMotion ? 0 : .055f * Mathf.Sin(clock * 3);
+                lumi.transform.localScale = new Vector3(1 + pulse, 1 - pulse, 1);
+            }
+            if (koro.enabled)
+            {
+                snap = Mathf.Max(0,snap-dt);
+                float hop = state.reducedMotion ? 0 : .32f * Mathf.Sin(snap * Mathf.PI / .4f);
+                koro.transform.position = World(new Vector2(state.koroX, -3)) + Vector3.up * hop;
+                koro.transform.localRotation = Quaternion.Euler(0,0,hop * 35);
+            }
+        }
+
         Rect safe, play;
         Vector2 viewport;
         float clock;
@@ -54,9 +90,14 @@ namespace AquaHaven
         public void Draw(TankState state, float dt)
         {
             clock += dt;
+            DrawHelpers(state, dt);
             for (int i = 0; i < state.fish.Count; i++)
             {
-                if (!fish[i]) fish[i] = Instantiate(fishPrefab, transform);
+                if (!fish[i])
+                {
+                    fish[i] = Instantiate(fishPrefab, transform);
+                    Mark(state.fish[i]);
+                }
                 var f = state.fish[i];
                 fish[i].Show(f, World(f.pos), clock, dt, state.reducedMotion, MeshMode);
             }

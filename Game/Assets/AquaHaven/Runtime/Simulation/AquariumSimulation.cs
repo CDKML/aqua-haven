@@ -9,17 +9,33 @@ namespace AquaHaven
         public const float Step = 1f / 60;
         public readonly TankState State;
         readonly CoveBalance rules;
+        public readonly bool Ecosystem;
+        public bool HelpersUnlocked
+        {
+            get
+            {
+                if (Ecosystem) foreach (var f in State.fish) if (f.stage > 0) return true;
+                return false;
+            }
+        }
+        public event Action<Goldie> AuraChanged;
+        public event Action KoroCollected;
+        readonly AuraSystem.Source[] sources = new AuraSystem.Source[1];
         public event Action<Goldie> Ate, Grew, Produced;
         public event Action<Vector2> Collected;
         public bool Paused { get; set; }
         public bool CanBuy => State.balance >= rules.Price && State.fish.Count < rules.Capacity;
         public bool Recovery => State.balance < rules.Food && !Any(State.coins) && !Any(State.food);
 
-        public AquariumSimulation(CoveBalance rules, TankState saved = null)
+        public AquariumSimulation(CoveBalance rules, TankState saved = null, Experiment? variant = null)
         {
             this.rules = rules;
+            Ecosystem = (variant ?? rules.Variant) == Experiment.Ecosystem;
             State = saved ?? new TankState { balance = rules.Start };
             if (saved == null) AddFish(Vector2.zero);
+            // Restore an M1 tank, including coins dropped before pickup IDs existed.
+            for (int i = 0; i < State.coins.Length; i++)
+                if (State.coins[i].active && State.coins[i].pickupId == 0) State.coins[i].pickupId = ++State.lastPickup;
         }
 
         static bool Any(Drop[] pool)
@@ -47,6 +63,17 @@ namespace AquaHaven
             return true;
         }
 
+        public bool BuyLumi() => BuyHelper(ref State.lumi, rules.LumiPrice);
+        public bool BuyKoro() => BuyHelper(ref State.koro, rules.KoroPrice);
+
+        bool BuyHelper(ref bool owned, int price)
+        {
+            if (Paused || owned || !HelpersUnlocked || State.balance < price) return false;
+            State.balance -= price;
+            owned = true;
+            return true;
+        }
+
         public bool Feed(Vector2 p)
         {
             if (Paused || Mathf.Abs(p.x) > 8 || Mathf.Abs(p.y) > 3) return false;
@@ -56,12 +83,12 @@ namespace AquaHaven
             return true;
         }
 
-        static bool Spawn(Drop[] pool, Vector2 p)
+        bool Spawn(Drop[] pool, Vector2 p)
         {
             for (int i = 0; i < pool.Length; i++)
             {
                 if (pool[i].active) continue;
-                pool[i] = new Drop { active = true, pos = p };
+                pool[i] = new Drop { active = true, pos = p, pickupId = pool == State.coins ? ++State.lastPickup : 0 };
                 return true;
             }
             return false;
@@ -80,13 +107,46 @@ namespace AquaHaven
                 if (!d.active) continue;
                 float t = Mathf.Clamp01(Vector2.Dot(d.pos - from, line) / length2);
                 if ((d.pos - from - line * t).sqrMagnitude > radius * radius) continue;
-                d.active = false;
-                State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + rules.Value);
-                State.collected++;
-                hit = true;
-                Collected?.Invoke(d.pos);
+                hit |= TryCollect(i, d.pickupId);
             }
             return hit;
+        }
+
+        // Both callers run on the simulation thread. Retire the slot before dispatching events.
+        public bool TryCollect(int slot, long id)
+        {
+            if (Paused || (uint)slot >= State.coins.Length) return false;
+            ref Drop d = ref State.coins[slot];
+            if (!d.active || d.pickupId != id) return false;
+            d.active = false;
+            State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + rules.Value);
+            State.collected++;
+            Collected?.Invoke(d.pos);
+            return true;
+        }
+
+        void MoveKoro()
+        {
+            if (State.cooldownTicks > 0) State.cooldownTicks--;
+            int nearest = -1;
+            float distance = float.MaxValue;
+            for (int i = 0; i < State.coins.Length; i++)
+            {
+                ref Drop coin = ref State.coins[i];
+                if (!coin.active || coin.floor <= 0) continue;
+                float dx = Mathf.Abs(coin.pos.x - State.koroX);
+                if (dx >= distance) continue;
+                nearest = i;
+                distance = dx;
+            }
+            if (nearest < 0) return;
+            var target = State.coins[nearest];
+            State.koroX = Mathf.MoveTowards(State.koroX, target.pos.x, rules.KoroSpeed * Step);
+            if (State.cooldownTicks != 0 || Mathf.Abs(State.koroX - target.pos.x) > .25f) return;
+            if (!TryCollect(nearest, target.pickupId)) return;
+            State.cooldownTicks = Mathf.CeilToInt(rules.Interval * 60);
+            State.koroPickups++;
+            KoroCollected?.Invoke();
         }
 
         public void Tick()
@@ -110,6 +170,8 @@ namespace AquaHaven
                 if (d.age >= rules.FoodLife) d.active = false;
                 else if (d.owner == 0) d.owner = Reserve(d.pos);
             }
+            if (Ecosystem && State.koro) MoveKoro();
+            sources[0] = new AuraSystem.Source(TankState.LumiPosition, rules.Radius, rules.BonusRate);
             foreach (var fish in State.fish) UpdateFish(fish);
         }
 
@@ -167,7 +229,14 @@ namespace AquaHaven
                 Grew?.Invoke(f);
             }
             if (f.stage == 0) return;
-            f.production += Step * (f.Hungry ? .35f : 1);
+            float boost = Ecosystem && State.lumi ? AuraSystem.Strongest(f.pos, sources) : 0;
+            if (boost != f.boost)
+            {
+                f.boost = boost;
+                AuraChanged?.Invoke(f);
+                if (boost > 0) State.linkSeen = true;
+            }
+            f.production += Step * (f.Hungry ? .35f : 1) * (1 + boost);
             if (f.production >= rules.Period && Produce(f)) f.production = 0;
         }
 

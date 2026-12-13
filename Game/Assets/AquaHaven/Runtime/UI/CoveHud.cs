@@ -8,6 +8,10 @@ namespace AquaHaven
         [SerializeField] Text wallet, goal, hint, foodCost, price, reward, speedLabel, motionLabel, modelLabel;
         [SerializeField] Button feed, buy, pause, resume, speed, motion, model, restart;
         [SerializeField] GameObject menu;
+        [SerializeField] Button lumi, koro;
+        [SerializeField] Text lumiLabel, koroLabel;
+        int previousPickups = -1;
+        bool linked;
         [SerializeField] Transform coin;
         RectTransform safe;
         Camera uiCamera;
@@ -29,6 +33,10 @@ namespace AquaHaven
             rules = balance;
             state = game.Simulation.State;
             price.text = rules.Price.ToString();
+            lumiLabel.text = $"Lumi   {rules.LumiPrice}";
+            koroLabel.text = $"Koro   {rules.KoroPrice}";
+            lumi.onClick.AddListener(() => game.BuyHelper(true));
+            koro.onClick.AddListener(() => game.BuyHelper(false));
             feed.onClick.AddListener(game.QuickFeed);
             buy.onClick.AddListener(game.Buy);
             pause.onClick.AddListener(() => game.Pause(true));
@@ -63,10 +71,10 @@ namespace AquaHaven
             MenuLabels();
         }
 
-        public void Notify(string message)
+        public void Notify(string message, float seconds = 1.65f)
         {
             notice = message;
-            noticeUntil = Time.unscaledTime + 1.65f;
+            noticeUntil = Time.unscaledTime + seconds;
         }
 
         public void Reward(Vector2 p, int amount)
@@ -79,6 +87,23 @@ namespace AquaHaven
 
         public void Refresh()
         {
+            bool shop = game.Simulation.HelpersUnlocked;
+            if (lumi.gameObject.activeSelf != shop)
+            {
+                lumi.gameObject.SetActive(shop);
+                koro.gameObject.SetActive(shop);
+            }
+            if (goal.transform.parent.gameObject.activeSelf == shop) goal.transform.parent.gameObject.SetActive(!shop);
+            if (state.lumi && !linked)
+            {
+                lumiLabel.text = $"Lumi  +{rules.BonusRate:0%}";
+                linked = true;
+            }
+            if (state.koro && previousPickups != state.koroPickups)
+            {
+                previousPickups = state.koroPickups;
+                koroLabel.text = $"Koro   {previousPickups} caught";
+            }
             float available = safe.rect.width;
             hint.transform.parent.localScale = Vector3.one * Mathf.Clamp((available - 860) / 570, .55f, 1);
             if (previousBalance != state.balance)
@@ -119,6 +144,12 @@ namespace AquaHaven
             if (state.collected == 0)
                 foreach (var c in state.coins) if (c.active) return "Tap or swipe the coin";
             foreach (var f in state.fish) if (f.Hungry) return "Hungry! Tap to feed";
+            if (game.Simulation.HelpersUnlocked)
+            {
+                if (!state.lumi) return "Lumi helps Goldie make coins";
+                if (!state.linkSeen) return "Feed Goldie inside Lumi's ring";
+                if (!state.koro) return "Koro gathers fallen coins";
+            }
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
             return first.stage == 2 ? "Tap or swipe to gather coins" : "Keep feeding to evolve";

@@ -22,8 +22,12 @@ namespace AquaHaven
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
-            if (!Application.isBatchMode && !IsolateSaves) store = new TankStore(Application.persistentDataPath);
+            if (!Application.isBatchMode && !IsolateSaves) store = new TankStore(Application.persistentDataPath, rules.Variant);
             Simulation = new AquariumSimulation(rules, store?.Load());
+            Debug.Log($"Cove experiment {rules.Variant}");
+            view.Configure(Simulation.Ecosystem, rules.Radius);
+            Simulation.AuraChanged += OnAura;
+            Simulation.KoroCollected += view.Snap;
             Simulation.Ate += view.Eat;
             Simulation.Produced += view.Produce;
             Simulation.Grew += OnGrowth;
@@ -67,6 +71,30 @@ namespace AquaHaven
                 dirty = true;
             }
             else hud.Notify(Simulation.State.fish.Count >= rules.Capacity ? "Tank full" : "Collect more coins");
+        }
+
+        void OnAura(Goldie f)
+        {
+            view.Mark(f);
+            if (f.boost <= 0 || Simulation.State.linkSeen) return;
+            hud.Notify($"Lumi speeds up coins by {f.boost:0%}!", 4);
+            dirty = true;
+        }
+
+        public void BuyHelper(bool lumi)
+        {
+            var state = Simulation.State;
+            if (lumi ? state.lumi : state.koro)
+            {
+                hud.Notify(lumi ? "Inside the ring, coins come faster" : "Koro collects coins on the sand");
+                return;
+            }
+            if (lumi ? Simulation.BuyLumi() : Simulation.BuyKoro())
+            {
+                dirty = true;
+                hud.Notify(lumi ? "Lead Goldie into Lumi's ring" : "Koro collects coins on the sand", 3);
+            }
+            else hud.Notify("Collect more coins");
         }
 
         public void QuickFeed()

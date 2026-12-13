@@ -7,9 +7,8 @@
 3. Observe first-time players without instructions. Time first tap, first collection, evolution and purchase. Check whether immediate purchases distract from feeding, and whether a full fish should accept more food. Record recognition at 64 px. Explore a stronger tail silhouette, eye animation and a softer transition on direction changes.
 4. Validate iOS on a Mac with the matching Unity iOS module, Xcode and hardware. Verify platform-specific save replacement and backup behavior.
 
-## After the loop is validated
+## M2 validation and v2 order
 
-- M2 introduces a clearly signaled Chomper and win, loss and restart flows. Recheck UI priority, pause, recovery and saturation under threat.
-- M3 decides the production renderer after profiling. Improve the background layers, edge clipping, crowded fish separation, audio feedback, Goldie's hungry expression and animation parity. Test a dedicated 2D renderer only if profiling warrants it.
-- M4–5 add a reviewed local event schema, onboarding experiments, consent and cohort analysis. Report next-UTC-day returns among eligible first-time players with sample size and uncertainty. Exclude test accounts.
-- M6 and later cover further cast and environments after validation. Keep backend and commercial systems outside this slice.
+- Next build an M2 APK. Compare matched fresh Classic and Ecosystem sessions on phones. Counterbalance order. Time the first helper purchase and first visible boost. Check whether players can explain the ring and deliberately lead Goldie into it. Observe missed taps when Koro arrives.
+- M3 introduces Bloo and Chomper after the synergy test. M4 covers restoration and device profiling. M5 tests a single branching evolution.
+- M6–7 cover onboarding, analytics, privacy and cohort analysis. M8 expands content if supported by the evidence.

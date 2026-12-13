@@ -7,7 +7,8 @@ namespace AquaHaven
     public sealed class TankStore
     {
         readonly string file;
-        public TankStore(string directory) => file = Path.Combine(directory, "sunlit-cove.json");
+        public TankStore(string directory, Experiment mode = Experiment.Ecosystem) =>
+            file = Path.Combine(directory, mode == Experiment.Classic ? "classic.json" : "sunlit-cove.json");
 
         public TankState Load() => Read(file) ?? Read(file + ".bak");
 
