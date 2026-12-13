@@ -1,5 +1,25 @@
 # Validation · 2026-12-13
 
+## Cove music and sound effects (#20, #21)
+
+`AudioTests` adds 6 EditMode cases:
+- Every clip in `Content/Audio` is PCM, *Decompress on load*, with effects mono and loops stereo.
+- The clips the Cove references stay under 8 MB.
+- The prefab uses the new cues and Afterglow music, with music quieter than the effects and three SFX voices.
+- Coin chains rise to their cap and reset after a pause.
+- Pitch rises in semitones with a small detune.
+- Music ducks, then recovers.
+
+The Play Mode test `AudioRoutesAndCues` now expects the 7 sources (4 channels plus 3 coin voices). It checks Afterglow loops on Music below the SFX level, and that the music stops on pause.
+
+Unity 6000.3.15f1, isolated copy, after *Reimport Cove Audio* and `RebuildLayout`: **69/69 EditMode**, **6/6 Play Mode**.
+
+The development APK v0.1.10 is **48.6 MB of the 100 MB budget**. The build logs its size and fails above the budget. An earlier run with Vorbis and ADPCM audio was 44.6 MB; the hand-off's PCM setting costs about 4 MB.
+
+The regenerated `HUD.prefab` only renumbers internal IDs; its content is unchanged. The camera and Tank prefabs are unchanged.
+
+**Not yet heard on a phone:** the loop seam, pickup clarity over the music, and the ducking.
+
 ## Hidden appetite (#10)
 
 `FeedbackTests` adds 5 EditMode cases, replacing `FullFishStillEatsByDefault`:
