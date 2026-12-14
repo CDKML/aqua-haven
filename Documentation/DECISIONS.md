@@ -1,5 +1,9 @@
 # Prototype decisions · 2026-12-13
 
+## Editor automation through Unity Pipeline (#71)
+
+Approved by the user: the project includes Unity's free `com.unity.pipeline` 1.1.0 from the Unity registry. It lets the `unity` CLI drive the open editor (compile, run tests, enter Play Mode, capture the Game view and build) without taking over the screen. It also adds `com.unity.nuget.newtonsoft-json` and `com.unity.nuget.mono-cecil` to the lock file. The editor server listens only on localhost (port 7800). The runtime driver for development Player builds is opt-in under *Project Settings > Pipeline > Runtime* and stays off. Batch runs on an isolated copy (`Tools/Validate.ps1`) remain the way to test a branch other than the one open in the editor.
+
 ## Chomper hit feedback: vibration and wave (#67)
 
 - **Vibration:** each damaging tap on Chomper gives a 28 ms buzz at medium strength; the tap that drives him off gives 70 ms at full strength. Taps during the cooldown don't buzz.
