@@ -467,13 +467,32 @@ namespace AquaHaven.Tests
             float width = body.bounds.size.x / (view.ToWorldUnit() * 2 * sim.ChomperHitRadius);
             Assert.That(width,Is.InRange(.6f,1f),"his body stays inside the hitbox");
             if (capture) yield return Capture("Chomper",1600,900);
+            Assert.AreEqual("AquaHaven/Chomper wave",body.sharedMaterial.shader.name);
+            Assert.Zero(view.ChomperWave,"no wave before a hit");
             sim.Paused = false;
-            Assert.True(sim.HitChomper(sim.Chomper.pos));
+            int pulses = Haptics.Sent;
+            // Tap his upper back, so the wave starts off centre.
+            Assert.True(sim.HitChomper(sim.Chomper.pos + new Vector2(-.4f, .4f)));
+            Assert.AreEqual(pulses + 1,Haptics.Sent,"each hit asks for a short vibration");
             sim.Paused = true;
-            view.ChomperHit();
-            view.DrawChomper(sim,.016f);
+            view.DrawChomper(sim,.15f);
+            Assert.That(view.ChomperWave,Is.InRange(.5f,.95f),"the wave is running");
+            Assert.True(ripple.enabled,"a ring spreads on the water where he was hit");
             Assert.Less(body.color.g,1,"dimmed while the tap cooldown runs");
             if (capture) yield return Capture("ChomperHit",1600,900);
+            // Reduced motion: no wave and no ring, but the vibration and the cooldown dim remain.
+            bool motion = State.reducedMotion;
+            State.reducedMotion = true;
+            sim.Paused = false;
+            sim.Chomper.hitCooldown = 0;
+            pulses = Haptics.Sent;
+            Assert.True(sim.HitChomper(sim.Chomper.pos));
+            Assert.AreEqual(pulses + 1,Haptics.Sent);
+            sim.Paused = true;
+            view.DrawChomper(sim,.15f);
+            Assert.Zero(view.ChomperWave);
+            Assert.False(ripple.enabled);
+            State.reducedMotion = motion;
             sim.Paused = false;
         }
 

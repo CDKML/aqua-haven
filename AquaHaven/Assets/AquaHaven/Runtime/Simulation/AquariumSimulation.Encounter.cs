@@ -20,6 +20,8 @@ namespace AquaHaven
         public event Action<Vector2> Stolen;
         public event Action ChomperHit;
         public float ChomperHitRadius => rules.ChomperHitRadius;
+        // Where the last damaging tap landed, in tank units; the hit wave starts there (#45).
+        public Vector2 ChomperHitAt { get; private set; }
         // 1 just after a hit, falling to 0 when the next tap can land: the view dims Chomper's hit flash while it runs (#44, #45).
         public float ChomperCooldown => rules.ChomperTapCooldown > 0 ? State.chomper.hitCooldown / rules.ChomperTapCooldown : 0;
 
@@ -149,6 +151,7 @@ namespace AquaHaven
             if (c.hitCooldown > 0) return true;
             c.hitCooldown = rules.ChomperTapCooldown;
             c.health--;
+            ChomperHitAt = p;
             ChomperHit?.Invoke();
             if (c.health <= 0) Retreat(c, true);
             return true;

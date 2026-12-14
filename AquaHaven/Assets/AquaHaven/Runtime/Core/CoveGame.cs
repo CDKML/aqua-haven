@@ -54,7 +54,7 @@ namespace AquaHaven
             Simulation.Collected += OnCollection;
             // Chomper visits once his art and input exist (#43, #44, #45).
             Simulation.EncountersEnabled = true;
-            Simulation.ChomperHit += view.ChomperHit;
+            Simulation.ChomperHit += OnChomperHit;
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
             sound.Bind(Simulation, rules.ChomperWarning);
@@ -201,6 +201,14 @@ namespace AquaHaven
 
         // True when the press landed on Chomper, even while the tap cooldown runs, so it never feeds or collects (#44).
         public bool Strike(Vector2 screen) => Simulation.HitChomper(view.ToTank(screen));
+
+        // Every hit bends him from the tap point and buzzes the phone; the hit that drives him off buzzes harder.
+        void OnChomperHit()
+        {
+            view.ChomperHit(Simulation.ChomperHitAt, Simulation.State.reducedMotion);
+            bool last = Simulation.Chomper.health <= 0;
+            Haptics.Pulse(last ? 70 : 28, last ? 255 : 140);
+        }
 
         // Words back up the warning ripple, so the telegraph reads without sound.
         void OnChomper(ChomperPhase phase)

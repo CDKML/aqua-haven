@@ -1,5 +1,18 @@
 # Prototype decisions · 2026-12-13
 
+## Chomper hit feedback: vibration and wave (#67)
+
+- **Vibration:** each damaging tap on Chomper gives a 28 ms buzz at medium strength; the tap that drives him off gives 70 ms at full strength. Taps during the cooldown don't buzz.
+  - `Haptics` asks Android's vibrator for a one-shot of that length and strength. `Handheld.Vibrate` was rejected because it buzzes for about half a second.
+  - On other platforms it does nothing and only counts requests, for tests.
+  - Unity adds the VIBRATE permission because the code references `Handheld.Vibrate` on a branch that never runs.
+- **Wave:** Chomper's sprite uses `AquaHaven/Chomper wave`, which is URP's unlit sprite shader plus a ring that spreads from the tap point and bends his body as it passes.
+  - The ring travels 1.5 sprite-widths a second and fades over 0.6 s.
+  - The bend is 0.08 of his width, about 8 px at phone size. The tap point is stored in sprite coordinates, so the wave stays on the spot that was hit as he swims.
+  - A small ring also spreads on the water at the tap point for 0.4 s.
+- **Reduced motion:** no wave and no ring. The vibration, the cooldown dim and the words stay.
+- **Proposal:** a vibration on/off setting in the pause menu, next to Sound.
+
 ## Chomper sound effects (#47)
 
 The warning plays on its own SFX source during the on-screen telegraph. Leaving the warning stops its remaining audio. Resuming a paused or saved warning seeks to the current encounter timer. The warning and retreat cues briefly duck both music layers using the existing notification mix.
