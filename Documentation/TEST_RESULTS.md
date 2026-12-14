@@ -1,5 +1,11 @@
 # Validation · 2026-12-13
 
+## Readable starving fish (#69)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **91/91 Edit Mode**, **12/12 Play Mode**. Two new Edit Mode tests check that the starving tint reads clearly darker than the hungry one and that the droop, sag and red bubble defaults are distinct. The Play Mode `Hunger` capture at 1600 × 900 shows the starving adult darker than the hungry baby, tipped nose-down, with a red bubble.
+
+A temporary capture (not committed) checked baby and adult Goldies facing each way. The first full run showed an adult tilted nose-up: the tilt used the swim direction while the sprite used the smoothed turn, so they disagreed for a moment after a turnaround. The tilt now follows the drawn side, and the rerun shows it nose-down. Phone-size playtesting remains to be done.
+
 ## Chomper hit feedback: vibration and wave (#67)
 
 `ChomperTelegraphsHuntsAndFlashes` now also checks:

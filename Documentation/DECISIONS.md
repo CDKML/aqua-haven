@@ -161,6 +161,15 @@ In a playtest, a fish about to starve was hard to spot: its grey-blue tint blend
 
 Colour is never the only cue: the droop, the slower fins and the hunger bubble stay. The three colours and the pulse rate are in `CoveBalance` (*Hunger cue*), so they can be tuned in the Inspector. Starving is still the sandbox consequence; fish don't die.
 
+## Readable starving fish (#69)
+
+An editor check on develop showed starving fish still looked like hungry ones. The red tint from #22 blended with the orange Goldies, and the 15° droop was too small to notice. The cue now relies on darkness, pose and the bubble rather than hue alone:
+- **Body:** the starving tint pulses between coral and a dark, dull brick (`.62, .34, .28`). It is darker than any healthy or hungry fish and stays warm against the blue water, so it avoids both earlier failures.
+- **Pose:** the fish tips 35° nose-down and sags by 30% of its size (was 15° and 14%).
+- **Bubble:** the starving food bubble turns red and keeps its quicker bob; the hungry bubble stays white.
+
+`starvingDroop`, `starvingSag` and `starvingBubble` join the *Hunger cue* fields in `CoveBalance`. Fish still never die in the Cove; starvation death stays adventure-only (#7).
+
 ## First-time coach and shop row (#35)
 
 In a playtest, a first-time player did not notice she could buy more fish: + Goldie sat alone in the bottom-right corner.

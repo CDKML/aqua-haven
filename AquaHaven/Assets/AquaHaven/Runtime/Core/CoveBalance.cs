@@ -78,10 +78,17 @@ namespace AquaHaven
         [SerializeField] Color peckishTint = new Color(.74f, .78f, .86f, 1);
         [Tooltip("Warm warning wash once hungry; it deepens through the grace period")]
         [SerializeField] Color hungryTint = new Color(1, .62f, .55f, 1);
-        [Tooltip("Starving tint; the body pulses between the hungry and this colour")]
-        [SerializeField] Color starvingTint = new Color(.9f, .32f, .32f, 1);
+        [Tooltip("Starving tint; the body pulses between the hungry and this colour. Dark and dull, so a starving " +
+                 "fish stands out from bright orange tankmates as well as from the blue water (#69)")]
+        [SerializeField] Color starvingTint = new Color(.62f, .34f, .28f, 1);
         [Tooltip("Pulses per second while starving; Reduced motion holds the starving tint steady")]
         [SerializeField, Min(0)] float starvingPulseRate = 1.2f;
+        [Tooltip("How far a starving fish tips nose-down, in degrees")]
+        [SerializeField, Range(0, 60)] float starvingDroop = 35;
+        [Tooltip("How far a starving fish sags in the water, as a fraction of its size")]
+        [SerializeField, Range(0, .6f)] float starvingSag = .3f;
+        [Tooltip("Food bubble colour while starving, so it differs from the white hungry bubble")]
+        [SerializeField] Color starvingBubble = new Color(1, .42f, .36f, 1);
 
         [Header("Coin expiry warning")]
         [SerializeField, Min(0)] float coinWarningSeconds = 3;
@@ -110,6 +117,9 @@ namespace AquaHaven
         public Color HungryTint => hungryTint;
         public Color StarvingTint => starvingTint;
         public float StarvingPulse => starvingPulseRate;
+        public float StarvingDroop => starvingDroop;
+        public float StarvingSag => starvingSag;
+        public Color StarvingBubble => starvingBubble;
         public float CoinWarning => Mathf.Min(coinWarningSeconds, floorLifetime);
         public float CoinPulse => coinPulseRate;
         public float CoinDim => coinDimAlpha;

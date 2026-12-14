@@ -9,7 +9,7 @@
   - a cooler, muted body as they empty
 
   Feed fish that show a bubble.
-- A fish left empty for 10 seconds starves: it droops nose-down, greys out, slows its fins and wanders at half speed until fed. Nothing dies in the Cove.
+- A fish left empty for 10 seconds starves: it tips 35° nose-down and sags, its body pulses dark and dull, its food bubble turns red, and it slows its fins and wanders at half speed until fed (#69). Nothing dies in the Cove.
 - Buying Lumi flashes its ring and makes Lumi hop. The ring keeps its size: Lumi boosts strength, not range. While a Goldie is inside, the ring glows and that Goldie's fins beat faster.
 - Coins on the sand pulse during their last 3 seconds; with reduced motion they fade instead.
 - The ambience is a new underwater aquarium bed. The [preview](CovePreview.wav) uses it.

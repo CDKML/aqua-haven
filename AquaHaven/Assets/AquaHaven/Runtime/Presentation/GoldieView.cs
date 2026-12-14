@@ -16,6 +16,16 @@ namespace AquaHaven
         bool placed;
         const float PeckishAlpha = .5f;
         float stroke, droop;
+        // Starving pose and bubble colour, from CoveBalance (#69).
+        float droopDegrees = 35, sag = .3f;
+        Color starvingBubble = new Color(1, .42f, .36f, 1);
+
+        public void Starving(float degrees, float sagFraction, Color bubble)
+        {
+            droopDegrees = degrees;
+            sag = sagFraction;
+            starvingBubble = bubble;
+        }
 
         public void Eat() => joy = .85f;
         public void Produce() => pop = .38f;
@@ -45,9 +55,10 @@ namespace AquaHaven
             float puff = simple ? 0 : .12f * recoil + .09f * Mathf.Sin(growth * Mathf.PI) +
                 .065f * Mathf.Sin(f.chew * 15);
             float flip = Mathf.Sign(turn) * Mathf.Lerp(.36f, 1, Mathf.Abs(turn));
-            transform.position = pos + new Vector3(-facing * recoil * .16f, wave * .036f - droop * .14f * size);
+            transform.position = pos + new Vector3(-facing * recoil * .16f, wave * .036f - droop * sag * size);
             portrait.localScale = new Vector3(flip * size * (1 - puff), size * (1 + puff), 1);
-            portrait.localRotation = Quaternion.Euler(0, 0, facing * (wave * 3 + recoil * 8 - droop * 15));
+            // Tilt follows the drawn side (turn), not the swim direction, so a fish mid-turn never droops nose-up.
+            portrait.localRotation = Quaternion.Euler(0, 0, Mathf.Sign(turn) * (wave * 3 + recoil * 8 - droop * droopDegrees));
             body.sprite = stages[f.stage];
             tail.transform.localRotation = Quaternion.Euler(0, 0, wave * 11);
             tail.transform.localScale = new Vector3((.94f + wave * .085f) * (f.stage == 2 ? 1.17f : 1), 1, 1);
@@ -59,7 +70,8 @@ namespace AquaHaven
             signal.enabled = joy > 0 || asking;
             signal.sprite = joy > 0 ? heart : hungry;
             bool urgent = joy <= 0 && appetite <= Appetite.Hungry;
-            signal.color = new Color(1, 1, 1, joy > 0 || urgent ? 1 : PeckishAlpha);
+            signal.color = joy <= 0 && starving ? starvingBubble
+                : new Color(1, 1, 1, joy > 0 || urgent ? 1 : PeckishAlpha);
             signal.transform.localScale = Vector3.one * (joy > 0 || urgent ? 1 : .8f);
             float bob = urgent && !simple ? .07f * Mathf.Sin(time * (starving ? 8 : 4) + f.id) : 0;
             signal.transform.localPosition = Vector3.up * (size * .93f + .3f + bob + (joy > 0 && !simple ? (.85f-joy)*.38f : 0));
