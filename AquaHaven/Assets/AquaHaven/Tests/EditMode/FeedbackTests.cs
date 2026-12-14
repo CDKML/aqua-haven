@@ -138,6 +138,22 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(rules.StarvingTint, Tint(1, 1, true, t, true));
         }
 
+        // #69: the red starving tint blended with orange tankmates, so starving must read darker, not just redder.
+        [Test] public void StarvingFishReadDarkerThanHungryOnes()
+        {
+            float Light(Color c) => .299f * c.r + .587f * c.g + .114f * c.b;
+            Assert.Less(Light(rules.StarvingTint), Light(rules.HungryTint) - .2f);
+            Assert.Less(Light(rules.StarvingTint), .5f);
+        }
+
+        [Test] public void StarvingPoseAndBubbleAreDistinct()
+        {
+            Assert.GreaterOrEqual(rules.StarvingDroop, 25);
+            Assert.Greater(rules.StarvingSag, .14f);
+            Assert.AreNotEqual(Color.white, rules.StarvingBubble);
+            Assert.Greater(rules.StarvingBubble.r - rules.StarvingBubble.b, .4f);
+        }
+
         [Test] public void NeedTintRisesOnlyBelowPeckish()
         {
             Assert.Zero(Hunger.Need(.5f, .5f));

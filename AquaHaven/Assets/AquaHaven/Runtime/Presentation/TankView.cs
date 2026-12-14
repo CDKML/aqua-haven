@@ -133,6 +133,7 @@ namespace AquaHaven
                 if (!fish[i])
                 {
                     fish[i] = Instantiate(fishPrefab, transform);
+                    fish[i].Starving(rules.StarvingDroop, rules.StarvingSag, rules.StarvingBubble);
                     Mark(state.fish[i]);
                 }
                 var f = state.fish[i];
