@@ -21,6 +21,11 @@ namespace AquaHaven
         public List<Goldie> fish = new List<Goldie>(30);
         public Drop[] food = new Drop[16], coins = new Drop[64];
         public Encounter chomper = new Encounter();
+        // Bloo, the defender (#48): owned, where it swims, seconds until it can inflate again, inflations so far.
+        public bool bloo;
+        public Vector2 blooPos;
+        public float blooCooldown;
+        public int blooRepels;
 
         public bool Valid()
         {
@@ -36,6 +41,7 @@ namespace AquaHaven
             }
             if (!TimeValid(lumiTime) || !TimeValid(lumiBonus)) return false;
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
+            if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (!(Mathf.Abs(koroX) <= 8) || cooldownTicks < 0 || lastPickup < 0 || koroPickups < 0) return false;
             foreach (Drop d in food)
                 if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || d.owner < 0 || d.owner > fish.Count)) return false;

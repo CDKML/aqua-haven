@@ -1,0 +1,224 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace AquaHaven.Tests
+{
+    // Bloo's defender rules (#48): unlock and price, repel within the radius, cooldown, no stacking,
+    // determinism, saves, and a measurably better encounter than without Bloo.
+    public sealed class BlooTests
+    {
+        CoveBalance rules;
+        AquariumSimulation sim;
+        TankState State => sim.State;
+        Encounter Chomper => sim.Chomper;
+
+        [SetUp] public void Init()
+        {
+            rules = ScriptableObject.CreateInstance<CoveBalance>();
+            sim = New();
+        }
+
+        [TearDown] public void Cleanup() => Object.DestroyImmediate(rules);
+
+        AquariumSimulation New(GameMode mode = GameMode.Cove) =>
+            new AquariumSimulation(rules, null, Experiment.Ecosystem, mode) { EncountersEnabled = true };
+
+        static void StartHunt(AquariumSimulation s)
+        {
+            s.State.linkSeen = true;
+            s.State.koro = true;
+            for (int i = 0; i < 600 && s.Chomper.Phase != ChomperPhase.Active; i++) s.Tick();
+            Assert.AreEqual(ChomperPhase.Active, s.Chomper.Phase);
+            s.Tick();
+        }
+
+        static void GiveBloo(AquariumSimulation s)
+        {
+            s.State.balance += 1000;
+            Assert.True(s.BuyBloo());
+        }
+
+        [Test] public void OfferedOnlyOnceChomperHasAppeared()
+        {
+            State.balance = 1000;
+            Assert.False(sim.BlooUnlocked);
+            Assert.False(sim.BuyBloo(), "not before Chomper shows up");
+            StartHunt(sim);
+            Assert.True(sim.BlooUnlocked);
+            int before = State.balance;
+            Assert.True(sim.BuyBloo());
+            Assert.AreEqual(before - rules.BlooPrice, State.balance);
+            Assert.False(sim.BuyBloo(), "one Bloo per tank");
+            Assert.AreEqual(before - rules.BlooPrice, State.balance);
+        }
+
+        [Test] public void NeedsTheCoinsAndAnEcosystemTank()
+        {
+            StartHunt(sim);
+            State.balance = rules.BlooPrice - 1;
+            Assert.False(sim.BuyBloo());
+            var classic = new AquariumSimulation(rules, null, Experiment.Classic) { EncountersEnabled = true };
+            classic.State.balance = 1000;
+            classic.State.chomper.count = 1;
+            Assert.False(classic.BlooUnlocked, "Classic has no ecosystem threat");
+            Assert.False(classic.BuyBloo());
+        }
+
+        [Test] public void InflatesWhenChomperComesClose()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            int repelled = 0;
+            sim.BlooRepelled += () => repelled++;
+            State.blooPos = Vector2.zero;
+            Chomper.pos = new Vector2(rules.BlooRadius * .5f, 0);
+            Chomper.lungeCooldown = 0;
+            int health = Chomper.health;
+            sim.Tick();
+            Assert.AreEqual(1, repelled);
+            Assert.AreEqual(1, State.blooRepels);
+            Assert.AreEqual(health - rules.BlooDamage, Chomper.health, "counts toward driving him off");
+            Assert.Greater(Chomper.pos.magnitude, rules.BlooRadius, "pushed out of the radius");
+            Assert.GreaterOrEqual(Chomper.lungeCooldown, rules.BlooStun - .02f, "can't lunge for a moment");
+            Assert.AreEqual(1, sim.BlooRecharge, .02f);
+        }
+
+        [Test] public void LeavesChomperAloneOutsideTheRadius()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            foreach (var f in State.fish) f.pos = f.goal = new Vector2(-6, 0);
+            State.blooPos = new Vector2(-6, 0);
+            Chomper.pos = new Vector2(-6 + rules.BlooRadius + 1, 0);
+            int health = Chomper.health;
+            sim.Tick();
+            Assert.Zero(State.blooRepels);
+            Assert.AreEqual(health, Chomper.health);
+        }
+
+        [Test] public void CooldownAllowsOneInflationAtATime()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            for (int i = 0; i < Mathf.CeilToInt(rules.BlooCooldown * 60) - 2; i++)
+            {
+                Chomper.pos = State.blooPos;
+                sim.Tick();
+            }
+            Assert.AreEqual(1, State.blooRepels, "no second inflation inside the cooldown");
+            for (int i = 0; i < 4; i++)
+            {
+                Chomper.pos = State.blooPos;
+                sim.Tick();
+            }
+            Assert.AreEqual(2, State.blooRepels, "ready again once the cooldown ends");
+        }
+
+        [Test] public void InflatesOnlyDuringAnAttack()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            Chomper.phase = (int)ChomperPhase.Retreating;
+            Chomper.pos = State.blooPos;
+            sim.Tick();
+            Assert.Zero(State.blooRepels);
+        }
+
+        [Test] public void DrivingHimOffDropsTheLoot()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            Chomper.health = rules.BlooDamage;
+            Chomper.loot = rules.Value * 2;
+            Chomper.pos = State.blooPos;
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Retreating, Chomper.Phase);
+            int coins = 0;
+            foreach (var c in State.coins) if (c.active) coins++;
+            Assert.GreaterOrEqual(coins, 2);
+        }
+
+        [Test] public void GuardsTheFishChomperIsAfter()
+        {
+            StartHunt(sim);
+            State.balance = 1000;
+            Assert.True(sim.Buy());
+            GiveBloo(sim);
+            Assert.Greater(Chomper.target, 0);
+            var prey = State.fish[Chomper.target - 1];
+            State.blooPos = prey.pos + new Vector2(0, 2);
+            float start = (State.blooPos - prey.pos).magnitude;
+            Chomper.pos = new Vector2(9, 2.5f);
+            sim.Tick();
+            Assert.Less((State.blooPos - State.fish[Chomper.target - 1].pos).magnitude, start + .05f);
+        }
+
+        [Test] public void SameInputsGiveTheSameDefence()
+        {
+            var other = New();
+            foreach (var s in new[] { sim, other })
+            {
+                s.State.balance = 1000;
+                s.Buy();
+                StartHunt(s);
+                GiveBloo(s);
+                for (int i = 0; i < 1200; i++) s.Tick();
+            }
+            Assert.AreEqual(JsonUtility.ToJson(sim.State), JsonUtility.ToJson(other.State));
+        }
+
+        [Test] public void SavesKeepBlooAndOldSavesLoad()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            Chomper.pos = State.blooPos;
+            sim.Tick();
+            var json = JsonUtility.ToJson(State);
+            var restored = JsonUtility.FromJson<TankState>(json);
+            Assert.True(restored.Valid());
+            Assert.True(restored.bloo);
+            Assert.AreEqual(State.blooCooldown, restored.blooCooldown, 1e-5f);
+            Assert.AreEqual(1, restored.blooRepels);
+            var old = JsonUtility.FromJson<TankState>(json.Replace("\"bloo\"", "\"unused1\"")
+                .Replace("\"blooPos\"", "\"unused2\"").Replace("\"blooCooldown\"", "\"unused3\""));
+            Assert.True(old.Valid());
+            Assert.False(old.bloo);
+            restored.blooCooldown = -1;
+            Assert.False(restored.Valid());
+        }
+
+        // The acceptance comparison (#48): the same seeded attack with and without Bloo.
+        [TestCase(GameMode.Cove)]
+        [TestCase(GameMode.Adventure)]
+        public void BlooMeasurablyImprovesTheEncounter(GameMode mode)
+        {
+            var without = Run(mode, false);
+            var with = Run(mode, true);
+            Assert.Less(with.bites, without.bites, "fewer fish scared");
+            Assert.Less(with.seconds, without.seconds, "Chomper leaves sooner");
+            Assert.True(with.drivenOff, "Bloo alone drives Chomper off");
+        }
+
+        (int bites, float seconds, bool drivenOff) Run(GameMode mode, bool bloo)
+        {
+            var s = New(mode);
+            s.State.balance = 1000;
+            s.Buy();
+            s.Buy();
+            int bites = 0;
+            bool drivenOff = false;
+            s.Scared += _ => bites++;
+            StartHunt(s);
+            if (bloo) GiveBloo(s);
+            s.ChomperChanged += phase => { if (phase == ChomperPhase.Retreating) drivenOff = s.Chomper.health <= 0; };
+            int ticks = 0;
+            // No taps: the outcome depends only on the tank's composition. Capped at a minute for Adventure.
+            while (s.Chomper.Phase == ChomperPhase.Active && ticks < 3600)
+            {
+                s.Tick();
+                ticks++;
+            }
+            return (bites, ticks / 60f, drivenOff);
+        }
+    }
+}

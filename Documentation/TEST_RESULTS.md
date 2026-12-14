@@ -1,5 +1,20 @@
 # Validation · 2026-12-13
 
+## Bloo defender rules (#48)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **103/103 Edit Mode**, **12/12 Play Mode**. `BlooTests` adds 12 cases:
+- unlock once Chomper appears, price, one per tank, Ecosystem only;
+- inflation within the radius: damage, push out of the radius, lunge stun, recharge signal;
+- no inflation outside the radius or outside an attack;
+- one inflation per cooldown;
+- a final inflation drives Chomper off and drops his loot;
+- Bloo moves toward the fish Chomper is targeting;
+- identical runs give identical states;
+- saves keep Bloo, and older saves load with none;
+- the acceptance comparison in Cove and Adventure: the same seeded attack on three Goldies, with no taps. With Bloo, fewer fish are scared, Chomper leaves sooner, and Bloo alone drives him off.
+
+Nothing shows Bloo on screen yet (#49), so there is no visual check.
+
 ## Readable starving fish (#69)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **91/91 Edit Mode**, **12/12 Play Mode**. Two new Edit Mode tests check that the starving tint reads clearly darker than the hungry one and that the droop, sag and red bubble defaults are distinct. The Play Mode `Hunger` capture at 1600 × 900 shows the starving adult darker than the hungry baby, tipped nose-down, with a red bubble.
