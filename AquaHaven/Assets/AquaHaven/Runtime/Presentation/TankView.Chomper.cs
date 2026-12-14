@@ -16,7 +16,30 @@ namespace AquaHaven
 
         // World units per tank unit across the screen.
         public float ToWorldUnit() => (World(Vector2.right) - World(Vector2.zero)).x;
-        public void ChomperHit() => hitFlash = 1;
+        // The hit wave runs this long across his body; a ring spreads on the water at the tap point meanwhile.
+        const float WaveTime = .6f, RingTime = .4f;
+        static readonly int HitProperty = Shader.PropertyToID("_Hit");
+        MaterialPropertyBlock chomperBlock;
+        Vector2 waveUv, ringAt;
+        float waveAge = WaveTime, ringAge = RingTime;
+        bool waveCalm;
+
+        public void ChomperHit(Vector2 at, bool calm)
+        {
+            hitFlash = 1;
+            waveAge = ringAge = 0;
+            waveCalm = calm;
+            ringAt = at;
+            // The tap point in sprite UV, so the wave stays on the spot of his body that was hit as he swims on.
+            if (!chomper || !chomper.sprite) return;
+            var local = chomper.transform.InverseTransformPoint(World(at));
+            var bounds = chomper.sprite.bounds;
+            waveUv = new Vector2(Mathf.InverseLerp(bounds.min.x, bounds.max.x, local.x),
+                                 Mathf.InverseLerp(bounds.min.y, bounds.max.y, local.y));
+        }
+
+        // 1 at the moment of a hit, falling to 0 as the wave finishes; 0 with reduced motion.
+        public float ChomperWave => waveCalm ? 0 : 1 - Mathf.Clamp01(waveAge / WaveTime);
         public void ChomperLunge() => lunge = 1;
 
         public void DrawChomper(AquariumSimulation sim, float dt)
@@ -24,12 +47,20 @@ namespace AquaHaven
             if (!chomper || !ripple) return;
             var c = sim.Chomper;
             bool calm = sim.State.reducedMotion;
-            ripple.enabled = c.Phase == ChomperPhase.Warning;
+            waveAge = Mathf.Min(WaveTime, waveAge + dt);
+            ringAge = Mathf.Min(RingTime, ringAge + dt);
+            bool ring = !calm && ringAge < RingTime && c.Phase != ChomperPhase.Idle && c.Phase != ChomperPhase.Warning;
+            ripple.enabled = c.Phase == ChomperPhase.Warning || ring;
             chomper.enabled = c.Phase == ChomperPhase.Active || c.Phase == ChomperPhase.Retreating ||
                               c.Phase == ChomperPhase.Warning;
             hitFlash = Mathf.Max(0, hitFlash - dt * 4);
             lunge = Mathf.Max(0, lunge - dt * 3);
             if (!chomper.enabled) return;
+            // Every visible frame, so a wave cut short when he leaves never lingers into the next visit.
+            chomperBlock ??= new MaterialPropertyBlock();
+            chomper.GetPropertyBlock(chomperBlock);
+            chomperBlock.SetVector(HitProperty, new Vector4(waveUv.x, waveUv.y, waveAge, ChomperWave));
+            chomper.SetPropertyBlock(chomperBlock);
 
             float unit = ToWorldUnit();
             float scale = ChomperWidth * unit / chomper.sprite.bounds.size.x;
@@ -77,6 +108,20 @@ namespace AquaHaven
             color = Color.Lerp(color, new Color(.62f, .58f, .66f), .45f * sim.ChomperCooldown);
             color.a = 1;
             chomper.color = color;
+
+            if (!ring) return;
+            if (!rippleCached)
+            {
+                rippleBase = ripple.color;
+                rippleCached = true;
+            }
+            float grow = ringAge / RingTime;
+            float ringSize = unit * Mathf.Lerp(.5f, 1.6f, grow) / ripple.sprite.bounds.size.x;
+            ripple.transform.position = World(ringAt) + Vector3.back * .6f;
+            ripple.transform.localScale = new Vector3(ringSize, ringSize, 1);
+            var ringTint = rippleBase;
+            ringTint.a = rippleBase.a * (1 - grow);
+            ripple.color = ringTint;
         }
     }
 }

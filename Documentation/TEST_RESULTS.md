@@ -1,5 +1,19 @@
 # Validation · 2026-12-13
 
+## Chomper hit feedback: vibration and wave (#67)
+
+`ChomperTelegraphsHuntsAndFlashes` now also checks:
+- Chomper's material uses the wave shader;
+- each hit requests one vibration;
+- the wave is running 0.15 s after a hit, and the water ring shows;
+- with reduced motion, there's no wave and no ring, but the vibration is still requested.
+
+The mid-wave capture was compared with the frame before the hit, zoomed in.
+- At a bend of 0.028 the wave was invisible at gameplay size, so it was raised to 0.08.
+- A run at 0.3 confirmed the shader bends him outward from the tap point.
+
+Unity 6000.3.15f1, isolated copy rebuilt: **89/89 EditMode**, **12/12 Play Mode**. Only the Tank prefab's Chomper material changed; the other rebuilt prefabs differed only in renumbered IDs and were left as they are. Not checked yet: how the vibration feels on a phone.
+
 ## Chomper sound effects (#47)
 
 Unity 6000.3.15f1 passed **89/89 Edit Mode** and **12/12 Play Mode** tests in the isolated copy. The new encounter test checks warning playback and cancellation at entrance, seeking on resume, the entrance cue, accepted and cooldown-blocked taps, a committed lunge, and retreat with music ducking. The existing Undertow test still checks playhead continuity across pause, retreat and a loop boundary. The 17 referenced audio clips total 7.22 MiB at source size, within the 8 MiB clip budget.

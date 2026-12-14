@@ -166,6 +166,7 @@ namespace AquaHaven.Editor
             var ring = Layer(tank.transform,"Radius",-3,Vector3.zero);
             // Chomper above the fish, below pellets and coins (#45).
             var chomper = Layer(tank.transform,"Chomper",15,Vector3.zero);
+            chomper.sharedMaterial = ChomperWave();
             var ripple = Layer(tank.transform,"Ripple",14,Vector3.zero);
             chomper.enabled = ripple.enabled = false;
             lumi.enabled = koro.enabled = ring.enabled = false;
@@ -214,6 +215,17 @@ namespace AquaHaven.Editor
         }
 
         static Sprite SpriteOf(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art+name+".png");
+
+        // Chomper's sprite material with the hit wave (#45); kept as an asset so the shader ships in the build.
+        static Material ChomperWave()
+        {
+            const string path = Art + "ChomperWave.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material) return material;
+            material = new Material(Shader.Find("AquaHaven/Chomper wave"));
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
 
         static void Link(Object target, params object[] fields)
         {
