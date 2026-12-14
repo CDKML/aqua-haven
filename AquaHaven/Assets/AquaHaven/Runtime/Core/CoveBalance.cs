@@ -60,6 +60,22 @@ namespace AquaHaven
         [Tooltip("Seconds between encounters after the first, chosen at random in this range")]
         [SerializeField] Vector2 chomperGap = new Vector2(180, 300);
 
+        [Header("Bloo defender (M3, #48)")]
+        [Tooltip("Price; Bloo can be bought once Chomper has appeared")]
+        [SerializeField, Min(1)] int blooPrice = 200;
+        [Tooltip("Bloo inflates when Chomper comes within this distance of it")]
+        [SerializeField, Min(.1f)] float blooRadius = 1.8f;
+        [Tooltip("Seconds between inflations")]
+        [SerializeField, Min(Step)] float blooCooldown = 4;
+        [Tooltip("Taps' worth of damage per inflation, counting toward driving Chomper off")]
+        [SerializeField, Min(0)] int blooDamage = 2;
+        [Tooltip("How far past Bloo's radius an inflation pushes Chomper")]
+        [SerializeField, Min(0)] float blooKnockback = 2.5f;
+        [Tooltip("Seconds Chomper can't lunge after an inflation")]
+        [SerializeField, Min(0)] float blooStun = 1.5f;
+        [Tooltip("Bloo's swimming speed while it follows the fish")]
+        [SerializeField, Min(.1f)] float blooSpeed = 1.6f;
+
         [Header("Hunger cue")]
         [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
         [SerializeField, Range(Hunger.HungryAt, 1)] float peckishBelow = .5f;
@@ -142,6 +158,13 @@ namespace AquaHaven
         public float ChomperStealRadius => chomperStealRadius;
         public float ChomperHitRadius => chomperHitRadius;
         public float ChomperCoveLeave => chomperCoveLeave;
+        public int BlooPrice => blooPrice;
+        public float BlooRadius => blooRadius;
+        public float BlooCooldown => blooCooldown;
+        public int BlooDamage => blooDamage;
+        public float BlooKnockback => blooKnockback;
+        public float BlooStun => blooStun;
+        public float BlooSpeed => blooSpeed;
         public float ChomperGap(float random01) => Mathf.Lerp(Mathf.Min(chomperGap.x, chomperGap.y), Mathf.Max(chomperGap.x, chomperGap.y), random01);
         public float DrainTime => fullBellySeconds;
         public float Nutrition => nutrition;

@@ -74,4 +74,4 @@ At about 11 coins a second from six adults, buying everything takes about 7 minu
 - Koro: prefers coins that are about to vanish over the nearest one.
 - Food: richer pellets that fill a fish more (`nutrition`).
 - Tank: more room for Goldies, depending on #8.
-- Bloo (M3): repel radius and cooldown, once #48 exists.
+- Bloo (M3): repel radius and cooldown. The rules exist now (#48: price 200, radius 1.8, cooldown 4 s); upgrades wait for the encounter playtest (#50).

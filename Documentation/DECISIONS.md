@@ -1,5 +1,18 @@
 # Prototype decisions · 2026-12-13
 
+## Bloo defender rules (#48)
+
+Proposal, built as pure simulation rules; art, the shop slot and the danger-only radius come with #49.
+- **Unlock:** Bloo can be bought once Chomper has appeared (his first warning counts), for `blooPrice` (200). One Bloo per tank. Ecosystem tanks only.
+- **Position:** Bloo swims at `blooSpeed` toward the middle of the school. During an attack it heads for the fish Chomper is targeting instead, so the defence follows the danger.
+- **Inflation:** when Chomper is attacking, within `blooRadius` (1.8) of Bloo, and Bloo is ready, Bloo inflates. Chomper is pushed out to `blooRadius + blooKnockback`, can't lunge for `blooStun` (1.5 s), and loses `blooDamage` (2) of his 8 health. Bloo then waits `blooCooldown` (4 s).
+- **Driving him off:** if an inflation takes Chomper's last health, he retreats and drops what he stole, exactly as with taps.
+- **No stacking:** one Bloo, one inflation per cooldown. Taps and Bloo both count toward the same health, so the player and Bloo cooperate without multiplying each other.
+- **Order:** Bloo acts before Chomper hunts in each tick, so an inflation can stop a lunge that would have landed in that tick.
+- **Measured effect:** the EditMode comparison runs the same seeded attack on three Goldies with and without Bloo, with no taps. With Bloo, fewer fish are scared, Chomper leaves sooner, and Bloo alone drives him off in both Cove and Adventure.
+
+All seven numbers are in `CoveBalance` (*Bloo defender*). Saves gain `bloo`, `blooPos`, `blooCooldown` and `blooRepels`; older saves load with no Bloo.
+
 ## Editor automation through Unity Pipeline (#71)
 
 Approved by the user: the project includes Unity's free `com.unity.pipeline` 1.1.0 from the Unity registry. It lets the `unity` CLI drive the open editor (compile, run tests, enter Play Mode, capture the Game view and build) without taking over the screen. It also adds `com.unity.nuget.newtonsoft-json` and `com.unity.nuget.mono-cecil` to the lock file. The editor server listens only on localhost (port 7800). The runtime driver for development Player builds is opt-in under *Project Settings > Pipeline > Runtime* and stays off. Batch runs on an isolated copy (`Tools/Validate.ps1`) remain the way to test a branch other than the one open in the editor.

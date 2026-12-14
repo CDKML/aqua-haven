@@ -177,6 +177,8 @@ namespace AquaHaven
             }
             if (Ecosystem && State.koro) MoveKoro();
             if (Ecosystem && State.lumi) MoveLumi();
+            // Bloo acts before Chomper hunts, so an inflation can stop a lunge in the same tick.
+            if (Ecosystem && State.bloo) UpdateBloo();
             if (Ecosystem) UpdateEncounter();
             sources[0] = new AuraSystem.Source(State.lumiPos, rules.Radius, rules.BonusRate);
             foreach (var fish in State.fish) UpdateFish(fish);
