@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldie · Adventure loss studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(848px,100%);background:#0d2634;color:#fff1d2;font:16px/1.45 system-ui}header,footer{padding:18px 12px}header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;margin:0 auto 0 0}small{color:#92dacc;letter-spacing:1px;font-weight:700}
+button{color:inherit;background:#204458;border:0;border-radius:22px;padding:11px 18px;font:inherit;font-weight:650;cursor:pointer}
+button[aria-pressed=true]{color:#102f3c;background:#ffd27c}canvas{width:100%;display:block}input{accent-color:#77d6c6}input[type=range]{flex:1;min-width:100px}output{font-variant-numeric:tabular-nums}p{margin:12px 0;color:#d0e6ea}#play{background:#9be0cd;color:#102f3c}nav{width:100%}label{cursor:pointer}
+body.still header,body.still footer{display:none}
+</style>
+<header><h1>Goldie · Adventure</h1><small>PHONE STUDY &nbsp; / &nbsp; 848 × 477</small>
+<nav><button id="s">Starvation</button><button id="e">Later enemy</button>
+<label><input id="simple" type="checkbox"> Reduced motion</label>
+<label><input id="mute" type="checkbox"> Mute</label></nav></header>
+<canvas width="848" height="477" aria-label="Sunlit Cove animation preview"></canvas>
+<footer><section><button id="play" disabled>▶ Replay</button><input id="seek" aria-label="Seconds from loss" type="range" min="-.35" step=".001" max="1.7"><output id="clock"></output></section>
+<p id="note"></p><small>LOSS AT 0.00 S &nbsp; / &nbsp; DRAG TO INSPECT</small>
+<p>Chomper only scares Goldies. The second study shows a later enemy striking from the right, outside the frame. The other Goldie survives, so play continues.</p></footer>
+<script>
+const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
+const assets=['@SunlitCove@','@Goldie1@','@Fan@','@Wing@','@Goldie0@','@HUD@'];
+const imgs=assets.map(src=>{const img=new Image();img.src=src;return img});
+const sound=[new Audio('@lost@'),new Audio('@hit@')];
+let mode=0,frame,t=0,playing=false;
+const clamp=x=>Math.min(1,Math.max(0,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
+const q=new URLSearchParams(location.search);
+if(q.has('still'))document.body.className='still';
+$('simple').checked=matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('still');
+function fish(x,y,size,angle,tail,fin,grey,opacity,closed,juvenile=false,squash=1){
+ const c=ctx;c.save();c.translate(x,y);c.rotate(angle);c.scale(.234*size*squash,.234*size/squash);
+ if(juvenile)c.scale(-1,1);
+ c.globalAlpha=opacity;c.filter='grayscale('+grey+')';
+ c.save();c.translate(-67,24);c.rotate(tail);c.drawImage(imgs[2],-189,-280);c.restore();
+ c.drawImage(imgs[juvenile?4:1],-256,-256);
+ if(closed){
+ c.fillStyle='#ffdfb6';c.beginPath();c.ellipse(138,-34,51,48,-.38,0,Math.PI*2);c.fill();
+ c.strokeStyle='#5e3026';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(109,-34);c.quadraticCurveTo(139,-7,165,-40);c.stroke();
+ c.fillStyle='#ffdfb6';c.beginPath();c.ellipse(203,1,16,12,0,0,Math.PI*2);c.fill();
+ c.lineWidth=6;c.beginPath();c.moveTo(193,4);c.lineTo(211,4);c.stroke();
+ }
+ c.translate(23,31);c.rotate(fin);c.drawImage(imgs[3],-279,-287);c.restore();
+}
+function bubble(x,y,r,a){
+ const c=ctx;c.save();c.globalAlpha=a;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#c1fff333';c.fill();
+ c.lineWidth=1.5;c.strokeStyle='#b8f5ed';c.stroke();c.beginPath();c.arc(x,y,r*.67,3.55,4.7);c.strokeStyle='#fff9db';c.stroke();c.restore()
+}
+function draw(time){
+ t=time;const c=ctx, simple=$('simple').checked,hit=mode===1, live=t<0,age=Math.max(0,t);
+ c.imageSmoothingQuality='high';c.drawImage(imgs[0],0,0,848,477);
+ c.drawImage(imgs[5],0,0,848,75,0,0,848,75);c.drawImage(imgs[5],0,403,171,74,0,403,171,74);
+ const wave=simple?0:Math.sin(5*t);
+ fish(222-(simple?0:10*t),290+wave*2,.6,0,wave*.19,wave*.21,0,1,false,true);
+ const jolt=hit&&!simple?smooth(age/.105):0;
+ const roll=hit||simple?0:smooth((age-.05)/.64);
+ const lift=simple?0:hit?14*smooth(age/.65):106*smooth((age-.17)/1.33);
+ const fade=simple?smooth(age/.34):hit?smooth((age-.14)/.49):smooth((age-.82)/.68);
+ const grey=smooth(age/(hit?.38:.77)),x=441-34*jolt,y=265-lift;
+ const turn=simple?0:hit?-.21*Math.sin(Math.PI*clamp(age/.41)):.18+(Math.PI-.18)*roll;
+ const wiggle=live?wave*.1:0;
+ fish(x,y,1,turn,wiggle,wiggle,grey,1-fade,!live,false,1-.10*Math.sin(Math.PI*jolt));
+ if(hit&&!simple&&!live){
+ const u=clamp(age/.22);
+ for(let i=-1;i<=1;i++){c.beginPath();c.strokeStyle='rgba(255,235,178,'+(1-u)+')';c.lineCap='round';c.lineWidth=3;c.moveTo(498+u*7,258+i*10);c.lineTo(506+u*13,258+i*20);c.stroke()}
+ ;[.092,.235,.422].forEach((start,k)=>{
+ for(let i=0;i<4;i++){
+ const f=(t-start-i*.023)/(.55-i*.045);if(f<0||f>1)continue;
+ bubble(449-k*21+(i-1.6)*12+Math.sin(5*f+i+k)*8,263+(i%2)*14-90*f, [8,4,10,5][i]*(.45+.55*smooth(f/.17)),.94*(1-smooth((f-.52)/.48)))
+ }})
+ }
+ const text=live?(hit?'':'1 s left'):(hit?'A Goldie was lost to an attack':'A Goldie starved');
+ if(text){const w=live?96:hit?298:205,xx=live?441:424,yy=live?187:434;
+ c.fillStyle=live?'#893e40':'#102e3eda';c.beginPath();c.roundRect(xx-w/2,yy-21,w,42,21);c.fill();
+ c.fillStyle='#fff1d2';c.textAlign='center';c.font='bold 18px Arial';c.fillText(text,xx,yy+6)}
+ $('seek').value=t;$('clock').value=t.toFixed(2)+' s';
+}
+function stop(){cancelAnimationFrame(frame);sound.forEach(a=>a.pause());playing=false;$('play').textContent='▶ Replay'}
+function select(m){stop();mode=m;$('s').setAttribute('aria-pressed',!m);$('e').setAttribute('aria-pressed',!!m);
+ $('seek').max=m?1.32:1.75;
+ $('note').textContent=$('simple').checked?'Short fade only · Keep the loss cue and notice.':m?'Impact → recoil → bubble releases at 92, 235 and 422 ms · Clear by 1.0 s.':'Stop → turn belly-up → lose colour and drift upward · Clear by 1.5 s.';
+ draw(m?.375:.81)}
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ stop();playing=true;$('play').textContent='Ⅱ Pause';const start=performance.now()+350;let fired=false;
+ function tick(now){let time=Math.min((now-start)/1000,+$('seek').max);
+ if(time>=0&&!fired){fired=true;const a=sound[mode];a.currentTime=0;a.muted=$('mute').checked;a.play().catch(()=>$('note').textContent='Audio blocked. Allow sound and replay.')}
+ draw(time);if(time<+$('seek').max)frame=requestAnimationFrame(tick);else stop()}
+ frame=requestAnimationFrame(tick)
+};
+$('seek').oninput=()=>{stop();draw(+$('seek').value)};
+$('simple').onchange=()=>{select(mode);draw(.12)};
+$('mute').onchange=()=>sound.forEach(a=>a.muted=$('mute').checked);
+$('s').onclick=()=>select(0);$('e').onclick=()=>select(1);
+window.addEventListener('load',()=>{select(q.has('enemy')?1:0);if(q.has('t'))draw(+q.get('t'));$('play').disabled=false;});
+</script></html>
