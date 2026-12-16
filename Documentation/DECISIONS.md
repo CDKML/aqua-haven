@@ -1,5 +1,32 @@
 # Prototype decisions · 2026-12-13
 
+## Adventure missions (#84)
+
+| Mission complete | The list |
+|---|---|
+| ![Mission complete](Screenshots/MissionCompletePhone.png) | ![Mission list](Screenshots/MissionListPhone.png) |
+
+Approved list for Sunlit Cove Adventure, in order:
+
+| # | Mission | Goal | Unlocks or reward |
+|---|---|---|---|
+| 1 | Raise 3 Goldies | Own 3 Goldies | +25 coins |
+| 2 | Grow up | A Goldie reaches its second stage | Lumi and Koro in the shop |
+| 3 | First link | Own Lumi and Koro, feed a Goldie in Lumi's ring | Chomper starts visiting |
+| 4 | Hold the line | Drive Chomper off once | Bloo in the shop |
+| 5 | Guardian | Buy Bloo and let it shove Chomper | +50 coins |
+| 6 | Thriving cove | 8 Goldies, 3 fully grown | +75 coins |
+| 7 | Sanctuary | A full tank of fully grown Goldies | Adventure complete (the win screen) |
+
+- **Unlocks:** the unlocks are the game's existing rules, so balance doesn't change. Missions name the progress rather than gate it. The coin rewards stay below one Goldie's price.
+- **Data:** the list is a `MissionList` asset, `Content/Levels/Sunlit Cove Missions.asset`, with editable titles, goals, counts, rewards and unlock text. The simulation measures each goal kind.
+- **Pacing:** one mission at a time, and at most one completes per tick, so each gets its own window.
+- **Saving:** progress and the drive-off count are saved with the Adventure tank. A tank saved before #84 skips the missions it already met, with no rewards or windows.
+- **HUD:** in Adventure a pill under the fish counter replaces the goal chip ("3/7  First link", with progress). Tapping it opens the list: done, current and later missions, with play paused. The Cove keeps its goal chip and has no missions.
+- **Completion window:** play pauses behind it. It shows what you achieved, what it unlocked and what comes next. One tap on Continue closes it.
+- **Final mission:** the win screen shows it instead. If a full tank completes Thriving cove in the same tick, the win screen takes precedence.
+- **No failure:** missions cannot be failed. If Chomper leaves on his own, mission 4 waits for his next visit.
+
 ## Pause menu: primary actions first, settings apart (#89)
 
 | Pause | Settings |

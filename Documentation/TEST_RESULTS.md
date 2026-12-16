@@ -1,5 +1,26 @@
 # Validation · 2026-12-13
 
+## Adventure missions (#84)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **168/168 Edit Mode**, **18/18 Play Mode**.
+
+`MissionTests` (12) covers the following:
+- The approved seven missions, in order.
+- Each goal kind's progress.
+- One completion per tick, with its reward.
+- Nothing completes while paused.
+- No missions in the Cove.
+- An older save catches up without rewards or windows.
+- Progress is saved and validated.
+
+`AdventureMissionsCompleteAndList` covers the following:
+- The pill replaces the goal chip.
+- A third Goldie opens Mission complete, with play paused.
+- Continue resumes and moves the pill on.
+- The pill opens the list of seven missions, which pauses play until Close.
+
+Captures: [complete](Screenshots/MissionCompletePhone.png), [list](Screenshots/MissionListPhone.png).
+
 ## Pause menu redesign (#89)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**.
