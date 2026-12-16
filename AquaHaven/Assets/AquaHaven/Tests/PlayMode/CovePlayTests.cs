@@ -394,6 +394,7 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual("Goldie ate and is safe", hint.text);
             Assert.Zero(hud.WarningsShown);
+            Assert.Zero(view.Dying, "a rescue never plays a death");
             sim.Paused = true;
             yield return Capture("StarveRescuePhone",848,477);
 
@@ -405,8 +406,23 @@ namespace AquaHaven.Tests
                 f.fullness = 0;
                 f.empty = 1000;
             }
-            for (int i = 0; i < 30 && !hud.StrandedShowing; i++) yield return null;
+            for (int i = 0; i < 30 && State.fish.Count > 0; i++) yield return null;
             Assert.Zero(State.fish.Count);
+            // #93: both losses play out on their last pose before the panel covers them.
+            yield return null;
+            Assert.AreEqual(2, view.Dying, "each lost Goldie plays its death");
+            Assert.False(hud.StrandedShowing, "the panel waits for the deaths");
+            var ghost = view.FirstDying;
+            float startY = ghost.transform.position.y;
+            Assert.Greater(ghost.Alpha, .9f, "fully visible at first");
+            for (int i = 0; i < 200 && ghost.DeathProgress < .52f; i++) yield return null;
+            Assert.True(ghost.BellyUp, "belly-up");
+            Assert.Greater(ghost.transform.position.y, startY, "drifting up");
+            yield return Capture("StarveDeathPhone",848,477);
+            for (int i = 0; i < 200 && ghost.DeathProgress < .85f && ghost.Dying; i++) yield return null;
+            Assert.Less(ghost.Alpha, .6f, "fading out");
+            for (int i = 0; i < 300 && !hud.StrandedShowing; i++) yield return null;
+            Assert.Zero(view.Dying);
             Assert.True(hud.StrandedShowing, "no fish and no coins: No fish left");
             Assert.True(sim.Paused);
             var lost = GameObject.Find("Adventure lost");

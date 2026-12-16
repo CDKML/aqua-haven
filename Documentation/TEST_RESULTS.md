@@ -1,5 +1,15 @@
 # Validation · 2026-12-13
 
+## Starvation death animation (#93)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**. `AdventureStarvationWarnsRescuesAndRetries` now checks the following:
+- A rescue plays no death.
+- Two simultaneous losses each play a death.
+- The ghost starts fully visible, turns belly-up and drifts up, then fades.
+- The No fish left panel appears only after both deaths finish.
+
+[Mid-death capture](Screenshots/StarveDeathPhone.png).
+
 ## Adventure win screen (#101)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**. `AdventureNeverShowsTheCoveWin` is replaced by `AdventureWinsWithAFullGrownTankToo`: an Adventure tank does not win while full of young Goldies, and wins once all are grown.

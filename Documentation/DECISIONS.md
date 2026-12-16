@@ -1,5 +1,23 @@
 # Prototype decisions · 2026-12-13
 
+## Goldie's starvation death plays out (#93)
+
+![Two lost Goldies mid-death](Screenshots/StarveDeathPhone.png)
+
+Built from Codex's [GoldieLoss study](GOLDIE_LOSS.md).
+- **Timing:** the simulation still removes the fish at once. Its view leaves the row and plays the last pose out, starting on the same frame as the existing Fish Lost sound, which plays once per loss:
+  - the fish stops swimming;
+  - it turns belly-up by 0.69 s;
+  - it drains to grey by 0.77 s;
+  - it drifts up about one body length, never above tank y 2.3, clear of the HUD;
+  - it fades from 0.82 to 1.5 s.
+- **Reduced motion:** a 0.34 s grey fade in place, with the same sound and notice.
+- **Real time:** the death runs on real time, so it finishes while the tank is paused.
+- **Last fish lost:** the No fish left panel waits until every death has finished.
+- **Pooling:** finished views go back to a pool for the next Goldie bought.
+- **Never triggers a death:** a rescue, a reload or a Chomper bite.
+- **Not done:** the study's closed eye. The Goldie sprite has its eye painted in, so closing it needs new art.
+
 ## Adventure shares the win screen for now (#101)
 
 Playtest: every Goldie grown in Adventure, but no end screen. The #80 win was Cove-only, because Adventure is meant to end with restoration (M4), which isn't built yet.

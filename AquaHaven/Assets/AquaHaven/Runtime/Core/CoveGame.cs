@@ -104,6 +104,12 @@ namespace AquaHaven
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
             view.DrawBloo(Simulation, dt);
+            view.DrawDying(Mathf.Min(.1f, Time.unscaledDeltaTime));
+            if (strandedPending && view.Dying == 0)
+            {
+                strandedPending = false;
+                hud.ShowStranded(true);
+            }
             hud.Refresh();
             saveIn += dt;
             if ((dirty && saveIn > 1) || saveIn > 20) Save();
@@ -240,7 +246,8 @@ namespace AquaHaven
 
         void OnStarved(Goldie f)
         {
-            view.Remove(f);
+            // The death plays out on the lost fish (#93), starting on the same frame as its sound.
+            view.Remove(f, Simulation.State.reducedMotion);
             sound.FishLost();
             hud.Notify("A Goldie starved", 2.5f);
             Save();
@@ -250,7 +257,8 @@ namespace AquaHaven
         {
             water.Cancel();
             Simulation.Paused = true;
-            hud.ShowStranded(true);
+            // The last loss stays readable: the panel waits for the death to finish (#93).
+            strandedPending = true;
             Save();
         }
 
@@ -347,6 +355,7 @@ namespace AquaHaven
         }
 
         // Retry Adventure (#7): the mode's own restart, with the retry cue once the fresh tank loads.
+        bool strandedPending;
         static bool retried;
 
         public void RetryAdventure()

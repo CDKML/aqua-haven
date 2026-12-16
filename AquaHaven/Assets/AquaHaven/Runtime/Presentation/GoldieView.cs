@@ -34,6 +34,57 @@ namespace AquaHaven
             joy = growth = pop = droop = 0;
         }
 
+        // Starvation death (#93), after Codex's GoldieLoss study: the fish is already gone from the simulation;
+        // this view plays its last pose out. It stops, turns belly-up by 0.69 s, drains to grey by 0.77 s,
+        // drifts up about a body length and fades from 0.82 to 1.5 s. Reduced motion: a 0.34 s fade in place.
+        public const float DeathTime = 1.5f, CalmDeathTime = .34f;
+        const float FlipEnd = .69f, GreyEnd = .77f, FadeStart = .82f;
+        static readonly Color DeathGrey = new Color(.66f, .68f, .7f, 1);
+        float dyingFor = -1, deathSpan, deathRise, deathHeight, deathTilt;
+        Vector3 deathFrom;
+        Color deathTint;
+        bool deathCalm;
+
+        public bool Dying => dyingFor >= 0;
+        // 0 at the loss, 1 when the fish is gone (test hook).
+        public float DeathProgress => Dying ? Mathf.Clamp01(dyingFor / deathSpan) : 0;
+        public float Alpha => body.color.a;
+        public bool BellyUp => portrait.localScale.y < 0;
+
+        public void Die(float rise, bool simple)
+        {
+            dyingFor = 0;
+            deathCalm = simple;
+            deathSpan = simple ? CalmDeathTime : DeathTime;
+            deathRise = simple ? 0 : rise;
+            deathFrom = transform.position;
+            deathHeight = portrait.localScale.y;
+            deathTilt = portrait.localEulerAngles.z;
+            deathTint = body.color;
+            signal.enabled = boost.enabled = false;
+            if (mesh) mesh.gameObject.SetActive(false);
+            body.enabled = tail.enabled = wing.enabled = true;
+        }
+
+        // Advances the death; true once it has finished and the view can go back to the pool.
+        public bool Fade(float dt)
+        {
+            dyingFor += dt;
+            float t = dyingFor;
+            float flip = deathCalm ? 0 : Mathf.SmoothStep(0, 1, t / FlipEnd);
+            var scale = portrait.localScale;
+            portrait.localScale = new Vector3(scale.x, deathHeight * Mathf.Cos(flip * Mathf.PI), 1);
+            portrait.localRotation = Quaternion.Euler(0, 0, Mathf.LerpAngle(deathTilt, 0, flip));
+            float k = Mathf.Clamp01(t / deathSpan);
+            transform.position = deathFrom + Vector3.up * (deathRise * (1 - (1 - k) * (1 - k)));
+            var color = Color.Lerp(deathTint, DeathGrey, deathCalm ? 1 : Mathf.Clamp01(t / GreyEnd));
+            color.a = deathCalm ? 1 - k : t < FadeStart ? 1 : 1 - Mathf.Clamp01((t - FadeStart) / (deathSpan - FadeStart));
+            body.color = tail.color = wing.color = color;
+            if (t < deathSpan) return false;
+            dyingFor = -1;
+            return true;
+        }
+
         public void Eat() => joy = .85f;
         public void Produce() => pop = .38f;
         public void Grow() => growth = 1;
