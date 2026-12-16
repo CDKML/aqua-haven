@@ -457,6 +457,7 @@ namespace AquaHaven.Editor
             AddWin(hud,canvas);
             AddStarvation(hud,canvas);
             AddLoot(hud,canvas);
+            AddFishCounter(hud,safe);
             menu.gameObject.SetActive(false);
             return hud;
         }
@@ -627,6 +628,36 @@ namespace AquaHaven.Editor
             });
             AssetDatabase.SaveAssets();
             Debug.Log("Starvation installed in the Cove prefabs");
+        }
+
+        // Fish counter (#92): a Goldie and the count under the balance, with a hidden "-1" for losses.
+        static void AddFishCounter(CoveHud hud,RectTransform safe)
+        {
+            var counter = Box(safe,"Fish count",146,-178,228,80,0,1);
+            Panel(counter,Dark);
+            Icon(counter,"Goldie1",-76,0,62);
+            var count = Label(counter,"1",-2,0,70,40);
+            count.name = "Count";
+            count.alignment = TextAnchor.MiddleLeft;
+            var loss = Label(counter,"-1",72,0,70,40,"FF8A8A");
+            loss.name = "Loss";
+            loss.alignment = TextAnchor.MiddleLeft;
+            Link(hud,"fishCounter",counter);
+        }
+
+        // Adds the fish counter to the existing HUD prefab (#92). Safe to run again.
+        [MenuItem("AquaHaven/Install Fish Counter")]
+        public static void InstallFishCounter()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                var hud = root.GetComponentInChildren<CoveHud>(true);
+                if (!hud.transform.Find("Fish count")) AddFishCounter(hud,(RectTransform)hud.transform);
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Fish counter installed in the HUD prefab");
         }
 
         // Chomper's loot badge (#95): a dark pill with a coin and the count, pinned above him by the HUD.

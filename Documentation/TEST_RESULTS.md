@@ -1,5 +1,14 @@
 # Validation · 2026-12-13
 
+## Fish counter (#92)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**. The Adventure starvation PlayMode test checks the following:
+- The counter reads "2" with two Goldies.
+- It drops to "0" on the same frame both fish starve.
+- It signals the loss with "-2", still showing mid-death.
+
+Captures: [counting](Screenshots/FishCounterPhone.png), [loss](Screenshots/FishLossCounterPhone.png).
+
 ## Starvation death animation (#93)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**. `AdventureStarvationWarnsRescuesAndRetries` now checks the following:

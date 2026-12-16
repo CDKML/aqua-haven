@@ -84,6 +84,7 @@ namespace AquaHaven
             BindWin();
             BindStarvation();
             BindLoot();
+            BindFish();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure is playable (#90): the Chomper encounter and starvation are in (#42, #7).
             adventure.interactable = true;
@@ -315,6 +316,7 @@ namespace AquaHaven
             hint.text = Time.unscaledTime < noticeUntil ? notice : first == null ? EmptyTankHint() : Instruction(first);
             DrawWarnings();
             DrawLoot();
+            DrawFish();
             float t = (Time.unscaledTime - rewardAt) * 1.25f;
             reward.enabled = t < 1;
             if (!state.reducedMotion && t < 1)

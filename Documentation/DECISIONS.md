@@ -1,5 +1,18 @@
 # Prototype decisions · 2026-12-13
 
+## Fish counter under the balance (#92)
+
+| Counting | A loss |
+|---|---|
+| ![Counter shows 2](Screenshots/FishCounterPhone.png) | ![Counter flashes red with -2](Screenshots/FishLossCounterPhone.png) |
+
+- **Counter:** a dark pill under the balance shows a Goldie and the number of fish. It's visible in both modes and correct after buys, deaths and reloads.
+- **Why a separate pill:** the "Raise 3 Goldies" goal chip hides once the creature shop opens, so it couldn't serve as the counter. It stays as it is.
+- **A loss:** the counter drops at once, flashes red and shakes briefly. A "-1" rises inside the pill. Losses within the 1.2 s flash add up ("-2").
+- **Sound:** the existing Fish Lost sound plays with it.
+- **Reduced motion:** keeps the red flash and the number, without the shake or the rise.
+- **Prefab:** the counter goes into the existing HUD prefab with `AquaHaven/Install Fish Counter`.
+
 ## Goldie's starvation death plays out (#93)
 
 ![Two lost Goldies mid-death](Screenshots/StarveDeathPhone.png)
