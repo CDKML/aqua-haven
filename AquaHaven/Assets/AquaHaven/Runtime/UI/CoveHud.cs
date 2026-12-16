@@ -96,30 +96,6 @@ namespace AquaHaven
             start.SetActive(false);
         }
 
-        // Visible menu buttons sit two per row and a lone last button is centred, so hidden
-        // debug buttons leave no holes. A fourth row (debug builds only) makes the plate taller.
-        void ArrangeMenu()
-        {
-            const float top = 48, row = 133, column = 181;
-            Button[] order = { resume, motion, restart, home, sound, quit, speed, model };
-            int count = 0, index = 0;
-            foreach (var button in order) if (button.gameObject.activeSelf) count++;
-            foreach (var button in order)
-            {
-                if (!button.gameObject.activeSelf) continue;
-                float x = index == count - 1 && count % 2 == 1 ? 0 : index % 2 == 0 ? -column : column;
-                ((RectTransform)button.transform).anchoredPosition = new Vector2(x, top - row * (index / 2));
-                index++;
-            }
-            int rows = (count + 1) / 2;
-            motionNote.rectTransform.anchoredPosition = new Vector2(0, top - row * (rows - 1) - 70);
-            float extra = Mathf.Max(0, rows - 3) * row;
-            if (extra <= 0) return;
-            var plate = (RectTransform)restart.transform.parent;
-            foreach (RectTransform child in plate) child.anchoredPosition += Vector2.up * (extra / 2);
-            plate.sizeDelta += Vector2.up * extra;
-        }
-
         Text adventureAction;
 
         public void ShowStart(bool active, bool coveSaved, bool adventureSaved = false)
@@ -237,6 +213,12 @@ namespace AquaHaven
             }
             menu.SetActive(active);
             if (!active) return;
+            // Every pause opens on the main panel (#89).
+            if (mainPlate)
+            {
+                mainPlate.gameObject.SetActive(true);
+                settingsPlate.gameObject.SetActive(false);
+            }
             confirmRestart = false;
             restart.GetComponentInChildren<Text>().text = "Restart";
             MenuLabels();
