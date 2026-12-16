@@ -1,5 +1,31 @@
 # Validation · 2026-12-13
 
+## Adventure goal board (#109)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **171/171 Edit Mode**, **18/18 Play Mode**. `AdventureMissionsCompleteAndList` was rerun after the celebration text colour fix and passed.
+
+`MissionTests` (15) covers the following:
+- The approved seven goals.
+- Every goal is open from the start, with its needs shown.
+- Goals complete in any order, one per tick, each paying its reward once.
+- Nothing completes while paused.
+- First link needs Lumi, then brings Chomper and Bloo.
+- Chomper visits only after the first link.
+- The bonus drive-off.
+- Busy cove brings Koro, then Helping claw.
+- Sanctuary completes the board.
+- The pill picks the closest goal that can progress.
+- Owned helpers stay in the shop.
+- The Cove keeps its rules.
+- A chain save catches up quietly.
+- Saving and validation.
+
+`AdventureMissionsCompleteAndList` covers the following:
+- The pill celebrates a coin goal while play carries on.
+- Grow up pauses behind the Lumi introduction until Continue.
+- The pill then points at Busy cove.
+- The board lists seven goals, including "Needs Lumi".
+
 ## Mission-gated shop (#107)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **174/174 Edit Mode**, **18/18 Play Mode**.

@@ -1,5 +1,25 @@
 # Prototype decisions · 2026-12-13
 
+## Adventure goals: an open board instead of a chain (#109)
+
+| Coin goal | New creature | The board |
+|---|---|---|
+| ![Celebration](Screenshots/GoalCelebratePhone.png) | ![Introduction](Screenshots/MissionCompletePhone.png) | ![Board](Screenshots/MissionListPhone.png) |
+
+A playtest of v0.1.39 rejected the chain. Unrelated goals blocked each other, and "Let Bloo shove Chomper" could only finish by waiting three to five minutes for his next visit. The rule we follow from now on: **progress comes from building the cove, never from waiting**.
+
+- **Open board:** every goal is open at once and completes in any order, one per tick. A goal that needs something says so ("Needs Lumi", "Needs Koro", "After the first link").
+- **Unlocks:**
+  - Lumi: grow a Goldie up.
+  - Koro: Busy cove, 5 grown-up Goldies.
+  - Chomper's visits, with **Bloo** in the shop at the same moment: the first link. The answer arrives with the threat.
+- **Chomper as a bonus:** "Drive Chomper off" (+50) pays whenever it happens, and nothing depends on it. "Let Bloo shove Chomper" is gone.
+- **When play stops:** a coin goal turns the pill gold for 2.6 s ("Goal done!  Raise 3 Goldies / +25 coins") while play carries on. Only goals that bring a new creature open the window: what you achieved, what joined, and a tip on using it. The window waits until Chomper has left and nothing else is on screen.
+- **Pill:** shows goals done and the goal closest to done. Goals that can progress come first, then the largest share done.
+- **Board:** each row shows its reward. Goals that need something are dimmed.
+- **Goals:** Raise 3 Goldies +25, Grow up → Lumi, First link +40 → Chomper and Bloo, Drive Chomper off +50 (bonus), Busy cove → Koro, Helping claw +75, Sanctuary → win screen.
+- **Saving:** a bit per goal (`goals`) and `goalVersion`. Chain saves from v0.1.38–v0.1.39 catch up once, quietly. Goals already met, or passed in the shared start of the chain, are marked done, with no rewards or celebrations.
+
 ## Adventure shop follows the missions; Koro gets its own mission (#107)
 
 ![Mission list](Screenshots/MissionListPhone.png)
