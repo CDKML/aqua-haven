@@ -753,6 +753,59 @@ namespace AquaHaven.Editor
             Debug.Log("Missions installed in the HUD and Cove prefabs");
         }
 
+        // The rare pearl (#27): a cream sphere with a soft lavender shade, one bright glint and the coin's warm brown
+        // outline, drawn here so it is reproducible. Imported like the coin and linked to the tank view.
+        [MenuItem("AquaHaven/Install Pearls")]
+        public static void InstallPearls()
+        {
+            const int size = 128;
+            const float centre = 63.5f, body = 52, edge = 58.5f;
+            var outline = new Color(.47f, .25f, .09f);
+            var lit = new Color(1, .97f, .92f);
+            var shade = new Color(.76f, .70f, .82f);
+            var light = new Vector3(-.45f, .55f, .70f).normalized;
+            var half = (light + Vector3.forward).normalized;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - centre, dy = y - centre, d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > edge + .5f)
+                {
+                    pixels[y * size + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+                float nx = Mathf.Clamp(dx / body, -1, 1), ny = Mathf.Clamp(dy / body, -1, 1);
+                var n = new Vector3(nx, ny, Mathf.Sqrt(Mathf.Max(0, 1 - nx * nx - ny * ny)));
+                float diffuse = Mathf.Max(0, Vector3.Dot(n, light));
+                var c = Color.Lerp(shade, lit, .3f + .7f * diffuse);
+                // A faint mother-of-pearl sheen that shifts across the surface.
+                c += new Color(.035f * Mathf.Sin(3 * nx + 1), .025f * Mathf.Sin(3 * ny + .5f), .045f * Mathf.Cos(2.5f * nx - ny));
+                c *= Mathf.Lerp(1, .86f, Mathf.Pow(1 - n.z, 2));
+                c += Color.white * (.85f * Mathf.Pow(Mathf.Max(0, Vector3.Dot(n, half)), 60));
+                c += new Color(.9f, .85f, 1) * (.12f * Mathf.Pow(Mathf.Max(0, Vector3.Dot(n, new Vector3(.5f, -.6f, .6f).normalized)), 6));
+                c = Color.Lerp(c, outline, Mathf.Clamp01(d - body + .5f));
+                c.a = Mathf.Clamp01(edge + .5f - d);
+                pixels[y * size + x] = c;
+            }
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            string path = Art + "Pearl.png";
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+            var settings = new TextureImporterSettings();
+            ((TextureImporter)AssetImporter.GetAtPath(Art + "Coin.png")).ReadTextureSettings(settings);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
+            var pearl = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<TankView>(true),"pearl",pearl));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Pearl drawn and linked to the tank view");
+        }
+
         // Replaces the mission asset's list with the approved default (#107), keeping the asset and its links.
         [MenuItem("AquaHaven/Reset Mission List")]
         public static void ResetMissions()

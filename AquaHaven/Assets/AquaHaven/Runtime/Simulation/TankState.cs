@@ -65,7 +65,8 @@ namespace AquaHaven
             foreach (Drop d in food)
                 if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || d.owner < 0 || d.owner > fish.Count)) return false;
             foreach (Drop d in coins)
-                if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || !TimeValid(d.floor) || !(Mathf.Abs(d.drift) <= 10))) return false;
+                if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || !TimeValid(d.floor) || !(Mathf.Abs(d.drift) <= 10) ||
+                    d.tier < 0 || d.tier > Drop.Pearl)) return false;
             return true;
         }
 
@@ -124,5 +125,8 @@ namespace AquaHaven
         public float age, floor;
         // Sideways speed that eases to zero: a coin popping away from Chomper or spilling from him (#95).
         public float drift;
+        // What the coin is (#27): 0 a coin, Pearl a rare pearl from a fully grown, content Goldie.
+        public int tier;
+        public const int Pearl = 1;
     }
 }

@@ -25,6 +25,10 @@ namespace AquaHaven
         [SerializeField, Min(1)] int coinValue = 15;
         [SerializeField, Min(.25f)] float productionPeriod = 8, floorLifetime = 10;
         [SerializeField] bool firstMealBonus = true;
+        [Tooltip("Chance that a coin from a fully grown, content Goldie is a pearl instead (#27)")]
+        [SerializeField, Range(0, 1)] float pearlChance = .125f;
+        [Tooltip("A pearl is worth this many coins")]
+        [SerializeField, Min(1)] int pearlCoins = 4;
 
         [Header("M2 experiment")]
         [SerializeField] Experiment variant;
@@ -192,6 +196,9 @@ namespace AquaHaven
         public int Meals(int stage) => stage == 1 ? adultMeals : Mathf.Max(adultMeals + 1, evolvedMeals);
         public float Age(int stage) => stage == 1 ? adultAge : Mathf.Max(adultAge, evolvedAge);
         public int Value => coinValue;
+        public float PearlChance => pearlChance;
+        public int PearlValue => coinValue * pearlCoins;
+        public int ValueOf(in Drop drop) => drop.tier == Drop.Pearl ? PearlValue : coinValue;
         public float Period => productionPeriod;
         public float FloorLife => floorLifetime;
         public bool Bonus => firstMealBonus;

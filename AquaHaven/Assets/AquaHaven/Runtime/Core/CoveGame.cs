@@ -387,7 +387,7 @@ namespace AquaHaven
 
         void OnCollection(Vector2 point)
         {
-            hud.Reward(point, rules.Value);
+            hud.Reward(point, Simulation.LastPickupValue);
             dirty = true;
         }
 

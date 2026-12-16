@@ -120,6 +120,13 @@ namespace AquaHaven
             return hit;
         }
 
+        // What the last pickup was worth, and whether it was a pearl (#27), for the reward popup and its sound.
+        public int LastPickupValue { get; private set; }
+        public bool LastPickupPearl { get; private set; }
+
+        // Not hungry, starving or frightened: a fish at ease (#27).
+        bool Content(Goldie f) => !f.Hungry && !Starving(f) && f.scared <= 0;
+
         // Both callers run on the simulation thread. Retire the slot before dispatching events.
         public bool TryCollect(int slot, long id)
         {
@@ -127,9 +134,12 @@ namespace AquaHaven
             ref Drop d = ref State.coins[slot];
             if (!d.active || d.pickupId != id) return false;
             d.active = false;
-            State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + rules.Value);
+            int value = rules.ValueOf(d);
+            LastPickupValue = value;
+            LastPickupPearl = d.tier == Drop.Pearl;
+            State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + value);
             State.collected++;
-            State.earned = (int)Math.Min(int.MaxValue, (long)State.earned + rules.Value);
+            State.earned = (int)Math.Min(int.MaxValue, (long)State.earned + value);
             Collected?.Invoke(d.pos);
             return true;
         }
@@ -295,6 +305,8 @@ namespace AquaHaven
         {
             int slot = SpawnAt(State.coins, f.pos);
             if (slot < 0) return false;
+            // A fully grown, content Goldie now and then makes a pearl instead (#27); Lumi speeds coins, not pearls.
+            if (f.stage >= FinalStage && Content(f) && RandomUnit() < rules.PearlChance) State.coins[slot].tier = Drop.Pearl;
             // A coin made right by Chomper pops out of his reach, away from him (#95).
             var c = State.chomper;
             float near = rules.ChomperStealRadius * 2;
