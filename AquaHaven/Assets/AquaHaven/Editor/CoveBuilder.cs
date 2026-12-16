@@ -162,7 +162,8 @@ namespace AquaHaven.Editor
             var input = water.gameObject.AddComponent<WaterInput>();
             Link(input, "game", game);
             var hud = BuildHud(safe,canvas.transform);
-            var lumi = Layer(tank.transform,"Lumi",-2,Vector3.zero);
+            // Special creatures draw above every Goldie body, below the Goldies' cues, food and coins (#87).
+            var lumi = Layer(tank.transform,"Lumi",6,Vector3.zero);
             var koro = Layer(tank.transform,"Koro",5,Vector3.zero);
             var ring = Layer(tank.transform,"Radius",-3,Vector3.zero);
             // Chomper above the fish, below pellets and coins (#45).
@@ -459,11 +460,11 @@ namespace AquaHaven.Editor
             return hud;
         }
 
-        // Bloo (#49): body just behind the fish so the Goldie it guards stays visible, above Lumi and the rings;
+        // Bloo (#49, #87): body above the Goldies and Lumi (the guard gap keeps it off the fish it guards);
         // its ring under everything like Lumi's; the shove crescent on top.
         static void AddBlooLayers(TankView tank)
         {
-            var bloo = Layer(tank.transform,"Bloo",-1,Vector3.zero);
+            var bloo = Layer(tank.transform,"Bloo",7,Vector3.zero);
             var ring = Layer(tank.transform,"BlooRing",-4,Vector3.zero);
             var shove = Layer(tank.transform,"BlooShove",16,Vector3.zero);
             bloo.enabled = ring.enabled = shove.enabled = false;

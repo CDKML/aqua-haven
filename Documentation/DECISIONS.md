@@ -1,5 +1,28 @@
 # Prototype decisions · 2026-12-13
 
+## Special creatures draw above the Goldies (#87)
+
+![Crowded tank at phone size](Screenshots/CrowdedTankPhone.png)
+
+Goldies outnumber the special creatures and covered them up. New draw order, back to front:
+
+| Order | What |
+|---|---|
+| −100 | Background |
+| −4, −3 | Bloo's and Lumi's rings |
+| 1–3 | Goldie tail, body, wing |
+| 5 | Koro |
+| 6 | Lumi (was −2) |
+| 7 | Bloo (was −1) |
+| 10, 11 | Goldies' hunger or heart bubble and Lumi boost mark |
+| 14 | Chomper's ripple |
+| 15 | Chomper |
+| 16 | Bloo's shove crescent |
+| 20 | Food |
+| 30 | Coins |
+
+This reverses the #49 choice to keep Bloo behind the fish. Bloo's guard gap (1.8 units) still keeps it off the Goldie it guards.
+
 ## Adventure starvation: warning, rescue and retry (#7)
 
 Built from Codex's phone mockups, with in-game captures matching their three states:
