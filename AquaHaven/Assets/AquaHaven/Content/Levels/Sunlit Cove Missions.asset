@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6722c195a6143c584ac4f1ec34a0022, type: 3}
+  m_Name: Sunlit Cove Missions
+  m_EditorClassIdentifier: AquaHaven::AquaHaven.MissionList
+  missions:
+  - title: Raise 3 Goldies
+    goal: Own 3 Goldies
+    kind: 0
+    count: 3
+    grown: 0
+    reward: 25
+    unlocks: 
+  - title: Grow up
+    goal: Grow a Goldie up
+    kind: 1
+    count: 0
+    grown: 0
+    reward: 0
+    unlocks: Lumi and Koro in the shop
+  - title: First link
+    goal: Own Lumi and Koro, and feed a Goldie in Lumi's ring
+    kind: 2
+    count: 0
+    grown: 0
+    reward: 0
+    unlocks: "Something is circling the cove\u2026"
+  - title: Hold the line
+    goal: Drive Chomper off
+    kind: 3
+    count: 1
+    grown: 0
+    reward: 0
+    unlocks: Bloo in the shop
+  - title: Guardian
+    goal: Buy Bloo and let it shove Chomper
+    kind: 4
+    count: 0
+    grown: 0
+    reward: 50
+    unlocks: 
+  - title: Thriving cove
+    goal: Own 8 Goldies, 3 of them fully grown
+    kind: 5
+    count: 8
+    grown: 3
+    reward: 75
+    unlocks: 
+  - title: Sanctuary
+    goal: Fill the tank with fully grown Goldies
+    kind: 6
+    count: 0
+    grown: 0
+    reward: 0
+    unlocks: Adventure complete

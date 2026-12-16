@@ -175,7 +175,7 @@ namespace AquaHaven.Editor
             AddBlooLayers(tank);
             Link(tank,"lumi",lumi,"koro",koro,"radius",ring,"chomper",chomper,"ripple",ripple,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
                 "coinPrefab",coin,"safeHud",safe,"water",water);
-            Link(game,"rules",rules,"view",tank,"hud",hud,"water",input);
+            Link(game,"rules",rules,"view",tank,"hud",hud,"water",input,"missions",MissionAsset());
             var module = new GameObject("Pointer input",typeof(EventSystem)).AddComponent<InputSystemUIInputModule>();
             module.transform.SetParent(game.transform,false);
             UseAssetActions(module, "Assets/InputSystem_Actions.inputactions");
@@ -458,6 +458,7 @@ namespace AquaHaven.Editor
             AddStarvation(hud,canvas);
             AddLoot(hud,canvas);
             AddFishCounter(hud,safe);
+            AddMissions(hud,canvas,safe);
             menu.gameObject.SetActive(false);
             return hud;
         }
@@ -628,6 +629,97 @@ namespace AquaHaven.Editor
             });
             AssetDatabase.SaveAssets();
             Debug.Log("Starvation installed in the Cove prefabs");
+        }
+
+        // The Adventure mission list (#84), created once with the approved defaults and then edited as data.
+        const string MissionsPath = Content+"Levels/Sunlit Cove Missions.asset";
+
+        static MissionList MissionAsset()
+        {
+            var list = AssetDatabase.LoadAssetAtPath<MissionList>(MissionsPath);
+            if (list) return list;
+            list = ScriptableObject.CreateInstance<MissionList>();
+            AssetDatabase.CreateAsset(list,MissionsPath);
+            return list;
+        }
+
+        // Missions (#84): the pill under the fish counter, the list it opens and the Mission complete window.
+        static void AddMissions(CoveHud hud,Transform canvas,RectTransform safe)
+        {
+            var pill = Box(safe,"Mission",202,-280,340,96,0,1);
+            ButtonBox(pill,Dark);
+            var title = Label(pill,"1/7  Raise 3 Goldies",4,17,300,30);
+            title.name = "Title";
+            title.alignment = TextAnchor.MiddleLeft;
+            var progress = Label(pill,"1 / 3",4,-20,300,26,Gold);
+            progress.name = "Progress";
+            progress.alignment = TextAnchor.MiddleLeft;
+
+            var list = Full(canvas,"Mission list");
+            list.gameObject.AddComponent<Image>().color = Tint("092439CA");
+            var plate = Box(list,"Missions plate",0,0,980,780);
+            Panel(plate,Dark);
+            Label(plate,"MISSIONS",0,345,500,26,Gold);
+            var row = Box(plate,"Row",0,280,900,72);
+            var mark = Box(row,"Mark",-410,0,48,48);
+            Panel(mark,Gold).pixelsPerUnitMultiplier = 1.6f;
+            var number = Label(mark,"1",0,1,48,24,Dark);
+            number.name = "Number";
+            var rowTitle = Label(row,"Raise 3 Goldies",-130,12,500,26);
+            rowTitle.name = "Title";
+            rowTitle.alignment = TextAnchor.MiddleLeft;
+            var goal = Label(row,"Own 3 Goldies",-130,-17,500,19);
+            goal.name = "Goal";
+            goal.alignment = TextAnchor.MiddleLeft;
+            goal.fontStyle = FontStyle.Normal;
+            var status = Label(row,"1 / 3",320,0,240,24,Gold);
+            status.name = "Status";
+            status.alignment = TextAnchor.MiddleRight;
+            var close = MenuButton(plate,"Close",0,-300,Gold);
+            list.gameObject.SetActive(false);
+
+            var done = Full(canvas,"Mission complete");
+            done.gameObject.AddComponent<Image>().color = Tint("092439CA");
+            var card = Box(done,"Mission plate",0,0,840,600);
+            Panel(card,Dark);
+            Label(card,"MISSION COMPLETE",0,238,600,24,Gold);
+            Name(Label(card,"Raise 3 Goldies",0,180,760,46),"Title");
+            float y = 108;
+            foreach (var (head, field) in new[] { ("YOU ACHIEVED","Achieved"), ("UNLOCKED","Unlocked"), ("NEXT","Next") })
+            {
+                Label(card,head,0,y,600,18,"7ED6C2");
+                var line = Label(card,"",0,y-32,760,26);
+                line.name = field;
+                line.fontStyle = FontStyle.Normal;
+                y -= 88;
+            }
+            var next = MenuButton(card,"Continue",0,-228,Gold);
+            done.gameObject.SetActive(false);
+            Link(hud,"missionPill",pill.GetComponent<Button>(),"missionList",list.gameObject,"missionDone",done.gameObject,
+                "missionRow",row,"closeMissions",close,"continueMission",next);
+        }
+
+        static Text Name(Text text,string name)
+        {
+            text.name = name;
+            return text;
+        }
+
+        // Adds the missions to the existing HUD prefab and links the mission list to the game (#84). Safe to run again.
+        [MenuItem("AquaHaven/Install Missions")]
+        public static void InstallMissions()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var missions = MissionAsset();
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                var hud = root.GetComponentInChildren<CoveHud>(true);
+                if (!root.transform.Find("Mission complete")) AddMissions(hud,root.transform,(RectTransform)hud.transform);
+            });
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"missions",missions));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Missions installed in the HUD and Cove prefabs");
         }
 
         // Fish counter (#92): a Goldie and the count under the balance, with a hidden "-1" for losses.

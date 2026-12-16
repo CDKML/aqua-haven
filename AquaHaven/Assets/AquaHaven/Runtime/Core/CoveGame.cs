@@ -7,6 +7,8 @@ namespace AquaHaven
     public sealed class CoveGame : MonoBehaviour
     {
         [SerializeField] CoveBalance rules;
+        // The Adventure missions (#84); Cove tanks ignore them.
+        [SerializeField] MissionList missions;
         [SerializeField] CoveAudio sound;
         [SerializeField] TankView view;
         [SerializeField] CoveHud hud;
@@ -44,6 +46,8 @@ namespace AquaHaven
             }
 #endif
             Simulation = new AquariumSimulation(rules, saved, null, Mode);
+            Simulation.Missions = missions;
+            Simulation.MissionCompleted += OnMissionCompleted;
             Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
             view.Configure(Simulation.Ecosystem, rules);
             Simulation.AuraChanged += OnAura;
@@ -93,7 +97,7 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
-            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
+            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
             float dt = Simulation.Paused ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
             remainder += dt * Speed;
             while (remainder >= AquariumSimulation.Step)
@@ -222,6 +226,28 @@ namespace AquaHaven
         }
 
         // The Cove is complete (#80): the tank waits behind the win screen until the player chooses.
+        // A mission done (#84): play pauses behind its window until one tap on Continue. The last mission completes
+        // the Adventure, which the win screen shows instead.
+        void OnMissionCompleted(int index)
+        {
+            dirty = true;
+            // The win screen, opened earlier in the same tick by a full tank, takes precedence over the window.
+            if (Simulation.IsFinalMission(index) || hud.WinShowing) return;
+            water.Cancel();
+            Simulation.Paused = true;
+            sound.Win();
+            hud.ShowMission(index);
+            Save();
+        }
+
+        public void ContinueMission()
+        {
+            sound.Click();
+            hud.ShowMission(-1);
+            Simulation.Paused = false;
+            Save();
+        }
+
         void OnWon()
         {
             water.Cancel();
@@ -387,7 +413,7 @@ namespace AquaHaven
         void OnApplicationPause(bool suspended)
         {
             if (!suspended || Simulation == null) return;
-            if (hud.AtStart || hud.WinShowing || hud.StrandedShowing) Save();
+            if (hud.AtStart || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing) Save();
             else Pause(true);
         }
 

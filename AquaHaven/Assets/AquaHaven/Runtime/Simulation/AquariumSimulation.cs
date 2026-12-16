@@ -195,6 +195,7 @@ namespace AquaHaven
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateStarvation();
             UpdateStats();
+            UpdateMissions();
         }
 
         void MoveLumi()
