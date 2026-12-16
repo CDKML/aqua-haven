@@ -35,6 +35,8 @@ namespace AquaHaven
             Mode = mode;
             State = saved ?? new TankState { balance = rules.Start };
             if (saved == null) AddFish(Vector2.zero);
+            // Tanks saved before #80 count the coins already collected as earned; their timeline starts now.
+            if (State.earned == 0 && State.collected > 0) State.earned = (int)Math.Min(int.MaxValue, (long)State.collected * rules.Value);
             State.lumiPos = LumiPath.At(State.lumiTime, rules.LumiRoam, rules.LumiLap);
             // Restore an M1 tank, including coins dropped before pickup IDs existed.
             for (int i = 0; i < State.coins.Length; i++)
@@ -124,6 +126,7 @@ namespace AquaHaven
             d.active = false;
             State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + rules.Value);
             State.collected++;
+            State.earned = (int)Math.Min(int.MaxValue, (long)State.earned + rules.Value);
             Collected?.Invoke(d.pos);
             return true;
         }
@@ -182,6 +185,7 @@ namespace AquaHaven
             if (Ecosystem) UpdateEncounter();
             sources[0] = new AuraSystem.Source(State.lumiPos, rules.Radius, rules.BonusRate);
             foreach (var fish in State.fish) UpdateFish(fish);
+            UpdateStats();
         }
 
         void MoveLumi()

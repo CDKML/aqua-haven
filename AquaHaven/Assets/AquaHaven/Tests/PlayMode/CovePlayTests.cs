@@ -348,6 +348,56 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        // #80: a full tank of grown Goldies opens the win screen with both graphs; Keep playing resumes for good.
+        [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
+        {
+            var sim = game.Simulation;
+            // Forty minutes of a plausible game: coins speed up as the tank fills, Goldies grow behind the count.
+            State.coinHistory.Clear();
+            State.fishHistory.Clear();
+            State.grownHistory.Clear();
+            State.statEvery = 60;
+            for (int k = 0; k <= 40; k++)
+            {
+                float t = k / 40f;
+                State.coinHistory.Add(Mathf.RoundToInt(2600 * t * t + 300 * t));
+                State.fishHistory.Add(Mathf.Min(12, 1 + Mathf.FloorToInt(13 * t)));
+                State.grownHistory.Add(Mathf.Min(12, Mathf.FloorToInt(12 * Mathf.Max(0, t - .2f) / .8f)));
+            }
+            State.statStart = 0;
+            State.statClock = 0;
+            State.playTime = 40 * 60;
+            State.earned = 2900;
+            State.balance = 100000;
+            while (State.fish.Count < 12) Assert.True(sim.Buy());
+            foreach (var f in State.fish) f.stage = 2;
+            State.balance = 640;
+            for (int i = 0; i < 30 && !GameObject.Find("You win"); i++) yield return null;
+            var win = GameObject.Find("You win");
+            Assert.NotNull(win, "the win screen opens");
+            Assert.True(sim.Paused, "the tank waits behind it");
+            var texts = System.Array.ConvertAll(win.GetComponentsInChildren<Text>(), t => t.text);
+            CollectionAssert.Contains(texts, "You win!");
+            StringAssert.Contains("40m", string.Join("|", texts), "time played");
+            StringAssert.Contains("2,900 coins earned", string.Join("|", texts));
+            var graphs = win.GetComponentsInChildren<LineGraph>();
+            Assert.AreEqual(2, graphs.Length);
+            foreach (var g in graphs) Assert.Greater(g.Points, 40, "every sample plus the present");
+            yield return Capture("Win",1600,900);
+            yield return Capture("WinPhone",848,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse,ScreenPoint("Keep playing"));
+                Assert.IsNull(GameObject.Find("You win"));
+                Assert.False(sim.Paused);
+                Assert.True(State.won);
+                for (int i = 0; i < 30; i++) yield return null;
+                Assert.IsNull(GameObject.Find("You win"), "it does not come back");
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         // #78: the installed version shows, small, inside the start screen and the pause menu plate.
         static void AssertVersion(Transform parent)
         {

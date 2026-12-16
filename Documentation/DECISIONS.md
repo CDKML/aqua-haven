@@ -1,5 +1,25 @@
 # Prototype decisions · 2026-12-13
 
+## Cove win screen and play stats (#80)
+
+![You win at phone size](Screenshots/WinScreenPhone.png)
+
+- **Win rule:** a Cove tank wins when it holds `capacity` Goldies (12) and every one has reached its final stage. Adventure keeps its own ending: restoration (M4). The check runs on the simulation clock after each tick, and the tank pauses behind the screen.
+- **Choices:**
+  - **Keep playing:** sets `won`, so that tank never shows the screen again and plays on indefinitely.
+  - **Restart tank:** reuses the pause menu's restart, with a confirm tap.
+  - **No choice yet:** closing the app before choosing shows the screen again on the next launch.
+- **Stats:** saved with the tank.
+  - Totals: play time (simulation seconds, so pauses and the start screen don't count) and coins earned. Coins earned rises on every credited pickup and never falls when coins are spent.
+  - Samples, every 30 s: coins earned, Goldies, grown Goldies.
+  - Size limit: when the history reaches 120 samples, every other sample is dropped and the interval doubles. Any length of game fits in at most 120 points per series, and the save stays small.
+  - Saves from before #80: coins earned starts at collected × coin value, and the graphs start from the moment of the update.
+- **Graphs:** a small uGUI `LineGraph`, rebuilt only when the screen opens.
+  - Coins earned has a soft fill.
+  - Goldies has two lines, all (teal) and grown (gold), on a 0–capacity scale.
+  - Axis labels show the start and end time. The top value is rounded to 1, 2 or 5 × 10ⁿ.
+- **Sound and layout:** the growth flourish plays louder, with the music ducked. The panel is installed into the existing HUD prefab by `AquaHaven/Install Win Screen`; new builds include it.
+
 ## Bloo art, shop slot and protection radius (#49)
 
 Proposal, built from the Bloo concept sheet (swim, inflate, repel), which stays a local reference like Chomper's.
