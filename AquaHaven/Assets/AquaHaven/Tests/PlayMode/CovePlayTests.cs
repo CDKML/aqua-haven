@@ -815,11 +815,18 @@ namespace AquaHaven.Tests
                 yield return null;
                 Assert.True(view.BlooShoveVisible, "a crescent of water leaves Bloo");
                 Assert.True(view.BlooPuffed);
+                // #88: Chomper slides back in a recoil instead of jumping to the knockback point.
+                Assert.Greater(c.knockTime, 0, "still sliding back");
+                Assert.Greater(view.ChomperRecoil, 0, "recoil pose during the slide");
+                Assert.Less((c.pos - c.knockFrom).magnitude, (c.knockTo - c.knockFrom).magnitude - .01f, "no teleport");
                 if (Application.isBatchMode && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                     yield return Capture("BlooShove", 1600, 900);
 
                 // A tap and a shove in the same frame: only the shove sounds.
                 yield return new WaitForSecondsRealtime(.3f);
+                yield return null;
+                Assert.Zero(c.knockTime, "the slide is over");
+                Assert.Zero(view.ChomperRecoil, "back to his swim pose");
                 int taps = audio.TapCues;
                 c.hitCooldown = 0;
                 Assert.True(sim.HitChomper(c.pos));

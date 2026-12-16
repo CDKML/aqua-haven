@@ -71,6 +71,8 @@ namespace AquaHaven
         [SerializeField, Min(0)] int blooDamage = 2;
         [Tooltip("How far past Bloo's radius an inflation pushes Chomper")]
         [SerializeField, Min(0)] float blooKnockback = 2.5f;
+        [Tooltip("Seconds the knockback slide takes; Chomper eases out to the pushed position instead of jumping (#88)")]
+        [SerializeField, Range(0, 1)] float blooKnockTime = .25f;
         [Tooltip("Seconds Chomper can't lunge after an inflation")]
         [SerializeField, Min(0)] float blooStun = 1.5f;
         [Tooltip("Bloo's swimming speed while it follows the fish")]
@@ -169,6 +171,7 @@ namespace AquaHaven
         public float BlooCooldown => blooCooldown;
         public int BlooDamage => blooDamage;
         public float BlooKnockback => blooKnockback;
+        public float BlooKnockTime => blooKnockTime;
         public float BlooStun => blooStun;
         public float BlooSpeed => blooSpeed;
         public float BlooGuardGap => blooGuardGap;

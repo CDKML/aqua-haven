@@ -73,6 +73,18 @@ namespace AquaHaven
             return new Vector2(school.x, Mathf.Min(2.5f, school.y + gap));
         }
 
+        const float ReducedKnock = .12f;
+
+        // One tick of the knockback slide; true while Chomper is still being pushed and should do nothing else.
+        static bool Slide(Encounter c)
+        {
+            if (c.knockTime <= 0) return false;
+            c.knockTime = Mathf.Max(0, c.knockTime - Step);
+            float k = 1 - c.knockTime / c.knockSpan, eased = 1 - (1 - k) * (1 - k) * (1 - k);
+            c.pos = Vector2.Lerp(c.knockFrom, c.knockTo, eased);
+            return true;
+        }
+
         void Repel(Encounter c)
         {
             State.blooCooldown = rules.BlooCooldown;
@@ -80,7 +92,12 @@ namespace AquaHaven
             Vector2 away = c.pos - State.blooPos;
             if (away.sqrMagnitude < .0001f) away = Vector2.right * (c.side != 0 ? c.side : 1);
             Vector2 pushed = State.blooPos + away.normalized * (rules.BlooRadius + rules.BlooKnockback);
-            c.pos = new Vector2(Mathf.Clamp(pushed.x, -9.5f, 9.5f), Mathf.Clamp(pushed.y, -2.8f, 2.8f));
+            // The hit commits now; only the movement is spread over a short eased slide (#88), shorter with Reduced motion.
+            c.knockFrom = c.pos;
+            c.knockTo = new Vector2(Mathf.Clamp(pushed.x, -9.5f, 9.5f), Mathf.Clamp(pushed.y, -2.8f, 2.8f));
+            c.knockSpan = State.reducedMotion ? Mathf.Min(ReducedKnock, rules.BlooKnockTime) : rules.BlooKnockTime;
+            c.knockTime = c.knockSpan;
+            if (c.knockSpan <= 0) c.pos = c.knockTo;
             c.lungeCooldown = Mathf.Max(c.lungeCooldown, rules.BlooStun);
             c.retarget = 0;
             c.health = Mathf.Max(0, c.health - rules.BlooDamage);

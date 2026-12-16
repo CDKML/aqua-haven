@@ -78,9 +78,11 @@ namespace AquaHaven.Tests
             Assert.AreEqual(1, repelled);
             Assert.AreEqual(1, State.blooRepels);
             Assert.AreEqual(health - rules.BlooDamage, Chomper.health, "counts toward driving him off");
-            Assert.Greater(Chomper.pos.magnitude, rules.BlooRadius, "pushed out of the radius");
             Assert.GreaterOrEqual(Chomper.lungeCooldown, rules.BlooStun - .02f, "can't lunge for a moment");
             Assert.AreEqual(1, sim.BlooRecharge, .02f);
+            // The push itself plays out over the knockback slide (#88).
+            for (int i = 0; i < Mathf.CeilToInt(rules.BlooKnockTime * 60) + 1; i++) sim.Tick();
+            Assert.Greater(Chomper.pos.magnitude, rules.BlooRadius, "pushed out of the radius");
         }
 
         [Test] public void LeavesChomperAloneOutsideTheRadius()
@@ -112,6 +114,80 @@ namespace AquaHaven.Tests
                 sim.Tick();
             }
             Assert.AreEqual(2, State.blooRepels, "ready again once the cooldown ends");
+        }
+
+        // #88: the knockback is a short eased slide, not a jump.
+        Vector2 Shove()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            State.blooPos = Vector2.zero;
+            Chomper.pos = new Vector2(rules.BlooRadius * .5f, 0);
+            Chomper.lungeCooldown = 0;
+            Vector2 start = Chomper.pos;
+            sim.Tick();
+            Assert.AreEqual(1, State.blooRepels);
+            return start;
+        }
+
+        [Test] public void KnockbackSlidesSmoothlyToThePushedPoint()
+        {
+            Vector2 start = Shove();
+            Vector2 end = Chomper.knockTo;
+            float total = (end - start).magnitude;
+            Assert.Greater(total, rules.BlooKnockback, "the push still covers the full distance");
+            Assert.Less((Chomper.pos - start).magnitude, total * .5f, "no teleport on the hit tick");
+            int ticks = Mathf.CeilToInt(rules.BlooKnockTime / AquariumSimulation.Step);
+            float previous = (Chomper.pos - start).magnitude, firstStep = -1, lastStep = 0;
+            for (int i = 0; i < ticks; i++)
+            {
+                sim.Tick();
+                float travelled = (Chomper.pos - start).magnitude, step = travelled - previous;
+                Assert.GreaterOrEqual(step, -1e-4f, "always moving away");
+                Assert.Less(step, total * .25f, "no jump in any tick");
+                if (firstStep < 0) firstStep = step;
+                if (step > 0) lastStep = step;
+                previous = travelled;
+            }
+            Assert.Greater(firstStep, lastStep, "eases out: fast first, slow at the end");
+            Assert.Zero(Chomper.knockTime);
+            Assert.AreEqual(end.x, Chomper.pos.x, .01f);
+            Assert.AreEqual(end.y, Chomper.pos.y, .01f);
+            Assert.True(State.Valid());
+        }
+
+        [Test] public void ReducedMotionShortensTheSlide()
+        {
+            State.reducedMotion = true;
+            Shove();
+            Assert.LessOrEqual(Chomper.knockSpan, .12f + 1e-4f);
+            Assert.Less(Chomper.knockSpan, rules.BlooKnockTime);
+        }
+
+        [Test] public void ASlideSurvivesASave()
+        {
+            Shove();
+            sim.Tick();
+            var copy = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(State));
+            Assert.True(copy.Valid());
+            var reloaded = new AquariumSimulation(rules, copy, Experiment.Ecosystem, GameMode.Cove) { EncountersEnabled = true };
+            for (int i = 0; i < 30; i++) reloaded.Tick();
+            Assert.Zero(reloaded.Chomper.knockTime);
+            Assert.AreEqual(copy.chomper.knockTo.x, reloaded.Chomper.pos.x, 1.5f, "finished near the pushed point");
+        }
+
+        [Test] public void ADefeatSlidesBeforeRetreating()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            Chomper.health = rules.BlooDamage;
+            State.blooPos = Vector2.zero;
+            Chomper.pos = new Vector2(rules.BlooRadius * .5f, 0);
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Retreating, Chomper.Phase);
+            Assert.Greater(Chomper.knockTime, 0, "the push plays out before he swims off");
+            for (int i = 0; i < Mathf.CeilToInt(rules.BlooKnockTime * 60) + 1; i++) sim.Tick();
+            Assert.Zero(Chomper.knockTime);
         }
 
         [Test] public void InflatesOnlyDuringAnAttack()
