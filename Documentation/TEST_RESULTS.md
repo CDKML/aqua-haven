@@ -1,5 +1,24 @@
 # Validation · 2026-12-13
 
+## Adventure starvation (#7)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **144/144 Edit Mode**, **15/15 Play Mode**.
+
+`StarvationTests` covers:
+- Fish never die in Cove, and persistent fish never die.
+- Death always comes after the starve point.
+- The warning starts only once a fish starves, fires once, and the fish dies at the end of the grace period.
+- An empty tank is a valid save.
+- Feeding in time rescues the fish.
+- After a death, fish ids, food reservations and Chomper's target shift correctly.
+- A tank that cannot afford a Goldie is stranded, raised once. Coins still in the water keep it playable.
+- A countdown survives a save without warning twice.
+
+`AdventureStarvationWarnsRescuesAndRetries` recreates Codex's three mockup states in Adventure:
+- It checks the "8 s left" pill on the fish's bubble point and the feeding hint.
+- It feeds the fish for the rescue.
+- It starves both fish to "No fish left", then clicks Retry Adventure and checks for a fresh Adventure tank.
+
 ## Cove win screen (#80)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **135/135 Edit Mode**, **14/14 Play Mode**.

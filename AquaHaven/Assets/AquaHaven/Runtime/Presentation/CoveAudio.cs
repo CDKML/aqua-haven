@@ -15,6 +15,7 @@ namespace AquaHaven
         [SerializeField] AudioClip chomperEntrance, chomperTap, chomperLunge, encounterClear;
         [Tooltip("Bloo (#49): inflating as Chomper closes in, and the shove; the shove wins over a tap at the same moment")]
         [SerializeField] AudioClip blooInflate, blooRepel;
+        [SerializeField] AudioClip starveWarning, fishLost, adventureRetry;
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
@@ -142,6 +143,17 @@ namespace AquaHaven
             effects.PlayOneShot(growth, .8f);
             Duck();
         }
+
+        // Adventure starvation (#7), Codex auditions: a fish starts its countdown, a fish is lost, the Adventure restarts.
+        public void StarveWarning() => effects.PlayOneShot(starveWarning, .6f);
+
+        public void FishLost()
+        {
+            effects.PlayOneShot(fishLost, .7f);
+            Duck();
+        }
+
+        public void Retry() => ui.PlayOneShot(adventureRetry, .6f);
 
         public void Purchase(bool success)
         {

@@ -348,6 +348,87 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        // #7, after Codex's mockups: the countdown pill and hint over a fish in danger, a rescue, then an empty tank
+        // that cannot buy a Goldie stops on No fish left, and Retry Adventure starts a fresh Adventure tank.
+        [UnityTest] public IEnumerator AdventureStarvationWarnsRescuesAndRetries()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var sim = game.Simulation;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.AreEqual(GameMode.Adventure, sim.Mode);
+            State.balance = 1000;
+            Assert.True(sim.Buy());
+            State.fish[0].pos = State.fish[0].goal = new Vector2(-3.4f, .2f);
+            var risk = State.fish[1];
+            risk.pos = risk.goal = new Vector2(2.6f, .4f);
+            risk.fullness = 0;
+            // Eight seconds left, as in the warning mockup, frozen for the capture.
+            risk.empty = 15;
+            risk.empty += sim.TimeLeft(risk) - 8;
+            State.balance = 70;
+            yield return null;
+            yield return null;
+            sim.Paused = true;
+            yield return null;
+            Assert.True(risk.warned);
+            Assert.AreEqual(1, hud.WarningsShown);
+            var pill = GameObject.Find("Starve warning");
+            Assert.AreEqual("8 s left", pill.transform.Find("Time").GetComponent<Text>().text);
+            var hint = GameObject.Find("Hint").GetComponentInChildren<Text>();
+            Assert.AreEqual("Tap water above Goldie to feed", hint.text);
+            Vector2 above = view.AboveFish(risk), at = RectTransformUtility.WorldToScreenPoint(
+                Object.FindFirstObjectByType<Canvas>().worldCamera, pill.transform.position);
+            Assert.Less((above - at).magnitude, 4, "the pill sits on the fish's bubble point");
+            yield return Capture("StarveWarning",1600,900);
+            yield return Capture("StarveWarningPhone",848,477);
+
+            sim.Paused = false;
+            game.Drop(view.ToScreen(risk.pos + Vector2.up * .6f));
+            for (int i = 0; i < 240 && risk.warned; i++) yield return null;
+            Assert.False(risk.warned, "fed in time");
+            Assert.AreEqual(2, State.fish.Count);
+            yield return null;
+            Assert.AreEqual("Goldie ate and is safe", hint.text);
+            Assert.Zero(hud.WarningsShown);
+            sim.Paused = true;
+            yield return Capture("StarveRescuePhone",848,477);
+
+            sim.Paused = false;
+            State.balance = 0;
+            for (int i = 0; i < State.coins.Length; i++) State.coins[i].active = false;
+            foreach (var f in State.fish)
+            {
+                f.fullness = 0;
+                f.empty = 1000;
+            }
+            for (int i = 0; i < 30 && !hud.StrandedShowing; i++) yield return null;
+            Assert.Zero(State.fish.Count);
+            Assert.True(hud.StrandedShowing, "no fish and no coins: No fish left");
+            Assert.True(sim.Paused);
+            var lost = GameObject.Find("Adventure lost");
+            var texts = string.Join("|", System.Array.ConvertAll(lost.GetComponentsInChildren<Text>(), t => t.text));
+            StringAssert.Contains("No fish left", texts);
+            StringAssert.Contains("Retry Adventure", texts);
+            yield return Capture("StarveStranded",1600,900);
+            yield return Capture("StarveStrandedPhone",848,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse,ScreenPoint("Retry Adventure"));
+                for (int i = 0; i < 10; i++) yield return null;
+                game = Object.FindFirstObjectByType<CoveGame>();
+                Assert.AreEqual(GameMode.Adventure, game.Simulation.Mode);
+                Assert.AreEqual(1, State.fish.Count, "a fresh Adventure tank");
+                Assert.False(game.Simulation.Paused);
+                Assert.IsNull(GameObject.Find("Adventure lost"));
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         // #80: a full tank of grown Goldies opens the win screen with both graphs; Keep playing resumes for good.
         [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
         {

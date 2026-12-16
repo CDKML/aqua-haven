@@ -1,5 +1,25 @@
 # Prototype decisions · 2026-12-13
 
+## Adventure starvation: warning, rescue and retry (#7)
+
+Built from Codex's phone mockups, with in-game captures matching their three states:
+
+| Warning | Rescued | No fish left |
+|---|---|---|
+| ![Countdown above the starving fish](Screenshots/AdventureStarveWarningPhone.png) | ![Heart and confirmation after the rescue bite](Screenshots/AdventureStarveRescuePhone.png) | ![Retry Adventure panel](Screenshots/AdventureStarveStrandedPhone.png) |
+
+- **Who can die:** only in Adventure, and only fish that are not `persistent` (the flag reserved for favourites). The Cove keeps the soft starving state. Nothing advances offline, because the clock only runs in play.
+- **Timing:** a fish is warned when it starves (`starvingAfterSeconds`, 10 s empty) and dies at `adventureStarveDeathSeconds` (30 s empty). That gives a 20 s countdown, and death always comes at least 1 s after the starve point.
+  - The countdown replaces that fish's hunger bubble, and the hint bar says "Tap water above Goldie to feed".
+  - A rescue bite clears it, shows the usual heart and "Goldie ate and is safe".
+- **A death:**
+  - The fish is removed, and later fish ids shift down. Food reservations and Chomper's target follow them, and a pellet the dead fish had reserved is freed.
+  - The fish views shift with the ids, and a hidden view comes back fresh for the next Goldie bought.
+  - Sounds: the Codex auditions Starvation Warning (countdown start) and Fish Lost (death, music ducked).
+- **Empty tank:** "No fish left" opens only when no fish remain and the balance plus every coin still in the water cannot buy a Goldie. Otherwise the tank keeps playing and the hint says to buy or collect.
+  - Retry Adventure is the mode's own restart (the Adventure save only). It plays the Adventure Retry cue once the fresh tank loads.
+- **Still locked:** Adventure stays "Coming soon" on the start screen, so this is reachable in tests but not yet on the phone. Unlocking Adventure is a separate decision.
+
 ## Cove win screen and play stats (#80)
 
 ![You win at phone size](Screenshots/WinScreenPhone.png)

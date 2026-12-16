@@ -95,6 +95,9 @@ namespace AquaHaven.Editor
             Link("encounterClear", "EncounterClear.wav");
             Link("blooInflate", "BlooInflate.wav");
             Link("blooRepel", "BlooRepel.wav");
+            Link("starveWarning", "StarvationWarning.wav");
+            Link("fishLost", "FishLost.wav");
+            Link("adventureRetry", "AdventureRetry.wav");
             data.ApplyModifiedPropertiesWithoutUndo();
             var target = new SerializedObject(game);
             target.FindProperty("sound").objectReferenceValue = controller;

@@ -470,6 +470,9 @@ MonoBehaviour:
   encounterClear: {fileID: 8300000, guid: 40dbeef779144ed4c88c5b88c5eff344, type: 3}
   blooInflate: {fileID: 8300000, guid: da740531ce254c72882a79c62a79a766, type: 3}
   blooRepel: {fileID: 8300000, guid: 9d51976c5e5c45da92a006a284a0aca5, type: 3}
+  starveWarning: {fileID: 8300000, guid: 48410de403134946b99bb07439cd6203, type: 3}
+  fishLost: {fileID: 8300000, guid: 9277034409934b8c9bf7219a2a0f70eb, type: 3}
+  adventureRetry: {fileID: 8300000, guid: fb476532fb38487f9a390aa36e3d88e7, type: 3}
   coinGain: 0.34
   chainWindow: 0.7
   chainCap: 5

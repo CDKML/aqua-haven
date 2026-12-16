@@ -92,6 +92,9 @@ namespace AquaHaven
         [SerializeField, Min(0)] float starvingAfterSeconds = 10;
         [Tooltip("Soft sandbox consequence: a starving fish wanders listlessly at this fraction of its speed (no death, per GAME_DESIGN)")]
         [SerializeField, Range(.1f, 1)] float starvingSwimFactor = .5f;
+        [Tooltip("Adventure only (#7): seconds a fish can stay empty before it dies. The countdown shown above the fish runs " +
+            "from the moment it starves (starvingAfterSeconds) to this, so it is always longer than that threshold")]
+        [SerializeField, Min(1)] float adventureStarveDeathSeconds = 30;
         [Tooltip("Body tint while peckish: muted and slightly cool")]
         [SerializeField] Color peckishTint = new Color(.74f, .78f, .86f, 1);
         [Tooltip("Warm warning wash once hungry; it deepens through the grace period")]
@@ -131,6 +134,7 @@ namespace AquaHaven
         public float AppetiteSpread => appetiteSpread;
         public float StarveAfter => starvingAfterSeconds;
         public float StarvingSwim => starvingSwimFactor;
+        public float StarveDeath => Mathf.Max(starvingAfterSeconds + 1, adventureStarveDeathSeconds);
         public Color PeckishTint => peckishTint;
         public Color HungryTint => hungryTint;
         public Color StarvingTint => starvingTint;
