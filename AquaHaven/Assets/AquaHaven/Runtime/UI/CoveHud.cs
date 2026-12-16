@@ -29,6 +29,7 @@ namespace AquaHaven
         int previousPickups = -1, previousBonus = -1, previousRepels = -1, shopSlots;
         float shopWidth = -1;
         const float ShopStep = 296, SlotWidth = 283;
+        readonly Button[] shopOrder = new Button[4];
         bool full;
         [SerializeField] Transform coin;
         RectTransform safe;
@@ -241,15 +242,14 @@ namespace AquaHaven
 
         public void Refresh()
         {
-            bool shop = game.Simulation.HelpersUnlocked;
-            if (lumi.gameObject.activeSelf != shop)
-            {
-                lumi.gameObject.SetActive(shop);
-                koro.gameObject.SetActive(shop);
-            }
-            bool defender = shop && game.Simulation.BlooUnlocked;
+            // Each helper joins the shop when it unlocks; in Adventure that follows the missions (#107).
+            var sim = game.Simulation;
+            bool lumiOpen = sim.LumiUnlocked, koroOpen = sim.KoroUnlocked, defender = sim.BlooUnlocked;
+            if (lumi.gameObject.activeSelf != lumiOpen) lumi.gameObject.SetActive(lumiOpen);
+            if (koro.gameObject.activeSelf != koroOpen) koro.gameObject.SetActive(koroOpen);
             if (bloo.gameObject.activeSelf != defender) bloo.gameObject.SetActive(defender);
-            if (shop) ArrangeShop(defender ? 4 : 3);
+            bool shop = lumiOpen || koroOpen || defender;
+            if (shop) ArrangeShop((lumiOpen ? 1 : 0) | (koroOpen ? 2 : 0) | (defender ? 4 : 0));
             if (state.bloo && previousRepels != state.blooRepels)
             {
                 previousRepels = state.blooRepels;
@@ -312,19 +312,24 @@ namespace AquaHaven
 
         // The shop row (Goldie, Lumi, Koro, then Bloo) stays centred between the balance and the pause button,
         // shrinking only when the slots would touch them (#49). Runs when the slot count or safe width changes.
-        void ArrangeShop(int count)
+        // Lays out the Goldie slot and the helpers whose bits are set in `open` (1 Lumi, 2 Koro, 4 Bloo).
+        void ArrangeShop(int open)
         {
             float available = safe.rect.width;
-            if (count == shopSlots && Mathf.Approximately(available, shopWidth)) return;
-            shopSlots = count;
+            if (open == shopSlots && Mathf.Approximately(available, shopWidth)) return;
+            shopSlots = open;
+            int count = 0;
+            shopOrder[count++] = buy;
+            if ((open & 1) != 0) shopOrder[count++] = lumi;
+            if ((open & 2) != 0) shopOrder[count++] = koro;
+            if ((open & 4) != 0) shopOrder[count++] = bloo;
             shopWidth = available;
             float leftEnd = HudLayout.Span(balance, available).y;
             float rightStart = HudLayout.Span((RectTransform)pause.transform, available).x;
             float scale = HudLayout.ShopScale(available, leftEnd, rightStart, SlotWidth, ShopStep, count);
-            var slots = count == 4 ? new[] { buy, lumi, koro, bloo } : new[] { buy, lumi, koro };
-            for (int i = 0; i < slots.Length; i++)
+            for (int i = 0; i < count; i++)
             {
-                var rect = (RectTransform)slots[i].transform;
+                var rect = (RectTransform)shopOrder[i].transform;
                 rect.anchoredPosition = new Vector2(HudLayout.ShopSlot(i, count, ShopStep, scale), rect.anchoredPosition.y);
                 rect.localScale = new Vector3(scale, scale, 1);
             }
@@ -353,7 +358,7 @@ namespace AquaHaven
         void ShowCoach()
         {
             var next = Coach.Next(state.fish.Count, rules.Capacity, state.balance, rules.Price,
-                game.Simulation.HelpersUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice);
+                game.Simulation.LumiUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice, game.Simulation.KoroUnlocked);
             if (next != coached)
             {
                 coached = next;
@@ -400,13 +405,11 @@ namespace AquaHaven
             foreach (var f in state.fish) if (f.Hungry) return "Hungry! Tap to feed";
             string tip = Coach.Hint(coached);
             if (tip != null) return tip;
-            if (game.Simulation.HelpersUnlocked)
-            {
-                if (!state.lumi) return "Lumi: faster coins in its ring";
-                if (!state.linkSeen) return "Feed Goldie inside Lumi's ring";
-                if (!state.koro) return "Koro picks up fallen coins for you";
-                if (game.Simulation.BlooUnlocked && !state.bloo) return "Bloo guards your fish from Chomper";
-            }
+            var sim = game.Simulation;
+            if (sim.LumiUnlocked && !state.lumi) return "Lumi: faster coins in its glow";
+            if (state.lumi && !state.linkSeen) return "Feed a grown Goldie inside Lumi's glow";
+            if (sim.KoroUnlocked && !state.koro) return "Koro picks up fallen coins for you";
+            if (sim.BlooUnlocked && !state.bloo) return "Bloo guards your fish from Chomper";
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
             if (full) return "Tank full: evolve your Goldies";

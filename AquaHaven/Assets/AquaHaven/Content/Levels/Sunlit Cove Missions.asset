@@ -19,6 +19,7 @@ MonoBehaviour:
     count: 3
     grown: 0
     reward: 25
+    grants: 0
     unlocks: 
   - title: Grow up
     goal: Grow a Goldie up
@@ -26,20 +27,23 @@ MonoBehaviour:
     count: 0
     grown: 0
     reward: 0
-    unlocks: Lumi and Koro in the shop
+    grants: 1
+    unlocks: Lumi in the shop
   - title: First link
-    goal: Own Lumi and Koro, and feed a Goldie in Lumi's ring
+    goal: Lead a grown Goldie into Lumi's glow
     kind: 2
     count: 0
     grown: 0
     reward: 0
-    unlocks: "Something is circling the cove\u2026"
+    grants: 4
+    unlocks: "Goldies in the glow make coins 25% faster. Something is circling\u2026"
   - title: Hold the line
     goal: Drive Chomper off
     kind: 3
     count: 1
     grown: 0
     reward: 0
+    grants: 3
     unlocks: Bloo in the shop
   - title: Guardian
     goal: Buy Bloo and let it shove Chomper
@@ -47,13 +51,23 @@ MonoBehaviour:
     count: 0
     grown: 0
     reward: 50
+    grants: 0
     unlocks: 
-  - title: Thriving cove
-    goal: Own 8 Goldies, 3 of them fully grown
-    kind: 5
-    count: 8
-    grown: 3
+  - title: Busy cove
+    goal: Grow up 5 Goldies
+    kind: 7
+    count: 5
+    grown: 0
+    reward: 0
+    grants: 2
+    unlocks: 'Koro in the shop: coins are piling up'
+  - title: Helping claw
+    goal: Buy Koro and let him catch 10 coins
+    kind: 8
+    count: 10
+    grown: 0
     reward: 75
+    grants: 0
     unlocks: 
   - title: Sanctuary
     goal: Fill the tank with fully grown Goldies
@@ -61,4 +75,5 @@ MonoBehaviour:
     count: 0
     grown: 0
     reward: 0
+    grants: 0
     unlocks: Adventure complete

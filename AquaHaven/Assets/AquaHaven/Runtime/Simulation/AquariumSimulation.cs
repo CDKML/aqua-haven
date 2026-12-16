@@ -68,12 +68,12 @@ namespace AquaHaven
             return true;
         }
 
-        public bool BuyLumi() => BuyHelper(ref State.lumi, rules.LumiPrice);
-        public bool BuyKoro() => BuyHelper(ref State.koro, rules.KoroPrice);
+        public bool BuyLumi() => BuyHelper(ref State.lumi, rules.LumiPrice, LumiUnlocked);
+        public bool BuyKoro() => BuyHelper(ref State.koro, rules.KoroPrice, KoroUnlocked);
 
-        bool BuyHelper(ref bool owned, int price)
+        bool BuyHelper(ref bool owned, int price, bool unlocked)
         {
-            if (Paused || owned || !HelpersUnlocked || State.balance < price) return false;
+            if (Paused || owned || !unlocked || State.balance < price) return false;
             State.balance -= price;
             owned = true;
             return true;

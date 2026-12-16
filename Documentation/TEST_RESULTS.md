@@ -1,5 +1,23 @@
 # Validation · 2026-12-13
 
+## Mission-gated shop (#107)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **174/174 Edit Mode**, **18/18 Play Mode**.
+
+`MissionTests` covers the following:
+- The approved eight missions and what each grants.
+- Lumi only after Grow up, and Koro not until Busy cove.
+- Chomper's first visit follows First link without Koro.
+- Bloo only after Hold the line.
+- Koro only after Busy cove.
+- Helpers already owned stay in the shop.
+- The Cove keeps the original unlocks.
+- Busy cove, Helping claw and Sanctuary progress.
+
+`AdventureMissionsCompleteAndList` checks the eight-mission pill and list.
+
+Capture: [list](Screenshots/MissionListPhone.png).
+
 ## Adventure missions (#84)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **168/168 Edit Mode**, **18/18 Play Mode**.

@@ -1,5 +1,35 @@
 # Prototype decisions · 2026-12-13
 
+## Adventure shop follows the missions; Koro gets its own mission (#107)
+
+![Mission list](Screenshots/MissionListPhone.png)
+
+A playtest of v0.1.38 found that the shop unlocked helpers on its own rules, ahead of the missions that announced them:
+- Lumi and Koro appeared as soon as a Goldie grew.
+- Bloo appeared the moment Koro was bought, because buying Koro started Chomper's first visit.
+
+Approved list, replacing #84's seven missions:
+
+| # | Mission | Goal | Unlocks or reward |
+|---|---|---|---|
+| 1 | Raise 3 Goldies | Own 3 Goldies | +25 coins |
+| 2 | Grow up | A Goldie grows up | Lumi in the shop |
+| 3 | First link | A grown Goldie in Lumi's glow | Chomper starts visiting |
+| 4 | Hold the line | Drive Chomper off | Bloo in the shop |
+| 5 | Guardian | Buy Bloo and let it shove Chomper | +50 coins |
+| 6 | Busy cove | 5 grown-up Goldies | Koro in the shop |
+| 7 | Helping claw | Buy Koro and let him catch 10 coins | +75 coins |
+| 8 | Sanctuary | A full tank of fully grown Goldies | Adventure complete |
+
+- **Unlock data:** each mission names what it grants (`MissionUnlock`: Lumi, Koro, Bloo or Chomper). In Adventure a helper joins the shop, and Chomper starts visiting, only once that mission is done.
+- **Owned helpers:** a tank that already owns a helper keeps it in the shop.
+- **Cove:** keeps the original rules. Helpers appear after a grown Goldie; Chomper comes after a link with Koro owned; Bloo after Chomper's first visit.
+- **Koro:** he arrives when there are coins to catch. He no longer gates Chomper.
+- **First link:** "Lead a grown Goldie into Lumi's glow". The window explains why it matters: Goldies in the glow make coins 25% faster.
+- **Shop row:** lays out only the slots that are open.
+- **List layout:** the rows are tighter so eight fit above Close.
+- **Existing tanks:** mission progress is kept by position. The first five missions are unchanged, so existing tanks carry on.
+
 ## Adventure missions (#84)
 
 | Mission complete | The list |

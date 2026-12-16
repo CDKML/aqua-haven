@@ -485,7 +485,7 @@ namespace AquaHaven.Tests
             Assert.NotNull(sim.Missions, "Adventure has missions");
             yield return null;
             Assert.True(hud.MissionPillShowing);
-            Assert.AreEqual("1/7  Raise 3 Goldies | 1 / 3", hud.MissionPillText);
+            Assert.AreEqual("1/8  Raise 3 Goldies | 1 / 3", hud.MissionPillText);
             Assert.IsNull(GameObject.Find("Goal"), "the pill replaces the goal chip");
             State.balance = 1000;
             Assert.True(sim.Buy());
@@ -505,11 +505,11 @@ namespace AquaHaven.Tests
                 Assert.False(hud.MissionShowing);
                 Assert.False(sim.Paused);
                 yield return null;
-                Assert.AreEqual("2/7  Grow up | 0 / 1", hud.MissionPillText);
+                Assert.AreEqual("2/8  Grow up | 0 / 1", hud.MissionPillText);
                 yield return Click(mouse,ScreenPoint("Mission"));
                 Assert.True(hud.MissionListShowing);
                 Assert.True(sim.Paused, "the list pauses too");
-                Assert.AreEqual(7, System.Linq.Enumerable.Count(GameObject.Find("Mission list").GetComponentsInChildren<Image>(),
+                Assert.AreEqual(8, System.Linq.Enumerable.Count(GameObject.Find("Mission list").GetComponentsInChildren<Image>(),
                     i => i.name == "Mark"), "every mission has a row");
                 yield return Capture("MissionListPhone",848,477);
                 yield return Click(mouse,ScreenPoint("Close"));
