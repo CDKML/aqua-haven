@@ -82,6 +82,7 @@ namespace AquaHaven
             home.onClick.AddListener(game.Home);
             SoundPanel();
             BindWin();
+            BindStarvation();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure shows as "Coming soon" until the M3 encounter lands (#42).
             adventure.interactable = false;
@@ -292,9 +293,10 @@ namespace AquaHaven
                     : full ? $"Tank full    {previousCount} / {rules.Capacity}" : $"Cove thriving!    {previousCount} / {rules.Capacity}";
                 price.text = full ? "Goldie   Full" : $"Goldie   {rules.Price}";
             }
-            var first = state.fish[0];
-            int age = Mathf.CeilToInt(rules.Age(1) - first.age);
-            if (previousMeals != first.meals || previousAge != age)
+            // An Adventure tank can lose every fish (#7).
+            var first = state.fish.Count > 0 ? state.fish[0] : null;
+            int age = first == null ? 0 : Mathf.CeilToInt(rules.Age(1) - first.age);
+            if (first != null && (previousMeals != first.meals || previousAge != age))
             {
                 previousMeals = first.meals;
                 previousAge = age;
@@ -304,7 +306,8 @@ namespace AquaHaven
             bool free = game.Simulation.Recovery;
             if (free) foodCost.text = "Free";
             else if (foodCost.text == "Free" || foodCost.text == "") foodCost.text = rules.Food.ToString();
-            hint.text = Time.unscaledTime < noticeUntil ? notice : Instruction(first);
+            hint.text = Time.unscaledTime < noticeUntil ? notice : first == null ? EmptyTankHint() : Instruction(first);
+            DrawWarnings();
             float t = (Time.unscaledTime - rewardAt) * 1.25f;
             reward.enabled = t < 1;
             if (!state.reducedMotion && t < 1)
@@ -392,6 +395,7 @@ namespace AquaHaven
 
         string Instruction(Goldie first)
         {
+            if (StarveHint(out string danger)) return danger;
             if (state.balance < rules.Food && !game.Simulation.Recovery)
                 foreach (var drop in state.coins) if (drop.active) return "Collect a coin to buy food";
             if (!state.firstMeal) return "Tap the water to feed Goldie";

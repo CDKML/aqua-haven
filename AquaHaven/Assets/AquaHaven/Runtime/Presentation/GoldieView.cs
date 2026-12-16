@@ -27,6 +27,13 @@ namespace AquaHaven
             starvingBubble = bubble;
         }
 
+        // Reused for a new fish after a death (#7): start from its own size and pose, with no leftover cue.
+        public void Revive()
+        {
+            placed = false;
+            joy = growth = pop = droop = 0;
+        }
+
         public void Eat() => joy = .85f;
         public void Produce() => pop = .38f;
         public void Grow() => growth = 1;
@@ -67,7 +74,8 @@ namespace AquaHaven
             // Heart after a meal; otherwise a faint bubble when peckish, a full bobbing bubble when hungry
             // and a quicker bob when starving.
             bool asking = appetite <= Appetite.Peckish;
-            signal.enabled = joy > 0 || asking;
+            // In Adventure the death countdown above the fish replaces its hunger bubble (#7); the rescue heart still shows.
+            signal.enabled = joy > 0 || (asking && !f.warned);
             signal.sprite = joy > 0 ? heart : hungry;
             bool urgent = joy <= 0 && appetite <= Appetite.Hungry;
             signal.color = joy <= 0 && starving ? starvingBubble

@@ -114,6 +114,13 @@ namespace AquaHaven
 
         public Vector2 ToScreen(Vector2 p) => play.center + Vector2.Scale(p, new Vector2(play.width/16, play.height/6));
 
+        // Screen point where a fish's hunger bubble sits, for HUD cues that follow the fish (#7).
+        public Vector2 AboveFish(Goldie f)
+        {
+            float size = f.stage == 0 ? .6f : f.stage == 1 ? 1 : 1.4f;
+            return lens.WorldToScreenPoint(World(f.pos) + Vector3.up * (size * .93f + .3f));
+        }
+
         Vector3 World(Vector2 p)
         {
             Vector2 screen = ToScreen(p);
@@ -123,6 +130,18 @@ namespace AquaHaven
         public void Eat(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Eat(); }
         public void Grow(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Grow(); }
         public void Produce(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Produce(); }
+
+        // A fish starved (#7): the views after it shift down with the ids, so each fish keeps its own animation state.
+        public void Remove(Goldie dead)
+        {
+            int i = dead.id - 1;
+            var view = fish[i];
+            if (!view) return;
+            int last = i;
+            while (last + 1 < fish.Length && fish[last + 1]) { fish[last] = fish[last + 1]; last++; }
+            fish[last] = view;
+            view.gameObject.SetActive(false);
+        }
 
         public void Draw(TankState state, float dt)
         {
@@ -134,6 +153,13 @@ namespace AquaHaven
                 {
                     fish[i] = Instantiate(fishPrefab, transform);
                     fish[i].Starving(rules.StarvingDroop, rules.StarvingSag, rules.StarvingBubble);
+                    Mark(state.fish[i]);
+                }
+                // A view hidden by a death (#7) comes back fresh for the next Goldie bought.
+                else if (!fish[i].gameObject.activeSelf)
+                {
+                    fish[i].gameObject.SetActive(true);
+                    fish[i].Revive();
                     Mark(state.fish[i]);
                 }
                 var f = state.fish[i];

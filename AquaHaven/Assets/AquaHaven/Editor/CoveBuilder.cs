@@ -454,6 +454,7 @@ namespace AquaHaven.Editor
                 "sound",sound,"soundDone",soundDone,"soundPanel",soundPanel,"volumes",volumes);
             AddBlooSlot(hud,safe);
             AddWin(hud,canvas);
+            AddStarvation(hud,canvas);
             menu.gameObject.SetActive(false);
             return hud;
         }
@@ -568,6 +569,62 @@ namespace AquaHaven.Editor
             label.fontStyle = FontStyle.Normal;
             label.color = new Color(1,.96f,.86f,.7f);
             return label;
+        }
+
+        // Adventure starvation (#7), after Codex's mockups: the "! N s left" pill the HUD pins above each fish in
+        // danger (kept behind every other HUD element), and the "No fish left" panel with Retry Adventure.
+        static void AddStarvation(CoveHud hud,Transform canvas)
+        {
+            var pill = Box(canvas,"Starve warning",0,0,212,60);
+            pill.pivot = new Vector2(.5f,0);
+            pill.SetSiblingIndex(0);
+            var tip = Box(pill,"Tip",0,-28,20,20);
+            tip.localRotation = Quaternion.Euler(0,0,45);
+            Panel(tip,"6B2433").pixelsPerUnitMultiplier = 6;
+            Panel(pill,"6B2433");
+            var badge = Box(pill,"Badge",-66,0,38,38);
+            Panel(badge,"E0505A").pixelsPerUnitMultiplier = 1.6f;
+            Label(badge,"!",0,1,30,26);
+            var time = Label(pill,"",24,0,130,27);
+            time.name = "Time";
+            time.alignment = TextAnchor.MiddleLeft;
+            pill.gameObject.SetActive(false);
+
+            var panel = Full(canvas,"Adventure lost");
+            panel.gameObject.AddComponent<Image>().color = Tint("09243966");
+            var plate = Box(panel,"Lost plate",0,24,760,410);
+            Panel(plate,Dark);
+            Label(plate,"ADVENTURE",0,142,400,24,"7ED6C2");
+            Label(plate,"No fish left",0,82,600,46);
+            var body = Label(plate,"You don't have enough coins\nto buy another Goldie.",0,-4,640,28);
+            body.rectTransform.sizeDelta = new Vector2(640,90);
+            var retry = Box(plate,"Retry Adventure",0,-118,360,100);
+            Label(ButtonBox(retry,Cream),"Retry Adventure",0,0,330,32,Dark);
+            panel.gameObject.SetActive(false);
+            Link(hud,"warningTemplate",pill,"stranded",panel.gameObject,"retry",retry.GetComponent<Button>());
+        }
+
+        // Adds the starvation warning, the No fish left panel and their sounds to the existing prefabs (#7). Safe to run again.
+        [MenuItem("AquaHaven/Install Starvation")]
+        public static void InstallStarvation()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                if (!root.transform.Find("Adventure lost")) AddStarvation(root.GetComponentInChildren<CoveHud>(true),root.transform);
+            });
+            Edit(CovePrefab, root =>
+            {
+                var audio = new SerializedObject(root.GetComponentInChildren<CoveAudio>(true));
+                foreach (var (field, clip) in new[] { ("starveWarning","StarvationWarning.wav"), ("fishLost","FishLost.wav"),
+                             ("adventureRetry","AdventureRetry.wav") })
+                    audio.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+clip)
+                        ?? throw new System.InvalidOperationException(clip);
+                audio.ApplyModifiedPropertiesWithoutUndo();
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Starvation installed in the Cove prefabs");
         }
 
         // Adds the win screen to the existing HUD prefab without regenerating it (#80). Safe to run again.

@@ -37,7 +37,7 @@ namespace AquaHaven
 
         public bool Valid()
         {
-            if (version != 1 || balance < 0 || collected < 0 || fish == null || fish.Count < 1 ||
+            if (version != 1 || balance < 0 || collected < 0 || fish == null ||
                 fish.Count > 30 || food?.Length != 16 || coins?.Length != 64) return false;
             for (int i = 0; i < fish.Count; i++)
             {
@@ -77,6 +77,8 @@ namespace AquaHaven
         public float empty;
         // Seconds left fleeing Chomper (#43): no food, no coin production.
         public float scared;
+        // Adventure starvation (#7): a persistent favourite never dies; warned is set while its death countdown shows.
+        public bool persistent, warned;
         [NonSerialized] public float boost;
         public bool Hungry => fullness <= Hunger.HungryAt;
     }

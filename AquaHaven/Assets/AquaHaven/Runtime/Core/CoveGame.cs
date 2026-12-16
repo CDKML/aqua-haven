@@ -59,6 +59,10 @@ namespace AquaHaven
             Simulation.ChomperChanged += OnChomper;
             Simulation.BlooRepelled += OnBlooRepelled;
             Simulation.Won += OnWon;
+            Simulation.StarveWarned += OnStarveWarned;
+            Simulation.Rescued += OnRescued;
+            Simulation.Starved += OnStarved;
+            Simulation.Stranded += OnStranded;
             sound.Bind(Simulation, rules.ChomperWarning);
             sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
@@ -75,12 +79,17 @@ namespace AquaHaven
             hud.ShowStart(true, coveSaved);
         }
 
-        void Start() => sound.ApplyVolumes();
+        void Start()
+        {
+            sound.ApplyVolumes();
+            if (retried) sound.Retry();
+            retried = false;
+        }
 
         void Update()
         {
             view.Layout();
-            if (!hud.AtStart && !hud.WinShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
+            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
             float dt = Simulation.Paused ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
             remainder += dt * Speed;
             while (remainder >= AquariumSimulation.Step)
@@ -211,6 +220,35 @@ namespace AquaHaven
             Save();
         }
 
+        // Adventure starvation (#7): warn once per danger, confirm a rescue, mark a loss, and stop on an empty tank.
+        void OnStarveWarned(Goldie f)
+        {
+            sound.StarveWarning();
+            dirty = true;
+        }
+
+        void OnRescued(Goldie f)
+        {
+            hud.Notify("Goldie ate and is safe", 2);
+            dirty = true;
+        }
+
+        void OnStarved(Goldie f)
+        {
+            view.Remove(f);
+            sound.FishLost();
+            hud.Notify("A Goldie starved", 2.5f);
+            Save();
+        }
+
+        void OnStranded()
+        {
+            water.Cancel();
+            Simulation.Paused = true;
+            hud.ShowStranded(true);
+            Save();
+        }
+
         public void KeepPlaying()
         {
             Simulation.KeepPlaying();
@@ -230,6 +268,7 @@ namespace AquaHaven
         public void QuickFeed()
         {
             var fish = Simulation.State.fish;
+            if (fish.Count == 0) return;
             var target = fish[0];
             foreach (var f in fish) if (f.fullness < target.fullness) target = f;
             Drop(view.ToScreen(new Vector2(target.pos.x, Mathf.Min(3, target.pos.y + 1.65f))));
@@ -295,6 +334,15 @@ namespace AquaHaven
             if (Debug.isDebugBuild) debugSpeed = debugSpeed == 1 ? 5 : 1;
         }
 
+        // Retry Adventure (#7): the mode's own restart, with the retry cue once the fresh tank loads.
+        static bool retried;
+
+        public void RetryAdventure()
+        {
+            retried = true;
+            Restart();
+        }
+
         public void Restart()
         {
             var fresh = new AquariumSimulation(rules);
@@ -318,7 +366,7 @@ namespace AquaHaven
         void OnApplicationPause(bool suspended)
         {
             if (!suspended || Simulation == null) return;
-            if (hud.AtStart || hud.WinShowing) Save();
+            if (hud.AtStart || hud.WinShowing || hud.StrandedShowing) Save();
             else Pause(true);
         }
 

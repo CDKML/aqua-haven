@@ -185,6 +185,7 @@ namespace AquaHaven
             if (Ecosystem) UpdateEncounter();
             sources[0] = new AuraSystem.Source(State.lumiPos, rules.Radius, rules.BonusRate);
             foreach (var fish in State.fish) UpdateFish(fish);
+            UpdateStarvation();
             UpdateStats();
         }
 
@@ -241,6 +242,11 @@ namespace AquaHaven
                     f.chew = .65f;
                     f.fullness = Mathf.Min(1, f.fullness + rules.Nutrition);
                     Ate?.Invoke(f);
+                    if (f.warned)
+                    {
+                        f.warned = false;
+                        Rescued?.Invoke(f);
+                    }
                     if (!State.firstMeal && rules.Bonus) Produce(f);
                     State.firstMeal = true;
                 }
