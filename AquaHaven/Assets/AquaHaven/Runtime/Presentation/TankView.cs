@@ -10,6 +10,11 @@ namespace AquaHaven
         [SerializeField] RectTransform safeHud;
         [SerializeField] RectTransform water;
         readonly GoldieView[] fish = new GoldieView[30];
+        // Views playing a death out (#93), and finished ones waiting to be reused for the next Goldie bought.
+        readonly System.Collections.Generic.List<GoldieView> dying = new System.Collections.Generic.List<GoldieView>(),
+            spare = new System.Collections.Generic.List<GoldieView>();
+        // Tank units: a dying fish drifts up no higher than this, clear of the HUD.
+        const float DeathCeiling = 2.3f;
         readonly SpriteRenderer[] pellets = new SpriteRenderer[16], coins = new SpriteRenderer[64];
         [SerializeField] SpriteRenderer lumi, koro, radius;
         float range, snap, lumiTilt;
@@ -132,16 +137,41 @@ namespace AquaHaven
         public void Produce(Goldie f) { if (fish[f.id-1]) fish[f.id-1].Produce(); }
 
         // A fish starved (#7): the views after it shift down with the ids, so each fish keeps its own animation state.
-        public void Remove(Goldie dead)
+        // Its own view leaves the row and plays the death out (#93); it rejoins the pool when the death ends.
+        public void Remove(Goldie dead, bool simple = false)
         {
             int i = dead.id - 1;
             var view = fish[i];
             if (!view) return;
             int last = i;
             while (last + 1 < fish.Length && fish[last + 1]) { fish[last] = fish[last + 1]; last++; }
-            fish[last] = view;
-            view.gameObject.SetActive(false);
+            fish[last] = null;
+            if (!view.gameObject.activeSelf)
+            {
+                spare.Add(view);
+                return;
+            }
+            // Drifts up about one body length, never into the HUD band at the top of the water.
+            float length = (dead.stage == 0 ? .6f : dead.stage == 1 ? 1 : 1.4f) * ToWorldUnit();
+            float room = World(new Vector2(dead.pos.x, DeathCeiling)).y - view.transform.position.y;
+            view.Die(Mathf.Clamp(room, 0, length), simple);
+            dying.Add(view);
         }
+
+        // Plays deaths on real time, so a death still finishes while the tank is paused behind the No fish left panel.
+        public void DrawDying(float dt)
+        {
+            for (int i = dying.Count - 1; i >= 0; i--)
+            {
+                if (!dying[i].Fade(dt)) continue;
+                dying[i].gameObject.SetActive(false);
+                spare.Add(dying[i]);
+                dying.RemoveAt(i);
+            }
+        }
+
+        public int Dying => dying.Count;
+        public GoldieView FirstDying => dying.Count > 0 ? dying[0] : null;
 
         public void Draw(TankState state, float dt)
         {
@@ -149,7 +179,15 @@ namespace AquaHaven
             DrawHelpers(state, dt);
             for (int i = 0; i < state.fish.Count; i++)
             {
-                if (!fish[i])
+                if (!fish[i] && spare.Count > 0)
+                {
+                    fish[i] = spare[spare.Count - 1];
+                    spare.RemoveAt(spare.Count - 1);
+                    fish[i].gameObject.SetActive(true);
+                    fish[i].Revive();
+                    Mark(state.fish[i]);
+                }
+                else if (!fish[i])
                 {
                     fish[i] = Instantiate(fishPrefab, transform);
                     fish[i].Starving(rules.StarvingDroop, rules.StarvingSag, rules.StarvingBubble);
