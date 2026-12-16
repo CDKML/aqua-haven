@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace AquaHaven
 {
-    // The "You win" screen (#80): shown once a Cove tank is full of fully grown Goldies, with the time played,
+    // The "You win" screen (#80): shown once a tank (Cove or, for now, Adventure #101) is full of fully grown Goldies, with the time played,
     // coins earned over time and the tank's growth, and a choice to keep playing or restart the aquarium.
     public sealed partial class CoveHud
     {

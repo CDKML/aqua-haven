@@ -1,5 +1,12 @@
 # Prototype decisions · 2026-12-13
 
+## Adventure shares the win screen for now (#101)
+
+Playtest: every Goldie grown in Adventure, but no end screen. The #80 win was Cove-only, because Adventure is meant to end with restoration (M4), which isn't built yet.
+
+- **Temporary rule:** Adventure now wins under the Cove rule: `capacity` (12) Goldies, all at their final stage. It shows the same screen with Keep playing or Restart.
+- **Later:** this gives way to the real Adventure ending, which comes with missions (#84) and the restoration finale.
+
 ## Chomper's coin theft is visible and fairer (#95)
 
 | Theft | Driven off |

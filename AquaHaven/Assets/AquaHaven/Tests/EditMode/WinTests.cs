@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AquaHaven.Tests
 {
-    // The Cove win and play stats (#80): when the win fires, once and only in Cove; keep playing;
+    // The win and play stats (#80): when the win fires, once, in Cove and (#101) Adventure; keep playing;
     // the sampled history and its bounded size; saves and older saves; the readable labels.
     public sealed class WinTests
     {
@@ -79,14 +79,19 @@ namespace AquaHaven.Tests
             Assert.AreEqual(2, wins);
         }
 
-        [Test] public void AdventureNeverShowsTheCoveWin()
+        // Adventure shares the win until its own ending exists (#101).
+        [Test] public void AdventureWinsWithAFullGrownTankToo()
         {
             sim = New(GameMode.Adventure);
             sim.Won += () => wins++;
+            Fill(sim, false);
+            for (int i = 0; i < 10; i++) sim.Tick();
+            Assert.False(sim.TankComplete, "not until every Goldie is grown");
+            Assert.Zero(wins);
             Fill(sim, true);
             for (int i = 0; i < 10; i++) sim.Tick();
-            Assert.False(sim.TankComplete);
-            Assert.Zero(wins);
+            Assert.True(sim.TankComplete);
+            Assert.AreEqual(1, wins);
         }
 
         [Test] public void CountsPlayTimeAndCoinsEarned()
