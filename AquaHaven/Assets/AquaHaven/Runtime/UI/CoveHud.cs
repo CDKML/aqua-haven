@@ -84,8 +84,10 @@ namespace AquaHaven
             BindWin();
             BindStarvation();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
-            // Adventure shows as "Coming soon" until the M3 encounter lands (#42).
-            adventure.interactable = false;
+            // Adventure is playable (#90): the Chomper encounter and starvation are in (#42, #7).
+            adventure.interactable = true;
+            adventure.onClick.AddListener(() => game.Choose(GameMode.Adventure));
+            adventureAction = adventure.GetComponentsInChildren<Text>(true)[2];
             ArrangeMenu();
             VersionLabels();
             ShowPause(false);
@@ -116,7 +118,9 @@ namespace AquaHaven
             plate.sizeDelta += Vector2.up * extra;
         }
 
-        public void ShowStart(bool active, bool coveSaved)
+        Text adventureAction;
+
+        public void ShowStart(bool active, bool coveSaved, bool adventureSaved = false)
         {
             start.SetActive(active);
             // The game controls hide behind the start screen, so nothing there looks tappable.
@@ -130,6 +134,7 @@ namespace AquaHaven
             if (!active) return;
             menu.SetActive(false);
             coveAction.text = coveSaved ? "Continue" : "New tank";
+            if (adventureAction) adventureAction.text = adventureSaved ? "Continue" : "New adventure";
         }
 
         // The pause menu gains an exit button and a one-line motion explanation.

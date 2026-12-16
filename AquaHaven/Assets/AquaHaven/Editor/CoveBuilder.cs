@@ -706,7 +706,7 @@ namespace AquaHaven.Editor
                 "Cozy and endless. Raise your fish at your own pace; none is ever lost.",out coveAction);
             adventure = ModeCard(start,"Adventure mode","Adventure",290,Cream,
                 "The Sunlit Cove story: guard your fish from Chomper and restore the reef.",out Text soon);
-            soon.text = "Coming soon";
+            soon.text = "New adventure";
             start.gameObject.SetActive(false);
             return start.gameObject;
         }
