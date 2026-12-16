@@ -376,6 +376,7 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.True(risk.warned);
             Assert.AreEqual(1, hud.WarningsShown);
+            Assert.AreEqual("2", hud.FishCounterText, "the counter shows both Goldies (#92)");
             var pill = GameObject.Find("Starve warning");
             Assert.AreEqual("8 s left", pill.transform.Find("Time").GetComponent<Text>().text);
             var hint = GameObject.Find("Hint").GetComponentInChildren<Text>();
@@ -412,6 +413,9 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(2, view.Dying, "each lost Goldie plays its death");
             Assert.False(hud.StrandedShowing, "the panel waits for the deaths");
+            Assert.AreEqual("0", hud.FishCounterText, "the counter drops at once (#92)");
+            Assert.True(hud.FishLossShowing, "and signals the loss");
+            Assert.AreEqual("-2", hud.FishLossText, "losses close together add up");
             var ghost = view.FirstDying;
             float startY = ghost.transform.position.y;
             Assert.Greater(ghost.Alpha, .9f, "fully visible at first");
@@ -419,6 +423,7 @@ namespace AquaHaven.Tests
             Assert.True(ghost.BellyUp, "belly-up");
             Assert.Greater(ghost.transform.position.y, startY, "drifting up");
             yield return Capture("StarveDeathPhone",848,477);
+            Assert.True(hud.FishLossShowing, "still signalling mid-death");
             for (int i = 0; i < 200 && ghost.DeathProgress < .85f && ghost.Dying; i++) yield return null;
             Assert.Less(ghost.Alpha, .6f, "fading out");
             for (int i = 0; i < 300 && !hud.StrandedShowing; i++) yield return null;
