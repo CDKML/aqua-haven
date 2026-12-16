@@ -85,6 +85,7 @@ namespace AquaHaven
             // Adventure shows as "Coming soon" until the M3 encounter lands (#42).
             adventure.interactable = false;
             ArrangeMenu();
+            VersionLabels();
             ShowPause(false);
             start.SetActive(false);
         }
@@ -157,6 +158,32 @@ namespace AquaHaven
                 motionNote.resizeTextMaxSize = 22;
                 motionNote.resizeTextMinSize = 14;
             }
+        }
+
+        // The installed version, small and dim, on the start screen and the pause menu (#78), so testers can tell
+        // which build they are running. Built after ArrangeMenu, which moves the menu's children when it grows.
+        public static string VersionText => "v" + Application.version + (Debug.isDebugBuild ? " dev" : "");
+
+        void VersionLabels()
+        {
+            Version(start.transform, new Vector2(.5f, 0), new Vector2(0, 26));
+            Version(restart.transform.parent, Vector2.one, new Vector2(-26, -18));
+        }
+
+        void Version(Transform parent, Vector2 corner, Vector2 offset)
+        {
+            var label = Instantiate(motionNote, parent);
+            label.name = "Version";
+            var box = label.rectTransform;
+            box.anchorMin = box.anchorMax = box.pivot = corner;
+            box.sizeDelta = new Vector2(220, 26);
+            box.anchoredPosition = offset;
+            label.alignment = corner.x > .5f ? TextAnchor.UpperRight : TextAnchor.LowerCenter;
+            label.resizeTextForBestFit = false;
+            label.fontSize = 18;
+            label.color = new Color(1, .96f, .86f, .55f);
+            label.raycastTarget = false;
+            label.text = VersionText;
         }
 
         void MenuLabels()

@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## Installed version label (#78)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **114/114 Edit Mode**, **13/13 Play Mode**. `StartScreenChoosesModeAndReturns` now checks that "v0.1.27 dev" shows in small text inside the start screen and inside the pause menu plate. The Start and PauseMenu captures at 1600 × 900 show it at the bottom centre and in the plate's top-right corner. Release builds drop "dev".
+
 ## Bloo art, shop slot and protection radius (#49)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **114/114 Edit Mode**, **13/13 Play Mode**.

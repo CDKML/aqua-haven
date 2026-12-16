@@ -348,6 +348,21 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        // #78: the installed version shows, small, inside the start screen and the pause menu plate.
+        static void AssertVersion(Transform parent)
+        {
+            var label = parent.Find("Version").GetComponent<Text>();
+            Assert.True(label.isActiveAndEnabled);
+            StringAssert.StartsWith("v" + Application.version, label.text);
+            Assert.Less(label.fontSize, 24, "small text");
+            var inner = new Vector3[4];
+            var outer = new Vector3[4];
+            label.rectTransform.GetWorldCorners(inner);
+            ((RectTransform)parent).GetWorldCorners(outer);
+            Assert.True(inner[0].x >= outer[0].x - 1e-3f && inner[0].y >= outer[0].y - 1e-3f &&
+                inner[2].x <= outer[2].x + 1e-3f && inner[2].y <= outer[2].y + 1e-3f, $"version label inside {parent.name}");
+        }
+
         [UnityTest] public IEnumerator StartScreenChoosesModeAndReturns()
         {
             CoveGame.Launched = false;
@@ -361,6 +376,7 @@ namespace AquaHaven.Tests
             CollectionAssert.Contains(System.Array.ConvertAll(coveCard.GetComponentsInChildren<Text>(), t => t.text), "New tank");
             Assert.False(GameObject.Find("Adventure mode").GetComponent<Button>().interactable, "Adventure is coming soon");
             Assert.Zero(Object.FindFirstObjectByType<CoveHud>().GetComponent<CanvasGroup>().alpha, "game controls hide behind the start screen");
+            AssertVersion(start.transform);
             yield return Capture("Start",1600,900);
             yield return Capture("StartPhone",848,477);
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -372,6 +388,7 @@ namespace AquaHaven.Tests
                 Assert.False(game.Simulation.Paused);
                 yield return Click(mouse,ScreenPoint("Pause"));
                 yield return Capture("PauseMenu",1600,900);
+                AssertVersion(GameObject.Find("Menu").transform);
                 yield return Click(mouse,ScreenPoint("Main menu"));
                 Assert.True(start.activeSelf);
                 Assert.True(game.Simulation.Paused);
