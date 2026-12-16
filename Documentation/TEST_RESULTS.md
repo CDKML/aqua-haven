@@ -1,5 +1,17 @@
 # Validation · 2026-12-13
 
+## Bloo knockback slide (#88)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **148/148 Edit Mode**, **16/16 Play Mode**.
+
+New `BlooTests`:
+- The slide covers the full push with no jump in any tick, moves away every tick, eases out and lands on the pushed point.
+- Reduced motion shortens it.
+- It survives a save.
+- A defeating shove slides before retreating.
+
+The existing repel test now waits out the slide before checking the position. `BlooGuardsWithPosesRingAndShove` checks, one frame after the shove, that Chomper is still sliding, in the recoil pose and not teleported, then back to normal after the slide. [Capture](Screenshots/BlooKnockbackSlide.png).
+
 ## Special creatures above the Goldies (#87)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **144/144 Edit Mode**, **16/16 Play Mode**. `SpecialCreaturesDrawAboveGoldies` piles eight grown Goldies onto Lumi, Koro and Bloo. It checks that Lumi, Koro, Bloo and Chomper draw above every Goldie part and below food and coins, and that Lumi, Koro and Bloo stay under the Goldies' bubbles. [Capture](Screenshots/CrowdedTankPhone.png).
