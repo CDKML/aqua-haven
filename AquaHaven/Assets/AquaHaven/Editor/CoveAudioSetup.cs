@@ -93,6 +93,8 @@ namespace AquaHaven.Editor
             Link("chomperTap", "ChomperTap.wav");
             Link("chomperLunge", "ChomperLunge.wav");
             Link("encounterClear", "EncounterClear.wav");
+            Link("blooInflate", "BlooInflate.wav");
+            Link("blooRepel", "BlooRepel.wav");
             data.ApplyModifiedPropertiesWithoutUndo();
             var target = new SerializedObject(game);
             target.FindProperty("sound").objectReferenceValue = controller;

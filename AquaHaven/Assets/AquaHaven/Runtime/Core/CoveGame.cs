@@ -57,12 +57,14 @@ namespace AquaHaven
             Simulation.ChomperHit += OnChomperHit;
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
+            Simulation.BlooRepelled += OnBlooRepelled;
             sound.Bind(Simulation, rules.ChomperWarning);
             sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
             view.Layout();
             view.Draw(Simulation.State, 0);
             view.DrawChomper(Simulation, 0);
+            view.DrawBloo(Simulation, 0);
             hud.Refresh();
             if (Launched) return;
             // On launch the tank waits behind the start screen until a mode is chosen (#29).
@@ -87,6 +89,7 @@ namespace AquaHaven
             }
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
+            view.DrawBloo(Simulation, dt);
             hud.Refresh();
             saveIn += dt;
             if ((dirty && saveIn > 1) || saveIn > 20) Save();
@@ -177,6 +180,31 @@ namespace AquaHaven
                 hud.Notify(lumi ? "Lumi joined!" : "Koro joined!");
             }
             else hud.Notify("Collect more coins");
+        }
+
+        // Bloo, the defender (#48, #49): offered once Chomper has appeared, one per tank.
+        public void BuyBloo()
+        {
+            if (Simulation.State.bloo)
+            {
+                hud.Notify("One Bloo per tank");
+                return;
+            }
+            bool bought = Simulation.BuyBloo();
+            sound.Purchase(bought);
+            if (bought)
+            {
+                dirty = true;
+                hud.Notify("Bloo joined! It guards your fish from Chomper", 2.5f);
+            }
+            else hud.Notify("Collect more coins");
+        }
+
+        void OnBlooRepelled()
+        {
+            view.BlooRepel(Simulation);
+            dirty = true;
+            if (Simulation.State.blooRepels == 1) hud.Notify("Bloo shoved Chomper away!", 2);
         }
 
         public void QuickFeed()

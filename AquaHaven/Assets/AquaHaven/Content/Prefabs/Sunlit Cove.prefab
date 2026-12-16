@@ -468,6 +468,8 @@ MonoBehaviour:
   chomperTap: {fileID: 8300000, guid: 6ee527de7e3f9e1449d5929ef5b27b61, type: 3}
   chomperLunge: {fileID: 8300000, guid: aa894a2a84907644e80680a3c2eb466a, type: 3}
   encounterClear: {fileID: 8300000, guid: 40dbeef779144ed4c88c5b88c5eff344, type: 3}
+  blooInflate: {fileID: 8300000, guid: da740531ce254c72882a79c62a79a766, type: 3}
+  blooRepel: {fileID: 8300000, guid: 9d51976c5e5c45da92a006a284a0aca5, type: 3}
   coinGain: 0.34
   chainWindow: 0.7
   chainCap: 5

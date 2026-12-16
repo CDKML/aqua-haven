@@ -79,7 +79,8 @@ namespace AquaHaven.Editor
             foreach (var target in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS, UnityEditor.Build.NamedBuildTarget.Standalone })
                 PlayerSettings.SetApplicationIdentifier(target, PackageName);
             PlayerSettings.productName = "AquaHaven";
-            PlayerSettings.companyName = "AquaHaven";
+            // Matches the package id; Windows and editor saves live under this name (#73).
+            PlayerSettings.companyName = "CDKGames";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
@@ -170,6 +171,7 @@ namespace AquaHaven.Editor
             var ripple = Layer(tank.transform,"Ripple",14,Vector3.zero);
             chomper.enabled = ripple.enabled = false;
             lumi.enabled = koro.enabled = ring.enabled = false;
+            AddBlooLayers(tank);
             Link(tank,"lumi",lumi,"koro",koro,"radius",ring,"chomper",chomper,"ripple",ripple,"lens",lens,"background",bg,"fishPrefab",prefab,"pelletPrefab",food,
                 "coinPrefab",coin,"safeHud",safe,"water",water);
             Link(game,"rules",rules,"view",tank,"hud",hud,"water",input);
@@ -450,8 +452,67 @@ namespace AquaHaven.Editor
                 "modelLabel",model.GetComponentInChildren<Text>(),"motionLabel",motion.GetComponentInChildren<Text>(),
                 "home",home,"start",start,"cove",cove,"adventure",adventure,"coveAction",coveAction,
                 "sound",sound,"soundDone",soundDone,"soundPanel",soundPanel,"volumes",volumes);
+            AddBlooSlot(hud,safe);
             menu.gameObject.SetActive(false);
             return hud;
+        }
+
+        // Bloo (#49): body just behind the fish so the Goldie it guards stays visible, above Lumi and the rings;
+        // its ring under everything like Lumi's; the shove crescent on top.
+        static void AddBlooLayers(TankView tank)
+        {
+            var bloo = Layer(tank.transform,"Bloo",-1,Vector3.zero);
+            var ring = Layer(tank.transform,"BlooRing",-4,Vector3.zero);
+            var shove = Layer(tank.transform,"BlooShove",16,Vector3.zero);
+            bloo.enabled = ring.enabled = shove.enabled = false;
+            Link(tank,"bloo",bloo,"blooRing",ring,"blooShove",shove,"blooSwim",SpriteOf("Bloo"),"blooPuff",SpriteOf("BlooPuff"));
+        }
+
+        // Bloo's shop slot (#49); CoveHud places the row at runtime, so this position is a placeholder.
+        static void AddBlooSlot(CoveHud hud,RectTransform safe)
+        {
+            var bloo = Helper(safe,"Bloo",ShopStep*1.5f,out Text label);
+            bloo.gameObject.SetActive(false);
+            Link(hud,"bloo",bloo,"blooLabel",label,"balance",safe.Find("Balance"));
+        }
+
+        // Adds Bloo to the existing Tank, HUD and Sunlit Cove prefabs without regenerating them (#49).
+        // Safe to run again: each part is added only when missing.
+        [MenuItem("AquaHaven/Install Bloo")]
+        public static void InstallBloo()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Edit(Prefabs+"Tank.prefab", root =>
+            {
+                if (!root.transform.Find("Bloo")) AddBlooLayers(root.GetComponent<TankView>());
+            });
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                var hud = root.GetComponentInChildren<CoveHud>(true);
+                if (!hud.transform.Find("Buy Bloo")) AddBlooSlot(hud,(RectTransform)hud.transform);
+            });
+            Edit(CovePrefab, root =>
+            {
+                var audio = new SerializedObject(root.GetComponentInChildren<CoveAudio>(true));
+                foreach (var (field, clip) in new[] { ("blooInflate","BlooInflate.wav"), ("blooRepel","BlooRepel.wav") })
+                    audio.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+clip)
+                        ?? throw new System.InvalidOperationException(clip);
+                audio.ApplyModifiedPropertiesWithoutUndo();
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Bloo installed in the Cove prefabs");
+        }
+
+        static void Edit(string path, System.Action<GameObject> change)
+        {
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                change(root);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         // Sound settings (#9): one slider per channel, in SoundChannel order; the far left mutes.

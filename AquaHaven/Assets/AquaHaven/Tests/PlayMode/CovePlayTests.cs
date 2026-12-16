@@ -567,6 +567,95 @@ namespace AquaHaven.Tests
             yield return null;
         }
 
+        // #49: Bloo's shop slot, swim and inflate poses, danger-only ring, shove crescent and cue priority.
+        [UnityTest] public IEnumerator BlooGuardsWithPosesRingAndShove()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            var c = sim.Chomper;
+            var audio = game.Sound;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var fish = State.fish[0];
+                fish.stage = 1;
+                fish.fullness = 1;
+                fish.pos = fish.goal = new Vector2(-6, 0);
+                State.linkSeen = State.koro = true;
+                State.balance = 1000;
+                for (int i = 0; i < 120 && c.Phase == ChomperPhase.Idle; i++) yield return null;
+                Assert.AreEqual(ChomperPhase.Warning, c.Phase);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                var slot = GameObject.Find("Buy Bloo");
+                Assert.True(slot, "the shop offers Bloo once Chomper appears");
+                var corners = new Vector3[4];
+                ((RectTransform)GameObject.Find("Buy Koro").transform).GetWorldCorners(corners);
+                float koroRight = corners[2].x;
+                ((RectTransform)slot.transform).GetWorldCorners(corners);
+                Assert.Greater(corners[0].x, koroRight, "Bloo's slot sits clear of Koro's");
+                Assert.False(sim.BlooOwned);
+                yield return Click(mouse, ScreenPoint("Buy Bloo"));
+                Assert.True(State.bloo);
+                Assert.Less(State.balance, 1000);
+                yield return null;
+                yield return null;
+                Assert.True(view.BlooRingVisible, "the ring shows while Chomper threatens");
+                Assert.False(view.BlooPuffed, "swim pose before the attack");
+
+                // Chomper comes for the Goldie that Bloo guards: Bloo braces, then shoves.
+                c.timer = 999;
+                for (int i = 0; i < 30 && c.Phase != ChomperPhase.Active; i++) yield return null;
+                Assert.AreEqual(ChomperPhase.Active, c.Phase);
+                c.pos = new Vector2(-.5f, 0);
+                c.target = fish.id;
+                c.retarget = 1000;
+                c.lungeCooldown = 999;
+                for (int i = 0; i < 300 && !sim.BlooBraced; i++) yield return null;
+                Assert.True(sim.BlooBraced);
+                yield return null;
+                Assert.True(view.BlooPuffed, "inflate pose as Chomper closes in");
+                if (Application.isBatchMode && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    yield return Capture("BlooBrace", 1600, 900);
+                for (int i = 0; i < 300 && State.blooRepels == 0; i++) yield return null;
+                Assert.AreEqual(1, State.blooRepels);
+                yield return null;
+                Assert.True(view.BlooShoveVisible, "a crescent of water leaves Bloo");
+                Assert.True(view.BlooPuffed);
+                if (Application.isBatchMode && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    yield return Capture("BlooShove", 1600, 900);
+
+                // A tap and a shove in the same frame: only the shove sounds.
+                yield return new WaitForSecondsRealtime(.3f);
+                int taps = audio.TapCues;
+                c.hitCooldown = 0;
+                Assert.True(sim.HitChomper(c.pos));
+                State.blooCooldown = 0;
+                c.pos = State.blooPos;
+                sim.Tick();
+                Assert.AreEqual(2, State.blooRepels);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(taps, audio.TapCues, "the shove takes the tap's place");
+                yield return new WaitForSecondsRealtime(.3f);
+                c.hitCooldown = 0;
+                Assert.True(sim.HitChomper(c.pos));
+                yield return null;
+                yield return null;
+                Assert.AreEqual(taps + 1, audio.TapCues, "a tap on its own still sounds");
+
+                // Once Chomper leaves, the ring fades and Bloo swims again.
+                c.timer = 999;
+                yield return new WaitForSecondsRealtime(.8f);
+                Assert.AreNotEqual(ChomperPhase.Active, c.Phase);
+                Assert.False(view.BlooRingVisible, "no ring without danger");
+                Assert.False(view.BlooPuffed);
+                Assert.True(GameObject.Find("Buy Bloo").GetComponentInChildren<Text>().text.StartsWith("Bloo  2 shoves"));
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         [UnityTest] public IEnumerator HelperPurchasesAndMovement()
         {
             var sim = game.Simulation;

@@ -10,6 +10,10 @@ namespace AquaHaven
         [SerializeField] GameObject menu;
         [SerializeField] Button lumi, koro;
         [SerializeField] Text lumiLabel, koroLabel;
+        [Tooltip("Bloo's shop slot (#49); shown once Chomper has appeared")]
+        [SerializeField] Button bloo;
+        [SerializeField] Text blooLabel;
+        [SerializeField] RectTransform balance;
         [Tooltip("Optional; created next to Restart when the scene predates it")]
         [SerializeField] Button quit;
         [SerializeField] Text motionNote;
@@ -22,7 +26,9 @@ namespace AquaHaven
         [SerializeField] GameObject soundPanel;
         [Tooltip("Music, Effects and Ambience, in SoundChannel order")]
         [SerializeField] Slider[] volumes;
-        int previousPickups = -1, previousBonus = -1;
+        int previousPickups = -1, previousBonus = -1, previousRepels = -1, shopSlots;
+        float shopWidth = -1;
+        const float ShopStep = 296, SlotWidth = 283;
         bool full;
         [SerializeField] Transform coin;
         RectTransform safe;
@@ -51,10 +57,12 @@ namespace AquaHaven
             price.text = $"Goldie   {rules.Price}";
             lumiLabel.text = $"Lumi   {rules.LumiPrice}";
             koroLabel.text = $"Koro   {rules.KoroPrice}";
+            blooLabel.text = $"Bloo   {rules.BlooPrice}";
             MenuExtras();
             CoachFrame();
             lumi.onClick.AddListener(() => game.BuyHelper(true));
             koro.onClick.AddListener(() => game.BuyHelper(false));
+            bloo.onClick.AddListener(game.BuyBloo);
             feed.onClick.AddListener(game.QuickFeed);
             buy.onClick.AddListener(game.Buy);
             pause.onClick.AddListener(() => game.Pause(true));
@@ -220,6 +228,14 @@ namespace AquaHaven
                 lumi.gameObject.SetActive(shop);
                 koro.gameObject.SetActive(shop);
             }
+            bool defender = shop && game.Simulation.BlooUnlocked;
+            if (bloo.gameObject.activeSelf != defender) bloo.gameObject.SetActive(defender);
+            if (shop) ArrangeShop(defender ? 4 : 3);
+            if (state.bloo && previousRepels != state.blooRepels)
+            {
+                previousRepels = state.blooRepels;
+                blooLabel.text = previousRepels == 0 ? "Bloo  guarding" : $"Bloo  {previousRepels} shove{(previousRepels == 1 ? "" : "s")}";
+            }
             if (goal.transform.parent.gameObject.activeSelf == shop) goal.transform.parent.gameObject.SetActive(!shop);
             // Owned helpers show their live effect: Lumi's rate and the whole coins it has added so far.
             int bonus = Mathf.FloorToInt(state.lumiBonus);
@@ -266,6 +282,26 @@ namespace AquaHaven
             if (!state.reducedMotion && t < 1)
                 reward.rectTransform.anchoredPosition += Vector2.up * (Time.unscaledDeltaTime * 80);
             coin.localScale = Vector3.one * (state.reducedMotion || t > .4f ? 1 : 1 + .26f*Mathf.Sin(t*7.85f));
+        }
+
+        // The shop row (Goldie, Lumi, Koro, then Bloo) stays centred between the balance and the pause button,
+        // shrinking only when the slots would touch them (#49). Runs when the slot count or safe width changes.
+        void ArrangeShop(int count)
+        {
+            float available = safe.rect.width;
+            if (count == shopSlots && Mathf.Approximately(available, shopWidth)) return;
+            shopSlots = count;
+            shopWidth = available;
+            float leftEnd = HudLayout.Span(balance, available).y;
+            float rightStart = HudLayout.Span((RectTransform)pause.transform, available).x;
+            float scale = HudLayout.ShopScale(available, leftEnd, rightStart, SlotWidth, ShopStep, count);
+            var slots = count == 4 ? new[] { buy, lumi, koro, bloo } : new[] { buy, lumi, koro };
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var rect = (RectTransform)slots[i].transform;
+                rect.anchoredPosition = new Vector2(HudLayout.ShopSlot(i, count, ShopStep, scale), rect.anchoredPosition.y);
+                rect.localScale = new Vector3(scale, scale, 1);
+            }
         }
 
         // Gold frame that points first-time players at the purchase to make next (#35).
@@ -342,6 +378,7 @@ namespace AquaHaven
                 if (!state.lumi) return "Lumi: faster coins in its ring";
                 if (!state.linkSeen) return "Feed Goldie inside Lumi's ring";
                 if (!state.koro) return "Koro picks up fallen coins for you";
+                if (game.Simulation.BlooUnlocked && !state.bloo) return "Bloo guards your fish from Chomper";
             }
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";

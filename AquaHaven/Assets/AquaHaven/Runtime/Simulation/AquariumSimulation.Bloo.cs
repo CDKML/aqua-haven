@@ -34,21 +34,43 @@ namespace AquaHaven
             State.blooCooldown = Mathf.Max(0, State.blooCooldown - Step);
             State.blooPos = Vector2.MoveTowards(State.blooPos, Guarded(), rules.BlooSpeed * Step);
             var c = State.chomper;
-            float r = rules.BlooRadius;
-            if (c.Phase != ChomperPhase.Active || State.blooCooldown > 0 ||
-                (c.pos - State.blooPos).sqrMagnitude > r * r) return;
-            Repel(c);
+            float r = rules.BlooRadius, near = (c.pos - State.blooPos).sqrMagnitude;
+            bool attack = c.Phase == ChomperPhase.Active && State.blooCooldown <= 0;
+            if (attack && near <= r * r)
+            {
+                BlooBraced = false;
+                Repel(c);
+                return;
+            }
+            // Ready with Chomper closing in: Bloo puffs up before it shoves (#49). Not saved; a reload re-derives it.
+            float brace = r * BraceRange;
+            bool braced = attack && near <= brace * brace;
+            if (braced && !BlooBraced) BlooBracing?.Invoke();
+            BlooBraced = braced;
         }
 
-        // During an attack Bloo shields the fish Chomper is after; otherwise it stays with the school.
+        // Bloo starts to inflate when Chomper is within this many radii, so the shove never comes out of nowhere.
+        public const float BraceRange = 1.8f;
+        public event Action BlooBracing;
+        public bool BlooBraced { get; private set; }
+        public bool BlooOwned => Ecosystem && State.bloo;
+
+        // During an attack Bloo stands a body length off the fish Chomper is after, on his side, so it shields
+        // without hiding it (#49); otherwise it swims just above the school.
         Vector2 Guarded()
         {
             var c = State.chomper;
+            float gap = rules.BlooGuardGap;
             if (c.Phase == ChomperPhase.Active && c.target > 0 && c.target <= State.fish.Count)
-                return State.fish[c.target - 1].pos;
+            {
+                Vector2 prey = State.fish[c.target - 1].pos;
+                Vector2 toward = c.pos - prey;
+                return prey + (toward.sqrMagnitude > .0001f ? toward.normalized : Vector2.up) * gap;
+            }
             Vector2 sum = Vector2.zero;
             foreach (var f in State.fish) sum += f.pos;
-            return State.fish.Count > 0 ? sum / State.fish.Count : Vector2.zero;
+            Vector2 school = State.fish.Count > 0 ? sum / State.fish.Count : Vector2.zero;
+            return new Vector2(school.x, Mathf.Min(2.5f, school.y + gap));
         }
 
         void Repel(Encounter c)

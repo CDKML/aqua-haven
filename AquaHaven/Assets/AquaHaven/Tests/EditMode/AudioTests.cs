@@ -64,6 +64,8 @@ namespace AquaHaven.Tests
             Expect("chomperTap", "ChomperTap");
             Expect("chomperLunge", "ChomperLunge");
             Expect("encounterClear", "EncounterClear");
+            Expect("blooInflate", "BlooInflate");
+            Expect("blooRepel", "BlooRepel");
             var music = (AudioSource)data.FindProperty("music").objectReferenceValue;
             var effects = (AudioSource)data.FindProperty("effects").objectReferenceValue;
             var warning = (AudioSource)data.FindProperty("chomperWarning").objectReferenceValue;

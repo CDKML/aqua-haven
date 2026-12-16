@@ -75,6 +75,8 @@ namespace AquaHaven
         [SerializeField, Min(0)] float blooStun = 1.5f;
         [Tooltip("Bloo's swimming speed while it follows the fish")]
         [SerializeField, Min(.1f)] float blooSpeed = 1.6f;
+        [Tooltip("How far Bloo keeps from the fish it guards, on Chomper's side (above the school when calm)")]
+        [SerializeField, Min(0)] float blooGuardGap = 1.8f;
 
         [Header("Hunger cue")]
         [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
@@ -165,6 +167,7 @@ namespace AquaHaven
         public float BlooKnockback => blooKnockback;
         public float BlooStun => blooStun;
         public float BlooSpeed => blooSpeed;
+        public float BlooGuardGap => blooGuardGap;
         public float ChomperGap(float random01) => Mathf.Lerp(Mathf.Min(chomperGap.x, chomperGap.y), Mathf.Max(chomperGap.x, chomperGap.y), random01);
         public float DrainTime => fullBellySeconds;
         public float Nutrition => nutrition;
