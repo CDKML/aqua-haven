@@ -1,6 +1,20 @@
 # Development roadmap v2
 
-Dependency order; no calendar promises. Preserve existing work and inspect actual implementation before changing milestone state. All acceptance criteria are proposed.
+Milestones are ordered by dependency. Acceptance criteria are proposed.
+
+## Sunlit Cove in pictures
+
+| M1 · Feed, grow, collect | M2 · Creature teamwork |
+|---|---|
+| ![Sunlit Cove gameplay with young and adult Goldies, food and a coin](Screenshots/SunlitCove.png) | ![Lumi's ring boosts Goldie while Koro collects a coin on the sand](Screenshots/Ecosystem.png) |
+| Feeding grows Goldie. Adult fish produce coins to spend on the tank. | Lumi boosts nearby Goldies and Koro collects settled coins. |
+
+| M3 · Bloo defends the tank | M3 · Adventure starvation mockup |
+|---|---|
+| ![Bloo repels Chomper while guarding Goldie in Sunlit Cove](Screenshots/BlooInGameShove.png) | ![Phone-size concept with a countdown above an at-risk Goldie](References/AdventureStarvationWarning.png) |
+| In-game capture of Bloo's shove and protection ring. [Bloo presentation](https://github.com/CDKML/aqua-haven/issues/49) | Staged phone mockup of the feeding warning. The countdown illustrates the layout. [Adventure starvation](https://github.com/CDKML/aqua-haven/issues/7) |
+
+## Milestones
 
 | Milestone | Work | Acceptance |
 |---|---|---|
@@ -14,5 +28,6 @@ Dependency order; no calendar promises. Preserve existing work and inspect actua
 | M7 | Android closed test/soft launch | Device stability, comparative playtests, store creative and retention baseline with uncertainty |
 | M8 | Expand species/biomes | Only after evidence supports core differentiation and retention; prioritize observed needs |
 
-## Next session
-Inspect existing project and git status; do not overwrite unrelated work. If M0/M1 unfinished, complete those first. If complete, implement M2 using placeholders and data-driven role modifiers. Keep baseline available behind a local experiment setting. Add tests for aura enter/exit, stacking, pause and exact-once collection. Capture actual gameplay and report changes, tests, blockers and next action. Do not start all six models, breeding, multiplayer, backend or IAP.
+## Next up
+
+Finish the Adventure presentation and recovery work, then playtest the encounter on a phone. M4 follows with the first visible restoration of Sunlit Cove. [Encounter HUD](https://github.com/CDKML/aqua-haven/issues/46) · [Recovery](https://github.com/CDKML/aqua-haven/issues/6) · [Phone playtest](https://github.com/CDKML/aqua-haven/issues/50) · [Habitat restoration](https://github.com/CDKML/aqua-haven/issues/13)
