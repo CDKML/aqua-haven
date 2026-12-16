@@ -1,5 +1,28 @@
 # Validation · 2026-12-13
 
+## Chomper loot readability (#95)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**.
+
+New `LootTests` (8):
+- Grace period before a coin can be stolen.
+- Theft event position.
+- A coin made next to Chomper pops away and clears his reach.
+- A coin made far from him doesn't pop.
+- Driven off, the loot spills in a fan, wide and staggered.
+- Leaving on his own reports the escaped loot.
+- No loot, no report.
+- Drift saved and validated.
+
+`StealsCoinsAndFoodInItsPath` now uses a coin past the grace period.
+
+PlayMode `ChomperLootIsReadable`:
+- Stolen coins fly into Chomper.
+- The badge shows "3" and hides with the loot.
+- The notice says "Chomper dropped 5 coins!" and the spill is scattered.
+
+Captures: [theft](Screenshots/ChomperTheftPhone.png), [spill](Screenshots/ChomperSpillPhone.png).
+
 ## Bloo knockback slide (#88)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **148/148 Edit Mode**, **16/16 Play Mode**.

@@ -1,5 +1,22 @@
 # Prototype decisions · 2026-12-13
 
+## Chomper's coin theft is visible and fairer (#95)
+
+| Theft | Driven off |
+|---|---|
+| ![Coins fly into Chomper, loot badge 3](Screenshots/ChomperTheftPhone.png) | ![Loot spills in a fan](Screenshots/ChomperSpillPhone.png) |
+
+Playtest: Goldies seemed to stop producing during an attack, then a row of coins appeared when Chomper left. In fact he pocketed each coin the moment it appeared next to the Goldie he hunted, invisibly, and spilled them all in a straight line when driven off.
+
+- **Rule change (approved):**
+  - A new coin is safe from Chomper for `chomperStealGrace` (0.8 s).
+  - A coin a Goldie makes within twice his steal radius pops sideways away from him (`coinPopSpeed` 2.6, easing to a stop), so the player gets a real chance at it.
+  - Coins carry a saved `drift`.
+- **Theft:** a stolen coin flies into his mouth with a hop over 0.3 s (0.12 s with Reduced motion). He puffs as he swallows it, with a low "gulp" (the nibble cue, pitched down).
+- **Loot badge:** a dark pill with a coin and the count follows him while he carries loot, and pops when the count rises.
+- **Driven off:** the loot bursts out in a fan, with sideways speeds up to `lootSpillSpeed` (2.4) and staggered pops. The notice reads "Chomper dropped N coins!".
+- **Leaves on his own (Cove):** he still keeps the loot, and the notice reads "Chomper got away with N coins".
+
 ## Bloo's knockback is a slide, not a jump (#88)
 
 ![Chomper mid-slide in his recoil pose](Screenshots/BlooKnockbackSlide.png)
