@@ -1,5 +1,23 @@
 # Validation · 2026-12-13
 
+## Cove win screen (#80)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **135/135 Edit Mode**, **14/14 Play Mode**.
+
+`WinTests` covers:
+- The win fires only for a full tank of grown Goldies, only once and only in Cove.
+- Keep playing is remembered across a save, while an unanswered win shows again after a reload.
+- Play time and coins earned count correctly, and the samples come at fixed intervals.
+- Two hours of play stay within 120 samples that still span the whole game, and stay valid.
+- Saves keep the stats, and older saves without stats load.
+- Durations read correctly, graph tops round correctly, and the graph series end at the present.
+
+`FullGrownTankWinsWithStatsAndKeepsPlaying` seeds 40 minutes of history and fills the tank. It checks that the screen opens with both graphs and that Keep playing resumes the tank for good. Captures: [desktop](Screenshots/WinScreen.png), [phone](Screenshots/WinScreenPhone.png).
+
+Two problems found and fixed on the way:
+- Summing 1/60 s steps fell just short of 30 s, so a sample came a tick late. Sampling now allows half a tick of slack.
+- That slack could make the stats timer slightly negative, which failed the existing save-validity replay test. The timer is now clamped at zero.
+
 ## Installed version label (#78)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **114/114 Edit Mode**, **13/13 Play Mode**. `StartScreenChoosesModeAndReturns` now checks that "v0.1.27 dev" shows in small text inside the start screen and inside the pause menu plate. The Start and PauseMenu captures at 1600 × 900 show it at the bottom centre and in the plate's top-right corner. Release builds drop "dev".

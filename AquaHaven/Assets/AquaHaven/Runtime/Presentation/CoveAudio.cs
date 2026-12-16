@@ -136,6 +136,13 @@ namespace AquaHaven
         public void Feed() => effects.PlayOneShot(pellet, .55f);
         public void Click() => ui.PlayOneShot(click, .55f);
 
+        // The win screen (#80): the growth flourish, louder, with the music ducked under it.
+        public void Win()
+        {
+            effects.PlayOneShot(growth, .8f);
+            Duck();
+        }
+
         public void Purchase(bool success)
         {
             ui.PlayOneShot(success ? confirm : back, .55f);

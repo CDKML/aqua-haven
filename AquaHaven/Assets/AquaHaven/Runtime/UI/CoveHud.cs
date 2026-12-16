@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace AquaHaven
 {
-    public sealed class CoveHud : MonoBehaviour
+    public sealed partial class CoveHud : MonoBehaviour
     {
         [SerializeField] Text wallet, goal, hint, foodCost, price, reward, speedLabel, motionLabel, modelLabel;
         [SerializeField] Button feed, buy, pause, resume, speed, motion, model, restart;
@@ -81,6 +81,7 @@ namespace AquaHaven
             model.onClick.AddListener(() => { view.MeshMode = !view.MeshMode; MenuLabels(); });
             home.onClick.AddListener(game.Home);
             SoundPanel();
+            BindWin();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure shows as "Coming soon" until the M3 encounter lands (#42).
             adventure.interactable = false;

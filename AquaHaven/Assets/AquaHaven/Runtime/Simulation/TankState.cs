@@ -26,6 +26,14 @@ namespace AquaHaven
         public Vector2 blooPos;
         public float blooCooldown;
         public int blooRepels;
+        // Play stats for the win screen (#80): seconds played, coins earned in total, and samples of the
+        // coins earned so far, Goldies and grown Goldies taken every statEvery seconds (sample k at k * statEvery).
+        // statStart is the play time of sample 0 (later than 0 for tanks saved before #80).
+        // won is set once the player has seen the win screen and chose to keep playing.
+        public float playTime, statStart, statClock, statEvery = AquariumSimulation.FirstSampleEvery;
+        public int earned;
+        public List<int> coinHistory = new List<int>(), fishHistory = new List<int>(), grownHistory = new List<int>();
+        public bool won;
 
         public bool Valid()
         {
@@ -42,6 +50,10 @@ namespace AquaHaven
             if (!TimeValid(lumiTime) || !TimeValid(lumiBonus)) return false;
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
+            if (!TimeValid(playTime) || !TimeValid(statStart) || statStart > playTime || !TimeValid(statClock) || !(statEvery > 0 && statEvery < 1e8f) || earned < 0 ||
+                coinHistory == null || fishHistory == null || grownHistory == null ||
+                coinHistory.Count > AquariumSimulation.MaxSamples || fishHistory.Count != coinHistory.Count ||
+                grownHistory.Count != coinHistory.Count) return false;
             if (!(Mathf.Abs(koroX) <= 8) || cooldownTicks < 0 || lastPickup < 0 || koroPickups < 0) return false;
             foreach (Drop d in food)
                 if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || d.owner < 0 || d.owner > fish.Count)) return false;

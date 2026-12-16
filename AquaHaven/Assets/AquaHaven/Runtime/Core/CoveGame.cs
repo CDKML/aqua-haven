@@ -58,6 +58,7 @@ namespace AquaHaven
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
             Simulation.BlooRepelled += OnBlooRepelled;
+            Simulation.Won += OnWon;
             sound.Bind(Simulation, rules.ChomperWarning);
             sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
@@ -79,7 +80,7 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
-            if (!hud.AtStart && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
+            if (!hud.AtStart && !hud.WinShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
             float dt = Simulation.Paused ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
             remainder += dt * Speed;
             while (remainder >= AquariumSimulation.Step)
@@ -200,6 +201,25 @@ namespace AquaHaven
             else hud.Notify("Collect more coins");
         }
 
+        // The Cove is complete (#80): the tank waits behind the win screen until the player chooses.
+        void OnWon()
+        {
+            water.Cancel();
+            Simulation.Paused = true;
+            sound.Win();
+            hud.ShowWin(true);
+            Save();
+        }
+
+        public void KeepPlaying()
+        {
+            Simulation.KeepPlaying();
+            sound.Click();
+            hud.ShowWin(false);
+            Simulation.Paused = false;
+            Save();
+        }
+
         void OnBlooRepelled()
         {
             view.BlooRepel(Simulation);
@@ -298,7 +318,7 @@ namespace AquaHaven
         void OnApplicationPause(bool suspended)
         {
             if (!suspended || Simulation == null) return;
-            if (hud.AtStart) Save();
+            if (hud.AtStart || hud.WinShowing) Save();
             else Pause(true);
         }
 

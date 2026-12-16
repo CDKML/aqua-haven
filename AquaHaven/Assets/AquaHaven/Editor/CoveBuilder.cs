@@ -453,6 +453,7 @@ namespace AquaHaven.Editor
                 "home",home,"start",start,"cove",cove,"adventure",adventure,"coveAction",coveAction,
                 "sound",sound,"soundDone",soundDone,"soundPanel",soundPanel,"volumes",volumes);
             AddBlooSlot(hud,safe);
+            AddWin(hud,canvas);
             menu.gameObject.SetActive(false);
             return hud;
         }
@@ -513,6 +514,74 @@ namespace AquaHaven.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // "You win" screen (#80): summary, two graph cards (coins earned, Goldies) and the two choices.
+        static void AddWin(CoveHud hud,Transform canvas)
+        {
+            var panel = Full(canvas,"You win");
+            panel.gameObject.AddComponent<Image>().color = Tint("092439D9");
+            var plate = Box(panel,"Win plate",0,0,1240,780);
+            Panel(plate,Dark);
+            Label(plate,"You win!",0,318,700,62,Gold);
+            var summary = Label(plate,"",0,232,1100,30);
+            summary.rectTransform.sizeDelta = new Vector2(1100,96);
+            var coins = GraphCard(plate,"Coins earned",-290,"Coins earned",Gold,null,
+                out Text coinsTop,out Text coinsFrom,out Text coinsTo);
+            var tank = GraphCard(plate,"Goldies",290,"Goldies   <color=#7ED6C2>all</color>   <color=#F5C84C>grown</color>",
+                "7ED6C2",Gold,out Text tankTop,out Text tankFrom,out Text tankTo);
+            var keep = MenuButton(plate,"Keep playing",-190,-300,Gold);
+            var restart = MenuButton(plate,"Restart tank",190,-300);
+            panel.gameObject.SetActive(false);
+            Link(hud,"win",panel.gameObject,"keepPlaying",keep,"restartTank",restart,"winSummary",summary,
+                "coinsGraph",coins,"coinsTop",coinsTop,"coinsFrom",coinsFrom,"coinsTo",coinsTo,
+                "tankGraph",tank,"tankTop",tankTop,"tankFrom",tankFrom,"tankTo",tankTo);
+        }
+
+        static LineGraph GraphCard(RectTransform plate,string name,float x,string title,string line,string second,
+            out Text top,out Text from,out Text to)
+        {
+            var card = Box(plate,name,x,-10,560,380);
+            Panel(card,"0B2230");
+            Label(card,title,0,158,500,28);
+            var area = Box(card,"Graph",0,-8,480,230);
+            var graph = area.gameObject.AddComponent<LineGraph>();
+            graph.color = Tint(line);
+            graph.raycastTarget = false;
+            if (second != null)
+            {
+                var data = new SerializedObject(graph);
+                data.FindProperty("second").colorValue = Tint(second);
+                data.ApplyModifiedPropertiesWithoutUndo();
+            }
+            top = Corner(card,"Top",-240,118,TextAnchor.LowerLeft);
+            from = Corner(card,"From",-240,-150,TextAnchor.UpperLeft);
+            to = Corner(card,"To",240,-150,TextAnchor.UpperRight);
+            return graph;
+        }
+
+        static Text Corner(RectTransform card,string name,float x,float y,TextAnchor align)
+        {
+            var label = Label(card,"",x + (align == TextAnchor.UpperRight ? -90 : 90),y,180,20);
+            label.name = name;
+            label.alignment = align;
+            label.fontStyle = FontStyle.Normal;
+            label.color = new Color(1,.96f,.86f,.7f);
+            return label;
+        }
+
+        // Adds the win screen to the existing HUD prefab without regenerating it (#80). Safe to run again.
+        [MenuItem("AquaHaven/Install Win Screen")]
+        public static void InstallWin()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                if (!root.transform.Find("You win")) AddWin(root.GetComponentInChildren<CoveHud>(true),root.transform);
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Win screen installed in the HUD prefab");
         }
 
         // Sound settings (#9): one slider per channel, in SoundChannel order; the far left mutes.
