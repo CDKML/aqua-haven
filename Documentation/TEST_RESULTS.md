@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## Special creatures above the Goldies (#87)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **144/144 Edit Mode**, **16/16 Play Mode**. `SpecialCreaturesDrawAboveGoldies` piles eight grown Goldies onto Lumi, Koro and Bloo. It checks that Lumi, Koro, Bloo and Chomper draw above every Goldie part and below food and coins, and that Lumi, Koro and Bloo stay under the Goldies' bubbles. [Capture](Screenshots/CrowdedTankPhone.png).
+
 ## Adventure unlocked on the start screen (#90)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **144/144 Edit Mode**, **15/15 Play Mode**. `StartScreenChoosesModeAndReturns` now checks that the Adventure card is interactable and reads "New adventure". It then goes Pause → Main menu → taps the Adventure card, and checks that the scene reloads in Adventure without the start screen. The card reads "Continue" once an Adventure save exists.

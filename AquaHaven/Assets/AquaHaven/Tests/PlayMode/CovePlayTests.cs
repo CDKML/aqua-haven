@@ -720,6 +720,46 @@ namespace AquaHaven.Tests
         }
 
         // #49: Bloo's shop slot, swim and inflate poses, danger-only ring, shove crescent and cue priority.
+        // #87: in a crowded tank the special creatures draw above every Goldie, under the Goldies' cues, food and coins.
+        [UnityTest] public IEnumerator SpecialCreaturesDrawAboveGoldies()
+        {
+            var sim = game.Simulation;
+            State.balance = 100000;
+            for (int i = 0; i < 8; i++) Assert.True(sim.Buy());
+            State.lumi = State.koro = State.bloo = true;
+            yield return null;
+            yield return null;
+            sim.Paused = true;
+            // Pile Goldies onto Lumi, Koro and Bloo.
+            Vector2 koro = new Vector2(State.koroX, -2.55f);
+            Vector2[] spots = { State.lumiPos, State.lumiPos + new Vector2(.4f, -.2f), koro, koro + new Vector2(-.4f, .25f),
+                State.blooPos, State.blooPos + new Vector2(.35f, .2f), new Vector2(-4, 1), new Vector2(4, -1), new Vector2(0, 0) };
+            for (int i = 0; i < State.fish.Count; i++)
+            {
+                State.fish[i].pos = State.fish[i].goal = spots[i % spots.Length];
+                State.fish[i].stage = 2;
+                State.fish[i].fullness = 1;
+            }
+            yield return null;
+            yield return null;
+            int goldieTop = int.MinValue, cueBottom = int.MaxValue;
+            foreach (var fish in Object.FindObjectsByType<GoldieView>(FindObjectsSortMode.None))
+                foreach (var part in fish.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (part.name == "Heart" || part.name == "Boost") cueBottom = Mathf.Min(cueBottom, part.sortingOrder);
+                    else goldieTop = Mathf.Max(goldieTop, part.sortingOrder);
+            foreach (string name in new[] { "Lumi", "Koro", "Bloo", "Chomper" })
+            {
+                int order = view.transform.Find(name).GetComponent<SpriteRenderer>().sortingOrder;
+                Assert.Greater(order, goldieTop, $"{name} draws above the Goldies");
+                Assert.Less(order, 20, $"{name} stays under food and coins");
+            }
+            foreach (string name in new[] { "Lumi", "Koro", "Bloo" })
+                Assert.Less(view.transform.Find(name).GetComponent<SpriteRenderer>().sortingOrder, cueBottom,
+                    $"{name} keeps the Goldies' hunger and heart cues readable");
+            yield return Capture("CrowdedTank",1600,900);
+            yield return Capture("CrowdedTankPhone",848,477);
+        }
+
         [UnityTest] public IEnumerator BlooGuardsWithPosesRingAndShove()
         {
             var sim = game.Simulation;
