@@ -1,5 +1,22 @@
 # Prototype decisions · 2026-12-13
 
+## Bloo art, shop slot and protection radius (#49)
+
+Proposal, built from the Bloo concept sheet (swim, inflate, repel), which stays a local reference like Chomper's.
+- **Art:** `ArtSource/Draw.ps1` redraws Bloo as vector sprites in the helpers' style: cornflower body, ivory belly, blunt muted-gold spikes and a worried brow. `Bloo` is the swim pose, with spikes tucked and a small smile. `BlooPuff` is about 25% larger with spikes raised all round, a braced "o" mouth and a puffed cheek. Both share one canvas, so the swap reads as inflating. The swim body is about 1.6 tank units across, tail included.
+- **Poses:**
+  - **Swim:** Bloo bobs gently while following the fish.
+  - **Inflate:** Bloo puffs up, with a short pop, once it is ready and Chomper is within 1.8 radii. The rules raise `BlooBracing` for this.
+  - **Repel:** on the shove, Bloo stays puffed and leans in. One pale-blue crescent of water (`BlooShove`) travels toward Chomper and fades over 0.45 s. There is no shield dome.
+  - **Recharging:** Bloo is dimmed slightly, the same cue as Chomper's tap cooldown.
+  - **Reduced motion:** keeps the pose changes and drops the pop, bob, lean and crescent travel.
+- **Protection ring:** `BlooRing` is drawn in Bloo's blue, restrained like Lumi's ring and sized to the 1.8-unit radius. It fades in only while Chomper is warning or attacking, is brighter when Bloo is ready, and stays faint while Bloo recharges.
+- **Shop:** a fourth slot after Goldie, Lumi and Koro appears once Chomper has shown up. It reads "Bloo 200", then "Bloo guarding" and "Bloo N shoves" once owned. The row is now centred between the balance and the pause button and shrinks only when the slots would touch them. Four slots keep full size on a 20:9 phone and shrink to about 87% at 16:9. Three slots keep their old layout at 16:9 and now also fit 4:3 without overlapping the balance.
+- **Sounds:** `BlooInflate` and `BlooRepel` come from the audio auditions (`AUDIO_CUE_LIST.md`). Inflate plays when Bloo braces. Repel plays on the shove and ducks the music. A Chomper tap impact waits one frame, so a shove in the same frame replaces it, and taps stay silent for 0.2 s after a shove.
+- **Existing prefabs:** *AquaHaven > Install Bloo* adds Bloo to the Tank, HUD and Sunlit Cove prefabs without regenerating them. Fresh builds get Bloo from `CoveBuilder` directly.
+- **Guard position (changes #48):** in the first captures Bloo sat on the Goldie it guarded and hid it. Bloo now keeps `blooGuardGap` (1.8, about an adult Goldie plus puffed Bloo) from that fish, on Chomper's side, and floats the same distance above the school when there is no attack. Bloo is also drawn just behind the fish, above Lumi and the rings, so the Goldie it guards always stays visible when they briefly overlap.
+- **Builder fix:** `CoveBuilder` now sets the company name to CDKGames, so a scene rebuild no longer undoes #73.
+
 ## Bloo defender rules (#48)
 
 Proposal, built as pure simulation rules; art, the shop slot and the danger-only radius come with #49.

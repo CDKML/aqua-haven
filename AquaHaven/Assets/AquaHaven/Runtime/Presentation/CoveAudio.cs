@@ -13,6 +13,8 @@ namespace AquaHaven
         [SerializeField] AudioClip pellet, nibble, pearl, growth, aura, shell;
         [SerializeField] AudioClip click, confirm, back;
         [SerializeField] AudioClip chomperEntrance, chomperTap, chomperLunge, encounterClear;
+        [Tooltip("Bloo (#49): inflating as Chomper closes in, and the shove; the shove wins over a tap at the same moment")]
+        [SerializeField] AudioClip blooInflate, blooRepel;
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
@@ -38,6 +40,12 @@ namespace AquaHaven
         int chain, voice;
         readonly float[] levels = { 1, 1, 1 };
         bool rememberLevels;
+        // A tap impact waits one frame so a Bloo shove landing at the same moment can take its place (#49).
+        const float RepelPriority = .2f;
+        int pendingTap = -1;
+        // Tap impacts actually played; tests use it to check a shove takes their place.
+        public int TapCues { get; private set; }
+        float tapsMutedUntil;
 
         // Player volume (#9) is app-wide, kept in PlayerPrefs rather than a tank save.
         // Isolated runs (tests) start at full volume and never write the player's settings.
@@ -87,6 +95,8 @@ namespace AquaHaven
             simulation.ChomperChanged += OnChomperChanged;
             simulation.ChomperHit += OnChomperHit;
             simulation.Scared += OnChomperLunge;
+            simulation.BlooBracing += OnBlooBracing;
+            simulation.BlooRepelled += OnBlooRepelled;
             musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
             hasUndertow = music.clip && undertow && undertow.clip;
@@ -119,6 +129,8 @@ namespace AquaHaven
             simulation.ChomperChanged -= OnChomperChanged;
             simulation.ChomperHit -= OnChomperHit;
             simulation.Scared -= OnChomperLunge;
+            simulation.BlooBracing -= OnBlooBracing;
+            simulation.BlooRepelled -= OnBlooRepelled;
         }
 
         public void Feed() => effects.PlayOneShot(pellet, .55f);
@@ -237,7 +249,23 @@ namespace AquaHaven
 
         void OnChomperHit()
         {
-            if (chomperTap) Limited(chomperTap, .65f, ref nextChomperTap, .075f);
+            if (!chomperTap || Time.unscaledTime < tapsMutedUntil) return;
+            pendingTap = Time.frameCount;
+            enabled = true;
+        }
+
+        void OnBlooBracing()
+        {
+            if (blooInflate) effects.PlayOneShot(blooInflate, .5f);
+        }
+
+        void OnBlooRepelled()
+        {
+            pendingTap = -1;
+            tapsMutedUntil = Time.unscaledTime + RepelPriority;
+            if (!blooRepel) return;
+            effects.PlayOneShot(blooRepel, .7f);
+            Duck();
         }
 
         void OnChomperLunge(Goldie fish)
@@ -279,6 +307,13 @@ namespace AquaHaven
 
         void Update()
         {
+            if (pendingTap >= 0 && Time.frameCount > pendingTap)
+            {
+                pendingTap = -1;
+                float before = nextChomperTap;
+                Limited(chomperTap, .65f, ref nextChomperTap, .075f);
+                if (nextChomperTap != before) TapCues++;
+            }
             if (musicPhase == ChomperPhase.Warning) UpdateChomperWarning();
             if (hasUndertow && !simulation.Paused)
             {
@@ -298,7 +333,7 @@ namespace AquaHaven
             }
             float since = Time.unscaledTime - duckedAt;
             ApplyMusicMix(SoundRules.Duck(since, duckHold, duckRelease, duckDepth));
-            enabled = since < duckHold + duckRelease || musicPhase == ChomperPhase.Warning ||
+            enabled = pendingTap >= 0 || since < duckHold + duckRelease || musicPhase == ChomperPhase.Warning ||
                 hasUndertow && (musicPhase == ChomperPhase.Active ? intensity < 1 : retreatElapsed < RetreatFadeDuration);
         }
     }

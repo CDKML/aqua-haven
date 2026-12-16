@@ -187,6 +187,35 @@ namespace AquaHaven.Tests
             Assert.False(restored.Valid());
         }
 
+        // #49: Bloo braces (inflate pose and sound) as Chomper closes in, before the shove.
+        [Test] public void BracesAsChomperClosesInThenShoves()
+        {
+            StartHunt(sim);
+            GiveBloo(sim);
+            int braces = 0;
+            sim.BlooBracing += () => braces++;
+            foreach (var f in State.fish) f.pos = f.goal = new Vector2(-6, 0);
+            State.blooPos = new Vector2(-6, 0);
+            Chomper.target = 0;
+            Chomper.retarget = 1000;
+            Chomper.pos = new Vector2(-6 + rules.BlooRadius * (AquariumSimulation.BraceRange + .5f), 0);
+            sim.Tick();
+            Assert.False(sim.BlooBraced, "too far to brace");
+            Chomper.pos = new Vector2(-6 + rules.BlooRadius * (AquariumSimulation.BraceRange - .2f), 0);
+            sim.Tick();
+            sim.Tick();
+            Assert.True(sim.BlooBraced);
+            Assert.AreEqual(1, braces, "one cue per approach");
+            Assert.Zero(State.blooRepels, "bracing is not a shove");
+            Chomper.pos = State.blooPos;
+            sim.Tick();
+            Assert.AreEqual(1, State.blooRepels);
+            Assert.False(sim.BlooBraced, "recharging after the shove");
+            Chomper.pos = State.blooPos + Vector2.right * rules.BlooRadius * 1.2f;
+            sim.Tick();
+            Assert.False(sim.BlooBraced, "no brace while recharging");
+        }
+
         // The acceptance comparison (#48): the same seeded attack with and without Bloo.
         [TestCase(GameMode.Cove)]
         [TestCase(GameMode.Adventure)]

@@ -47,6 +47,30 @@ namespace AquaHaven.Tests
             Assert.True(raise, "the narrow editor view from the bug report lifts the hint above the buttons");
         }
 
+        // Shop row (#49), CoveBuilder layout: balance ends 280 from the left, pause starts 147.5 from the right.
+        const float BalanceEnd = 156 + 248 / 2f, PauseFromRight = 88 + 119 / 2f, Slot = 283, Step = 296;
+
+        [TestCase(3, 1000)] [TestCase(3, 1200)] [TestCase(3, 1600)] [TestCase(3, 2200)]
+        [TestCase(4, 1000)] [TestCase(4, 1200)] [TestCase(4, 1600)] [TestCase(4, 2000)] [TestCase(4, 2400)]
+        public void ShopRowClearsBalanceAndPause(int count, float width)
+        {
+            float scale = HudLayout.ShopScale(width, BalanceEnd, width - PauseFromRight, Slot, Step, count);
+            Assert.LessOrEqual(scale, 1);
+            float first = width / 2 + HudLayout.ShopSlot(0, count, Step, scale) - Slot * scale / 2;
+            float last = width / 2 + HudLayout.ShopSlot(count - 1, count, Step, scale) + Slot * scale / 2;
+            Assert.GreaterOrEqual(first, BalanceEnd + HudLayout.Gap - .01f, $"clears the balance at {width}");
+            Assert.LessOrEqual(last, width - PauseFromRight - HudLayout.Gap + .01f, $"clears pause at {width}");
+            Assert.Greater(HudLayout.ShopSlot(1, count, Step, scale) - HudLayout.ShopSlot(0, count, Step, scale), Slot * scale, "slots never overlap");
+        }
+
+        [Test] public void ShopKeepsItsSizeWhereItFits()
+        {
+            Assert.AreEqual(1, HudLayout.ShopScale(1600, BalanceEnd, 1600 - PauseFromRight, Slot, Step, 3), "three slots at 16:9 as before");
+            Assert.AreEqual(-Step, HudLayout.ShopSlot(0, 3, Step, 1));
+            Assert.AreEqual(1, HudLayout.ShopScale(2000, BalanceEnd, 2000 - PauseFromRight, Slot, Step, 4), "four slots on a 20:9 phone");
+            Assert.Less(HudLayout.ShopScale(1600, BalanceEnd, 1600 - PauseFromRight, Slot, Step, 4), 1, "four slots shrink a little at 16:9");
+        }
+
         [Test] public void SpanAndTopMatchAnchoredRects()
         {
             var go = new GameObject("rect", typeof(RectTransform));

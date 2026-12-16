@@ -113,6 +113,75 @@ Save-Drawing Ripple 256 {
         $dc.DrawEllipse($null,$pen,[Point]::new(128,128),$ring[0],$ring[0])
     }
 }
+# Bloo (#49): vector redraw of the Bloo concept sheet (swim, inflate, repel). Anxious but brave pufferfish,
+# cornflower body, ivory belly, blunt muted-gold spikes; faces right like Goldie. Swim and puff share one
+# 512 canvas and scale, so switching sprites reads as the body inflating.
+function F($v) { [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.#}', [double]$v) }
+function Paint-Bloo([bool]$puff) {
+    $line = '25284A'
+    if ($puff) { $cx=262; $cy=266; $rx=166; $ry=158; $angles=38,82,124,162,212,322; $h=46; $w=23 }
+    else { $cx=272; $cy=266; $rx=152; $ry=116; $angles=96,122,148; $h=30; $w=19 }
+    # Forked tail behind the body.
+    $dc.PushTransform([TranslateTransform]::new($cx-$rx+18-150, $cy-262))
+    Paint-Shape 5E86D8 'M168 262 Q122 234 86 204 Q64 212 70 240 L96 262 L70 284 Q64 312 86 320 Q122 290 168 262 Z' $line 9
+    Paint-Shape 4C72C4 'M150 262 L102 236 Q96 250 110 262 Q96 274 102 288 Z'
+    $dc.Pop()
+    # Spikes: tucked in swim, raised all round when puffed.
+    foreach ($a in $angles) {
+        $t = $a * [Math]::PI / 180
+        $px = $cx + $rx * .9 * [Math]::Cos($t); $py = $cy - $ry * .9 * [Math]::Sin($t)
+        $nx = [Math]::Cos($t) * $ry; $ny = -[Math]::Sin($t) * $rx
+        $len = [Math]::Sqrt($nx*$nx + $ny*$ny); $nx /= $len; $ny /= $len
+        $reach = $h + $rx * .1
+        Paint-Shape E7B647 ("M$(F ($px-$ny*$w)) $(F ($py+$nx*$w)) L$(F ($px+$nx*$reach)) $(F ($py+$ny*$reach)) L$(F ($px+$ny*$w)) $(F ($py-$nx*$w)) Z") $line 8
+    }
+    # Body with an ivory belly and one lower shade, clipped to the body; outline on top.
+    $center = [Point]::new($cx,$cy)
+    $dc.DrawEllipse([Brush]'#6F93E0', $null, $center, $rx, $ry)
+    $dc.PushClip([EllipseGeometry]::new($center, $rx, $ry))
+    Paint-Oval 5E82D4 ($cx-$rx*.55) ($cy+$ry*.1) ($rx*.7) ($ry*.9)
+    Paint-Oval F6E7CC ($cx+$rx*.3) ($cy+$ry*.82) ($rx*1.05) ($ry*.72)
+    Paint-Oval EAD3AE ($cx+$rx*.25) ($cy+$ry*1.25) ($rx*.95) ($ry*.42)
+    $dc.Pop()
+    $dc.DrawEllipse($null, [Pen]::new([Brush]"#$line", 10), $center, $rx, $ry)
+    Paint-Shape '' "M$(F ($cx-$rx*.5)) $(F ($cy-$ry*.5)) Q$(F ($cx-$rx*.15)) $(F ($cy-$ry*.86)) $(F ($cx+$rx*.22)) $(F ($cy-$ry*.8))" B4CBF7 15
+    # Face: big cream eye, worried brow, blush; a small smile in swim, a braced "o" and puffed cheek when inflated.
+    $er = if ($puff) { 40 } else { 36 }
+    $ex = $cx + $rx * .56; $ey = $cy - $ry * .2
+    Paint-Oval FBF1DC $ex $ey $er $er $line 8
+    Paint-Oval 1F2240 ($ex+$er*.3) ($ey+$er*.08) ($er*.5) ($er*.56)
+    Paint-Oval FFFFFF ($ex+$er*.45) ($ey-$er*.2) ($er*.16) ($er*.16)
+    Paint-Shape '' "M$(F ($ex-$er*.95)) $(F ($ey-$er*1.5)) Q$(F ($ex-$er*.1)) $(F ($ey-$er*1.85)) $(F ($ex+$er*.75)) $(F ($ey-$er*1.2))" $line 9
+    Paint-Oval F3A6A0 ($ex-$er*.6) ($ey+$er*1.5) 21 12
+    $mx = $cx + $rx * $(if ($puff) { .85 } else { .9 }); $my = $cy + $ry * .14
+    if ($puff) {
+        Paint-Oval D9716E $mx $my 9 11 $line 5
+        Paint-Shape '' "M$(F ($mx-34)) $(F ($my+14)) Q$(F ($mx-18)) $(F ($my+34)) $(F ($mx-36)) $(F ($my+52))" $line 6
+    } else {
+        Paint-Shape '' "M$(F ($mx-14)) $(F $my) Q$(F ($mx-4)) $(F ($my+11)) $(F ($mx+6)) $(F ($my-2))" $line 6
+    }
+    # Paddle fin over the belly.
+    $fs = if ($puff) { 1.25 } else { 1 }
+    $dc.PushTransform([MatrixTransform]::new([Matrix]::new($fs,0,0,$fs,$cx+$rx*.02,$cy+$ry*.42)))
+    Paint-Shape 82A5EE 'M0 0 Q-8 52 40 58 Q66 42 38 4 Q18 -6 0 0 Z' $line 8
+    $dc.Pop()
+}
+Save-Drawing Bloo 512 { Paint-Bloo $false }
+Save-Drawing BlooPuff 512 { Paint-Bloo $true }
+# Repel (#49): one short crescent of displaced water, a separate effect in front of Bloo. No shield dome.
+Save-Drawing BlooShove 256 {
+    Paint-Shape 99D2EEDF 'M104 26 Q226 128 104 230 Q170 128 104 26 Z' 6CB0DC 6
+    Paint-Shape '' 'M122 64 Q168 110 160 150' E8F7FF 7
+}
+# Bloo's protection ring (#49): restrained like Lumi's, in Bloo's blue, shown only during danger.
+Save-Drawing BlooRing 512 {
+    Paint-Oval 109FC2F2 256 256 251 251 8A7FA3E6 3
+    for ($i=0; $i -lt 36; $i++) {
+        $dc.PushTransform([RotateTransform]::new($i*10,256,256))
+        Paint-Oval C9C4D8FA 256 6 4 4
+        $dc.Pop()
+    }
+}
 if ($HelpersOnly) { return }
 # 512 square canvas. Tail hinge at (189,280), side fin at (279,287).
 Save-Drawing Fan 512 {

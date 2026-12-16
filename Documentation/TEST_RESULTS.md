@@ -1,5 +1,20 @@
 # Validation · 2026-12-13
 
+## Bloo art, shop slot and protection radius (#49)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **114/114 Edit Mode**, **13/13 Play Mode**.
+- `BlooTests` adds a brace case: Bloo braces once as Chomper closes in, not while too far or recharging, and the shove follows.
+- `HudLayoutTests` adds 10 shop row cases. Three and four slots clear the balance and pause button from 1000 to 2400 wide. Three slots keep their old layout at 16:9, and four keep full size on a 20:9 phone.
+- `AudioTests` checks the Bloo cue links.
+- `BlooGuardsWithPosesRingAndShove` (Play Mode) runs in the real scene:
+  - the Bloo slot appears once Chomper warns, clear of Koro's slot, and buying works by mouse click;
+  - the ring shows during danger and fades after Chomper leaves;
+  - the swim pose shows before the attack, the inflate pose as Chomper closes in, then the shove and its crescent;
+  - a tap and a shove in the same frame play only the shove, while a lone tap still sounds;
+  - the label reads "Bloo 2 shoves".
+
+Captures at 1600 × 900: [brace](Screenshots/BlooInGameBrace.png) and [shove](Screenshots/BlooInGameShove.png). The first runs showed Bloo covering the Goldie it guards, which led to the guard gap and to drawing Bloo behind the fish. Not checked yet: the sounds by ear and the look on the phone (#50).
+
 ## Bloo defender rules (#48)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **103/103 Edit Mode**, **12/12 Play Mode**. `BlooTests` adds 12 cases:

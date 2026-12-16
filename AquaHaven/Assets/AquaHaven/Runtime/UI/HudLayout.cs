@@ -20,6 +20,19 @@ namespace AquaHaven
             return Mathf.Min(1, raise ? (available - 2 * Gap) / hintWidth : fit);
         }
 
+        // Shop row (#49): count slots, slotWidth wide and step apart, centred on the screen between the balance
+        // (ending at leftEnd) and the pause button (starting at rightStart). Returns the scale that fits them
+        // with a Gap on both sides; 1 when they already fit. Slot i sits at (i - (count - 1) / 2) * step * scale.
+        public static float ShopScale(float available, float leftEnd, float rightStart, float slotWidth, float step, int count)
+        {
+            float half = available / 2;
+            float room = 2 * (Mathf.Min(half - leftEnd, rightStart - half) - Gap);
+            float row = (count - 1) * step + slotWidth;
+            return row <= 0 ? 1 : Mathf.Clamp(room / row, .1f, 1);
+        }
+
+        public static float ShopSlot(int index, int count, float step, float scale) => (index - (count - 1) * .5f) * step * scale;
+
         // Horizontal extent of a point-anchored RectTransform inside a parent of the given width.
         public static Vector2 Span(RectTransform rect, float parentWidth)
         {
