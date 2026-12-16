@@ -16,12 +16,13 @@ namespace AquaHaven
         public event Action Won;
         bool winRaised;
 
-        // A full tank in which every Goldie has reached its final stage. Cove only: Adventure ends with restoration (M4).
+        // A full tank in which every Goldie has reached its final stage, in either mode. Adventure shares this win
+        // until its own ending exists (missions #84, restoration M4); #101.
         public bool TankComplete
         {
             get
             {
-                if (Mode != GameMode.Cove || State.fish.Count < rules.Capacity) return false;
+                if (State.fish.Count < rules.Capacity) return false;
                 foreach (var f in State.fish) if (f.stage < FinalStage) return false;
                 return true;
             }
