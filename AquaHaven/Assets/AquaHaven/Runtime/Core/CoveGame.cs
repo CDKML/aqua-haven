@@ -64,6 +64,8 @@ namespace AquaHaven
             Simulation.BlooRepelled += OnBlooRepelled;
             Simulation.CoinStolen += view.CoinStolen;
             Simulation.LootSettled += OnLootSettled;
+            Simulation.TreasureArrived += OnTreasureArrived;
+            Simulation.TreasureCollected += OnTreasureCollected;
             Simulation.Won += OnWon;
             Simulation.StarveWarned += OnStarveWarned;
             Simulation.Rescued += OnRescued;
@@ -324,6 +326,19 @@ namespace AquaHaven
         }
 
         // The attack ended with loot: say how many coins came back, or got away (#95).
+        // Sunken treasure (#28): a hint as it arrives, the reward where it was taken.
+        void OnTreasureArrived(Vector2 point)
+        {
+            hud.Notify("Treasure! Tap it before it fades", 3);
+            dirty = true;
+        }
+
+        void OnTreasureCollected(Vector2 point)
+        {
+            hud.Reward(point, rules.TreasureCoins);
+            dirty = true;
+        }
+
         void OnLootSettled(int coins, bool dropped)
         {
             string count = coins == 1 ? "1 coin" : $"{coins} coins";

@@ -1,5 +1,20 @@
 # Prototype decisions · 2026-12-13
 
+## Sunken treasure: a reward for attention (#28)
+
+![A treasure shell on the sand beside a coin](Screenshots/TreasurePhone.png)
+
+A reward for paying attention. Settings are in `CoveBalance`.
+
+- **When:** once a Goldie has grown up, a peach scallop shell drifts down every 75–150 seconds of play (`treasureGap`).
+- **How long:** it rests on the sand for 8 seconds (`treasureLife`). Then it flashes like an expiring coin and fades.
+- **Reward:** a tap or swipe near it pays **120 coins** (`treasureCoins`). Taps get a little extra reach (`treasureReach`), since the shell is larger than a coin.
+- **Only the player takes it:** Koro and Chomper ignore it, so it rewards the player's own attention.
+- **Never during Chomper:** none arrives during a Chomper visit, so it never competes with defending the tank.
+- **Timing and saving:** the countdown only runs while you play, and the gap comes from the saved seed. The shell, its countdown and a count of shells taken are saved and validated.
+- **Cues:** "Treasure! Tap it before it fades" appears as it arrives, with a soft shimmer sound. Taking it plays a bright chime.
+- **Art:** `AquaHaven ▸ Install Treasure` draws `Content/Art/Treasure.png` reproducibly.
+
 ## Rare pearls from happy, fully grown Goldies (#27)
 
 ![Pearls beside coins](Screenshots/PearlsPhone.png)

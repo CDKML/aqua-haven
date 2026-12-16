@@ -1550,6 +1550,10 @@ PrefabInstance:
       propertyPath: safeHud
       value: 
       objectReference: {fileID: 6772561312633932433}
+    - target: {fileID: 4996142030793184327, guid: 1552ad58771fbf040b9e0457344bcaa2, type: 3}
+      propertyPath: treasure
+      value: 
+      objectReference: {fileID: 21300000, guid: c4f414eca4e22b8499018c8df1787650, type: 3}
     - target: {fileID: 7057525882391036682, guid: 1552ad58771fbf040b9e0457344bcaa2, type: 3}
       propertyPath: m_Name
       value: Tank

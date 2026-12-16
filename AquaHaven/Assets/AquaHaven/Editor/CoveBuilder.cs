@@ -788,10 +788,19 @@ namespace AquaHaven.Editor
                 c.a = Mathf.Clamp01(edge + .5f - d);
                 pixels[y * size + x] = c;
             }
+            var pearl = SaveArt("Pearl", pixels, size);
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<TankView>(true),"pearl",pearl));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Pearl drawn and linked to the tank view");
+        }
+
+        // Writes drawn pixels as Content/Art/<name>.png, imported with the coin's settings, and returns the sprite.
+        static Sprite SaveArt(string name, Color32[] pixels, int size)
+        {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             texture.SetPixels32(pixels);
             texture.Apply();
-            string path = Art + "Pearl.png";
+            string path = Art + name + ".png";
             File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
             AssetDatabase.ImportAsset(path);
@@ -800,10 +809,48 @@ namespace AquaHaven.Editor
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
-            var pearl = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            Edit(CovePrefab, root => Link(root.GetComponentInChildren<TankView>(true),"pearl",pearl));
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        // Sunken treasure (#28): a peach scallop shell with radiating ribs, a scalloped rim, the hinge "ears" at its
+        // base and the coin's warm brown outline. Drawn here so it is reproducible; linked to the tank view.
+        [MenuItem("AquaHaven/Install Treasure")]
+        public static void InstallTreasure()
+        {
+            const int size = 128;
+            const float hingeX = 63.5f, hingeY = 26, spread = 1.32f, line = 4;
+            var outline = new Color(.47f, .25f, .09f);
+            var deep = new Color(.93f, .52f, .38f);
+            var light = new Color(1, .86f, .70f);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - hingeX, dy = y - hingeY, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float angle = Mathf.Atan2(dx, Mathf.Max(dy, .001f));
+                // Signed distance into the fan: to the scalloped rim, and to its straight sides.
+                float rim = 76 + 3.5f * Mathf.Cos(angle * 11.5f) - Mathf.Abs(angle) * 7;
+                float inFan = dy > -2 ? Mathf.Min(rim - r, (spread - Mathf.Abs(angle)) * Mathf.Max(r, 6)) : -99;
+                // The hinge ears: a rounded bar across the base.
+                float inEars = Mathf.Min(24 - Mathf.Abs(dx), 8 - Mathf.Abs(dy - 2));
+                float inside = Mathf.Max(inFan, inEars);
+                if (inside < -line - .5f)
+                {
+                    pixels[y * size + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+                float ribs = Mathf.Pow(.5f + .5f * Mathf.Cos(angle * 11.5f), .6f);
+                var c = Color.Lerp(deep, light, .35f + .45f * ribs + .2f * Mathf.Clamp01(r / 70));
+                c *= .97f + .03f * Mathf.Clamp01(r / 76);
+                if (inFan < inEars) c = Color.Lerp(deep, light, .4f);
+                c = Color.Lerp(c, outline, Mathf.Clamp01(.5f - inside));
+                c.a = Mathf.Clamp01(inside + line + .5f);
+                pixels[y * size + x] = c;
+            }
+            var shell = SaveArt("Treasure", pixels, size);
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<TankView>(true),"treasure",shell));
             AssetDatabase.SaveAssets();
-            Debug.Log("Pearl drawn and linked to the tank view");
+            Debug.Log("Treasure drawn and linked to the tank view");
         }
 
         // Replaces the mission asset's list with the approved default (#107), keeping the asset and its links.

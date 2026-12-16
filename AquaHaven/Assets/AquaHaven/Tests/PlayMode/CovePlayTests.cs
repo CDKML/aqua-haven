@@ -555,6 +555,27 @@ namespace AquaHaven.Tests
             Assert.AreEqual(balance + 4 * 15, State.balance, "a pearl is worth four coins");
         }
 
+        // #28: the treasure shell reads at gameplay scale beside coins, and a tap near it pays its coins.
+        [UnityTest] public IEnumerator TreasureReadsAndPaysOnTap()
+        {
+            var sim = game.Simulation;
+            State.fish[0].stage = 1;
+            State.coins[0] = new Drop { active = true, pos = new Vector2(1.2f, -3), age = 1, floor = .5f, pickupId = ++State.lastPickup };
+            State.treasure = new Drop { active = true, pos = new Vector2(-.6f, -3), age = 2, floor = 1, pickupId = ++State.lastPickup };
+            yield return null;
+            sim.Paused = true;
+            yield return null;
+            var views = GameObject.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+            Assert.True(System.Array.Exists(views, r => r.enabled && r.sprite && r.sprite.name == "Treasure"), "the shell is drawn");
+            yield return Capture("Treasure",1600,900);
+            yield return Capture("TreasurePhone",848,477);
+            sim.Paused = false;
+            int balance = State.balance;
+            Assert.True(sim.Sweep(new Vector2(-.6f, -2.5f), new Vector2(-.6f, -2.5f), .54f));
+            Assert.AreEqual(balance + 120, State.balance);
+            Assert.False(State.treasure.active);
+        }
+
         [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
         {
             var sim = game.Simulation;

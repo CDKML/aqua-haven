@@ -1,5 +1,22 @@
 # Validation · 2026-12-13
 
+## Sunken treasure (#28)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **186/186 Edit Mode**, **20/20 Play Mode**.
+
+`TreasureTests` (8) checks the following:
+- None arrives before a Goldie grows up.
+- It arrives within the configured gap.
+- It sinks, rests, fades and reschedules.
+- A tap pays 120 coins, and a missed tap leaves it.
+- Koro ignores it.
+- None arrives during a Chomper visit.
+- It is saved and validated.
+
+`TreasureReadsAndPaysOnTap` captures the shell beside a coin at gameplay scale and taps it.
+
+Capture: [treasure](Screenshots/TreasurePhone.png).
+
 ## Rare pearls (#27)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **178/178 Edit Mode**, **19/19 Play Mode**.
