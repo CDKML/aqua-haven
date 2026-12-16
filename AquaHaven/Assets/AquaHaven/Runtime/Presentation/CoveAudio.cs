@@ -239,6 +239,9 @@ namespace AquaHaven
             nextCoin = now + .075f;
             chain = SoundRules.Chain(chain, now - lastCoin, chainWindow, chainCap);
             lastCoin = now;
+            // A rare pearl (#27) rings brighter: the coin note a fourth higher with a soft chime over it.
+            bool rare = simulation != null && simulation.LastPickupPearl;
+            if (rare) effects.PlayOneShot(growth, .32f);
             if (voices == null || voices.Length == 0)
             {
                 effects.PlayOneShot(pearl, coinGain);
@@ -246,8 +249,8 @@ namespace AquaHaven
             }
             var source = voices[voice];
             voice = (voice + 1) % voices.Length;
-            source.pitch = SoundRules.Pitch(chain, Random.value, detune);
-            source.PlayOneShot(pearl, coinGain);
+            source.pitch = SoundRules.Pitch(chain, Random.value, detune) * (rare ? 1.335f : 1);
+            source.PlayOneShot(pearl, rare ? coinGain * 1.2f : coinGain);
         }
 
         void Limited(AudioClip sound, float gain, ref float next, float interval)

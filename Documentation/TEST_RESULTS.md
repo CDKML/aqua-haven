@@ -1,5 +1,21 @@
 # Validation · 2026-12-13
 
+## Rare pearls (#27)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **178/178 Edit Mode**, **19/19 Play Mode**.
+
+`PearlTests` (7) covers the following:
+- The rate from fully grown, content Goldies matches `pearlChance` (2,000 coins, within ±30%).
+- Never from young Goldies, or from hungry, starving or frightened ones.
+- A pearl pays four coins in one pickup.
+- A reused slot is a coin again.
+- Koro catches pearls.
+- The tier is saved and validated.
+
+`PearlsReadApartFromCoins` captures pearls beside coins in the water and on the sand, and checks that a tap pays 60.
+
+Capture: [pearls](Screenshots/PearlsPhone.png).
+
 ## Adventure goal board (#109)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **171/171 Edit Mode**, **18/18 Play Mode**. `AdventureMissionsCompleteAndList` was rerun after the celebration text colour fix and passed.

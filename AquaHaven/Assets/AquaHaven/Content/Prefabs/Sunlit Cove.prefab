@@ -1539,6 +1539,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1420053464379939064}
     - target: {fileID: 4996142030793184327, guid: 1552ad58771fbf040b9e0457344bcaa2, type: 3}
+      propertyPath: pearl
+      value: 
+      objectReference: {fileID: 21300000, guid: d8af650b5e699a0438b065213e2e8b37, type: 3}
+    - target: {fileID: 4996142030793184327, guid: 1552ad58771fbf040b9e0457344bcaa2, type: 3}
       propertyPath: water
       value: 
       objectReference: {fileID: 7670411634919668248}

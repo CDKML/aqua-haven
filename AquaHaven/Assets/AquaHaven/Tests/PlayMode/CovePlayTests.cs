@@ -534,6 +534,27 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        // #27: a pearl reads apart from a coin at gameplay scale, in the water and on the sand, and a tap pays its worth.
+        [UnityTest] public IEnumerator PearlsReadApartFromCoins()
+        {
+            var sim = game.Simulation;
+            var spots = new[] { new Vector2(-2.2f, .8f), new Vector2(-1.2f, .8f), new Vector2(1.4f, -3), new Vector2(2.4f, -3) };
+            for (int i = 0; i < spots.Length; i++)
+                State.coins[i] = new Drop { active = true, pos = spots[i], age = 1, floor = spots[i].y <= -3 ? .5f : 0,
+                    pickupId = ++State.lastPickup, tier = i % 2 == 0 ? Drop.Pearl : 0 };
+            yield return null;
+            sim.Paused = true;
+            yield return null;
+            var pearl = GameObject.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+            Assert.True(System.Array.Exists(pearl, r => r.enabled && r.sprite && r.sprite.name == "Pearl"), "a pearl is drawn");
+            yield return Capture("Pearls",1600,900);
+            yield return Capture("PearlsPhone",848,477);
+            sim.Paused = false;
+            int balance = State.balance;
+            Assert.True(sim.TryCollect(0, State.coins[0].pickupId));
+            Assert.AreEqual(balance + 4 * 15, State.balance, "a pearl is worth four coins");
+        }
+
         [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
         {
             var sim = game.Simulation;

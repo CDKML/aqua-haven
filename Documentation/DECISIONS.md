@@ -1,5 +1,20 @@
 # Prototype decisions · 2026-12-13
 
+## Rare pearls from happy, fully grown Goldies (#27)
+
+![Pearls beside coins](Screenshots/PearlsPhone.png)
+
+Good care now pays off with a surprise.
+
+- **Who drops them:** a fully grown Goldie that is not hungry, starving or frightened makes a **pearl** instead of a coin 1 time in 8 (`pearlChance`, `CoveBalance`).
+- **Value:** 4 coins (`pearlCoins`), so 60.
+- **How it looks:** round, cream, with a single glint and the coin's warm brown outline, so it reads by shape, not just tint. It shimmers instead of spinning and draws a little larger than a coin. `AquaHaven ▸ Install Pearls` draws it reproducibly as `Content/Art/Pearl.png`.
+- **Pickup:** taps, swipes and Koro all collect pearls. The "+60" popup shows its worth, and the pickup rings a fourth higher with a soft chime over it.
+- **Chomper:** steals a pearl at its full worth, and spills it back as coins.
+- **Lumi:** speeds up coin making but doesn't change the pearl chance, as the issue asked.
+- **Rolls and saving:** the roll comes from the saved seed, and only for fully grown, content fish. The drop's `tier` is saved and validated, and older saves load as plain coins.
+- **One tier:** pearls are the only rare drop for now. More tiers wait until a playtest shows they're wanted.
+
 ## Adventure goals: an open board instead of a chain (#109)
 
 | Coin goal | New creature | The board |

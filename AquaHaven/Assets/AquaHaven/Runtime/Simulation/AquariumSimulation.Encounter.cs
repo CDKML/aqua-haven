@@ -144,7 +144,7 @@ namespace AquaHaven
                 // A new coin is safe for a moment, so the player always gets a chance at it (#95).
                 if (!coin.active || coin.age < rules.ChomperStealGrace || (coin.pos - c.pos).sqrMagnitude > r2) continue;
                 coin.active = false;
-                c.loot = (int)Math.Min(int.MaxValue, (long)c.loot + rules.Value);
+                c.loot = (int)Math.Min(int.MaxValue, (long)c.loot + rules.ValueOf(coin));
                 CoinStolen?.Invoke(coin.pos);
             }
         }

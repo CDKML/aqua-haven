@@ -6,6 +6,8 @@ namespace AquaHaven
     {
         [SerializeField] Camera lens;
         [SerializeField] SpriteRenderer background, pelletPrefab, coinPrefab;
+        // The rare pearl (#27), drawn in a coin slot whose drop is a pearl.
+        [SerializeField] Sprite pearl;
         [SerializeField] GoldieView fishPrefab;
         [SerializeField] RectTransform safeHud;
         [SerializeField] RectTransform water;
@@ -229,8 +231,13 @@ namespace AquaHaven
                 var point = World(pool[i].pos);
                 point.z = -1;
                 view.transform.position = point;
-                bool spin = coin && !simple;
-                view.transform.localScale = new Vector3(spin ? .9f + .1f*Mathf.Cos(pool[i].age*6) : 1, 1, 1);
+                bool rare = coin && pool[i].tier == Drop.Pearl && pearl;
+                var sprite = rare ? pearl : prefab.sprite;
+                if (view.sprite != sprite) view.sprite = sprite;
+                // Coins spin; a pearl, being round, shimmers instead (#27).
+                bool spin = coin && !simple && !rare;
+                float shimmer = rare && !simple ? 1.16f + .05f * Mathf.Sin(pool[i].age * 3.4f) : rare ? 1.16f : 1;
+                view.transform.localScale = new Vector3(spin ? .9f + .1f*Mathf.Cos(pool[i].age*6) : shimmer, spin ? 1 : shimmer, 1);
                 Color tint = prefab.color;
                 tint.a *= coin
                     ? CoinExpiry.Alpha(pool[i].floor, rules.FloorLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple)
