@@ -1,5 +1,24 @@
 # Prototype decisions · 2026-12-13
 
+## Food limit with upgrades (#54)
+
+![The food upgrade chip above Feed](Screenshots/FoodUpgradePhone.png)
+
+This follows `PROGRESSION.md` (#53): you can only have so many pellets in the water at once, and upgrades raise the limit.
+
+| Level | Pellets at once | Upgrade price |
+|---|---|---|
+| Start | 3 | – |
+| 1 | 4 | 50 |
+| 2 | 6 | 150 |
+| 3 | 8 | 400 |
+
+The values are `foodLimits` and `foodUpgradePrices` in `CoveBalance`.
+
+- **A drop over the limit:** it's refused with no charge, and the message names the limit and points to the upgrade, for example "3 pellets at a time. Upgrade Food for more". Free food when you have no coins works at every level.
+- **The upgrade chip:** it sits right above Feed and shows the limit now and next, plus the price, for example "Food 3 → 4 · 50". It appears once a Goldie has grown up, when the tank first needs more food than a single fish. It dims while you can't afford it and leaves at the top level. The top shop row stays as it is.
+- **Saving:** the level is saved per tank and validated.
+
 ## Sunken treasure: a reward for attention (#28)
 
 ![A treasure shell on the sand beside a coin](Screenshots/TreasurePhone.png)

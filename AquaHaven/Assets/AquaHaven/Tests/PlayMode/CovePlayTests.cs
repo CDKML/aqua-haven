@@ -576,6 +576,31 @@ namespace AquaHaven.Tests
             Assert.False(State.treasure.active);
         }
 
+        // #54: the food upgrade chip appears above Feed once a Goldie grows, and a press raises the limit.
+        [UnityTest] public IEnumerator FoodUpgradeChipRaisesTheLimit()
+        {
+            var sim = game.Simulation;
+            var hud = Object.FindAnyObjectByType<CoveHud>();
+            yield return null;
+            Assert.False(hud.FoodUpgradeShowing, "hidden before a Goldie grows");
+            State.fish[0].stage = 1;
+            State.balance = 300;
+            yield return null;
+            yield return null;
+            Assert.True(hud.FoodUpgradeShowing);
+            Assert.AreEqual("Food 3 → 4 | 50", hud.FoodUpgradeText);
+            sim.Paused = true;
+            yield return Capture("FoodUpgrade",1600,900);
+            yield return Capture("FoodUpgradePhone",848,477);
+            sim.Paused = false;
+            hud.PressFoodUpgrade();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(4, sim.FoodLimit);
+            Assert.AreEqual(250, State.balance);
+            Assert.AreEqual("Food 4 → 6 | 150", hud.FoodUpgradeText);
+        }
+
         [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
         {
             var sim = game.Simulation;

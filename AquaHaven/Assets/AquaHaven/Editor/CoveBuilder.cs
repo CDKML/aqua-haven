@@ -458,6 +458,7 @@ namespace AquaHaven.Editor
             AddStarvation(hud,canvas);
             AddLoot(hud,canvas);
             AddFishCounter(hud,safe);
+            AddFoodUpgrade(hud,safe);
             AddMissions(hud,canvas,safe);
             menu.gameObject.SetActive(false);
             return hud;
@@ -877,6 +878,43 @@ namespace AquaHaven.Editor
             loss.name = "Loss";
             loss.alignment = TextAnchor.MiddleLeft;
             Link(hud,"fishCounter",counter);
+        }
+
+        // The food limit upgrade (#54): a dark chip just above the Feed button, with a pellet, "Food 3 → 4" and the price.
+        static void AddFoodUpgrade(CoveHud hud,RectTransform safe)
+        {
+            var chipRect = Box(safe,"Food upgrade",173,194,285,88,0,0);
+            var button = chipRect.gameObject.AddComponent<Button>();
+            button.targetGraphic = Panel(chipRect,Dark,true);
+            button.navigation = new Navigation {mode=Navigation.Mode.None};
+            var colors = button.colors;
+            colors.disabledColor = new Color(1,1,1,.55f);
+            button.colors = colors;
+            Icon(chipRect,"Pellet",-117,0,40);
+            var label = Label(chipRect,"Food 3 → 4",-12,0,150,30);
+            label.name = "Limit";
+            Icon(chipRect,"Coin",86,0,34);
+            var price = Label(chipRect,"50",122,0,56,30);
+            price.name = "Price";
+            Link(hud,"foodUpgrade",button,"foodUpgradeLabel",label,"foodUpgradePrice",price);
+            chipRect.gameObject.SetActive(false);
+        }
+
+        // Adds the food limit upgrade to the existing HUD prefab (#54). Safe to run again.
+        [MenuItem("AquaHaven/Install Food Upgrade")]
+        public static void InstallFoodUpgrade()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                var hud = root.GetComponentInChildren<CoveHud>(true);
+                var old = hud.transform.Find("Food upgrade");
+                if (old) Object.DestroyImmediate(old.gameObject);
+                AddFoodUpgrade(hud,(RectTransform)hud.transform);
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Food upgrade installed in the HUD prefab");
         }
 
         // Adds the fish counter to the existing HUD prefab (#92). Safe to run again.

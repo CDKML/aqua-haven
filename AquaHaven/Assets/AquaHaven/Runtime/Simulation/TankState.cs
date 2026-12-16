@@ -44,6 +44,8 @@ namespace AquaHaven
         public Drop treasure;
         public float treasureIn;
         public int treasures;
+        // Food limit level (#54): how many upgrades were bought.
+        public int foodLevel;
         public bool missionsStarted;
 
         public bool Valid()
@@ -62,6 +64,7 @@ namespace AquaHaven
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
+            if (foodLevel < 0 || foodLevel > 16) return false;
             if (!TimeValid(treasureIn) || treasures < 0 || (treasure.active && (!Inside(treasure.pos) || !TimeValid(treasure.age) ||
                 !TimeValid(treasure.floor)))) return false;
             if (!TimeValid(playTime) || !TimeValid(statStart) || statStart > playTime || !TimeValid(statClock) || !(statEvery > 0 && statEvery < 1e8f) || earned < 0 ||

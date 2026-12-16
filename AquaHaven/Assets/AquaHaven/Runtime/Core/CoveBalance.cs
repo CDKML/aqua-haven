@@ -11,6 +11,11 @@ namespace AquaHaven
         [SerializeField, Min(0)] int startingCoins = 100;
         [SerializeField, Min(1)] int foodPrice = 5, goldiePrice = 75;
         [SerializeField, Range(3, 30)] int capacity = 12;
+        [Header("Food limit (#54)")]
+        [Tooltip("Pellets that can be in the water at once, per upgrade level; the first is the start")]
+        [SerializeField] int[] foodLimits = { 3, 4, 6, 8 };
+        [Tooltip("Coins for each upgrade, from level 0 to 1, 1 to 2 and so on")]
+        [SerializeField] int[] foodUpgradePrices = { 50, 150, 400 };
         [Header("Food and hunger")]
         [SerializeField, Min(1)] float foodLifetime = 12, fullBellySeconds = 75;
         [SerializeField, Range(.01f, 1)] float nutrition = .35f;
@@ -171,6 +176,11 @@ namespace AquaHaven
 
         public int Start => startingCoins;
         public int Food => foodPrice;
+        // Never below one pellet; levels past the table keep its last value.
+        public int FoodLimit(int level) => foodLimits == null || foodLimits.Length == 0 ? 16
+            : Mathf.Max(1, foodLimits[Mathf.Clamp(level, 0, foodLimits.Length - 1)]);
+        public int FoodLevels => Mathf.Min(foodLimits?.Length ?? 1, (foodUpgradePrices?.Length ?? 0) + 1);
+        public int FoodUpgradePrice(int level) => level < 0 || level + 1 >= FoodLevels ? 0 : Mathf.Max(1, foodUpgradePrices[level]);
         public int Price => goldiePrice;
         public int Capacity => capacity;
         public float FoodLife => foodLifetime;
