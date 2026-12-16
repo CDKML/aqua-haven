@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## Adventure unlocked on the start screen (#90)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **144/144 Edit Mode**, **15/15 Play Mode**. `StartScreenChoosesModeAndReturns` now checks that the Adventure card is interactable and reads "New adventure". It then goes Pause → Main menu → taps the Adventure card, and checks that the scene reloads in Adventure without the start screen. The card reads "Continue" once an Adventure save exists.
+
 ## Adventure starvation (#7)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **144/144 Edit Mode**, **15/15 Play Mode**.

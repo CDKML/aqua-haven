@@ -15,7 +15,7 @@ namespace AquaHaven
         public AquariumSimulation Simulation { get; private set; }
         TankStore store;
         float remainder, saveIn;
-        bool dirty, coveSaved;
+        bool dirty, coveSaved, adventureSaved;
         const string LastMode = "AquaHaven.Mode";
         public static bool IsolateSaves { get; set; }
         // The mode being played; each mode loads its own save.
@@ -75,8 +75,10 @@ namespace AquaHaven
             // On launch the tank waits behind the start screen until a mode is chosen (#29).
             coveSaved = store != null && (Mode == GameMode.Cove ? saved != null
                 : new TankStore(Application.persistentDataPath, rules.Variant).Exists);
+            adventureSaved = store != null && (Mode == GameMode.Adventure ? saved != null
+                : new TankStore(Application.persistentDataPath, rules.Variant, GameMode.Adventure).Exists);
             Simulation.Paused = true;
-            hud.ShowStart(true, coveSaved);
+            hud.ShowStart(true, coveSaved, adventureSaved);
         }
 
         void Start()
@@ -126,7 +128,7 @@ namespace AquaHaven
             }
             if (mode == Mode)
             {
-                hud.ShowStart(false, coveSaved);
+                hud.ShowStart(false, coveSaved, adventureSaved);
                 Simulation.Paused = false;
                 return;
             }
@@ -144,10 +146,11 @@ namespace AquaHaven
             Simulation.Paused = true;
             Save();
             if (Mode == GameMode.Cove && store != null) coveSaved = true;
+            if (Mode == GameMode.Adventure && store != null) adventureSaved = true;
             sound.Click();
             sound.Pause(false);
             hud.ShowPause(false);
-            hud.ShowStart(true, coveSaved);
+            hud.ShowStart(true, coveSaved, adventureSaved);
         }
 
         public void Buy()

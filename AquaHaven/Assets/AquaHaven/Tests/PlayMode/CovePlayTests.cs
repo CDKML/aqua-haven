@@ -505,7 +505,9 @@ namespace AquaHaven.Tests
             Assert.True(game.Simulation.Paused);
             var coveCard = GameObject.Find("Cove mode");
             CollectionAssert.Contains(System.Array.ConvertAll(coveCard.GetComponentsInChildren<Text>(), t => t.text), "New tank");
-            Assert.False(GameObject.Find("Adventure mode").GetComponent<Button>().interactable, "Adventure is coming soon");
+            var adventureCard = GameObject.Find("Adventure mode");
+            Assert.True(adventureCard.GetComponent<Button>().interactable, "Adventure is playable (#90)");
+            CollectionAssert.Contains(System.Array.ConvertAll(adventureCard.GetComponentsInChildren<Text>(), t => t.text), "New adventure");
             Assert.Zero(Object.FindFirstObjectByType<CoveHud>().GetComponent<CanvasGroup>().alpha, "game controls hide behind the start screen");
             AssertVersion(start.transform);
             yield return Capture("Start",1600,900);
@@ -526,12 +528,14 @@ namespace AquaHaven.Tests
                 Assert.IsNull(GameObject.Find("Pause menu"));
                 yield return Click(mouse,ScreenPoint("Cove mode"));
                 Assert.False(game.Simulation.Paused);
+                // Another mode reloads the scene with that mode's own tank and skips the start screen.
+                yield return Click(mouse,ScreenPoint("Pause"));
+                yield return Click(mouse,ScreenPoint("Main menu"));
+                yield return Click(mouse,ScreenPoint("Adventure mode"));
+                yield return null;
+                yield return null;
             }
             finally { InputSystem.RemoveDevice(mouse); }
-            // Another mode reloads the scene with that mode's own tank and skips the start screen.
-            game.Choose(GameMode.Adventure);
-            yield return null;
-            yield return null;
             Assert.AreEqual(GameMode.Adventure, CoveGame.Mode);
             Assert.False(game, "the Cove scene was replaced");
             Assert.NotNull(Object.FindFirstObjectByType<CoveGame>());
