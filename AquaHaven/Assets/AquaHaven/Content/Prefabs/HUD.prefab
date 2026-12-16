@@ -10839,7 +10839,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: MISSIONS
+  m_Text: GOALS
 --- !u!1 &7271657351622865674
 GameObject:
   m_ObjectHideFlags: 0
@@ -11076,7 +11076,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: MISSION COMPLETE
+  m_Text: GOAL COMPLETE
 --- !u!1 &7575203387649636134
 GameObject:
   m_ObjectHideFlags: 0
@@ -11973,7 +11973,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: NEXT
+  m_Text: TIP
 --- !u!1 &7974263374081803769
 GameObject:
   m_ObjectHideFlags: 0
