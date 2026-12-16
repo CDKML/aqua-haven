@@ -83,7 +83,7 @@ namespace AquaHaven
         {
             if (Paused || Mathf.Abs(p.x) > 8 || Mathf.Abs(p.y) > 3) return false;
             int price = Recovery ? 0 : rules.Food;
-            if (State.balance < price || !Spawn(State.food, p)) return false;
+            if (State.balance < price || FoodFull || !Spawn(State.food, p)) return false;
             State.balance -= price;
             return true;
         }
