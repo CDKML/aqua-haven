@@ -48,6 +48,12 @@ namespace AquaHaven
 
         public void DrawChomper(AquariumSimulation sim, float dt)
         {
+            DrawChomperBody(sim, dt);
+            DrawFlights(sim, dt);
+        }
+
+        void DrawChomperBody(AquariumSimulation sim, float dt)
+        {
             if (!chomper || !ripple) return;
             var c = sim.Chomper;
             bool calm = sim.State.reducedMotion;
@@ -106,9 +112,11 @@ namespace AquaHaven
             float swim = calm ? 0 : Mathf.Sin(clock * 5);
             float stretch = calm ? 0 : .22f * Mathf.Sin(lunge * Mathf.PI);
             float recoil = calm ? 0 : .12f * hitFlash + .16f * shoved;
+            // A small puff as he swallows a stolen coin (#95).
+            float puff = calm ? 0 : .1f * gulp;
             chomper.transform.position = World(c.pos) + Vector3.back * .5f;
-            chomper.transform.localScale = new Vector3(chomperFacing * scale * (1 + stretch - recoil),
-                scale * (1 - stretch * .5f + recoil + .03f * swim), 1);
+            chomper.transform.localScale = new Vector3(chomperFacing * scale * (1 + stretch - recoil + puff),
+                scale * (1 - stretch * .5f + recoil + .03f * swim + puff), 1);
             chomperTilt = Mathf.MoveTowards(chomperTilt, calm ? 0 : 6 * swim, 40 * dt);
             chomper.transform.localRotation = Quaternion.Euler(0, 0, chomperTilt + chomperFacing * KnockTilt * shoved);
             // Restrained hit flash toward cream; while the tap cooldown runs he stays slightly dimmed,

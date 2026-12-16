@@ -456,6 +456,7 @@ namespace AquaHaven.Editor
             AddBlooSlot(hud,safe);
             AddWin(hud,canvas);
             AddStarvation(hud,canvas);
+            AddLoot(hud,canvas);
             menu.gameObject.SetActive(false);
             return hud;
         }
@@ -626,6 +627,35 @@ namespace AquaHaven.Editor
             });
             AssetDatabase.SaveAssets();
             Debug.Log("Starvation installed in the Cove prefabs");
+        }
+
+        // Chomper's loot badge (#95): a dark pill with a coin and the count, pinned above him by the HUD.
+        static void AddLoot(CoveHud hud,Transform canvas)
+        {
+            var badge = Box(canvas,"Loot badge",0,0,112,52);
+            badge.pivot = new Vector2(.5f,0);
+            badge.SetSiblingIndex(0);
+            Panel(badge,Dark);
+            Icon(badge,"Coin",-28,0,40);
+            var count = Label(badge,"0",20,0,56,28,Gold);
+            count.name = "Count";
+            count.alignment = TextAnchor.MiddleLeft;
+            badge.gameObject.SetActive(false);
+            Link(hud,"lootBadge",badge);
+        }
+
+        // Adds Chomper's loot badge to the existing HUD prefab (#95). Safe to run again.
+        [MenuItem("AquaHaven/Install Loot Badge")]
+        public static void InstallLoot()
+        {
+            chip = SpriteOf("Chip");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                if (!root.transform.Find("Loot badge")) AddLoot(root.GetComponentInChildren<CoveHud>(true),root.transform);
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Loot badge installed in the HUD prefab");
         }
 
         // Adds the win screen to the existing HUD prefab without regenerating it (#80). Safe to run again.

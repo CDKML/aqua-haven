@@ -136,7 +136,8 @@ namespace AquaHaven.Tests
             StartHunt();
             State.fish[0].pos = new Vector2(-6, 2);
             Chomper.pos = new Vector2(3, -1);
-            State.coins[0] = new Drop { active = true, pos = Chomper.pos, pickupId = ++State.lastPickup };
+            // Old enough to steal: a fresh coin is safe for a moment (#95).
+            State.coins[0] = new Drop { active = true, pos = Chomper.pos, pickupId = ++State.lastPickup, age = rules.ChomperStealGrace };
             State.food[0] = new Drop { active = true, pos = Chomper.pos + Vector2.up * .3f };
             int balance = State.balance;
             sim.Tick();

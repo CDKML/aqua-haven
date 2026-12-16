@@ -58,7 +58,7 @@ namespace AquaHaven
             foreach (Drop d in food)
                 if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || d.owner < 0 || d.owner > fish.Count)) return false;
             foreach (Drop d in coins)
-                if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || !TimeValid(d.floor))) return false;
+                if (d.active && (!Inside(d.pos) || !TimeValid(d.age) || !TimeValid(d.floor) || !(Mathf.Abs(d.drift) <= 10))) return false;
             return true;
         }
 
@@ -115,5 +115,7 @@ namespace AquaHaven
         public Vector2 pos;
         public int owner;
         public float age, floor;
+        // Sideways speed that eases to zero: a coin popping away from Chomper or spilling from him (#95).
+        public float drift;
     }
 }

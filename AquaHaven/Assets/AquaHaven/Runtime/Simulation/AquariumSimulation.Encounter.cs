@@ -18,6 +18,10 @@ namespace AquaHaven
         public event Action<ChomperPhase> ChomperChanged;
         public event Action<Goldie> Scared;
         public event Action<Vector2> Stolen;
+        // A coin Chomper pocketed, from where it was (#95); the view flies it into his mouth.
+        public event Action<Vector2> CoinStolen;
+        // When an attack ends with loot: the coins he spilled (dropped) or got away with (#95).
+        public event Action<int, bool> LootSettled;
         public event Action ChomperHit;
         public float ChomperHitRadius => rules.ChomperHitRadius;
         // Where the last damaging tap landed, in tank units; the hit wave starts there (#45).
@@ -136,11 +140,29 @@ namespace AquaHaven
             for (int i = 0; i < State.coins.Length; i++)
             {
                 ref Drop coin = ref State.coins[i];
-                if (!coin.active || (coin.pos - c.pos).sqrMagnitude > r2) continue;
+                // A new coin is safe for a moment, so the player always gets a chance at it (#95).
+                if (!coin.active || coin.age < rules.ChomperStealGrace || (coin.pos - c.pos).sqrMagnitude > r2) continue;
                 coin.active = false;
                 c.loot = (int)Math.Min(int.MaxValue, (long)c.loot + rules.Value);
-                Stolen?.Invoke(coin.pos);
+                CoinStolen?.Invoke(coin.pos);
             }
+        }
+
+        // Spreads the loot in a fan from Chomper: staggered pops, sideways speeds from -spill to +spill (#95).
+        int Spill(Encounter c)
+        {
+            var at = new Vector2(Mathf.Clamp(c.pos.x, -7, 7), Mathf.Clamp(c.pos.y, -2.5f, 2.5f));
+            int n = c.loot / rules.Value, made = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float spread = n == 1 ? 0 : i / (n - 1f) * 2 - 1;
+                int slot = SpawnAt(State.coins, at + new Vector2(spread * .3f, 0));
+                if (slot < 0) break;
+                State.coins[slot].drift = spread * rules.LootSpillSpeed;
+                State.coins[slot].age = i % 3 * .07f;
+                made++;
+            }
+            return made;
         }
 
         // A tap on Chomper hits it instead of dropping food. Returns true whenever the tap landed on Chomper,
@@ -162,16 +184,13 @@ namespace AquaHaven
         // Driven off, Chomper drops what it stole as coins; leaving on its own (Cove), it keeps it.
         void Retreat(Encounter c, bool drivenOff)
         {
-            if (drivenOff)
-            {
-                var at = new Vector2(Mathf.Clamp(c.pos.x, -7, 7), Mathf.Clamp(c.pos.y, -2.5f, 2.5f));
-                for (int n = c.loot / rules.Value, i = 0; i < n; i++)
-                    if (!Spawn(State.coins, at + new Vector2((i - (n - 1) * .5f) * .45f, 0))) break;
-            }
+            int coins = c.loot / rules.Value;
+            if (drivenOff && coins > 0) coins = Spill(c);
             c.loot = 0;
             c.target = 0;
             c.side = c.pos.x < 0 ? -1 : 1;
             Enter(c, ChomperPhase.Retreating);
+            if (coins > 0) LootSettled?.Invoke(coins, drivenOff);
         }
     }
 }

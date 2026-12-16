@@ -30,7 +30,7 @@ namespace AquaHaven
         [SerializeField, Range(0, 1)] float duckDepth = .55f;
         [SerializeField, Min(0)] float duckHold = .6f, duckRelease = 1.2f;
 
-        float nextCoin, nextBite, nextLink, nextChomperTap, lastCoin = -10, duckedAt = -100, musicLevel;
+        float nextCoin, nextBite, nextGulp, nextLink, nextChomperTap, lastCoin = -10, duckedAt = -100, musicLevel;
         const float RetreatFadeDuration = 4;
         const float AfterglowReduction = .32f;
         AquariumSimulation simulation;
@@ -98,6 +98,7 @@ namespace AquaHaven
             simulation.Scared += OnChomperLunge;
             simulation.BlooBracing += OnBlooBracing;
             simulation.BlooRepelled += OnBlooRepelled;
+            simulation.CoinStolen += OnCoinStolen;
             musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
             hasUndertow = music.clip && undertow && undertow.clip;
@@ -132,6 +133,7 @@ namespace AquaHaven
             simulation.Scared -= OnChomperLunge;
             simulation.BlooBracing -= OnBlooBracing;
             simulation.BlooRepelled -= OnBlooRepelled;
+            simulation.CoinStolen -= OnCoinStolen;
         }
 
         public void Feed() => effects.PlayOneShot(pellet, .55f);
@@ -200,6 +202,22 @@ namespace AquaHaven
         }
 
         void OnBite(Goldie fish) => Limited(nibble, .5f, ref nextBite, .09f);
+        // Chomper snatching a coin (#95): the nibble, lower and heavier, on a voice so its pitch bends nothing else.
+        void OnCoinStolen(Vector2 from)
+        {
+            if (Time.unscaledTime < nextGulp) return;
+            nextGulp = Time.unscaledTime + .12f;
+            if (voices == null || voices.Length == 0)
+            {
+                effects.PlayOneShot(nibble, .7f);
+                return;
+            }
+            var source = voices[voice];
+            voice = (voice + 1) % voices.Length;
+            source.pitch = .68f;
+            source.PlayOneShot(nibble, .75f);
+        }
+
         void OnKoro() => effects.PlayOneShot(shell, .28f);
 
         void OnGrowth(Goldie fish)
