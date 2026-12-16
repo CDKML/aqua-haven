@@ -1,5 +1,22 @@
 # Prototype decisions · 2026-12-13
 
+## Pause menu: primary actions first, settings apart (#89)
+
+| Pause | Settings |
+|---|---|
+| ![Pause menu](Screenshots/PauseMenuPhone.png) | ![Settings panel](Screenshots/PauseSettingsPhone.png) |
+
+The old menu put eight buttons in one grid, and Save & exit got lost among them.
+
+- **Main panel:** Resume (gold), Save & exit and Main menu are stacked and large. Below a gap, Settings and Restart share a row of smaller buttons.
+- **Restart:** muted red, and it still asks for a second tap.
+- **Settings panel:** opens in the same place, one panel at a time. It holds Sound (which opens the existing sound panel), Motion with its one-line note, and Back.
+- **Developer row:** Speed and Goldie 2D/3D appear only in development builds.
+- **Two taps:** every action is at most two taps from pausing. Every pause opens on the main panel.
+- **iOS:** Save & exit is hidden there, as before, and Main menu moves up into its place.
+- **No prefab rebuild:** the layout is built at runtime from the HUD prefab's existing buttons, like the earlier exit button.
+- **Mockup step:** the issue asked for a mockup first. The phone captures served as the mockup, reviewed before merging.
+
 ## Fish counter under the balance (#92)
 
 | Counting | A loss |

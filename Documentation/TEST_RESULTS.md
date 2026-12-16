@@ -1,5 +1,22 @@
 # Validation · 2026-12-13
 
+## Pause menu redesign (#89)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**.
+
+`PauseMenuExplainsMotionAndOffersExit` checks the following:
+- Resume, Save & exit and Main menu stack in order, above Settings and Restart.
+- Settings and Restart share a row and are narrower than the primary actions.
+- Restart reads red.
+- Motion is not on the main panel.
+- Settings opens its own panel, one panel at a time.
+- Motion toggles there.
+- Back returns to the main panel.
+
+`SoundSettingsDriveTheMixer` reaches Sound through Settings.
+
+Captures: [pause](Screenshots/PauseMenuPhone.png), [settings](Screenshots/PauseSettingsPhone.png).
+
 ## Fish counter (#92)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **156/156 Edit Mode**, **17/17 Play Mode**. The Adventure starvation PlayMode test checks the following:

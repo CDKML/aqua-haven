@@ -280,6 +280,7 @@ namespace AquaHaven.Tests
             try
             {
                 yield return Click(mouse,ScreenPoint("Pause"));
+                yield return Click(mouse,ScreenPoint("Settings"));
                 yield return Click(mouse,ScreenPoint("Sound"));
                 Assert.NotNull(GameObject.Find("Sound settings"));
                 Assert.IsNull(GameObject.Find("Pause menu"), "the panel replaces the pause menu");
@@ -334,6 +335,24 @@ namespace AquaHaven.Tests
                 var quit = GameObject.Find("Quit");
                 Assert.NotNull(quit, "pause menu has an exit button");
                 Assert.AreEqual("Save & exit", quit.GetComponentInChildren<Text>().text);
+                // #89: the primary actions stack in order and outsize Settings and Restart, which sit apart below.
+                float Y(string name) => GameObject.Find(name).transform.position.y;
+                float W(string name) => ((RectTransform)GameObject.Find(name).transform).sizeDelta.x;
+                Assert.Greater(Y("Resume"), Y("Quit"));
+                Assert.Greater(Y("Quit"), Y("Main menu"));
+                Assert.Greater(Y("Main menu"), Y("Settings"));
+                Assert.AreEqual(Y("Settings"), Y("Restart"), .01f);
+                Assert.Greater(W("Main menu"), W("Restart"));
+                Assert.IsNull(GameObject.Find("Motion"), "settings live on their own panel");
+                var restartFace = GameObject.Find("Restart").transform.Find("Face").GetComponent<Image>().color;
+                Assert.Greater(restartFace.r, restartFace.g + .15f, "Restart reads as a destructive action");
+                yield return Capture("PauseMenu",1600,900);
+                yield return Capture("PauseMenuPhone",848,477);
+                yield return Click(mouse,ScreenPoint("Settings"));
+                Assert.True(Object.FindFirstObjectByType<CoveHud>().SettingsShowing);
+                Assert.IsNull(GameObject.Find("Resume"), "one panel at a time");
+                Assert.NotNull(GameObject.Find("Sound"));
+                yield return Capture("PauseSettingsPhone",848,477);
                 var note = GameObject.Find("Motion note").GetComponent<Text>();
                 var label = GameObject.Find("Motion").GetComponentInChildren<Text>();
                 Assert.AreEqual("Motion: Full", label.text);
@@ -342,6 +361,8 @@ namespace AquaHaven.Tests
                 Assert.True(State.reducedMotion);
                 Assert.AreEqual("Motion: Reduced", label.text);
                 StringAssert.StartsWith("Reduced motion", note.text);
+                yield return Click(mouse,ScreenPoint("Back"));
+                Assert.False(Object.FindFirstObjectByType<CoveHud>().SettingsShowing);
                 yield return Click(mouse,ScreenPoint("Resume"));
                 Assert.IsFalse(game.Simulation.Paused);
             }
