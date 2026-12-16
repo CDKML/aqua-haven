@@ -20,7 +20,10 @@ MonoBehaviour:
     grown: 0
     reward: 25
     grants: 0
+    requires: 0
     unlocks: 
+    tip: 
+    bonus: 0
   - title: Grow up
     goal: Grow a Goldie up
     kind: 1
@@ -28,31 +31,32 @@ MonoBehaviour:
     grown: 0
     reward: 0
     grants: 1
-    unlocks: Lumi in the shop
+    requires: 0
+    unlocks: Lumi joins the shop
+    tip: Goldies in Lumi's glow make coins 25% faster
+    bonus: 0
   - title: First link
     goal: Lead a grown Goldie into Lumi's glow
     kind: 2
     count: 0
     grown: 0
-    reward: 0
-    grants: 4
-    unlocks: "Goldies in the glow make coins 25% faster. Something is circling\u2026"
-  - title: Hold the line
-    goal: Drive Chomper off
+    reward: 40
+    grants: 12
+    requires: 1
+    unlocks: Your glowing cove draws Chomper in. Bloo joins the shop
+    tip: Tap Chomper to drive him off, or let Bloo guard your Goldies
+    bonus: 0
+  - title: Drive Chomper off
+    goal: 'Bonus: chase Chomper away'
     kind: 3
     count: 1
     grown: 0
-    reward: 0
-    grants: 3
-    unlocks: Bloo in the shop
-  - title: Guardian
-    goal: Buy Bloo and let it shove Chomper
-    kind: 4
-    count: 0
-    grown: 0
     reward: 50
     grants: 0
+    requires: 8
     unlocks: 
+    tip: 
+    bonus: 1
   - title: Busy cove
     goal: Grow up 5 Goldies
     kind: 7
@@ -60,15 +64,21 @@ MonoBehaviour:
     grown: 0
     reward: 0
     grants: 2
-    unlocks: 'Koro in the shop: coins are piling up'
+    requires: 0
+    unlocks: Coins are piling up. Koro joins the shop
+    tip: Koro sweeps the sand, so no coin fades away
+    bonus: 0
   - title: Helping claw
-    goal: Buy Koro and let him catch 10 coins
+    goal: Koro catches 10 coins
     kind: 8
     count: 10
     grown: 0
     reward: 75
     grants: 0
+    requires: 2
     unlocks: 
+    tip: 
+    bonus: 0
   - title: Sanctuary
     goal: Fill the tank with fully grown Goldies
     kind: 6
@@ -76,4 +86,7 @@ MonoBehaviour:
     grown: 0
     reward: 0
     grants: 0
+    requires: 0
     unlocks: Adventure complete
+    tip: 
+    bonus: 0

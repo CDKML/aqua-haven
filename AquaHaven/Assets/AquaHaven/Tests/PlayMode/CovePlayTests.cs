@@ -472,8 +472,9 @@ namespace AquaHaven.Tests
         }
 
         // #80: a full tank of grown Goldies opens the win screen with both graphs; Keep playing resumes for good.
-        // #84: in Adventure the mission pill replaces the goal chip; finishing a mission pauses behind its window, one
-        // tap on Continue resumes, and the pill opens the whole list.
+        // #84, #109: in Adventure the goal pill replaces the goal chip. A coin goal celebrates on the pill while play
+        // carries on; a goal that brings a creature pauses behind its introduction until Continue; the pill opens the
+        // board with every goal.
         [UnityTest] public IEnumerator AdventureMissionsCompleteAndList()
         {
             CoveGame.Mode = GameMode.Adventure;
@@ -482,20 +483,30 @@ namespace AquaHaven.Tests
             game = Object.FindFirstObjectByType<CoveGame>();
             var sim = game.Simulation;
             var hud = Object.FindFirstObjectByType<CoveHud>();
-            Assert.NotNull(sim.Missions, "Adventure has missions");
+            Assert.NotNull(sim.Missions, "Adventure has goals");
             yield return null;
             Assert.True(hud.MissionPillShowing);
-            Assert.AreEqual("1/8  Raise 3 Goldies | 1 / 3", hud.MissionPillText);
+            Assert.AreEqual("0/7  Raise 3 Goldies | 1 / 3", hud.MissionPillText);
             Assert.IsNull(GameObject.Find("Goal"), "the pill replaces the goal chip");
             State.balance = 1000;
             Assert.True(sim.Buy());
             Assert.True(sim.Buy());
             foreach (var f in State.fish) f.fullness = 1;
-            for (int i = 0; i < 10 && !hud.MissionShowing; i++) yield return null;
-            Assert.True(hud.MissionShowing, "the Mission complete window opens");
+            for (int i = 0; i < 10 && !hud.MissionCelebrating; i++) yield return null;
+            Assert.True(hud.MissionCelebrating, "the pill celebrates");
+            Assert.False(sim.Paused, "a coin goal never stops play");
+            Assert.False(hud.MissionShowing);
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.AreEqual("Goal done!  Raise 3 Goldies | +25 coins", hud.MissionPillText);
+            yield return Capture("GoalCelebratePhone",848,477);
+            var first = State.fish[0];
+            first.meals = 99;
+            first.age = 999;
+            for (int i = 0; i < 30 && !hud.MissionShowing; i++) yield return null;
+            Assert.True(hud.MissionShowing, "a new creature gets its introduction");
             Assert.True(sim.Paused, "play waits behind it");
-            Assert.AreEqual(1, State.mission);
-            Assert.AreEqual("Raise 3 Goldies | Own 3 Goldies | +25 coins | Grow up: Grow a Goldie up", hud.MissionDoneText);
+            Assert.AreEqual("Grow up | Grow a Goldie up | Lumi joins the shop | Goldies in Lumi's glow make coins 25% faster",
+                hud.MissionDoneText);
             yield return Capture("MissionComplete",1600,900);
             yield return Capture("MissionCompletePhone",848,477);
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -504,13 +515,17 @@ namespace AquaHaven.Tests
                 yield return Click(mouse,ScreenPoint("Continue"));
                 Assert.False(hud.MissionShowing);
                 Assert.False(sim.Paused);
-                yield return null;
-                Assert.AreEqual("2/8  Grow up | 0 / 1", hud.MissionPillText);
+                Assert.True(sim.LumiUnlocked);
+                yield return new WaitForSecondsRealtime(3);
+                StringAssert.StartsWith("2/7  Busy cove | ", hud.MissionPillText, "the closest goal that can progress");
                 yield return Click(mouse,ScreenPoint("Mission"));
                 Assert.True(hud.MissionListShowing);
-                Assert.True(sim.Paused, "the list pauses too");
-                Assert.AreEqual(8, System.Linq.Enumerable.Count(GameObject.Find("Mission list").GetComponentsInChildren<Image>(),
-                    i => i.name == "Mark"), "every mission has a row");
+                Assert.True(sim.Paused, "the board pauses too");
+                Assert.AreEqual(7, System.Linq.Enumerable.Count(GameObject.Find("Mission list").GetComponentsInChildren<Image>(),
+                    i => i.name == "Mark"), "every goal has a row");
+                var statuses = System.Array.ConvertAll(GameObject.Find("Mission list").GetComponentsInChildren<Text>(),
+                    t => t.text);
+                CollectionAssert.Contains(statuses, "Needs Lumi", "a goal says what it needs");
                 yield return Capture("MissionListPhone",848,477);
                 yield return Click(mouse,ScreenPoint("Close"));
                 Assert.False(hud.MissionListShowing);

@@ -4,9 +4,11 @@ using UnityEngine;
 
 namespace AquaHaven.Tests
 {
-    // Adventure missions (#84): order, progress, one completion per tick, rewards, catch-up for old saves, saves.
+    // Adventure goals (#84, board since #109): every goal open at once, any order, one completion per tick, rewards,
+    // unlocks that follow building, a bonus goal nothing waits on, catch-up for older saves, saves.
     public sealed class MissionTests
     {
+        const int Raise = 0, GrowUp = 1, FirstLink = 2, DriveOff = 3, BusyCove = 4, HelpingClaw = 5, Sanctuary = 6;
         CoveBalance rules;
         MissionList list;
         AquariumSimulation sim;
@@ -41,170 +43,163 @@ namespace AquaHaven.Tests
             foreach (var f in State.fish) f.fullness = 1;
         }
 
-        [Test] public void TheDefaultListIsTheApprovedEight()
+        void Tick(int ticks = 1)
         {
-            Assert.AreEqual(8, list.Count);
-            Assert.AreEqual("Raise 3 Goldies", list[0].title, "the old goal chip is the first mission");
-            var grants = new MissionUnlock[list.Count];
-            for (int i = 0; i < list.Count; i++) grants[i] = list[i].grants;
-            CollectionAssert.AreEqual(new[] { MissionUnlock.None, MissionUnlock.Lumi, MissionUnlock.Chomper, MissionUnlock.Bloo,
-                MissionUnlock.None, MissionUnlock.Koro, MissionUnlock.None, MissionUnlock.None }, grants);
-            Assert.AreEqual(MissionGoal.FullTank, list[7].kind);
-            Assert.True(sim.IsFinalMission(7));
+            for (int i = 0; i < ticks; i++) sim.Tick();
         }
 
-        [Test] public void ANewAdventureStartsOnTheFirstMission()
+        [Test] public void TheDefaultBoardIsTheApprovedSeven()
         {
-            Assert.AreEqual(0, State.mission);
-            Assert.AreSame(list[0], sim.CurrentMission);
-            Assert.AreEqual("1 / 3", sim.MissionProgressText(sim.CurrentMission));
+            Assert.AreEqual(7, list.Count);
+            Assert.AreEqual("Raise 3 Goldies", list[Raise].title, "the old goal chip is the first goal");
+            Assert.AreEqual(MissionUnlock.Lumi, list[GrowUp].grants);
+            Assert.AreEqual(MissionUnlock.Chomper | MissionUnlock.Bloo, list[FirstLink].grants);
+            Assert.AreEqual(MissionUnlock.Koro, list[BusyCove].grants);
+            Assert.True(list[DriveOff].bonus);
+            Assert.AreEqual(MissionUnlock.None, list[DriveOff].grants, "nothing waits on the bonus");
+            Assert.False(list[GrowUp].requires != MissionUnlock.None || list[BusyCove].requires != MissionUnlock.None,
+                "unlocks come from building alone");
+            Assert.True(sim.IsFinalMission(Sanctuary));
         }
 
-        [Test] public void RaisingThreeGoldiesCompletesItWithItsReward()
+        [Test] public void ANewAdventureHasEveryGoalOpen()
         {
+            Assert.AreEqual(0, sim.DoneCount);
+            Assert.AreEqual(Raise, sim.ClosestMission);
+            Assert.AreEqual("1 / 3", sim.MissionProgressText(list[Raise]));
+            Assert.AreEqual("0 / 5 grown up", sim.MissionProgressText(list[BusyCove]), "Busy cove is open from the start");
+            Assert.AreEqual("Needs Lumi", sim.MissionProgressText(list[FirstLink]));
+            Assert.AreEqual("Needs Koro", sim.MissionProgressText(list[HelpingClaw]));
+            Assert.AreEqual("After the first link", sim.MissionProgressText(list[DriveOff]));
+        }
+
+        [Test] public void GoalsCompleteInAnyOrder()
+        {
+            Own(1);
+            State.fish[0].stage = 1;
+            Tick();
+            Assert.AreEqual(new[] { GrowUp }, done.ToArray(), "Grow up before Raise 3 Goldies");
+            Assert.True(sim.LumiUnlocked);
+            Assert.False(sim.IsDone(Raise));
             Own(3);
             int balance = State.balance;
-            sim.Tick();
-            Assert.AreEqual(new[] { 0 }, done.ToArray());
-            Assert.AreEqual(1, State.mission);
-            Assert.AreEqual(balance + list[0].reward, State.balance);
-            sim.Tick();
-            Assert.AreEqual(1, done.Count, "completes once");
+            Tick();
+            Assert.AreEqual(new[] { GrowUp, Raise }, done.ToArray());
+            Assert.AreEqual(balance + list[Raise].reward, State.balance);
+            Tick();
+            Assert.AreEqual(2, done.Count, "each completes once");
+            Assert.AreEqual(2, sim.DoneCount);
         }
 
-        [Test] public void OneMissionCompletesPerTick()
+        [Test] public void OneGoalCompletesPerTick()
         {
             Own(3);
             State.fish[0].stage = 1;
-            sim.Tick();
-            Assert.AreEqual(new[] { 0 }, done.ToArray(), "its own window first");
-            sim.Tick();
-            Assert.AreEqual(new[] { 0, 1 }, done.ToArray());
+            Tick();
+            Assert.AreEqual(new[] { Raise }, done.ToArray(), "its own celebration first");
+            Tick();
+            Assert.AreEqual(new[] { Raise, GrowUp }, done.ToArray());
         }
 
         [Test] public void APausedTankCompletesNothing()
         {
             Own(3);
             sim.Paused = true;
-            sim.Tick();
+            Tick();
             Assert.IsEmpty(done);
         }
 
-        [Test] public void FirstLinkNeedsLumiAndAGlowingGoldie()
+        [Test] public void FirstLinkNeedsLumiThenBringsChomperAndBloo()
         {
-            State.mission = 2;
-            State.lumi = true;
-            Assert.AreEqual((1, 2), sim.MissionProgress(sim.CurrentMission));
-            sim.Tick();
-            Assert.IsEmpty(done, "Lumi owned but no Goldie in the glow yet");
+            Own(2);
+            State.fish[0].stage = 1;
             State.linkSeen = true;
-            sim.Tick();
-            Assert.AreEqual(new[] { 2 }, done.ToArray(), "Koro is not needed (#107)");
+            Tick(2);
+            Assert.False(sim.IsDone(FirstLink), "Lumi not owned yet");
+            Assert.True(sim.BuyLumi());
+            Assert.False(sim.BlooUnlocked);
+            int balance = State.balance;
+            Tick();
+            Assert.True(sim.IsDone(FirstLink));
+            Assert.AreEqual(balance + list[FirstLink].reward, State.balance);
+            Assert.True(sim.BlooUnlocked, "Bloo arrives with the threat");
         }
 
-        [Test] public void DrivingChomperOffCounts()
+        [Test] public void ChomperVisitsOnlyAfterTheFirstLink()
         {
-            State.mission = 3;
             sim.EncountersEnabled = true;
-            State.linkSeen = State.lumi = State.koro = true;
+            // The Cove's rule, a link seen with Koro owned, would start the visit.
+            State.koro = State.linkSeen = true;
+            Tick(600);
+            Assert.AreEqual(ChomperPhase.Idle, sim.Chomper.Phase);
+            State.lumi = true;
+            Tick(2);
+            Assert.True(sim.IsDone(FirstLink));
+            Assert.AreNotEqual(ChomperPhase.Idle, sim.Chomper.Phase, "the first visit follows at once");
+        }
+
+        [Test] public void DrivingChomperOffIsABonus()
+        {
+            Own(2);
+            State.fish[0].stage = 1;
+            State.lumi = State.linkSeen = true;
+            sim.EncountersEnabled = true;
             for (int i = 0; i < 1200 && sim.Chomper.Phase != ChomperPhase.Active; i++) sim.Tick();
             Assert.AreEqual(ChomperPhase.Active, sim.Chomper.Phase);
             sim.Chomper.health = 1;
             sim.Chomper.hitCooldown = 0;
             Assert.True(sim.HitChomper(sim.Chomper.pos));
-            Assert.AreEqual(1, State.drivenOff);
-            sim.Tick();
-            Assert.Contains(3, done);
+            Tick(3);
+            Assert.True(sim.IsDone(DriveOff));
         }
 
-        [Test] public void GuardianNeedsBlooToShove()
+        [Test] public void BusyCoveBringsKoroAndHelpingClawFollows()
         {
-            State.mission = 4;
-            State.bloo = true;
-            sim.Tick();
-            Assert.IsEmpty(done);
-            State.blooRepels = 1;
-            int balance = State.balance;
-            sim.Tick();
-            Assert.AreEqual(new[] { 4 }, done.ToArray());
-            Assert.AreEqual(balance + list[4].reward, State.balance);
-        }
-
-        [Test] public void BusyCoveHelpingClawAndSanctuaryFollowTheTank()
-        {
-            State.mission = 5;
             Own(6);
             for (int i = 0; i < 4; i++) State.fish[i].stage = 1;
-            sim.Tick();
-            Assert.IsEmpty(done);
-            Assert.AreEqual("4 / 5 grown up", sim.MissionProgressText(sim.CurrentMission));
+            Tick(3);
+            Assert.False(sim.KoroUnlocked);
+            Assert.AreEqual("4 / 5 grown up", sim.MissionProgressText(list[BusyCove]));
             State.fish[4].stage = 2;
-            sim.Tick();
-            Assert.AreEqual(new[] { 5 }, done.ToArray(), "fully grown counts as grown up");
-            Assert.AreEqual("Buy Koro", sim.MissionProgressText(sim.CurrentMission));
+            Tick();
+            Assert.True(sim.IsDone(BusyCove), "fully grown counts as grown up");
+            Assert.True(sim.KoroUnlocked);
+            Assert.AreEqual("Needs Koro", sim.MissionProgressText(list[HelpingClaw]));
             Assert.True(sim.BuyKoro());
             State.koroPickups = 9;
-            sim.Tick();
-            Assert.AreEqual("9 / 10 caught", sim.MissionProgressText(sim.CurrentMission));
-            State.koroPickups = 10;
+            Tick();
+            Assert.AreEqual("9 / 10 caught", sim.MissionProgressText(list[HelpingClaw]));
             int balance = State.balance;
-            sim.Tick();
-            Assert.AreEqual(new[] { 5, 6 }, done.ToArray());
-            Assert.AreEqual(balance + list[6].reward, State.balance);
+            State.koroPickups = 10;
+            Tick();
+            Assert.True(sim.IsDone(HelpingClaw));
+            Assert.AreEqual(balance + list[HelpingClaw].reward, State.balance);
+        }
+
+        [Test] public void SanctuaryCompletesTheBoard()
+        {
             Own(rules.Capacity);
             foreach (var f in State.fish) f.stage = 2;
-            sim.Tick();
-            Assert.AreEqual(new[] { 5, 6, 7 }, done.ToArray());
+            State.lumi = State.koro = true;
+            State.linkSeen = true;
+            State.drivenOff = 1;
+            State.koroPickups = 10;
+            Tick(10);
             Assert.True(sim.MissionsComplete);
-            Assert.IsNull(sim.CurrentMission);
+            Assert.AreEqual(-1, sim.ClosestMission);
         }
 
-        // #107: in Adventure each helper joins the shop with the mission that grants it.
-        [Test] public void LumiJoinsTheShopWithGrowUpOnly()
+        [Test] public void ThePillPointsAtTheClosestOpenGoal()
         {
             Own(2);
+            Assert.AreEqual(Raise, sim.ClosestMission, "2 of 3 Goldies beats every other share");
+            Own(3);
+            Tick();
             State.fish[0].stage = 1;
-            Assert.True(sim.HelpersUnlocked, "the old rule would open the shop now");
-            Assert.False(sim.LumiUnlocked);
-            Assert.False(sim.KoroUnlocked);
-            Assert.False(sim.BuyLumi());
-            State.mission = 2;
-            Assert.True(sim.LumiUnlocked);
-            Assert.False(sim.KoroUnlocked, "Koro waits for Busy cove");
-            Assert.True(sim.BuyLumi());
-            Assert.False(sim.BuyKoro());
-        }
-
-        [Test] public void ChomperFirstVisitsAfterFirstLinkWithoutKoro()
-        {
-            sim.EncountersEnabled = true;
-            // The old rule, a link seen with Koro owned, would start the visit; without Lumi First link stays open.
-            State.koro = State.linkSeen = true;
-            State.mission = 2;
-            for (int i = 0; i < 600; i++) sim.Tick();
-            Assert.AreEqual(2, State.mission);
-            Assert.AreEqual(ChomperPhase.Idle, sim.Chomper.Phase, "First link not done yet");
-            State.koro = false;
-            State.mission = 3;
-            sim.Tick();
-            Assert.AreNotEqual(ChomperPhase.Idle, sim.Chomper.Phase, "the first visit starts without Koro");
-        }
-
-        [Test] public void BlooJoinsTheShopAfterHoldTheLine()
-        {
-            State.mission = 3;
-            State.chomper.count = 1;
-            Assert.False(sim.BlooUnlocked, "Chomper's visit alone no longer offers Bloo");
-            State.mission = 4;
-            Assert.True(sim.BlooUnlocked);
-        }
-
-        [Test] public void KoroJoinsTheShopAfterBusyCove()
-        {
-            State.mission = 5;
-            Assert.False(sim.KoroUnlocked);
-            State.mission = 6;
-            Assert.True(sim.KoroUnlocked);
+            State.fish[1].stage = 1;
+            Tick();
+            Assert.True(sim.IsDone(GrowUp));
+            Assert.AreEqual(BusyCove, sim.ClosestMission, "goals that need Lumi wait behind ones that can progress");
         }
 
         [Test] public void OwnedHelpersStayInTheShop()
@@ -215,11 +210,14 @@ namespace AquaHaven.Tests
             Assert.False(sim.LumiUnlocked);
         }
 
-        [Test] public void TheCoveKeepsTheOriginalUnlocks()
+        [Test] public void TheCoveHasNoGoalsAndKeepsItsUnlocks()
         {
             sim = New(GameMode.Cove);
-            Own(2);
+            Assert.IsNull(sim.Missions);
+            Own(3);
             State.fish[0].stage = 1;
+            Tick();
+            Assert.IsEmpty(done);
             Assert.True(sim.LumiUnlocked);
             Assert.True(sim.KoroUnlocked);
             Assert.False(sim.BlooUnlocked);
@@ -227,45 +225,43 @@ namespace AquaHaven.Tests
             Assert.True(sim.BlooUnlocked);
         }
 
-        [Test] public void TheCoveHasNoMissions()
-        {
-            sim = New(GameMode.Cove);
-            Assert.IsNull(sim.Missions);
-            Own(3);
-            sim.Tick();
-            Assert.IsEmpty(done);
-            Assert.Zero(State.mission);
-        }
-
-        [Test] public void AnOlderSaveCatchesUpQuietly()
+        // A v0.1.39 tank three goals into the chain, having since lost its third Goldie.
+        [Test] public void AChainSaveCatchesUpQuietly()
         {
             var old = sim.State;
-            sim.Missions = null;
-            old.missionsStarted = false;
+            old.goalVersion = 0;
+            old.goals = 0;
+            old.mission = 3;
             old.balance = 100000;
             var plain = new AquariumSimulation(rules, old, Experiment.Ecosystem, GameMode.Adventure);
-            while (old.fish.Count < 4) Assert.True(plain.Buy());
-            old.fish[0].stage = 2;
+            Assert.True(plain.Buy());
+            old.fish[0].stage = 1;
+            old.lumi = old.linkSeen = true;
             int balance = old.balance;
             sim = New(GameMode.Adventure, old);
-            Assert.AreEqual(2, State.mission, "Raise 3 and Grow up were already met");
+            Assert.True(sim.IsDone(Raise), "passed in the chain, even with 2 Goldies now");
+            Assert.True(sim.IsDone(GrowUp));
+            Assert.True(sim.IsDone(FirstLink));
+            Assert.False(sim.IsDone(BusyCove));
             Assert.AreEqual(balance, State.balance, "no rewards for catching up");
-            Assert.IsEmpty(done, "and no windows");
+            Tick();
+            Assert.IsEmpty(done, "and no celebrations");
+            Assert.True(sim.BlooUnlocked);
         }
 
         [Test] public void ProgressIsSavedAndChecked()
         {
             Own(3);
-            sim.Tick();
+            Tick();
             var copy = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(State));
             Assert.True(copy.Valid());
-            Assert.AreEqual(1, copy.mission);
-            Assert.True(copy.missionsStarted);
+            Assert.AreEqual(State.goals, copy.goals);
+            Assert.AreEqual(AquariumSimulation.GoalBoardVersion, copy.goalVersion);
             var reloaded = New(GameMode.Adventure, copy);
-            Assert.AreEqual(1, reloaded.State.mission, "a started tank never catches up again");
-            copy.mission = -1;
+            Assert.True(reloaded.IsDone(Raise));
+            copy.goals = -1;
             Assert.False(copy.Valid());
-            copy.mission = 0;
+            copy.goals = 0;
             copy.drivenOff = -1;
             Assert.False(copy.Valid());
         }

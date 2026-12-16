@@ -114,6 +114,11 @@ namespace AquaHaven
                 strandedPending = false;
                 hud.ShowStranded(true);
             }
+            if (introductions.Count > 0 && CanIntroduce)
+            {
+                Introduce(introductions[0]);
+                introductions.RemoveAt(0);
+            }
             hud.Refresh();
             saveIn += dt;
             if ((dirty && saveIn > 1) || saveIn > 20) Save();
@@ -225,20 +230,40 @@ namespace AquaHaven
             else hud.Notify("Collect more coins");
         }
 
-        // The Cove is complete (#80): the tank waits behind the win screen until the player chooses.
-        // A mission done (#84): play pauses behind its window until one tap on Continue. The last mission completes
-        // the Adventure, which the win screen shows instead.
+        // A goal done (#84, #109). A coin goal celebrates on the pill while play carries on; a goal that brings a new
+        // creature pauses play behind its introduction window, held back while Chomper is in the tank. The final goal
+        // completes the Adventure, which the win screen shows instead.
         void OnMissionCompleted(int index)
         {
             dirty = true;
-            // The win screen, opened earlier in the same tick by a full tank, takes precedence over the window.
+            // The win screen, opened earlier in the same tick by a full tank, takes precedence.
             if (Simulation.IsFinalMission(index) || hud.WinShowing) return;
+            if ((Simulation.Missions[index].grants & Introduced) == 0)
+            {
+                sound.Purchase(true);
+                hud.CelebrateMission(index);
+                return;
+            }
+            if (CanIntroduce) Introduce(index);
+            else introductions.Add(index);
+        }
+
+        const MissionUnlock Introduced = MissionUnlock.Lumi | MissionUnlock.Koro | MissionUnlock.Bloo;
+        readonly System.Collections.Generic.List<int> introductions = new System.Collections.Generic.List<int>(4);
+
+        // Nothing else on screen and Chomper away, so the window interrupts nothing.
+        bool CanIntroduce => !Simulation.Paused && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
+            !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle;
+
+        void Introduce(int index)
+        {
             water.Cancel();
             Simulation.Paused = true;
             sound.Win();
             hud.ShowMission(index);
             Save();
         }
+
 
         public void ContinueMission()
         {
@@ -248,6 +273,7 @@ namespace AquaHaven
             Save();
         }
 
+        // The Cove is complete (#80): the tank waits behind the win screen until the player chooses.
         void OnWon()
         {
             water.Cancel();

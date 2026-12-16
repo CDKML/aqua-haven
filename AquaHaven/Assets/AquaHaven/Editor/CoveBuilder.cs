@@ -662,7 +662,7 @@ namespace AquaHaven.Editor
             list.gameObject.AddComponent<Image>().color = Tint("092439CA");
             var plate = Box(list,"Missions plate",0,0,980,780);
             Panel(plate,Dark);
-            Label(plate,"MISSIONS",0,345,500,26,Gold);
+            Label(plate,"GOALS",0,345,500,26,Gold);
             var row = Box(plate,"Row",0,MissionRowTop,900,MissionRowHeight);
             var mark = Box(row,"Mark",-410,0,48,48);
             Panel(mark,Gold).pixelsPerUnitMultiplier = 1.6f;
@@ -685,10 +685,10 @@ namespace AquaHaven.Editor
             done.gameObject.AddComponent<Image>().color = Tint("092439CA");
             var card = Box(done,"Mission plate",0,0,840,600);
             Panel(card,Dark);
-            Label(card,"MISSION COMPLETE",0,238,600,24,Gold);
+            Label(card,"GOAL COMPLETE",0,238,600,24,Gold);
             Name(Label(card,"Raise 3 Goldies",0,180,760,46),"Title");
             float y = 108;
-            foreach (var (head, field) in new[] { ("YOU ACHIEVED","Achieved"), ("UNLOCKED","Unlocked"), ("NEXT","Next") })
+            foreach (var (head, field) in new[] { ("YOU ACHIEVED","Achieved"), ("UNLOCKED","Unlocked"), ("TIP","Next") })
             {
                 Label(card,head,0,y,600,18,"7ED6C2");
                 var line = Label(card,"",0,y-32,760,26);
@@ -718,6 +718,16 @@ namespace AquaHaven.Editor
             }
         }
 
+        // The goal board (#109) renames the headings of a HUD built for the mission chain.
+        static void RenameMissionLabels(Transform root)
+        {
+            foreach (var label in root.GetComponentsInChildren<Text>(true))
+                label.text = label.text switch
+                {
+                    "MISSIONS" => "GOALS", "MISSION COMPLETE" => "GOAL COMPLETE", "NEXT" => "TIP", _ => label.text
+                };
+        }
+
         static Text Name(Text text,string name)
         {
             text.name = name;
@@ -736,6 +746,7 @@ namespace AquaHaven.Editor
                 var hud = root.GetComponentInChildren<CoveHud>(true);
                 if (!root.transform.Find("Mission complete")) AddMissions(hud,root.transform,(RectTransform)hud.transform);
                 FitMissionRows(root.transform.Find("Mission list/Missions plate/Row"));
+                RenameMissionLabels(root.transform);
             });
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"missions",missions));
             AssetDatabase.SaveAssets();

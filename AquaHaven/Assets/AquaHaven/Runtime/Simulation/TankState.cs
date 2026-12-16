@@ -37,6 +37,8 @@ namespace AquaHaven
         // Adventure missions (#84): completed so far, whether this tank has started them (older saves catch up once),
         // and how many times Chomper was driven off.
         public int mission, drivenOff;
+        // The goal board (#109): one bit per goal done, and the board version this tank has caught up to.
+        public int goals, goalVersion;
         public bool missionsStarted;
 
         public bool Valid()
@@ -54,7 +56,7 @@ namespace AquaHaven
             if (!TimeValid(lumiTime) || !TimeValid(lumiBonus)) return false;
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
-            if (mission < 0 || mission > 64 || drivenOff < 0) return false;
+            if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
             if (!TimeValid(playTime) || !TimeValid(statStart) || statStart > playTime || !TimeValid(statClock) || !(statEvery > 0 && statEvery < 1e8f) || earned < 0 ||
                 coinHistory == null || fishHistory == null || grownHistory == null ||
                 coinHistory.Count > AquariumSimulation.MaxSamples || fishHistory.Count != coinHistory.Count ||
