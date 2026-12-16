@@ -1,5 +1,28 @@
 # Validation · 2026-12-13
 
+## Food limit (#54)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **194/194 Edit Mode**, **21/21 Play Mode**.
+
+`FoodLimitTests` (8) covers:
+- Limits and prices for each level.
+- A drop over the limit is refused with no charge.
+- An eaten pellet frees a spot.
+- Free food works at every level.
+- The upgrade opens once a Goldie grows.
+- Each upgrade charges its price and raises the limit, and there is no level past the top.
+- Too few coins buy nothing.
+- The level is saved and validated.
+
+`FoodUpgradeChipRaisesTheLimit` checks three things:
+- The chip is hidden until a Goldie grows.
+- It then shows "Food 3 → 4 | 50".
+- A press raises the limit to 4 and charges 50.
+
+The chip was enlarged after the first capture and the test was rerun.
+
+Capture: [food upgrade](Screenshots/FoodUpgradePhone.png).
+
 ## Sunken treasure (#28)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **186/186 Edit Mode**, **20/20 Play Mode**.
