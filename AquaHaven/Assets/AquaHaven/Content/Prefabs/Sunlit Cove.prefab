@@ -50,6 +50,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: AquaHaven::AquaHaven.CoveGame
   rules: {fileID: 11400000, guid: a249fe93ee78d9c45ba2c26308aacee5, type: 2}
+  missions: {fileID: 11400000, guid: 48f9725ff06f1074e9fc661f7261f09e, type: 2}
   sound: {fileID: 8112007260155637099}
   view: {fileID: 1394804815870163648}
   hud: {fileID: 5544412964840588080}

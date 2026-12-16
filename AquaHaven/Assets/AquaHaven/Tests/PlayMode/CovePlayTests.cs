@@ -472,6 +472,53 @@ namespace AquaHaven.Tests
         }
 
         // #80: a full tank of grown Goldies opens the win screen with both graphs; Keep playing resumes for good.
+        // #84: in Adventure the mission pill replaces the goal chip; finishing a mission pauses behind its window, one
+        // tap on Continue resumes, and the pill opens the whole list.
+        [UnityTest] public IEnumerator AdventureMissionsCompleteAndList()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var sim = game.Simulation;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.NotNull(sim.Missions, "Adventure has missions");
+            yield return null;
+            Assert.True(hud.MissionPillShowing);
+            Assert.AreEqual("1/7  Raise 3 Goldies | 1 / 3", hud.MissionPillText);
+            Assert.IsNull(GameObject.Find("Goal"), "the pill replaces the goal chip");
+            State.balance = 1000;
+            Assert.True(sim.Buy());
+            Assert.True(sim.Buy());
+            foreach (var f in State.fish) f.fullness = 1;
+            for (int i = 0; i < 10 && !hud.MissionShowing; i++) yield return null;
+            Assert.True(hud.MissionShowing, "the Mission complete window opens");
+            Assert.True(sim.Paused, "play waits behind it");
+            Assert.AreEqual(1, State.mission);
+            Assert.AreEqual("Raise 3 Goldies | Own 3 Goldies | +25 coins | Grow up: Grow a Goldie up", hud.MissionDoneText);
+            yield return Capture("MissionComplete",1600,900);
+            yield return Capture("MissionCompletePhone",848,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse,ScreenPoint("Continue"));
+                Assert.False(hud.MissionShowing);
+                Assert.False(sim.Paused);
+                yield return null;
+                Assert.AreEqual("2/7  Grow up | 0 / 1", hud.MissionPillText);
+                yield return Click(mouse,ScreenPoint("Mission"));
+                Assert.True(hud.MissionListShowing);
+                Assert.True(sim.Paused, "the list pauses too");
+                Assert.AreEqual(7, System.Linq.Enumerable.Count(GameObject.Find("Mission list").GetComponentsInChildren<Image>(),
+                    i => i.name == "Mark"), "every mission has a row");
+                yield return Capture("MissionListPhone",848,477);
+                yield return Click(mouse,ScreenPoint("Close"));
+                Assert.False(hud.MissionListShowing);
+                Assert.False(sim.Paused);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
         {
             var sim = game.Simulation;

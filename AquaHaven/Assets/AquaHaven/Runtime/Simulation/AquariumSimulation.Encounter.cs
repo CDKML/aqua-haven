@@ -186,6 +186,7 @@ namespace AquaHaven
         {
             int coins = c.loot / rules.Value;
             if (drivenOff && coins > 0) coins = Spill(c);
+            if (drivenOff) State.drivenOff++;
             c.loot = 0;
             c.target = 0;
             c.side = c.pos.x < 0 ? -1 : 1;

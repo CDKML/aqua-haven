@@ -85,6 +85,7 @@ namespace AquaHaven
             BindStarvation();
             BindLoot();
             BindFish();
+            BindMissions();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure is playable (#90): the Chomper encounter and starvation are in (#42, #7).
             adventure.interactable = true;
@@ -254,7 +255,9 @@ namespace AquaHaven
                 previousRepels = state.blooRepels;
                 blooLabel.text = previousRepels == 0 ? "Bloo  guarding" : $"Bloo  {previousRepels} shove{(previousRepels == 1 ? "" : "s")}";
             }
-            if (goal.transform.parent.gameObject.activeSelf == shop) goal.transform.parent.gameObject.SetActive(!shop);
+            // In Adventure the mission pill takes over from the goal chip (#84).
+            bool showGoal = !shop && !HasMissions;
+            if (goal.transform.parent.gameObject.activeSelf != showGoal) goal.transform.parent.gameObject.SetActive(showGoal);
             // Owned helpers show their live effect: Lumi's rate and the whole coins it has added so far.
             int bonus = Mathf.FloorToInt(state.lumiBonus);
             if (state.lumi && previousBonus != bonus)
@@ -299,6 +302,7 @@ namespace AquaHaven
             DrawWarnings();
             DrawLoot();
             DrawFish();
+            DrawMissionPill();
             float t = (Time.unscaledTime - rewardAt) * 1.25f;
             reward.enabled = t < 1;
             if (!state.reducedMotion && t < 1)
