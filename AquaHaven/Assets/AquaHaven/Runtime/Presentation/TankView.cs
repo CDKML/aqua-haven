@@ -8,6 +8,9 @@ namespace AquaHaven
         [SerializeField] SpriteRenderer background, pelletPrefab, coinPrefab;
         // The rare pearl (#27), drawn in a coin slot whose drop is a pearl.
         [SerializeField] Sprite pearl;
+        // Sunken treasure (#28), drawn from a copy of the coin view with its own sprite.
+        [SerializeField] Sprite treasure;
+        SpriteRenderer treasureView;
         [SerializeField] GoldieView fishPrefab;
         [SerializeField] RectTransform safeHud;
         [SerializeField] RectTransform water;
@@ -214,6 +217,35 @@ namespace AquaHaven
                 fish[i].gameObject.SetActive(false);
             DrawPool(state.food, pellets, pelletPrefab, false, state.reducedMotion);
             DrawPool(state.coins, coins, coinPrefab, true, state.reducedMotion);
+            DrawTreasure(state.treasure, state.reducedMotion);
+        }
+
+        // The shell sways as it sinks, glints while it waits, and flashes like a coin before it fades (#28).
+        void DrawTreasure(in Drop t, bool simple)
+        {
+            if (!t.active || !treasure)
+            {
+                if (treasureView) treasureView.enabled = false;
+                return;
+            }
+            if (!treasureView)
+            {
+                treasureView = Instantiate(coinPrefab, transform);
+                treasureView.name = "Treasure";
+                treasureView.sprite = treasure;
+                treasureView.sortingOrder = coinPrefab.sortingOrder + 1;
+            }
+            treasureView.enabled = true;
+            var point = World(t.pos);
+            point.z = -1.1f;
+            treasureView.transform.position = point;
+            bool sinking = t.floor <= 0;
+            treasureView.transform.rotation = Quaternion.Euler(0, 0, simple ? 0 : sinking ? 9 * Mathf.Sin(t.age * 2.2f) : 0);
+            float glint = simple ? 0 : sinking ? 0 : .07f * Mathf.Max(0, Mathf.Sin(t.age * 4.5f));
+            treasureView.transform.localScale = Vector3.one * (1.55f + glint);
+            Color tint = coinPrefab.color;
+            tint.a *= CoinExpiry.Alpha(t.floor, rules.TreasureLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple);
+            treasureView.color = tint;
         }
 
         void DrawPool(Drop[] pool, SpriteRenderer[] views, SpriteRenderer prefab, bool coin, bool simple)

@@ -30,6 +30,17 @@ namespace AquaHaven
         [Tooltip("A pearl is worth this many coins")]
         [SerializeField, Min(1)] int pearlCoins = 4;
 
+        [Header("Sunken treasure (#28)")]
+        [Tooltip("Seconds of play between treasures, picked from this range")]
+        [SerializeField] Vector2 treasureGap = new Vector2(75, 150);
+        [Tooltip("Coins a treasure pays")]
+        [SerializeField, Min(1)] int treasureCoins = 120;
+        [Tooltip("Seconds it rests on the sand before fading")]
+        [SerializeField, Min(1)] float treasureLife = 8;
+        [SerializeField, Min(.1f)] float treasureSink = .7f;
+        [Tooltip("Extra reach of a tap around the shell, which is larger than a coin")]
+        [SerializeField, Min(0)] float treasureReach = .3f;
+
         [Header("M2 experiment")]
         [SerializeField] Experiment variant;
         [SerializeField, Min(1)] int lumiPrice = 100, koroPrice = 125;
@@ -199,6 +210,12 @@ namespace AquaHaven
         public float PearlChance => pearlChance;
         public int PearlValue => coinValue * pearlCoins;
         public int ValueOf(in Drop drop) => drop.tier == Drop.Pearl ? PearlValue : coinValue;
+        public float TreasureGap(float random01) =>
+            Mathf.Lerp(Mathf.Min(treasureGap.x, treasureGap.y), Mathf.Max(treasureGap.x, treasureGap.y), random01);
+        public int TreasureCoins => treasureCoins;
+        public float TreasureLife => treasureLife;
+        public float TreasureSink => treasureSink;
+        public float TreasureReach => treasureReach;
         public float Period => productionPeriod;
         public float FloorLife => floorLifetime;
         public bool Bonus => firstMealBonus;

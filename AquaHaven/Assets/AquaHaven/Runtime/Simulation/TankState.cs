@@ -39,6 +39,11 @@ namespace AquaHaven
         public int mission, drivenOff;
         // The goal board (#109): one bit per goal done, and the board version this tank has caught up to.
         public int goals, goalVersion;
+        // Sunken treasure (#28): the shell, if one is in the tank; seconds of play until the next (0: not yet scheduled);
+        // how many were taken.
+        public Drop treasure;
+        public float treasureIn;
+        public int treasures;
         public bool missionsStarted;
 
         public bool Valid()
@@ -57,6 +62,8 @@ namespace AquaHaven
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
+            if (!TimeValid(treasureIn) || treasures < 0 || (treasure.active && (!Inside(treasure.pos) || !TimeValid(treasure.age) ||
+                !TimeValid(treasure.floor)))) return false;
             if (!TimeValid(playTime) || !TimeValid(statStart) || statStart > playTime || !TimeValid(statClock) || !(statEvery > 0 && statEvery < 1e8f) || earned < 0 ||
                 coinHistory == null || fishHistory == null || grownHistory == null ||
                 coinHistory.Count > AquariumSimulation.MaxSamples || fishHistory.Count != coinHistory.Count ||

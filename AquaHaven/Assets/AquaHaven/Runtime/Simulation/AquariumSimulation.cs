@@ -117,6 +117,7 @@ namespace AquaHaven
                 if ((d.pos - from - line * t).sqrMagnitude > radius * radius) continue;
                 hit |= TryCollect(i, d.pickupId);
             }
+            hit |= SweepTreasure(from, line, length2, radius);
             return hit;
         }
 
@@ -205,6 +206,7 @@ namespace AquaHaven
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateStarvation();
             UpdateStats();
+            UpdateTreasure();
             UpdateMissions();
         }
 

@@ -98,6 +98,13 @@ namespace AquaHaven
             simulation.Scared += OnChomperLunge;
             simulation.BlooBracing += OnBlooBracing;
             simulation.BlooRepelled += OnBlooRepelled;
+            // Sunken treasure (#28): a shimmer as it arrives, a bright chime and a high coin when taken.
+            simulation.TreasureArrived += _ => effects.PlayOneShot(aura, .5f);
+            simulation.TreasureCollected += _ =>
+            {
+                effects.PlayOneShot(growth, .55f);
+                effects.PlayOneShot(pearl, coinGain * 1.3f);
+            };
             simulation.CoinStolen += OnCoinStolen;
             musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
