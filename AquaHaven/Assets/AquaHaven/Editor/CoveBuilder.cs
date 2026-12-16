@@ -893,8 +893,8 @@ namespace AquaHaven.Editor
             Icon(chipRect,"Pellet",-117,0,40);
             var label = Label(chipRect,"Food 3 → 4",-12,0,150,30);
             label.name = "Limit";
-            Icon(chipRect,"Coin",78,0,38);
-            var price = Label(chipRect,"50",116,0,58,32);
+            Icon(chipRect,"Coin",86,0,34);
+            var price = Label(chipRect,"50",122,0,56,30);
             price.name = "Price";
             Link(hud,"foodUpgrade",button,"foodUpgradeLabel",label,"foodUpgradePrice",price);
             chipRect.gameObject.SetActive(false);
