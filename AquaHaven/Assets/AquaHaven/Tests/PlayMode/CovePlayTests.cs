@@ -721,6 +721,66 @@ namespace AquaHaven.Tests
 
         // #49: Bloo's shop slot, swim and inflate poses, danger-only ring, shove crescent and cue priority.
         // #87: in a crowded tank the special creatures draw above every Goldie, under the Goldies' cues, food and coins.
+        // #95: a theft flies into Chomper's mouth, a badge counts his loot, and driving him off spills it in a fan.
+        [UnityTest] public IEnumerator ChomperLootIsReadable()
+        {
+            var sim = game.Simulation;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var c = sim.Chomper;
+            c.phase = (int)ChomperPhase.Active;
+            c.health = 8;
+            c.pos = new Vector2(2, 0);
+            c.target = 0;
+            c.retarget = 1000;
+            c.lungeCooldown = 999;
+            c.timer = 0;
+            c.loot = 0;
+            foreach (var f in State.fish) f.pos = f.goal = new Vector2(-6, 2);
+            for (int i = 0; i < State.coins.Length; i++) State.coins[i].active = false;
+            yield return null;
+            Assert.False(hud.LootBadgeShowing, "no badge while he carries nothing");
+
+            // Three coins old enough to steal, right at his mouth.
+            for (int i = 0; i < 3; i++)
+                State.coins[i] = new Drop { active = true, pos = c.pos + new Vector2(.5f - i * .3f, .3f), pickupId = ++State.lastPickup,
+                    age = 2 };
+            int stolen = 0;
+            sim.CoinStolen += _ => stolen++;
+            for (int i = 0; i < 30 && stolen < 3; i++) yield return null;
+            Assert.AreEqual(3, stolen);
+            Assert.Greater(view.CoinsInFlight, 0, "the stolen coins fly into his mouth");
+            yield return null;
+            Assert.True(hud.LootBadgeShowing, "a badge shows what he carries");
+            Assert.AreEqual("3", hud.LootBadgeText);
+            yield return Capture("ChomperTheft",1600,900);
+            yield return Capture("ChomperTheftPhone",848,477);
+            yield return new WaitForSecondsRealtime(.5f);
+            Assert.Zero(view.CoinsInFlight, "swallowed");
+
+            // Driven off with five coins: they burst out in a fan, and the notice says how many.
+            int value = c.loot / 3;
+            Assert.Greater(value, 0);
+            c.loot = 5 * value;
+            c.health = 1;
+            c.hitCooldown = 0;
+            Assert.True(sim.HitChomper(c.pos));
+            Assert.AreEqual(ChomperPhase.Retreating, c.Phase);
+            Assert.AreEqual("Chomper dropped 5 coins!", hud.Notice);
+            yield return null;
+            Assert.False(hud.LootBadgeShowing, "the badge goes with the loot");
+            yield return new WaitForSecondsRealtime(.35f);
+            float min = 99, max = -99;
+            foreach (var d in State.coins)
+                if (d.active)
+                {
+                    min = Mathf.Min(min, d.pos.x);
+                    max = Mathf.Max(max, d.pos.x);
+                }
+            Assert.Greater(max - min, 1, "scattered, not a tidy row");
+            yield return Capture("ChomperSpill",1600,900);
+            yield return Capture("ChomperSpillPhone",848,477);
+        }
+
         [UnityTest] public IEnumerator SpecialCreaturesDrawAboveGoldies()
         {
             var sim = game.Simulation;

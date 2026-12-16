@@ -88,15 +88,18 @@ namespace AquaHaven
             return true;
         }
 
-        bool Spawn(Drop[] pool, Vector2 p)
+        bool Spawn(Drop[] pool, Vector2 p) => SpawnAt(pool, p) >= 0;
+
+        // The slot the new drop took, or -1 when the pool is full.
+        int SpawnAt(Drop[] pool, Vector2 p)
         {
             for (int i = 0; i < pool.Length; i++)
             {
                 if (pool[i].active) continue;
                 pool[i] = new Drop { active = true, pos = p, pickupId = pool == State.coins ? ++State.lastPickup : 0 };
-                return true;
+                return i;
             }
-            return false;
+            return -1;
         }
 
         // Test a whole stroke so even a fast swipe cannot skip over a coin.
@@ -165,6 +168,11 @@ namespace AquaHaven
                 d.age += Step;
                 float velocity = d.age < .45f ? 3.4f - 10 * d.age : -.92f;
                 d.pos.y = Mathf.Clamp(d.pos.y + velocity * Step, -3, 3);
+                if (d.drift != 0)
+                {
+                    d.pos.x = Mathf.Clamp(d.pos.x + d.drift * Step, -9.5f, 9.5f);
+                    d.drift = Mathf.MoveTowards(d.drift, 0, DriftDrag * Step);
+                }
                 if (d.pos.y <= -3 && (d.floor += Step) >= rules.FloorLife) d.active = false;
             }
             for (int i = 0; i < State.food.Length; i++)
@@ -279,9 +287,18 @@ namespace AquaHaven
             if (f.production >= rules.Period && Produce(f)) f.production = 0;
         }
 
+        // How fast a drifting coin loses its sideways speed, in units per second squared (#95).
+        const float DriftDrag = 4;
+
         bool Produce(Goldie f)
         {
-            if (!Spawn(State.coins, f.pos)) return false;
+            int slot = SpawnAt(State.coins, f.pos);
+            if (slot < 0) return false;
+            // A coin made right by Chomper pops out of his reach, away from him (#95).
+            var c = State.chomper;
+            float near = rules.ChomperStealRadius * 2;
+            if (c.Phase == ChomperPhase.Active && (f.pos - c.pos).sqrMagnitude <= near * near)
+                State.coins[slot].drift = (f.pos.x >= c.pos.x ? 1 : -1) * rules.CoinPopSpeed;
             Produced?.Invoke(f);
             return true;
         }

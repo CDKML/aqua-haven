@@ -58,6 +58,8 @@ namespace AquaHaven
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
             Simulation.BlooRepelled += OnBlooRepelled;
+            Simulation.CoinStolen += view.CoinStolen;
+            Simulation.LootSettled += OnLootSettled;
             Simulation.Won += OnWon;
             Simulation.StarveWarned += OnStarveWarned;
             Simulation.Rescued += OnRescued;
@@ -259,6 +261,13 @@ namespace AquaHaven
             hud.ShowWin(false);
             Simulation.Paused = false;
             Save();
+        }
+
+        // The attack ended with loot: say how many coins came back, or got away (#95).
+        void OnLootSettled(int coins, bool dropped)
+        {
+            string count = coins == 1 ? "1 coin" : $"{coins} coins";
+            hud.Notify(dropped ? $"Chomper dropped {count}!" : $"Chomper got away with {count}", 2.5f);
         }
 
         void OnBlooRepelled()

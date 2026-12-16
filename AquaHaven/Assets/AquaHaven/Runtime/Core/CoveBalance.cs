@@ -53,6 +53,12 @@ namespace AquaHaven
         [SerializeField, Min(0)] float chomperScare = 3;
         [Tooltip("Chomper eats pellets and takes coins within this distance of it")]
         [SerializeField, Min(0)] float chomperStealRadius = .7f;
+        [Tooltip("Seconds a new coin is safe from Chomper, so the player can grab it first (#95)")]
+        [SerializeField, Min(0)] float chomperStealGrace = .8f;
+        [Tooltip("Sideways speed of a coin made next to Chomper, popping it out of his reach (#95)")]
+        [SerializeField, Min(0)] float coinPopSpeed = 2.6f;
+        [Tooltip("Widest sideways speed of the coins Chomper spills when driven off (#95)")]
+        [SerializeField, Min(0)] float lootSpillSpeed = 2.4f;
         [Tooltip("A tap this close to Chomper hits it instead of dropping food")]
         [SerializeField, Min(.1f)] float chomperHitRadius = 1.2f;
         [Tooltip("Cove: Chomper leaves on its own after this long, keeping what it stole")]
@@ -164,6 +170,9 @@ namespace AquaHaven
         public float ChomperRetarget => chomperRetarget;
         public float ChomperScare => chomperScare;
         public float ChomperStealRadius => chomperStealRadius;
+        public float ChomperStealGrace => chomperStealGrace;
+        public float CoinPopSpeed => coinPopSpeed;
+        public float LootSpillSpeed => lootSpillSpeed;
         public float ChomperHitRadius => chomperHitRadius;
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
