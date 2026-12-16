@@ -7,12 +7,12 @@ namespace AquaHaven
     public static class Coach
     {
         public static CoachTarget Next(int fish, int capacity, int balance, int price, bool helpersUnlocked,
-            bool lumi, int lumiPrice, bool koro, int koroPrice)
+            bool lumi, int lumiPrice, bool koro, int koroPrice, bool koroUnlocked = true)
         {
             if (fish == 1 && fish < capacity && balance >= price) return CoachTarget.Goldie;
             if (fish < 2 || !helpersUnlocked) return CoachTarget.None;
             if (!lumi) return balance >= lumiPrice ? CoachTarget.Lumi : CoachTarget.None;
-            if (!koro && balance >= koroPrice) return CoachTarget.Koro;
+            if (!koro && koroUnlocked && balance >= koroPrice) return CoachTarget.Koro;
             return CoachTarget.None;
         }
 

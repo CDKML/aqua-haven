@@ -36,8 +36,9 @@ namespace AquaHaven
             {
                 case ChomperPhase.Idle:
                     if (!EncountersEnabled) return;
-                    // The first visit follows the first synergy: a Goldie in Lumi's ring with Koro owned.
-                    if (c.count == 0 ? !(State.linkSeen && State.koro) : (c.nextIn = Mathf.Max(0, c.nextIn - Step)) > 0) return;
+                    // The first visit follows the first synergy: a Goldie in Lumi's ring with Koro owned (in Adventure, the
+                    // mission that grants it, #107).
+                    if (c.count == 0 ? !FirstVisitDue : (c.nextIn = Mathf.Max(0, c.nextIn - Step)) > 0) return;
                     c.side = RandomUnit() < .5f ? -1 : 1;
                     c.pos = new Vector2(c.side * OffScreen, (RandomUnit() - .5f) * 4);
                     c.timer = 0;

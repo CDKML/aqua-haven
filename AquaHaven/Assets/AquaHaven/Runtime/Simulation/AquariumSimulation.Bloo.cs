@@ -15,9 +15,10 @@ namespace AquaHaven
         // 1 just after an inflation, falling to 0 when Bloo is ready again: for the view (#49).
         public float BlooRecharge => rules.BlooCooldown > 0 ? State.blooCooldown / rules.BlooCooldown : 0;
 
-        // Bloo is offered once Chomper has shown up, so the player has met the threat it answers.
-        public bool BlooUnlocked =>
-            Ecosystem && (State.chomper.count > 0 || State.chomper.Phase != ChomperPhase.Idle);
+        // Bloo is offered once Chomper has shown up, so the player has met the threat it answers; in Adventure, once
+        // the mission that grants it is done (#107).
+        public bool BlooUnlocked => Ecosystem && (State.bloo || (missions != null ? Granted(MissionUnlock.Bloo)
+            : State.chomper.count > 0 || State.chomper.Phase != ChomperPhase.Idle));
 
         public bool BuyBloo()
         {

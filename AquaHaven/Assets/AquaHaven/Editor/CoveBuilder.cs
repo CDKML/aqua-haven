@@ -643,6 +643,9 @@ namespace AquaHaven.Editor
             return list;
         }
 
+        // Eight rows fit between the heading and Close (#107).
+        const float MissionRowTop = 290, MissionRowHeight = 64;
+
         // Missions (#84): the pill under the fish counter, the list it opens and the Mission complete window.
         static void AddMissions(CoveHud hud,Transform canvas,RectTransform safe)
         {
@@ -660,15 +663,15 @@ namespace AquaHaven.Editor
             var plate = Box(list,"Missions plate",0,0,980,780);
             Panel(plate,Dark);
             Label(plate,"MISSIONS",0,345,500,26,Gold);
-            var row = Box(plate,"Row",0,280,900,72);
+            var row = Box(plate,"Row",0,MissionRowTop,900,MissionRowHeight);
             var mark = Box(row,"Mark",-410,0,48,48);
             Panel(mark,Gold).pixelsPerUnitMultiplier = 1.6f;
             var number = Label(mark,"1",0,1,48,24,Dark);
             number.name = "Number";
-            var rowTitle = Label(row,"Raise 3 Goldies",-130,12,500,26);
+            var rowTitle = Label(row,"Raise 3 Goldies",-130,11,500,25);
             rowTitle.name = "Title";
             rowTitle.alignment = TextAnchor.MiddleLeft;
-            var goal = Label(row,"Own 3 Goldies",-130,-17,500,19);
+            var goal = Label(row,"Own 3 Goldies",-130,-15,500,18);
             goal.name = "Goal";
             goal.alignment = TextAnchor.MiddleLeft;
             goal.fontStyle = FontStyle.Normal;
@@ -699,6 +702,22 @@ namespace AquaHaven.Editor
                 "missionRow",row,"closeMissions",close,"continueMission",next);
         }
 
+        // Brings a HUD built for seven missions to the eight-row layout (#107).
+        static void FitMissionRows(Transform row)
+        {
+            var r = (RectTransform)row;
+            r.sizeDelta = new Vector2(r.sizeDelta.x,MissionRowHeight);
+            r.anchoredPosition = new Vector2(r.anchoredPosition.x,MissionRowTop);
+            foreach (var (name,y,size) in new[] { ("Title",11f,25), ("Goal",-15f,18) })
+            {
+                var t = row.Find(name).GetComponent<Text>();
+                t.rectTransform.anchoredPosition = new Vector2(t.rectTransform.anchoredPosition.x,y);
+                t.rectTransform.sizeDelta = new Vector2(t.rectTransform.sizeDelta.x,size*1.6f);
+                t.fontSize = t.resizeTextMaxSize = size;
+                t.resizeTextMinSize = size*2/3;
+            }
+        }
+
         static Text Name(Text text,string name)
         {
             text.name = name;
@@ -716,10 +735,22 @@ namespace AquaHaven.Editor
             {
                 var hud = root.GetComponentInChildren<CoveHud>(true);
                 if (!root.transform.Find("Mission complete")) AddMissions(hud,root.transform,(RectTransform)hud.transform);
+                FitMissionRows(root.transform.Find("Mission list/Missions plate/Row"));
             });
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"missions",missions));
             AssetDatabase.SaveAssets();
             Debug.Log("Missions installed in the HUD and Cove prefabs");
+        }
+
+        // Replaces the mission asset's list with the approved default (#107), keeping the asset and its links.
+        [MenuItem("AquaHaven/Reset Mission List")]
+        public static void ResetMissions()
+        {
+            var missions = MissionAsset();
+            missions.UseDefaults();
+            EditorUtility.SetDirty(missions);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Mission list reset to the {missions.Count} default missions");
         }
 
         // Fish counter (#92): a Goldie and the count under the balance, with a hidden "-1" for losses.

@@ -41,12 +41,16 @@ namespace AquaHaven.Tests
             foreach (var f in State.fish) f.fullness = 1;
         }
 
-        [Test] public void TheDefaultListIsTheApprovedSeven()
+        [Test] public void TheDefaultListIsTheApprovedEight()
         {
-            Assert.AreEqual(7, list.Count);
+            Assert.AreEqual(8, list.Count);
             Assert.AreEqual("Raise 3 Goldies", list[0].title, "the old goal chip is the first mission");
-            Assert.AreEqual(MissionGoal.FullTank, list[6].kind);
-            Assert.True(sim.IsFinalMission(6));
+            var grants = new MissionUnlock[list.Count];
+            for (int i = 0; i < list.Count; i++) grants[i] = list[i].grants;
+            CollectionAssert.AreEqual(new[] { MissionUnlock.None, MissionUnlock.Lumi, MissionUnlock.Chomper, MissionUnlock.Bloo,
+                MissionUnlock.None, MissionUnlock.Koro, MissionUnlock.None, MissionUnlock.None }, grants);
+            Assert.AreEqual(MissionGoal.FullTank, list[7].kind);
+            Assert.True(sim.IsFinalMission(7));
         }
 
         [Test] public void ANewAdventureStartsOnTheFirstMission()
@@ -86,17 +90,16 @@ namespace AquaHaven.Tests
             Assert.IsEmpty(done);
         }
 
-        [Test] public void FirstLinkNeedsLumiKoroAndASynergy()
+        [Test] public void FirstLinkNeedsLumiAndAGlowingGoldie()
         {
             State.mission = 2;
             State.lumi = true;
-            Assert.AreEqual((1, 3), sim.MissionProgress(sim.CurrentMission));
-            State.koro = true;
+            Assert.AreEqual((1, 2), sim.MissionProgress(sim.CurrentMission));
             sim.Tick();
-            Assert.IsEmpty(done, "both owned but no synergy yet");
+            Assert.IsEmpty(done, "Lumi owned but no Goldie in the glow yet");
             State.linkSeen = true;
             sim.Tick();
-            Assert.AreEqual(new[] { 2 }, done.ToArray());
+            Assert.AreEqual(new[] { 2 }, done.ToArray(), "Koro is not needed (#107)");
         }
 
         [Test] public void DrivingChomperOffCounts()
@@ -127,23 +130,101 @@ namespace AquaHaven.Tests
             Assert.AreEqual(balance + list[4].reward, State.balance);
         }
 
-        [Test] public void ThrivingAndSanctuaryFollowTheTank()
+        [Test] public void BusyCoveHelpingClawAndSanctuaryFollowTheTank()
         {
             State.mission = 5;
-            Own(8);
-            for (int i = 0; i < 2; i++) State.fish[i].stage = 2;
+            Own(6);
+            for (int i = 0; i < 4; i++) State.fish[i].stage = 1;
             sim.Tick();
             Assert.IsEmpty(done);
-            Assert.AreEqual("8/8 · 2/3 grown", sim.MissionProgressText(sim.CurrentMission));
-            State.fish[2].stage = 2;
+            Assert.AreEqual("4 / 5 grown up", sim.MissionProgressText(sim.CurrentMission));
+            State.fish[4].stage = 2;
             sim.Tick();
-            Assert.AreEqual(new[] { 5 }, done.ToArray());
+            Assert.AreEqual(new[] { 5 }, done.ToArray(), "fully grown counts as grown up");
+            Assert.AreEqual("Buy Koro", sim.MissionProgressText(sim.CurrentMission));
+            Assert.True(sim.BuyKoro());
+            State.koroPickups = 9;
+            sim.Tick();
+            Assert.AreEqual("9 / 10 caught", sim.MissionProgressText(sim.CurrentMission));
+            State.koroPickups = 10;
+            int balance = State.balance;
+            sim.Tick();
+            Assert.AreEqual(new[] { 5, 6 }, done.ToArray());
+            Assert.AreEqual(balance + list[6].reward, State.balance);
             Own(rules.Capacity);
             foreach (var f in State.fish) f.stage = 2;
             sim.Tick();
-            Assert.AreEqual(new[] { 5, 6 }, done.ToArray());
+            Assert.AreEqual(new[] { 5, 6, 7 }, done.ToArray());
             Assert.True(sim.MissionsComplete);
             Assert.IsNull(sim.CurrentMission);
+        }
+
+        // #107: in Adventure each helper joins the shop with the mission that grants it.
+        [Test] public void LumiJoinsTheShopWithGrowUpOnly()
+        {
+            Own(2);
+            State.fish[0].stage = 1;
+            Assert.True(sim.HelpersUnlocked, "the old rule would open the shop now");
+            Assert.False(sim.LumiUnlocked);
+            Assert.False(sim.KoroUnlocked);
+            Assert.False(sim.BuyLumi());
+            State.mission = 2;
+            Assert.True(sim.LumiUnlocked);
+            Assert.False(sim.KoroUnlocked, "Koro waits for Busy cove");
+            Assert.True(sim.BuyLumi());
+            Assert.False(sim.BuyKoro());
+        }
+
+        [Test] public void ChomperFirstVisitsAfterFirstLinkWithoutKoro()
+        {
+            sim.EncountersEnabled = true;
+            // The old rule, a link seen with Koro owned, would start the visit; without Lumi First link stays open.
+            State.koro = State.linkSeen = true;
+            State.mission = 2;
+            for (int i = 0; i < 600; i++) sim.Tick();
+            Assert.AreEqual(2, State.mission);
+            Assert.AreEqual(ChomperPhase.Idle, sim.Chomper.Phase, "First link not done yet");
+            State.koro = false;
+            State.mission = 3;
+            sim.Tick();
+            Assert.AreNotEqual(ChomperPhase.Idle, sim.Chomper.Phase, "the first visit starts without Koro");
+        }
+
+        [Test] public void BlooJoinsTheShopAfterHoldTheLine()
+        {
+            State.mission = 3;
+            State.chomper.count = 1;
+            Assert.False(sim.BlooUnlocked, "Chomper's visit alone no longer offers Bloo");
+            State.mission = 4;
+            Assert.True(sim.BlooUnlocked);
+        }
+
+        [Test] public void KoroJoinsTheShopAfterBusyCove()
+        {
+            State.mission = 5;
+            Assert.False(sim.KoroUnlocked);
+            State.mission = 6;
+            Assert.True(sim.KoroUnlocked);
+        }
+
+        [Test] public void OwnedHelpersStayInTheShop()
+        {
+            State.koro = State.bloo = true;
+            Assert.True(sim.KoroUnlocked);
+            Assert.True(sim.BlooUnlocked);
+            Assert.False(sim.LumiUnlocked);
+        }
+
+        [Test] public void TheCoveKeepsTheOriginalUnlocks()
+        {
+            sim = New(GameMode.Cove);
+            Own(2);
+            State.fish[0].stage = 1;
+            Assert.True(sim.LumiUnlocked);
+            Assert.True(sim.KoroUnlocked);
+            Assert.False(sim.BlooUnlocked);
+            State.chomper.count = 1;
+            Assert.True(sim.BlooUnlocked);
         }
 
         [Test] public void TheCoveHasNoMissions()
