@@ -90,6 +90,9 @@ namespace AquaHaven
         public int phase, health, target, loot, count, side;
         public float timer, hitCooldown, lungeCooldown, retarget, nextIn;
         public Vector2 pos;
+        // Bloo's knockback slide (#88): eases from knockFrom to knockTo over knockSpan seconds; knockTime is what is left.
+        public Vector2 knockFrom, knockTo;
+        public float knockTime, knockSpan;
 
         public ChomperPhase Phase => (ChomperPhase)phase;
 
@@ -97,7 +100,9 @@ namespace AquaHaven
             phase >= 0 && phase <= (int)ChomperPhase.Retreating && health >= 0 && health <= 999 && loot >= 0 &&
             count >= 0 && target >= 0 && target <= fishCount && side >= -1 && side <= 1 &&
             Mathf.Abs(pos.x) <= 11 && Mathf.Abs(pos.y) <= 3 && Time(timer) && Time(hitCooldown) &&
-            Time(lungeCooldown) && retarget < 1e8f && retarget > -1 && Time(nextIn);
+            Time(lungeCooldown) && retarget < 1e8f && retarget > -1 && Time(nextIn) &&
+            Time(knockTime) && knockSpan >= 0 && knockSpan <= 10 && knockTime <= knockSpan &&
+            Mathf.Abs(knockTo.x) <= 11 && Mathf.Abs(knockTo.y) <= 3 && Mathf.Abs(knockFrom.x) <= 11 && Mathf.Abs(knockFrom.y) <= 3;
 
         static bool Time(float t) => t >= 0 && t < 1e8f;
     }

@@ -1,5 +1,15 @@
 # Prototype decisions · 2026-12-13
 
+## Bloo's knockback is a slide, not a jump (#88)
+
+![Chomper mid-slide in his recoil pose](Screenshots/BlooKnockbackSlide.png)
+
+- **Simulation:** when Bloo repels Chomper, the hit, damage, stun and events commit on the same tick as before. Only the movement changes: Chomper eases out (cubic ease-out) from where he was hit to the pushed point over `blooKnockTime` (0.25 s), and does nothing else while sliding.
+  - Reduced motion shortens the slide to 0.12 s.
+  - The slide (`knockFrom`, `knockTo`, `knockTime`, `knockSpan`) is saved with the encounter, so a reload mid-slide finishes it.
+  - A defeating shove slides first, then retreats.
+- **View:** while sliding, Chomper keeps facing Bloo instead of turning to his direction of travel. He tips nose-up by up to 22° and squashes slightly, easing back to his swim pose as the slide ends. Reduced motion skips the pose.
+
 ## Special creatures draw above the Goldies (#87)
 
 ![Crowded tank at phone size](Screenshots/CrowdedTankPhone.png)

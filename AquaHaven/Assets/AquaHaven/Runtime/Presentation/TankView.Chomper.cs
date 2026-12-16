@@ -8,6 +8,10 @@ namespace AquaHaven
     {
         // Body width in tank units; it stays inside the 1.2-unit hit radius so the hitbox is always larger.
         const float ChomperWidth = 2.1f;
+        // Degrees Chomper tips nose-up at the start of Bloo's knockback (#88).
+        const float KnockTilt = 22;
+        // 1 at the start of the knockback slide, 0 once it ends (test hook).
+        public float ChomperRecoil { get; private set; }
         [SerializeField] SpriteRenderer chomper, ripple;
         float hitFlash, lunge, chomperFacing = 1, chomperTilt;
         Vector2 chomperLast;
@@ -91,17 +95,22 @@ namespace AquaHaven
             }
 
             // Face the way he swims; keep the last facing while nearly still.
+            // Pushed back by Bloo (#88): he keeps facing Bloo while he slides away, nose tipped up in a recoil.
+            float knock = c.knockTime > 0 && c.knockSpan > 0 ? c.knockTime / c.knockSpan : 0;
             float dx = c.pos.x - chomperLast.x;
-            if (Mathf.Abs(dx) > .0005f) chomperFacing = Mathf.Sign(dx);
+            if (knock > 0) chomperFacing = Mathf.Sign(sim.State.blooPos.x - c.pos.x + .0001f);
+            else if (Mathf.Abs(dx) > .0005f) chomperFacing = Mathf.Sign(dx);
             chomperLast = c.pos;
+            float shoved = calm ? 0 : knock;
+            ChomperRecoil = knock;
             float swim = calm ? 0 : Mathf.Sin(clock * 5);
             float stretch = calm ? 0 : .22f * Mathf.Sin(lunge * Mathf.PI);
-            float recoil = calm ? 0 : .12f * hitFlash;
+            float recoil = calm ? 0 : .12f * hitFlash + .16f * shoved;
             chomper.transform.position = World(c.pos) + Vector3.back * .5f;
             chomper.transform.localScale = new Vector3(chomperFacing * scale * (1 + stretch - recoil),
                 scale * (1 - stretch * .5f + recoil + .03f * swim), 1);
             chomperTilt = Mathf.MoveTowards(chomperTilt, calm ? 0 : 6 * swim, 40 * dt);
-            chomper.transform.localRotation = Quaternion.Euler(0, 0, chomperTilt);
+            chomper.transform.localRotation = Quaternion.Euler(0, 0, chomperTilt + chomperFacing * KnockTilt * shoved);
             // Restrained hit flash toward cream; while the tap cooldown runs he stays slightly dimmed,
             // so a tap that cannot land yet reads differently. Reduced motion keeps the dim, without the flash.
             var color = Color.Lerp(Color.white, new Color(1, .93f, .8f), calm ? 0 : hitFlash * .6f);

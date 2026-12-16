@@ -51,6 +51,7 @@ namespace AquaHaven
                     Hunt(c);
                     return;
                 case ChomperPhase.Retreating:
+                    if (Slide(c)) return;
                     c.pos = Vector2.MoveTowards(c.pos, new Vector2(c.side * OffScreen, c.pos.y), rules.ChomperRetreatSpeed * Step);
                     if (Mathf.Abs(c.pos.x) < OffScreen) return;
                     c.count++;
@@ -72,6 +73,7 @@ namespace AquaHaven
             c.timer += Step;
             c.hitCooldown = Mathf.Max(0, c.hitCooldown - Step);
             c.lungeCooldown = Mathf.Max(0, c.lungeCooldown - Step);
+            if (Slide(c)) return;
             if ((c.retarget -= Step) <= 0)
             {
                 c.target = MostVulnerable();
