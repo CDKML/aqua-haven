@@ -1,0 +1,8 @@
+icon.png — Goldie, un pez naranja con una gran cola en forma de abanico.
+feature.png — Goldie, Lumi y Koro rodean una moneda bajo el título AquaHaven.
+01-aquarium.png — Goldies de varios tamaños nadan junto a Lumi y una perla. Koro espera en la arena.
+02-growth.png — Un Goldie crece y una moneda suma 15 al saldo.
+03-teamwork.png — Goldie nada dentro del círculo de Lumi y Koro recoge una moneda en la arena.
+04-chomper.png — Chomper suelta cinco monedas robadas mientras un Goldie se aleja.
+05-bloo.png — Bloo se hincha y empuja a Chomper para alejarlo de Goldie.
+06-adventure.png — Al completar una misión de crecimiento, Lumi aparece en la tienda de Aventura.
