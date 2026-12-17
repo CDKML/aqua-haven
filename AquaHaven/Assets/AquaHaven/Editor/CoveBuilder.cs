@@ -416,10 +416,10 @@ namespace AquaHaven.Editor
             var feedButton = food.gameObject.AddComponent<Button>();
             feedButton.targetGraphic = Panel(food,Dark,true);
             feedButton.navigation = new Navigation {mode=Navigation.Mode.None};
-            Icon(food,"Pellet",-94,0,62);
-            Label(food,"Feed",-16,0,88,34);
-            Icon(food,"Coin",52,0,42);
-            var cost = Label(food,"",98,0,62,34);
+            Icon(food,"Pellet",-94,FeedLift,62);
+            Label(food,"Feed",-16,FeedLift,88,34);
+            Icon(food,"Coin",52,FeedLift,42);
+            var cost = Label(food,"",98,FeedLift,62,34);
             var guide = Box(safe,"Hint",0,81,562,84,.5f,0);
             Panel(guide,"123949E0");
             var hint = Label(guide,"Tap the water to feed Goldie",0,0,528,33);
@@ -458,8 +458,10 @@ namespace AquaHaven.Editor
             AddStarvation(hud,canvas);
             AddLoot(hud,canvas);
             AddFishCounter(hud,safe);
-            AddFoodUpgrade(hud,safe);
+            AddFoodPips(hud,food);
+            AddUpgradesButton(hud,safe);
             AddMissions(hud,canvas,safe);
+            AddUpgradeShop(hud,canvas);
             menu.gameObject.SetActive(false);
             return hud;
         }
@@ -880,41 +882,134 @@ namespace AquaHaven.Editor
             Link(hud,"fishCounter",counter);
         }
 
-        // The food limit upgrade (#54): a dark chip just above the Feed button, with a pellet, "Food 3 → 4" and the price.
-        static void AddFoodUpgrade(CoveHud hud,RectTransform safe)
+        // The Feed button's contents sit this far up, leaving its bottom edge to the food pips (#114).
+        const float FeedLift = 11;
+        const int FoodPips = 8;
+
+        // Food pips (#114): one pellet per pellet the limit allows, along the bottom of the Feed button. CoveHud shows
+        // and centres as many as the limit, and fades the ones in the water.
+        static void AddFoodPips(CoveHud hud,RectTransform feed)
         {
-            var chipRect = Box(safe,"Food upgrade",173,194,285,88,0,0);
-            var button = chipRect.gameObject.AddComponent<Button>();
-            button.targetGraphic = Panel(chipRect,Dark,true);
-            button.navigation = new Navigation {mode=Navigation.Mode.None};
-            var colors = button.colors;
-            colors.disabledColor = new Color(1,1,1,.55f);
-            button.colors = colors;
-            Icon(chipRect,"Pellet",-117,0,40);
-            var label = Label(chipRect,"Food 3 → 4",-12,0,150,30);
-            label.name = "Limit";
-            Icon(chipRect,"Coin",86,0,34);
-            var price = Label(chipRect,"50",122,0,56,30);
-            price.name = "Price";
-            Link(hud,"foodUpgrade",button,"foodUpgradeLabel",label,"foodUpgradePrice",price);
-            chipRect.gameObject.SetActive(false);
+            var pips = new Image[FoodPips];
+            for (int i = 0; i < pips.Length; i++)
+            {
+                pips[i] = Icon(feed,"Pellet",(i-(FoodPips-1)*.5f)*31,-36,27);
+                pips[i].name = "Pip "+(i+1);
+            }
+            Link(hud,"foodPips",pips);
         }
 
-        // Adds the food limit upgrade to the existing HUD prefab (#54). Safe to run again.
-        [MenuItem("AquaHaven/Install Food Upgrade")]
-        public static void InstallFoodUpgrade()
+        // The Upgrades button (#114): a dark chip above Feed with the boost chevrons, its name, and a gold dot while
+        // something is affordable. CoveHud shows it once any upgrade is on sale.
+        static void AddUpgradesButton(CoveHud hud,RectTransform safe)
+        {
+            var rect = Box(safe,"Upgrades",173,194,285,88,0,0);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = Panel(rect,Dark,true);
+            button.navigation = new Navigation {mode=Navigation.Mode.None};
+            Icon(rect,"Boost",-96,0,58);
+            Label(rect,"Upgrades",22,0,180,34);
+            var badge = Box(rect,"Badge",130,32,30,30);
+            Panel(badge,Gold).pixelsPerUnitMultiplier = 1.6f;
+            badge.gameObject.SetActive(false);
+            rect.gameObject.SetActive(false);
+            Link(hud,"upgrades",button,"upgradeBadge",badge.gameObject);
+        }
+
+        // Row icons in Upgrade order: Food, Koro's speed, pickup and landing sense, Lumi's ring and boost.
+        static readonly string[] UpgradeIcons = { "Pellet", "Koro", "Coin", "Ripple", "Lumi", "Boost" };
+        const int UpgradeRows = 3;
+
+        // The upgrade shop (#114), after References/UpgradeShopConcept.png: the title, balance and close on the dark
+        // header; Food, Koro and Lumi tabs; and up to three cream rows, each with an icon on a dark badge, the name,
+        // what the next level changes, and a mint price pill. CoveHud fills it in when it opens.
+        static void AddUpgradeShop(CoveHud hud,Transform canvas)
+        {
+            var panel = Full(canvas,"Upgrade shop");
+            panel.gameObject.AddComponent<Image>().color = Tint("092439CA");
+            var plate = Box(panel,"Shop plate",0,0,1240,780);
+            Panel(plate,Dark);
+            var title = Label(plate,"Upgrades",-350,316,480,58);
+            title.alignment = TextAnchor.MiddleLeft;
+            var funds = Box(plate,"Balance",285,316,270,88);
+            Panel(funds,"0B2230");
+            Icon(funds,"Coin",-84,0,66);
+            var wallet = Label(funds,"0",26,1,170,44);
+            var close = Box(plate,"Close",543,316,108,104);
+            Label(ButtonBox(close,Cream),"X",0,0,80,46,Dark);
+            string[] tabNames = { "Food", "Koro", "Lumi" }, tabIcons = { "Pellet", "Koro", "Lumi" };
+            var tabs = new Button[tabNames.Length];
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var tab = Box(plate,tabNames[i]+" tab",(i-1)*380,196,360,100);
+                var face = ButtonBox(tab,Cream);
+                Icon(face,tabIcons[i],-100,0,70);
+                Label(face,tabNames[i],40,0,190,40,Dark);
+                tabs[i] = tab.GetComponent<Button>();
+            }
+            var rows = new GameObject[UpgradeRows];
+            var icons = new Image[UpgradeRows];
+            var names = new Text[UpgradeRows];
+            var details = new Text[UpgradeRows];
+            var prices = new Text[UpgradeRows];
+            var buys = new Button[UpgradeRows];
+            for (int row = 0; row < UpgradeRows; row++)
+            {
+                var r = Box(plate,"Row "+(row+1),0,52-150*row,1170,138);
+                Panel(r,Cream);
+                rows[row] = r.gameObject;
+                var badge = Box(r,"Icon badge",-508,0,112,112);
+                Panel(badge,Dark).pixelsPerUnitMultiplier = 1.6f;
+                icons[row] = Icon(badge,"Pellet",0,0,86);
+                names[row] = Label(r,"Food limit",-140,24,600,40,Dark);
+                names[row].alignment = TextAnchor.MiddleLeft;
+                details[row] = Label(r,"1 → 2 pellets in the water at once",-140,-30,600,32,Dark);
+                details[row].alignment = TextAnchor.MiddleLeft;
+                details[row].fontStyle = FontStyle.Normal;
+                var buy = Box(r,"Buy",430,0,280,108);
+                // The coin must be the face's first child: CoveHud hides it at the top level.
+                var face = ButtonBox(buy,"8FDDBE");
+                Icon(face,"Coin",-72,0,62);
+                prices[row] = Label(face,"25",28,0,150,46,Dark);
+                buys[row] = buy.GetComponent<Button>();
+                var colors = buys[row].colors;
+                colors.disabledColor = new Color(1,1,1,.45f);
+                buys[row].colors = colors;
+            }
+            var sprites = new Sprite[UpgradeIcons.Length];
+            for (int i = 0; i < sprites.Length; i++) sprites[i] = SpriteOf(UpgradeIcons[i]);
+            Link(hud,"upgradeShop",panel.gameObject,"upgradeWallet",wallet,"upgradeClose",close.GetComponent<Button>(),
+                "upgradeTabs",tabs,"upgradeRows",rows,"upgradeIcons",icons,"upgradeNames",names,
+                "upgradeDetails",details,"upgradePrices",prices,"upgradeBuys",buys,"upgradeSprites",sprites);
+            panel.gameObject.SetActive(false);
+        }
+
+        // Adds the upgrade shop, the Upgrades button and the food pips to the existing HUD prefab (#114), replacing
+        // the food upgrade chip of #54. Safe to run again: the shop is rebuilt, the rest added only when missing.
+        [MenuItem("AquaHaven/Install Upgrade Shop")]
+        public static void InstallUpgradeShop()
         {
             chip = SpriteOf("Chip");
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Edit(Prefabs+"HUD.prefab", root =>
             {
                 var hud = root.GetComponentInChildren<CoveHud>(true);
-                var old = hud.transform.Find("Food upgrade");
+                var safe = (RectTransform)hud.transform;
+                var old = safe.Find("Food upgrade");
                 if (old) Object.DestroyImmediate(old.gameObject);
-                AddFoodUpgrade(hud,(RectTransform)hud.transform);
+                if (!safe.Find("Upgrades")) AddUpgradesButton(hud,safe);
+                var feed = (RectTransform)safe.Find("Feed cost");
+                if (!feed.Find("Pip 1"))
+                    foreach (RectTransform part in feed) part.anchoredPosition += Vector2.up * FeedLift;
+                for (int i = feed.childCount - 1; i >= 0; i--)
+                    if (feed.GetChild(i).name.StartsWith("Pip ")) Object.DestroyImmediate(feed.GetChild(i).gameObject);
+                AddFoodPips(hud,feed);
+                var shop = root.transform.Find("Upgrade shop");
+                if (shop) Object.DestroyImmediate(shop.gameObject);
+                AddUpgradeShop(hud,root.transform);
             });
             AssetDatabase.SaveAssets();
-            Debug.Log("Food upgrade installed in the HUD prefab");
+            Debug.Log("Upgrade shop installed in the HUD prefab");
         }
 
         // Adds the fish counter to the existing HUD prefab (#92). Safe to run again.

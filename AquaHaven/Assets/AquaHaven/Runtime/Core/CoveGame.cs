@@ -99,8 +99,13 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
-            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Pause(!Simulation.Paused);
-            float dt = Simulation.Paused ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
+            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            {
+                // Back closes the upgrade shop before it pauses.
+                if (Shopping) ShowUpgrades(false);
+                else Pause(!Simulation.Paused);
+            }
+            float dt = Simulation.Paused || Shopping ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
             remainder += dt * Speed;
             while (remainder >= AquariumSimulation.Step)
             {
@@ -254,7 +259,7 @@ namespace AquaHaven
         readonly System.Collections.Generic.List<int> introductions = new System.Collections.Generic.List<int>(4);
 
         // Nothing else on screen and Chomper away, so the window interrupts nothing.
-        bool CanIntroduce => !Simulation.Paused && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
+        bool CanIntroduce => !Simulation.Paused && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
             !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle;
 
         void Introduce(int index)
@@ -368,25 +373,37 @@ namespace AquaHaven
                 sound.Feed();
                 dirty = true;
             }
-            else if (Simulation.FoodFull)
-                hud.Notify(Simulation.FoodUpgradePrice > 0 && Simulation.FoodUpgradeOpen
-                    ? $"{Simulation.FoodLimit} pellets at a time. Upgrade Food for more"
-                    : $"{Simulation.FoodLimit} pellets at a time. Wait for one to be eaten");
+            else if (Simulation.FoodFull) hud.Notify(FoodFullMessage(Simulation.FoodLimit, Simulation.UpgradeOnSale(Upgrade.Food)));
             else hud.Notify(Simulation.State.balance < rules.Food ? "Wait for a meal or collect a coin" : "Wait for a free spot");
         }
 
-        // Raises the food limit one level (#54).
-        public void BuyFoodUpgrade()
+        // Why a drop was refused at the food limit (#114): the limit, then the way out.
+        public static string FoodFullMessage(int limit, bool upgradeOnSale) =>
+            (limit == 1 ? "One pellet at a time. " : $"{limit} pellets at a time. ") +
+            (upgradeOnSale ? "Get more in Upgrades" : "Wait for it to be eaten");
+
+        // The upgrade shop (#114): the tank holds still while it is open, so shopping never costs a fish a meal.
+        public bool Shopping { get; private set; }
+
+        public void ShowUpgrades(bool open)
         {
-            bool bought = Simulation.BuyFoodUpgrade();
+            if (open == Shopping) return;
+            water.Cancel();
+            Shopping = open;
+            sound.Click();
+            hud.ShowUpgrades(open);
+            if (!open) Save();
+        }
+
+        public void BuyUpgrade(Upgrade upgrade)
+        {
+            bool bought = Simulation.BuyUpgrade(upgrade);
             sound.Purchase(bought);
-            if (!bought)
-            {
-                hud.Notify("Collect more coins");
-                return;
-            }
+            if (!bought) return;
             dirty = true;
-            hud.Notify($"Up to {Simulation.FoodLimit} pellets at a time!", 2);
+            // Lumi's ring flashes at its new size or strength once the shop closes.
+            if (upgrade == Upgrade.LumiRadius || upgrade == Upgrade.LumiBoost) view.LumiArrived();
+            hud.UpgradeBought(upgrade);
         }
 
         public bool Collect(Vector2 from, Vector2 to) => Simulation.Sweep(view.ToTank(from), view.ToTank(to), .54f);
@@ -472,7 +489,7 @@ namespace AquaHaven
         void OnApplicationPause(bool suspended)
         {
             if (!suspended || Simulation == null) return;
-            if (hud.AtStart || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing) Save();
+            if (hud.AtStart || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
             else Pause(true);
         }
 

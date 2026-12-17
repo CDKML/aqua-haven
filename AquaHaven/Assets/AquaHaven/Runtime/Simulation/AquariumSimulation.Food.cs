@@ -1,7 +1,7 @@
 namespace AquaHaven
 {
-    // The food limit (#54): only so many pellets can be in the water at once; upgrades raise it. The upgrade opens once
-    // a Goldie has grown up, when the tank first needs more food than a single fish does.
+    // The food limit (#54, #114): only so many pellets can be in the water at once, one at first; upgrades raise it.
+    // The upgrade opens once the tank has more than one mouth to feed: a second Goldie, or a grown one.
     public sealed partial class AquariumSimulation
     {
         public int FoodLimit => rules.FoodLimit(State.foodLevel);
@@ -19,25 +19,18 @@ namespace AquaHaven
         public bool FoodFull => FoodInWater >= FoodLimit;
 
         // Coins for the next level, or 0 when the limit is at its top.
-        public int FoodUpgradePrice => rules.FoodUpgradePrice(State.foodLevel);
+        public int FoodUpgradePrice => UpgradePrice(Upgrade.Food);
 
         public bool FoodUpgradeOpen
         {
             get
             {
-                if (State.foodLevel > 0) return true;
+                if (State.foodLevel > 0 || State.fish.Count > 1) return true;
                 foreach (var f in State.fish) if (f.stage > 0) return true;
                 return false;
             }
         }
 
-        public bool BuyFoodUpgrade()
-        {
-            int price = FoodUpgradePrice;
-            if (Paused || price <= 0 || !FoodUpgradeOpen || State.balance < price) return false;
-            State.balance -= price;
-            State.foodLevel++;
-            return true;
-        }
+        public bool BuyFoodUpgrade() => BuyUpgrade(Upgrade.Food);
     }
 }

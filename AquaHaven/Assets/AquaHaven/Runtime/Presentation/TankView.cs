@@ -22,7 +22,7 @@ namespace AquaHaven
         const float DeathCeiling = 2.3f;
         readonly SpriteRenderer[] pellets = new SpriteRenderer[16], coins = new SpriteRenderer[64];
         [SerializeField] SpriteRenderer lumi, koro, radius;
-        float range, snap, lumiTilt;
+        float snap, lumiTilt;
         Vector2 lumiLast;
         bool ecosystem;
         CoveBalance rules;
@@ -31,11 +31,10 @@ namespace AquaHaven
         {
             ecosystem = enabledVariant;
             rules = balance;
-            range = balance.Radius;
         }
 
-        // Lumi changes production strength, never the radius: the ring keeps its size and
-        // shows strength with brightness. It flashes on arrival and on each new link, and glows while linked.
+        // The ring is drawn at the tank's radius level (#114) and shows strength with brightness. It flashes on
+        // arrival, on each upgrade and on each new link, and glows while linked.
         float flash, ringGlow;
         Color ringBase;
         bool ringCached;
@@ -58,6 +57,7 @@ namespace AquaHaven
                 Vector2 at = state.lumiPos;
                 var center = World(at);
                 lumi.transform.position = radius.transform.position = center;
+                float range = rules.UpgradeValue(Upgrade.LumiRadius, state.lumiRadiusLevel);
                 Vector3 edge = World(at + Vector2.one * range);
                 Vector3 span = (edge - center) * (2f / radius.sprite.bounds.size.x);
                 radius.transform.localScale = new Vector3(span.x, span.y, 1);
