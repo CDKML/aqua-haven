@@ -12,10 +12,13 @@ If the phone still shows an old icon after installing, uninstall the app first: 
 1. **Create the upload key.** Run `powershell -File Tools/NewUploadKey.ps1` and choose a strong password when `keytool` asks. It writes `%USERPROFILE%\.aquahaven\aquahaven-upload.jks`, outside the repo. Back up the file and its password together, for example in a password manager. Never commit or share either.
 2. **Open a Google Play Console developer account.** There is a one-time fee and identity checks. Only the owner can do this.
 3. **Create the app.** Choose the name and default language, mark it as a game, and say whether it's free. The package name is `com.cdkgames.aquahaven`. It's permanent on Play, so never change it.
-4. **Fill in the minimum store details** that internal testing asks for: privacy policy, content rating, target audience and data safety.
+4. **Review the [Google Play checklist](GOOGLE_PLAY_DATA_SAFETY.md).** Internal-only testing is exempt from the Data Safety form. Complete it before moving to closed testing or wider distribution.
 5. **Set up internal testing.** Under *Testing → Internal testing*, create an email list of testers (up to 100) and accept Play App Signing.
 
 ## Each release
+
+Review the [release checks](GOOGLE_PLAY_DATA_SAFETY.md#release-checks) against the signed build and record any outstanding Play Console actions before rollout.
+
 1. Branch as usual. Bump PATCH in `VERSION`: Play rejects a repeated version code.
 2. In a fresh PowerShell session, with Unity closed:
    ```powershell

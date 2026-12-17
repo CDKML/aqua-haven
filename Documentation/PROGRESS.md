@@ -1,5 +1,9 @@
 # Progress · 2026-12-13
 
+## 2026-12-17 · Google Play privacy
+
+Added Pause → Settings → Privacy Policy to the shared HUD. The [Data safety checklist](GOOGLE_PLAY_DATA_SAFETY.md) covers the internal bundle and local changes. Existing installations need a new build to see the button.
+
 ## Upgrade shop (#114, #25)
 
 - Food starts at **one pellet** in the water at a time. Six food upgrades raise it slowly to 8 (25 to 380 coins). Pips on the Feed button show how many pellets you can still drop.
