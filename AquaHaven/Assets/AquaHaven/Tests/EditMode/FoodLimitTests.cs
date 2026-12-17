@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace AquaHaven.Tests
 {
-    // Food limit (#54): only so many pellets in the water at once, raised by upgrades that open once a Goldie grows.
+    // Food limit (#54, #114): one pellet in the water at first, raised slowly by upgrades that open once the tank has
+    // more than one mouth to feed.
     public sealed class FoodLimitTests
     {
         CoveBalance rules;
@@ -26,16 +27,23 @@ namespace AquaHaven.Tests
             return fed;
         }
 
-        [Test] public void TheLimitStartsAtThreeAndRisesWithEachLevel()
+        [Test] public void TheLimitStartsAtOnePelletAndRisesSlowly()
         {
-            Assert.AreEqual(new[] { 3, 4, 6, 8 }, new[] { rules.FoodLimit(0), rules.FoodLimit(1), rules.FoodLimit(2), rules.FoodLimit(3) });
-            Assert.AreEqual(new[] { 50, 150, 400, 0 },
-                new[] { rules.FoodUpgradePrice(0), rules.FoodUpgradePrice(1), rules.FoodUpgradePrice(2), rules.FoodUpgradePrice(3) });
+            var limits = new int[8];
+            var prices = new int[8];
+            for (int level = 0; level < 8; level++)
+            {
+                limits[level] = rules.FoodLimit(level);
+                prices[level] = rules.FoodUpgradePrice(level);
+            }
+            Assert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 8 }, limits);
+            Assert.AreEqual(new[] { 25, 50, 90, 150, 240, 380, 0, 0 }, prices);
+            Assert.AreEqual(7, rules.UpgradeLevels(Upgrade.Food));
         }
 
         [Test] public void DropsOverTheLimitAreRefusedWithoutCharge()
         {
-            Assert.AreEqual(3, Drop(6));
+            Assert.AreEqual(1, Drop(6));
             Assert.True(sim.FoodFull);
             int balance = State.balance;
             Assert.False(sim.Feed(new Vector2(3, 2)));
@@ -44,16 +52,25 @@ namespace AquaHaven.Tests
 
         [Test] public void EatingAPelletFreesASpot()
         {
-            Drop(3);
+            Drop(1);
             for (int i = 0; i < State.food.Length; i++)
                 if (State.food[i].active) { State.food[i].active = false; break; }
             Assert.False(sim.FoodFull);
             Assert.True(sim.Feed(new Vector2(3, 2)));
         }
 
+        [Test] public void APelletOnTheSandFreesItsSpotAfterTheGracePeriod()
+        {
+            Assert.True(sim.Feed(new Vector2(6, -2.9f)));
+            Assert.True(sim.FoodFull);
+            int ticks = 0;
+            while (sim.FoodFull && ticks++ < 600) sim.Tick();
+            Assert.Less(ticks, 600, "an uneaten pellet doesn't block feeding for long");
+        }
+
         [Test] public void FreeFoodStillWorksAtTheLimit()
         {
-            for (int level = 0; level < 4; level++)
+            for (int level = 0; level < rules.FoodLevels; level++)
             {
                 State.foodLevel = level;
                 State.balance = 0;
@@ -64,10 +81,16 @@ namespace AquaHaven.Tests
             }
         }
 
+        [Test] public void TheUpgradeOpensWithASecondGoldie()
+        {
+            Assert.False(sim.FoodUpgradeOpen, "one baby Goldie needs one pellet");
+            Assert.False(sim.BuyFoodUpgrade());
+            Assert.True(sim.Buy());
+            Assert.True(sim.FoodUpgradeOpen);
+        }
+
         [Test] public void TheUpgradeOpensOnceAGoldieGrows()
         {
-            Assert.False(sim.FoodUpgradeOpen);
-            Assert.False(sim.BuyFoodUpgrade());
             State.fish[0].stage = 1;
             Assert.True(sim.FoodUpgradeOpen);
         }
@@ -77,23 +100,39 @@ namespace AquaHaven.Tests
             State.fish[0].stage = 1;
             int balance = State.balance;
             Assert.True(sim.BuyFoodUpgrade());
-            Assert.AreEqual(balance - 50, State.balance);
-            Assert.AreEqual(4, sim.FoodLimit);
-            Assert.True(sim.BuyFoodUpgrade());
-            Assert.True(sim.BuyFoodUpgrade());
+            Assert.AreEqual(balance - 25, State.balance);
+            Assert.AreEqual(2, sim.FoodLimit);
+            while (sim.BuyFoodUpgrade()) { }
             Assert.AreEqual(8, sim.FoodLimit);
-            Assert.AreEqual(balance - 600, State.balance);
-            Assert.False(sim.BuyFoodUpgrade(), "no level past the top");
+            Assert.AreEqual(6, State.foodLevel);
+            Assert.AreEqual(balance - 935, State.balance);
+            Assert.AreEqual(0, sim.FoodUpgradePrice);
+            Assert.False(sim.UpgradeOnSale(Upgrade.Food), "no level past the top");
             Assert.AreEqual(8, Drop(12));
         }
 
         [Test] public void TooFewCoinsBuyNothing()
         {
             State.fish[0].stage = 1;
-            State.balance = 49;
+            State.balance = 24;
+            Assert.False(sim.CanAffordUpgrade(Upgrade.Food));
             Assert.False(sim.BuyFoodUpgrade());
             Assert.AreEqual(0, State.foodLevel);
-            Assert.AreEqual(49, State.balance);
+            Assert.AreEqual(24, State.balance);
+        }
+
+        [Test] public void NothingIsBoughtWhilePaused()
+        {
+            State.fish[0].stage = 1;
+            sim.Paused = true;
+            Assert.False(sim.BuyFoodUpgrade());
+            Assert.AreEqual(0, State.foodLevel);
+        }
+
+        [Test] public void TheMessageNamesTheLimitAndTheWayOut()
+        {
+            Assert.AreEqual("One pellet at a time. Get more in Upgrades", CoveGame.FoodFullMessage(1, true));
+            Assert.AreEqual("3 pellets at a time. Wait for it to be eaten", CoveGame.FoodFullMessage(3, false));
         }
 
         [Test] public void TheLevelIsSavedAndChecked()

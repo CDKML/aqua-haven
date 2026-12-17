@@ -1,5 +1,13 @@
 # Progress · 2026-12-13
 
+## Upgrade shop (#114, #25)
+
+- Food starts at **one pellet** in the water at a time. Six food upgrades raise it slowly to 8 (25 to 380 coins). Pips on the Feed button show how many pellets you can still drop.
+- The **Upgrades** button above Feed opens the shop once anything is on sale, and shows a gold dot while you can afford something. The tank holds still while the shop is open.
+- Tabs: **Food**, plus **Koro** (swim speed, pickup time, landing sense) and **Lumi** (ring radius, coin boost) once owned. Lumi now starts with a smaller ring and +20%, and grows from there.
+- On an older HUD prefab run **AquaHaven → Install Upgrade Shop** once. It replaces the food chip of #54.
+- Decisions and values: [DECISIONS.md](DECISIONS.md#upgrade-shop-and-food-from-one-pellet-114-25), [PROGRESSION.md](PROGRESSION.md).
+
 ## Playtest feedback round
 
 - Lumi drifts slowly around the upper middle of the tank, and its ring moves with it. After purchase its button shows the coins Lumi has added: `+N coins`. Lumi and Koro are limited to one each per tank.

@@ -145,15 +145,18 @@ namespace AquaHaven
             return true;
         }
 
+        // Koro takes the nearest coin on the sand. With landing sense (#114) it also heads for falling coins, which
+        // fall straight down, and waits under one until it lands.
         void MoveKoro()
         {
             if (State.cooldownTicks > 0) State.cooldownTicks--;
+            bool sense = KoroSense;
             int nearest = -1;
             float distance = float.MaxValue;
             for (int i = 0; i < State.coins.Length; i++)
             {
                 ref Drop coin = ref State.coins[i];
-                if (!coin.active || coin.floor <= 0) continue;
+                if (!coin.active || (coin.floor <= 0 && !sense)) continue;
                 float dx = Mathf.Abs(coin.pos.x - State.koroX);
                 if (dx >= distance) continue;
                 nearest = i;
@@ -161,10 +164,10 @@ namespace AquaHaven
             }
             if (nearest < 0) return;
             var target = State.coins[nearest];
-            State.koroX = Mathf.MoveTowards(State.koroX, target.pos.x, rules.KoroSpeed * Step);
-            if (State.cooldownTicks != 0 || Mathf.Abs(State.koroX - target.pos.x) > .25f) return;
+            State.koroX = Mathf.MoveTowards(State.koroX, target.pos.x, KoroSpeed * Step);
+            if (State.cooldownTicks != 0 || target.floor <= 0 || Mathf.Abs(State.koroX - target.pos.x) > .25f) return;
             if (!TryCollect(nearest, target.pickupId)) return;
-            State.cooldownTicks = Mathf.CeilToInt(rules.Interval * 60);
+            State.cooldownTicks = Mathf.CeilToInt(KoroPickup * 60);
             State.koroPickups++;
             KoroCollected?.Invoke();
         }
@@ -202,7 +205,7 @@ namespace AquaHaven
             // Bloo acts before Chomper hunts, so an inflation can stop a lunge in the same tick.
             if (Ecosystem && State.bloo) UpdateBloo();
             if (Ecosystem) UpdateEncounter();
-            sources[0] = new AuraSystem.Source(State.lumiPos, rules.Radius, rules.BonusRate);
+            sources[0] = new AuraSystem.Source(State.lumiPos, LumiRadius, LumiBoost);
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateStarvation();
             UpdateStats();

@@ -1,5 +1,33 @@
 # Validation · 2026-12-13
 
+## Upgrade shop (#114, #25)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1 -Android`): **210/210 Edit Mode**, **22/22 Play Mode**. The dev APK `AquaHaven-v0.1.44.apk` built and installed on the Android phone (2407FPN8EG).
+
+`FoodLimitTests` (12) covers:
+- The ramp, 1, 2, 3, 4, 5, 6 and 8 pellets, at 25 to 380 coins.
+- A drop over the limit is refused with no charge.
+- An eaten pellet, or one left on the sand, frees its spot.
+- Free food works at every level.
+- The upgrade opens with a second Goldie or a grown one.
+- Each level charges its price, up to the top.
+- Nothing is bought when short of coins or while paused.
+- The refusal message.
+- The level is saved and validated.
+
+`UpgradeTests` (13) covers:
+- The Koro and Lumi tables follow `PROGRESSION.md`.
+- Helper upgrades open only once the helper is owned, and never in Classic tanks.
+- Levels are bought one at a time.
+- Swim speed, pickup time and landing sense change Koro: it waits under a falling coin and takes it once it lands.
+- Glow size and coin boost change Lumi's ring.
+- Levels are saved, validated and default to 0 in older saves.
+- The row texts.
+
+`UpgradeShopRaisesTheFoodLimit` checks the Feed pips, the Upgrades button and badge, that the tank holds still while shopping, and a food purchase. `UpgradeShopSellsHelperUpgrades` checks the helper tabs, row texts, "Max", the dim pill when short of coins, and that the shop reopens on the last tab. Two older Lumi tests now expect the new +20% starting boost.
+
+Captures: [Upgrades button](Screenshots/UpgradesButtonPhone.png), [Food](Screenshots/UpgradeShopFoodPhone.png), [Koro](Screenshots/UpgradeShopKoroPhone.png), [Lumi](Screenshots/UpgradeShopLumiPhone.png).
+
 ## Food limit (#54)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1`): **194/194 Edit Mode**, **21/21 Play Mode**.

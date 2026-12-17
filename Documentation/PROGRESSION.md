@@ -1,6 +1,6 @@
 # Upgrade progression (#53)
 
-**Status: proposal.** The owner asked for these upgrades on 2026-12-13. The values and prices below are starting points, to be tuned in the phone playtest. Once upgrades are built, the `ProgressionTable` ScriptableObject becomes the source of truth and this page mirrors it.
+**Status: built (#114), values still to tune.** The owner asked for these upgrades on 2026-12-13 and for the shop on 2026-12-17. The upgrade shop sells everything below. The values and prices are starting points for the phone playtest. `CoveBalance` is the source of truth (`foodLimits`, `foodUpgradePrices` and one `UpgradeTrack` per helper upgrade), and this page mirrors it.
 
 ## Rules
 
@@ -32,16 +32,19 @@ The tank is about 13 units wide, so at level 0 Koro crosses it in about 3 s, and
 
 ## Food
 
-The player can only have a limited number of pellets in the water at once. A new drop is refused with *Wait for a free spot* until one is eaten or vanishes (see #52).
+The player can only have a limited number of pellets in the water at once, one at the start (#114), so feeding a growing tank is a small struggle that each upgrade eases. Pips on the Feed button show the pellets left to drop. A drop over the limit is refused with no charge until a pellet is eaten or vanishes (see #52).
 
 | Upgrade | Level | Value | Price | Unlock |
 |---|---|---|---|---|
-| **Food limit** (pellets in the water at once) | 0 | 3 | — | Start |
-| | 1 | 4 | 50 | First Goldie grown up |
-| | 2 | 6 | 150 | Food 1 |
-| | 3 | 8 | 400 | Food 2 |
+| **Food limit** (pellets in the water at once) | 0 | 1 | — | Start |
+| | 1 | 2 | 25 | Second Goldie, or one grown up |
+| | 2 | 3 | 50 | Food 1 |
+| | 3 | 4 | 90 | Food 2 |
+| | 4 | 5 | 150 | Food 3 |
+| | 5 | 6 | 240 | Food 4 |
+| | 6 | 8 | 380 | Food 5 |
 
-Today the limit is the 16-pellet pool, so level 0 is a real change and the early game becomes more deliberate. Free food when the player has no coins still works at every level.
+Free food when the player has no coins still works at every level.
 
 ## Lumi, booster (from #25)
 
@@ -49,11 +52,11 @@ The playtest found the base ring too big, so level 0 shrinks it and upgrades gro
 
 | Upgrade | Level | Value | Price | Unlock |
 |---|---|---|---|---|
-| **Ring radius** | 0 | 3.4 units (today 4.6) | — | Buy Lumi (100) |
+| **Ring radius** | 0 | 3.4 units (4.6 before #114) | — | Buy Lumi (100) |
 | | 1 | 4 units | 120 | Lumi owned |
 | | 2 | 4.6 units | 240 | Radius 1 |
 | | 3 | 5.2 units | 480 | Radius 2 |
-| **Coin boost** | 0 | +20% (today +25%) | — | Buy Lumi |
+| **Coin boost** | 0 | +20% (+25% before #114) | — | Buy Lumi |
 | | 1 | +25% | 120 | Lumi owned |
 | | 2 | +30% | 240 | Boost 1 |
 | | 3 | +35% | 480 | Boost 2 |
@@ -63,9 +66,9 @@ The playtest found the base ring too big, so level 0 shrinks it and upgrades gro
 | Group | Levels | Total price |
 |---|---|---|
 | Koro | 7 | 2,500 |
-| Food | 3 | 600 |
+| Food | 6 | 935 |
 | Lumi | 6 | 1,680 |
-| **All** | **16** | **4,780** |
+| **All** | **19** | **5,115** |
 
 At about 11 coins a second from six adults, buying everything takes about 7 minutes of income, on top of the Goldies. That is likely too fast for an endless Cove; the playtest decides whether prices rise or more levels are added.
 

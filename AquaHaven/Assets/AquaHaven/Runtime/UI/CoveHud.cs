@@ -87,6 +87,7 @@ namespace AquaHaven
             BindLoot();
             BindFish();
             BindFood();
+            BindUpgrades();
             BindMissions();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure is playable (#90): the Chomper encounter and starvation are in (#42, #7).
@@ -303,7 +304,7 @@ namespace AquaHaven
             DrawWarnings();
             DrawLoot();
             DrawFish();
-            DrawFoodUpgrade();
+            DrawFood();
             DrawMissionPill();
             float t = (Time.unscaledTime - rewardAt) * 1.25f;
             reward.enabled = t < 1;
@@ -412,6 +413,8 @@ namespace AquaHaven
             if (state.lumi && !state.linkSeen) return "Feed a grown Goldie inside Lumi's glow";
             if (sim.KoroUnlocked && !state.koro) return "Koro picks up fallen coins for you";
             if (sim.BlooUnlocked && !state.bloo) return "Bloo guards your fish from Chomper";
+            // The first food upgrade, once the player can afford it (#114).
+            if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return "Upgrades: drop more food at once";
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
             if (full) return "Tank full: evolve your Goldies";

@@ -576,29 +576,101 @@ namespace AquaHaven.Tests
             Assert.False(State.treasure.active);
         }
 
-        // #54: the food upgrade chip appears above Feed once a Goldie grows, and a press raises the limit.
-        [UnityTest] public IEnumerator FoodUpgradeChipRaisesTheLimit()
+        // #114: food starts at one pellet and the Feed pips show it. A second Goldie opens the Upgrades button, whose
+        // shop freezes the tank and raises the limit one level per purchase.
+        [UnityTest] public IEnumerator UpgradeShopRaisesTheFoodLimit()
         {
             var sim = game.Simulation;
             var hud = Object.FindAnyObjectByType<CoveHud>();
             yield return null;
-            Assert.False(hud.FoodUpgradeShowing, "hidden before a Goldie grows");
-            State.fish[0].stage = 1;
+            Assert.AreEqual(1, hud.FoodPipsShown);
+            Assert.AreEqual(1, hud.FoodPipsReady);
+            Assert.False(hud.UpgradesButtonShowing, "nothing on sale with one baby Goldie");
+            game.Drop(view.ToScreen(new Vector2(3, 2)));
+            yield return null;
+            Assert.AreEqual(0, hud.FoodPipsReady, "the one pellet is in the water");
+            game.Drop(view.ToScreen(new Vector2(-3, 2)));
+            Assert.AreEqual(1, sim.FoodInWater, "a second drop waits for a free spot");
+            Assert.AreEqual(95, State.balance);
+            game.Buy();
+            yield return null;
+            Assert.True(hud.UpgradesButtonShowing, "two Goldies need more than one pellet");
+            Assert.False(hud.UpgradeBadgeShowing, "20 coins don't buy the 25-coin upgrade");
             State.balance = 300;
             yield return null;
-            yield return null;
-            Assert.True(hud.FoodUpgradeShowing);
-            Assert.AreEqual("Food 3 → 4 | 50", hud.FoodUpgradeText);
+            Assert.True(hud.UpgradeBadgeShowing);
             sim.Paused = true;
-            yield return Capture("FoodUpgrade",1600,900);
-            yield return Capture("FoodUpgradePhone",848,477);
+            yield return Capture("UpgradesButtonPhone",848,477);
             sim.Paused = false;
-            hud.PressFoodUpgrade();
+
+            hud.PressUpgrades();
+            yield return null;
+            Assert.True(game.Shopping);
+            Assert.True(hud.UpgradesShowing);
+            Assert.True(hud.UpgradeTabShowing(0));
+            Assert.False(hud.UpgradeTabShowing(1) || hud.UpgradeTabShowing(2), "no helper owned yet");
+            Assert.AreEqual(1, hud.UpgradeRowsShown);
+            Assert.AreEqual("Food limit | 1 → 2 pellets in the water at once | 25", hud.UpgradeRowText(0));
+            Assert.True(hud.UpgradeRowAffordable(0));
+            float age = State.fish[0].age;
             yield return null;
             yield return null;
-            Assert.AreEqual(4, sim.FoodLimit);
-            Assert.AreEqual(250, State.balance);
-            Assert.AreEqual("Food 4 → 6 | 150", hud.FoodUpgradeText);
+            Assert.AreEqual(age, State.fish[0].age, "the tank holds still while shopping");
+            yield return Capture("UpgradeShopFood",1600,900);
+            yield return Capture("UpgradeShopFoodPhone",848,477);
+
+            hud.PressUpgradeBuy(0);
+            yield return null;
+            Assert.AreEqual(2, sim.FoodLimit);
+            Assert.AreEqual(275, State.balance);
+            Assert.AreEqual("Food limit | 2 → 3 pellets in the water at once | 50", hud.UpgradeRowText(0));
+            hud.PressUpgradeClose();
+            yield return null;
+            Assert.False(game.Shopping);
+            Assert.False(hud.UpgradesShowing);
+            Assert.AreEqual(2, hud.FoodPipsShown);
+        }
+
+        // #25, #114: owned helpers add their tabs; each row names the change and its price, and "Max" ends a track.
+        [UnityTest] public IEnumerator UpgradeShopSellsHelperUpgrades()
+        {
+            var hud = Object.FindAnyObjectByType<CoveHud>();
+            State.fish[0].stage = 1;
+            State.koro = State.lumi = State.linkSeen = true;
+            State.balance = 800;
+            yield return null;
+            hud.PressUpgrades();
+            yield return null;
+            Assert.True(hud.UpgradeTabShowing(0) && hud.UpgradeTabShowing(1) && hud.UpgradeTabShowing(2));
+            hud.PressUpgradeTab(1);
+            yield return null;
+            Assert.AreEqual(1, hud.UpgradeTab);
+            Assert.AreEqual(3, hud.UpgradeRowsShown);
+            Assert.AreEqual("Swim speed | 4 → 5 units/s | 150", hud.UpgradeRowText(0));
+            Assert.AreEqual("Pickup time | 1 → 0.75 s per coin | 150", hud.UpgradeRowText(1));
+            Assert.AreEqual("Landing sense | Moves before the coin lands | 400", hud.UpgradeRowText(2));
+            yield return Capture("UpgradeShopKoro",1600,900);
+            yield return Capture("UpgradeShopKoroPhone",848,477);
+            hud.PressUpgradeBuy(2);
+            yield return null;
+            Assert.AreEqual(400, State.balance);
+            Assert.AreEqual("Landing sense | Waits where each coin will land | Max", hud.UpgradeRowText(2));
+            Assert.False(hud.UpgradeRowAffordable(2));
+
+            hud.PressUpgradeTab(2);
+            yield return null;
+            Assert.AreEqual(2, hud.UpgradeRowsShown);
+            Assert.AreEqual("Glow size | Ring radius 3.4 → 4 | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Coin boost | +20% → +25% coins in the ring | 120", hud.UpgradeRowText(1));
+            State.balance = 100;
+            hud.PressUpgradeTab(2);
+            yield return null;
+            Assert.False(hud.UpgradeRowAffordable(0), "a dim pill until the coins are there");
+            yield return Capture("UpgradeShopLumiPhone",848,477);
+            hud.PressUpgradeClose();
+            hud.PressUpgrades();
+            yield return null;
+            Assert.AreEqual(2, hud.UpgradeTab, "it reopens on the last tab");
         }
 
         [UnityTest] public IEnumerator FullGrownTankWinsWithStatsAndKeepsPlaying()
@@ -1108,7 +1180,7 @@ namespace AquaHaven.Tests
                 yield return Click(mouse,ScreenPoint("Buy Koro"));
                 Assert.True(State.lumi && State.koro && State.linkSeen);
                 Assert.AreEqual(75,State.balance);
-                Assert.AreEqual(.25f,adult.boost);
+                Assert.AreEqual(.2f,adult.boost,1e-6f,"Lumi's starting boost (#114)");
                 adult.production = 8;
                 sim.Tick();
                 for(int i=0;i<500 && State.koroPickups==0;i++) sim.Tick();

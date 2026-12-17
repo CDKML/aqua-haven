@@ -13,7 +13,8 @@ namespace AquaHaven
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (pointer.HasValue || e.button != PointerEventData.InputButton.Left || game.Simulation.Paused) return;
+            if (pointer.HasValue || e.button != PointerEventData.InputButton.Left || game.Simulation.Paused ||
+                game.Shopping) return;
             pointer = e.pointerId;
             start = previous = e.position;
             // Touch priority (GAME_DESIGN): UI, handled by the HUD above, then Chomper, then coins, then empty water.

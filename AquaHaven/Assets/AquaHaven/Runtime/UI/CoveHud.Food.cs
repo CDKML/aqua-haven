@@ -3,40 +3,67 @@ using UnityEngine.UI;
 
 namespace AquaHaven
 {
-    // Food limit upgrade (#54): a chip above the Feed button showing the limit now and next, and its price. It appears
-    // once a Goldie has grown up and leaves when the limit is at its top. It dims while the player cannot afford it.
+    // Food at a glance (#114): one pip per pellet the limit allows, along the bottom of the Feed button. A bright pip
+    // is a pellet you can still drop; a faded one is in the water. Above Feed, the Upgrades button opens the shop
+    // once anything is on sale, with a gold badge while the player can afford something.
     public sealed partial class CoveHud
     {
-        [Header("Food limit (#54)")]
-        [SerializeField] Button foodUpgrade;
-        [SerializeField] Text foodUpgradeLabel, foodUpgradePrice;
-        int foodShownLevel = -1;
+        [Header("Food pips (#114)")]
+        [Tooltip("Pips on the Feed button, left to right; as many as the highest food limit")]
+        [SerializeField] Image[] foodPips;
+        [Header("Upgrades button (#114)")]
+        [SerializeField] Button upgrades;
+        [Tooltip("Gold dot on the Upgrades button while an upgrade is affordable")]
+        [SerializeField] GameObject upgradeBadge;
+        int pipLimit = -1, pipFree = -1;
+        // Matches the builder's pip spacing.
+        const float PipStep = 31;
+        static readonly Color PipReady = Color.white, PipUsed = new Color(1, 1, 1, .3f);
 
-        public bool FoodUpgradeShowing => foodUpgrade && foodUpgrade.gameObject.activeSelf;
-        public string FoodUpgradeText => foodUpgradeLabel ? $"{foodUpgradeLabel.text} | {foodUpgradePrice.text}" : "";
-        public void PressFoodUpgrade() => game.BuyFoodUpgrade();
+        public int FoodPipsShown => pipLimit;
+        public int FoodPipsReady => pipFree;
+        public bool UpgradesButtonShowing => upgrades && upgrades.gameObject.activeSelf;
+        public bool UpgradeBadgeShowing => upgradeBadge && upgradeBadge.activeSelf;
 
         void BindFood()
         {
-            if (foodUpgrade) foodUpgrade.onClick.AddListener(game.BuyFoodUpgrade);
+            if (upgrades) upgrades.onClick.AddListener(() => game.ShowUpgrades(true));
         }
 
-        void DrawFoodUpgrade()
+        void DrawFood()
         {
-            if (!foodUpgrade) return;
+            DrawFoodPips();
+            if (!upgrades) return;
             var sim = game.Simulation;
-            int price = sim.FoodUpgradePrice;
-            bool show = price > 0 && sim.FoodUpgradeOpen;
-            if (foodUpgrade.gameObject.activeSelf != show) foodUpgrade.gameObject.SetActive(show);
-            if (!show) return;
-            if (foodShownLevel != state.foodLevel)
+            bool onSale = false, affordable = false;
+            for (int i = 0; i < AquariumSimulation.UpgradeCount; i++)
             {
-                foodShownLevel = state.foodLevel;
-                foodUpgradeLabel.text = $"Food {sim.FoodLimit} → {rules.FoodLimit(state.foodLevel + 1)}";
-                foodUpgradePrice.text = price.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var upgrade = (Upgrade)i;
+                onSale |= sim.UpgradeOnSale(upgrade);
+                affordable |= sim.CanAffordUpgrade(upgrade);
             }
-            bool affordable = state.balance >= price;
-            if (foodUpgrade.interactable != affordable) foodUpgrade.interactable = affordable;
+            if (upgrades.gameObject.activeSelf != onSale) upgrades.gameObject.SetActive(onSale);
+            if (upgradeBadge && upgradeBadge.activeSelf != affordable) upgradeBadge.SetActive(affordable);
+        }
+
+        void DrawFoodPips()
+        {
+            if (foodPips == null || foodPips.Length == 0) return;
+            var sim = game.Simulation;
+            int limit = Mathf.Min(sim.FoodLimit, foodPips.Length);
+            int free = Mathf.Max(0, limit - sim.FoodInWater);
+            if (limit == pipLimit && free == pipFree) return;
+            if (limit != pipLimit)
+                for (int i = 0; i < foodPips.Length; i++)
+                {
+                    bool shown = i < limit;
+                    if (foodPips[i].gameObject.activeSelf != shown) foodPips[i].gameObject.SetActive(shown);
+                    var rect = foodPips[i].rectTransform;
+                    rect.anchoredPosition = new Vector2((i - (limit - 1) * .5f) * PipStep, rect.anchoredPosition.y);
+                }
+            pipLimit = limit;
+            pipFree = free;
+            for (int i = 0; i < limit; i++) foodPips[i].color = i < free ? PipReady : PipUsed;
         }
     }
 }

@@ -46,6 +46,8 @@ namespace AquaHaven
         public int treasures;
         // Food limit level (#54): how many upgrades were bought.
         public int foodLevel;
+        // Helper upgrade levels (#25, #114); older saves start them at 0.
+        public int koroSpeedLevel, koroPickupLevel, koroSenseLevel, lumiRadiusLevel, lumiBoostLevel;
         public bool missionsStarted;
 
         public bool Valid()
@@ -64,7 +66,8 @@ namespace AquaHaven
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
-            if (foodLevel < 0 || foodLevel > 16) return false;
+            if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
+                !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel)) return false;
             if (!TimeValid(treasureIn) || treasures < 0 || (treasure.active && (!Inside(treasure.pos) || !TimeValid(treasure.age) ||
                 !TimeValid(treasure.floor)))) return false;
             if (!TimeValid(playTime) || !TimeValid(statStart) || statStart > playTime || !TimeValid(statClock) || !(statEvery > 0 && statEvery < 1e8f) || earned < 0 ||
@@ -82,6 +85,7 @@ namespace AquaHaven
 
         static bool Inside(Vector2 p) => Mathf.Abs(p.x) <= 8 && Mathf.Abs(p.y) <= 3;
         static bool TimeValid(float t) => t >= 0 && t < 1e8f;
+        static bool LevelValid(int level) => level >= 0 && level <= 16;
     }
 
     [Serializable]

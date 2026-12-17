@@ -11,11 +11,12 @@ namespace AquaHaven
         [SerializeField, Min(0)] int startingCoins = 100;
         [SerializeField, Min(1)] int foodPrice = 5, goldiePrice = 75;
         [SerializeField, Range(3, 30)] int capacity = 12;
-        [Header("Food limit (#54)")]
-        [Tooltip("Pellets that can be in the water at once, per upgrade level; the first is the start")]
-        [SerializeField] int[] foodLimits = { 3, 4, 6, 8 };
+        [Header("Food limit (#54, #114)")]
+        [Tooltip("Pellets that can be in the water at once, per upgrade level; the first is the start. One pellet at " +
+                 "first, so feeding a growing tank is a small struggle that each upgrade eases")]
+        [SerializeField] int[] foodLimits = { 1, 2, 3, 4, 5, 6, 8 };
         [Tooltip("Coins for each upgrade, from level 0 to 1, 1 to 2 and so on")]
-        [SerializeField] int[] foodUpgradePrices = { 50, 150, 400 };
+        [SerializeField] int[] foodUpgradePrices = { 25, 50, 90, 150, 240, 380 };
         [Header("Food and hunger")]
         [SerializeField, Min(1)] float foodLifetime = 12, fullBellySeconds = 75;
         [SerializeField, Range(.01f, 1)] float nutrition = .35f;
@@ -49,9 +50,18 @@ namespace AquaHaven
         [Header("M2 experiment")]
         [SerializeField] Experiment variant;
         [SerializeField, Min(1)] int lumiPrice = 100, koroPrice = 125;
-        [SerializeField, Min(.1f)] float auraRadius = 4.6f;
-        [SerializeField, Range(0, 1)] float rateBonus = .25f;
-        [SerializeField, Min(.1f)] float koroSpeed = 4, pickupInterval = 1;
+        [Header("Helper upgrades (#25, #114)")]
+        [Tooltip("Lumi's ring radius in tank units")]
+        [SerializeField] UpgradeTrack lumiRadius = new UpgradeTrack(new[] { 3.4f, 4, 4.6f, 5.2f }, new[] { 120, 240, 480 });
+        [Tooltip("Extra coin production inside Lumi's ring, as a fraction")]
+        [SerializeField] UpgradeTrack lumiBoost = new UpgradeTrack(new[] { .2f, .25f, .3f, .35f }, new[] { 120, 240, 480 });
+        [Tooltip("Koro's swimming speed in tank units per second")]
+        [SerializeField] UpgradeTrack koroSpeed = new UpgradeTrack(new[] { 4, 5, 6.25f, 7.5f }, new[] { 150, 300, 600 });
+        [Tooltip("Seconds Koro spends picking up each coin")]
+        [SerializeField] UpgradeTrack koroPickup = new UpgradeTrack(new[] { 1, .75f, .5f, .3f }, new[] { 150, 300, 600 });
+        [Tooltip("1: Koro swims to where a falling coin will land and waits under it; 0: only once it is on the sand")]
+        [SerializeField] UpgradeTrack koroSense = new UpgradeTrack(new[] { 0f, 1 }, new[] { 400 });
+        [Header("Lumi drift")]
         [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
         [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
         [SerializeField, Min(0)] float lumiLapSeconds = 30;
@@ -148,10 +158,11 @@ namespace AquaHaven
         public Experiment Variant => variant;
         public int LumiPrice => lumiPrice;
         public int KoroPrice => koroPrice;
-        public float Radius => auraRadius;
-        public float BonusRate => rateBonus;
-        public float KoroSpeed => koroSpeed;
-        public float Interval => pickupInterval;
+        // Level 0 of each helper upgrade; the simulation reads the tank's own levels.
+        public float Radius => UpgradeValue(Upgrade.LumiRadius, 0);
+        public float BonusRate => UpgradeValue(Upgrade.LumiBoost, 0);
+        public float KoroSpeed => UpgradeValue(Upgrade.KoroSpeed, 0);
+        public float Interval => UpgradeValue(Upgrade.KoroPickup, 0);
         public Vector2 LumiRoam => lumiRoam;
         public float LumiLap => lumiLapSeconds;
         public float PeckishBelow => peckishBelow;
@@ -181,6 +192,29 @@ namespace AquaHaven
             : Mathf.Max(1, foodLimits[Mathf.Clamp(level, 0, foodLimits.Length - 1)]);
         public int FoodLevels => Mathf.Min(foodLimits?.Length ?? 1, (foodUpgradePrices?.Length ?? 0) + 1);
         public int FoodUpgradePrice(int level) => level < 0 || level + 1 >= FoodLevels ? 0 : Mathf.Max(1, foodUpgradePrices[level]);
+
+        // The upgrade shop (#114): levels, the value at a level and the coins for the next one (0 at the top).
+        public int UpgradeLevels(Upgrade upgrade) => upgrade == Upgrade.Food ? FoodLevels : Track(upgrade).Levels;
+        public int UpgradePrice(Upgrade upgrade, int level) =>
+            upgrade == Upgrade.Food ? FoodUpgradePrice(level) : Track(upgrade).Price(level);
+        public float UpgradeValue(Upgrade upgrade, int level) => upgrade switch
+        {
+            Upgrade.Food => FoodLimit(level),
+            Upgrade.LumiRadius => Mathf.Max(.1f, lumiRadius.Value(level, 4.6f)),
+            Upgrade.LumiBoost => Mathf.Clamp01(lumiBoost.Value(level, .25f)),
+            Upgrade.KoroSpeed => Mathf.Max(.1f, koroSpeed.Value(level, 4)),
+            Upgrade.KoroPickup => Mathf.Max(0, koroPickup.Value(level, 1)),
+            _ => koroSense.Value(level, 0),
+        };
+
+        UpgradeTrack Track(Upgrade upgrade) => upgrade switch
+        {
+            Upgrade.LumiRadius => lumiRadius,
+            Upgrade.LumiBoost => lumiBoost,
+            Upgrade.KoroSpeed => koroSpeed,
+            Upgrade.KoroPickup => koroPickup,
+            _ => koroSense,
+        };
         public int Price => goldiePrice;
         public int Capacity => capacity;
         public float FoodLife => foodLifetime;

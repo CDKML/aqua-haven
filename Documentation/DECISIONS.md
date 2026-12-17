@@ -1,6 +1,42 @@
 # Prototype decisions · 2026-12-13
 
+## Upgrade shop, and food from one pellet (#114, #25)
+
+![The upgrade shop on its Food tab](Screenshots/UpgradeShopFoodPhone.png)
+
+The owner asked for an upgrade shop and clearer food upgrades on 2026-12-17. Food should start slow, one pellet at a time, so the player feels a little struggle and then improves step by step. This replaces the food chip of #54.
+
+**Food limit.** You start with one pellet in the water at a time. The limit then rises one step per level:
+
+| Level | Pellets at once | Price |
+|---|---|---|
+| Start | 1 | – |
+| 1 | 2 | 25 |
+| 2 | 3 | 50 |
+| 3 | 4 | 90 |
+| 4 | 5 | 150 |
+| 5 | 6 | 240 |
+| 6 | 8 | 380 |
+
+The food upgrade opens as soon as the tank has more than one mouth to feed: a second Goldie, or a grown one. With the starting coins, buying the second Goldie leaves 20 coins, just short of the first upgrade, so the first coin a fish makes goes toward more food. A refused drop says why and what to do: "One pellet at a time. Get more in Upgrades".
+
+**Seeing the limit.** Pellet pips along the bottom of the Feed button show one pip per pellet allowed. A bright pip is a pellet you can still drop, and a faded one is in the water. You can see the limit before a drop is refused.
+
+**The shop.** It follows `References/UpgradeShopConcept.png`.
+- The **Upgrades** button (boost chevrons) sits above Feed. It appears once anything is on sale and shows a gold dot while you can afford something.
+- The panel has the balance and a close button, plus a tab for each group with something open: **Food**, **Koro** once owned, and **Lumi** once owned.
+- Each row shows what the next level changes, now → next, and a mint price pill. A dim pill can't be afforded yet, and "Max" means the top level.
+- The tank holds still while the shop is open, so shopping never costs a fish a meal. Back or Escape closes it, and it reopens on the last tab.
+
+**Helper upgrades (#25).** These use the values and prices from `PROGRESSION.md`.
+- **Koro:** swim speed 4 → 7.5 units/s, pickup time 1 → 0.3 s, and landing sense (it waits where a falling coin will land).
+- **Lumi:** ring radius 3.4 → 5.2 and coin boost +20% → +35%. Lumi now starts at the proposed smaller ring (3.4, was 4.6) and +20% (was +25%), which the playtest asked for.
+
+The values are in `CoveBalance`: `foodLimits`, `foodUpgradePrices` and one `UpgradeTrack` per helper upgrade. Every level is saved per tank and validated. Older saves start at level 0.
+
 ## Food limit with upgrades (#54)
+
+*Superseded by the upgrade shop (#114): the limit now starts at one pellet and the chip became the shop.*
 
 ![The food upgrade chip above Feed](Screenshots/FoodUpgradePhone.png)
 

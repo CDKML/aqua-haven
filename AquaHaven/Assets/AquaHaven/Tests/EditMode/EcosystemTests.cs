@@ -29,7 +29,7 @@ namespace AquaHaven.Tests
             Assert.True(sim.BuyLumi());
             Assert.False(sim.BuyLumi());
             sim.Tick();
-            Assert.AreEqual(.25f, Adult.boost);
+            Assert.AreEqual(rules.BonusRate, Adult.boost);
             Adult.pos = new Vector2(6,0);
             sim.Paused = true;
             sim.Tick();
@@ -38,7 +38,8 @@ namespace AquaHaven.Tests
             sim.Tick();
             Assert.Zero(Adult.boost);
             Assert.AreEqual(2,changes);
-            Assert.AreEqual(2+2.25f/60,Adult.production,.00001f);
+            // One tick in the ring at Lumi's starting boost, one outside it.
+            Assert.AreEqual(2+(2+rules.BonusRate)/60,Adult.production,.00001f);
             Assert.AreEqual(200,Tank.balance);
         }
 
