@@ -29,5 +29,6 @@ if ($Release) {
     # Needs AQUAHAVEN_KEYSTORE and AQUAHAVEN_KEYSTORE_PASS in this session; see Tools/NewUploadKey.ps1.
     if (-not $env:AQUAHAVEN_KEYSTORE -or -not $env:AQUAHAVEN_KEYSTORE_PASS) { throw 'Set AQUAHAVEN_KEYSTORE and AQUAHAVEN_KEYSTORE_PASS first' }
     Invoke-CoveUnity 'release' '-quit -buildTarget Android -executeMethod AquaHaven.Editor.AndroidBuild.Release'
-    Get-Item "$root/AquaHaven/Builds/AquaHaven-v$version.aab", "$root/AquaHaven/Builds/AquaHaven-v$version-release.apk"
+    Get-Item "$root/AquaHaven/Builds/AquaHaven-v$version.aab", "$root/AquaHaven/Builds/AquaHaven-v$version.symbols.zip",
+        "$root/AquaHaven/Builds/AquaHaven-v$version-release.apk"
 }

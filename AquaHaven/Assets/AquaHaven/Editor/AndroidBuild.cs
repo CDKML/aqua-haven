@@ -69,6 +69,8 @@ namespace AquaHaven.Editor
             if (!File.Exists(keystore)) throw new InvalidOperationException("Keystore not found: " + keystore);
             string alias = Environment.GetEnvironmentVariable(AliasVar);
             string keyPass = Environment.GetEnvironmentVariable(KeyPassVar);
+            var symbolLevel = UnityEditor.Android.UserBuildSettings.DebugSymbols.level;
+            var symbolFormat = UnityEditor.Android.UserBuildSettings.DebugSymbols.format;
             try
             {
                 PlayerSettings.Android.useCustomKeystore = true;
@@ -76,11 +78,14 @@ namespace AquaHaven.Editor
                 PlayerSettings.Android.keystorePass = storePass;
                 PlayerSettings.Android.keyaliasName = string.IsNullOrEmpty(alias) ? DefaultAlias : alias;
                 PlayerSettings.Android.keyaliasPass = string.IsNullOrEmpty(keyPass) ? storePass : keyPass;
-                Build($"Builds/AquaHaven-v{version}.aab", true, BuildOptions.None);
+                BuildBundle($"Builds/AquaHaven-v{version}.aab", BuildOptions.None);
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.None;
                 Build($"Builds/AquaHaven-v{version}-release.apk", false, BuildOptions.None);
             }
             finally
             {
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.level = symbolLevel;
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.format = symbolFormat;
                 // Leave Player Settings as they were: no keystore path or password survives the build.
                 PlayerSettings.Android.useCustomKeystore = false;
                 PlayerSettings.Android.keystoreName = PlayerSettings.Android.keystorePass = "";
@@ -103,6 +108,27 @@ namespace AquaHaven.Editor
             Directory.CreateDirectory("Builds");
             return version;
         }
+
+        // An App Bundle plus its native symbol table, <name>.symbols.zip, for readable crash reports in Play Console (#123).
+        public static string BuildBundle(string path, BuildOptions options)
+        {
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.Zip;
+            string symbols = SymbolsPath(path);
+            string folder = Path.GetDirectoryName(path);
+            // Unity writes <name>-<version>-v<code>-IL2CPP.symbols.zip; rename it to sit beside the bundle.
+            string pattern = Path.GetFileNameWithoutExtension(path) + "-*.symbols.zip";
+            foreach (var old in Directory.GetFiles(folder, pattern)) File.Delete(old);
+            File.Delete(symbols);
+            Build(path, true, options);
+            var written = Directory.GetFiles(folder, pattern);
+            if (written.Length != 1) throw new InvalidOperationException($"Expected one {pattern} in {folder}, found {written.Length}");
+            File.Move(written[0], symbols);
+            Debug.Log($"Wrote {symbols} ({new FileInfo(symbols).Length / 1048576f:0.0} MB)");
+            return symbols;
+        }
+
+        public static string SymbolsPath(string bundle) => Path.ChangeExtension(bundle, null) + ".symbols.zip";
 
         static void Build(string path, bool bundle, BuildOptions options)
         {
