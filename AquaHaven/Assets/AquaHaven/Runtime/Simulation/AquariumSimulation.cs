@@ -150,18 +150,29 @@ namespace AquaHaven
         void MoveKoro()
         {
             if (State.cooldownTicks > 0) State.cooldownTicks--;
+            // Coins on the sand come first; with the landing sense Koro waits under a falling coin
+            // only when none is left to grab (#117).
             bool sense = KoroSense;
-            int nearest = -1;
-            float distance = float.MaxValue;
+            int landed = -1, falling = -1;
+            float landedDistance = float.MaxValue, fallingDistance = float.MaxValue;
             for (int i = 0; i < State.coins.Length; i++)
             {
                 ref Drop coin = ref State.coins[i];
-                if (!coin.active || (coin.floor <= 0 && !sense)) continue;
+                if (!coin.active) continue;
                 float dx = Mathf.Abs(coin.pos.x - State.koroX);
-                if (dx >= distance) continue;
-                nearest = i;
-                distance = dx;
+                if (coin.floor > 0)
+                {
+                    if (dx >= landedDistance) continue;
+                    landed = i;
+                    landedDistance = dx;
+                }
+                else if (sense && dx < fallingDistance)
+                {
+                    falling = i;
+                    fallingDistance = dx;
+                }
             }
+            int nearest = landed >= 0 ? landed : falling;
             if (nearest < 0) return;
             var target = State.coins[nearest];
             State.koroX = Mathf.MoveTowards(State.koroX, target.pos.x, KoroSpeed * Step);

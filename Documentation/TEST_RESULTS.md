@@ -1,5 +1,11 @@
 # Validation · 2026-12-13
 
+## Koro takes landed coins first (#117)
+
+Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1 -Android`): **211/211 Edit Mode**, **22/22 Play Mode**. The dev APK `AquaHaven-v0.1.45.apk` (54.6 MB, built with no player cache) installed and opened on the Android phone.
+
+The new `LandingSenseTakesCoinsOnTheSandFirst` test checks that, with landing sense, a coin on the sand beats a closer falling coin, and that Koro collects it first. Koro waits under a falling coin only when none is on the sand.
+
 ## Upgrade shop (#114, #25)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1 -Android`): **210/210 Edit Mode**, **22/22 Play Mode**. The dev APK `AquaHaven-v0.1.44.apk` built and installed on the Android phone (2407FPN8EG).
