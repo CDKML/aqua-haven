@@ -25,6 +25,7 @@ Use the Spanish field names to find each declaration. Compare the changes with e
 - The [listing pack](GooglePlay/README.md) documents the ImageGen feature graphic and six staged Unity gameplay captures. Recommend labeling the feature graphic as AI-generated.
 - The [icon script](../ArtSource/DrawIcon.ps1) composites Goldie layers over a drawn background. Review the source layers again if the artwork changes.
 - The captures show gameplay with a [generated Sunlit Cove background](../ArtSource/SunlitCove.md). Google’s guidance does not explicitly settle this mixed case. Labeling captures and trailers showing that background is a conservative recommendation. Record the owner's decision separately from the source description.
+- `03-teamwork.png` was recaptured from 0.1.46 (#121) to show the Upgrades button. It's a staged Unity capture over the same generated background, so the pending AI label decision for gameplay captures applies to it. Replace the third phone screenshot in both listings, and use the same label as the other captures.
 
 ## Evidence
 
