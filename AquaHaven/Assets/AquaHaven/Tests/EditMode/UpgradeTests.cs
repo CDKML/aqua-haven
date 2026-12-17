@@ -141,6 +141,20 @@ namespace AquaHaven.Tests
             Assert.Less(ticks, 600);
         }
 
+        [Test] public void LandingSenseTakesCoinsOnTheSandFirst()
+        {
+            State.koro = true;
+            sim.BuyUpgrade(Upgrade.KoroSense);
+            State.coins[0] = new Drop { active = true, pos = new Vector2(1, 2.5f), pickupId = ++State.lastPickup };
+            State.coins[1] = new Drop { active = true, pos = new Vector2(-4, -3), floor = .1f, pickupId = ++State.lastPickup };
+            sim.Tick();
+            Assert.Less(State.koroX, 0, "a coin waiting on the sand beats a closer falling one");
+            int ticks = 0;
+            while (State.coins[1].active && ticks++ < 120) sim.Tick();
+            Assert.AreEqual(1, State.koroPickups, "it collects the landed coin");
+            Assert.True(State.coins[0].active, "before the falling one");
+        }
+
         // A grown Goldie this far to the right of Lumi, after one tick.
         float BoostAt(float distance)
         {
