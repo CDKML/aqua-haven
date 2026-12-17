@@ -352,6 +352,11 @@ namespace AquaHaven.Tests
                 Assert.True(Object.FindFirstObjectByType<CoveHud>().SettingsShowing);
                 Assert.IsNull(GameObject.Find("Resume"), "one panel at a time");
                 Assert.NotNull(GameObject.Find("Sound"));
+                var privacy = GameObject.Find("Privacy Policy").GetComponent<Button>();
+                Assert.True(privacy.IsInteractable());
+                Assert.AreEqual("Privacy Policy", privacy.GetComponentInChildren<Text>().text);
+                Assert.AreEqual(Y("Back"), Y("Privacy Policy"), .01f);
+                Assert.Less(ScreenPoint("Privacy Policy").x, ScreenPoint("Back").x);
                 yield return Capture("PauseSettingsPhone",848,477);
                 var note = GameObject.Find("Motion note").GetComponent<Text>();
                 var label = GameObject.Find("Motion").GetComponentInChildren<Text>();

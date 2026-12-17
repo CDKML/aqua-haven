@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## 2026-12-17 · Privacy link
+
+Unity 6000.3.15f1 in an isolated local copy with Tools/Validate.ps1 passed 210/210 EditMode and 22/22 PlayMode tests. The pause test checks the Privacy Policy label, interactability and position beside Back. The 848 × 477 development capture showed both labels in full. The HTTPS page returned 200 with the app name and support address. Browser launch and return on Android remain untested. See the [release review](GOOGLE_PLAY_DATA_SAFETY.md).
+
 ## Upgrade shop (#114, #25)
 
 Unity 6000.3.15f1, branch worktree (`Tools/Validate.ps1 -Android`): **210/210 Edit Mode**, **22/22 Play Mode**. The dev APK `AquaHaven-v0.1.44.apk` built and installed on the Android phone (2407FPN8EG).

@@ -2,6 +2,8 @@
 
 ## Next validation
 
+- Before the next Play rollout, check the browser round trip from Settings in both modes on Android and review the [Data safety checklist](GOOGLE_PLAY_DATA_SAFETY.md) against the release bundle.
+
 1. On a mid-range Android phone, launch cold, feed once, swipe across two falling coins, buy, suspend, resume, force-close and reload. Check interruptions, notches, both rotations and touch target sizes. Repeat with low currency.
 2. Run the same 30-fish, 50-pickup workload on both views with identical camera, resolution and warmed shaders. Log CPU and GPU frame times, sustained thermals, allocations, texture memory, draw calls and overdraw. Compare with the 16.67 ms budget. Profile the mobile preset at native scale as well.
 3. Observe first-time players without instructions. Time first tap, first collection, evolution and purchase. Check whether immediate purchases distract from feeding. A/B the `satedFishIgnoreFood` proposal: do players waste fewer pellets, and does growth slow? Check that the hunger bubble and coin pulse read at 64 px, and that the moving Lumi ring stays easy to use. Record recognition at 64 px. Explore a stronger tail silhouette, eye animation and a softer transition on direction changes.

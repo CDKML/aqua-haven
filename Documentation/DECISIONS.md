@@ -1,5 +1,9 @@
 # Prototype decisions · 2026-12-13
 
+## 2026-12-17 · Privacy policy
+
+Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
+
 ## Upgrade shop, and food from one pellet (#114, #25)
 
 ![The upgrade shop on its Food tab](Screenshots/UpgradeShopFoodPhone.png)

@@ -5,7 +5,7 @@ namespace AquaHaven
 {
     // Pause menu redesign (#89). The main panel holds the three primary actions, stacked and large: Resume,
     // Save & exit and Main menu. Below a gap sit Settings and a separated, muted-red Restart that asks for a
-    // second tap. Settings is a second panel in the same place: Sound, Motion with its note, and a Developer row
+    // second tap. Settings is a second panel in the same place: Sound, Motion, Privacy Policy and a Developer row
     // (Speed, Goldie 2D/3D) in development builds only. Every action is at most two taps from pausing.
     // Built at runtime from the prefab's existing buttons, like the exit button before it, so the HUD prefab
     // needs no rebuild.
@@ -85,12 +85,24 @@ namespace AquaHaven
                 Shape(speed, Small, 88, -Column, -162);
                 Shape(model, Small, 88, Column, -162);
             }
+            float footerY = debug ? -268 : -150;
+            var privacy = Instantiate(sound, settingsPlate);
+            privacy.name = "Privacy Policy";
+            privacy.onClick = new Button.ButtonClickedEvent();
+            privacy.GetComponentInChildren<Text>().text = "Privacy Policy";
+            privacy.onClick.AddListener(() =>
+            {
+                game.Sound.Click();
+                Application.OpenURL("https://cdkml.github.io/aquahaven-privacy/");
+            });
+            Shape(privacy, 340, 96, -110, footerY);
+
             back = Instantiate(resume, settingsPlate);
             back.name = "Back";
             back.onClick = new Button.ButtonClickedEvent();
             back.GetComponentInChildren<Text>().text = "Back";
             back.onClick.AddListener(() => ShowSettings(false));
-            Shape(back, 300, 96, 0, debug ? -268 : -150);
+            Shape(back, 200, 96, 180, footerY);
             settingsPlate.gameObject.SetActive(false);
         }
 
