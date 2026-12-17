@@ -27,7 +27,7 @@ Review the [release checks](GOOGLE_PLAY_DATA_SAFETY.md#release-checks) against t
    powershell -File Tools/Validate.ps1 -Release
    ```
    Set `AQUAHAVEN_KEY_ALIAS` and `AQUAHAVEN_KEY_PASS` only if you didn't use the defaults: alias `upload`, and a key password equal to the keystore password.
-3. Upload `AquaHaven/Builds/AquaHaven-v<version>.aab` to the internal testing track and roll it out.
+3. Upload `AquaHaven/Builds/AquaHaven-v<version>.aab` to the internal testing track. Then, on the bundle's ⋮ menu, choose **Upload native debug symbols** and pick `AquaHaven-v<version>.symbols.zip`, so crash reports show function names (#123). Roll it out.
 4. Testers open the opt-in link once, then install and update from the Play Store with no warnings.
 
 `AquaHaven-v<version>-release.apk` is signed with the same upload key, for sharing directly. It still shows the unknown-app prompt, but successive versions update cleanly over each other.
