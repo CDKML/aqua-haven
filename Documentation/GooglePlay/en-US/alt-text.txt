@@ -1,0 +1,8 @@
+icon.png — Goldie, an orange fish with a wide fan tail.
+feature.png — Goldie, Lumi and Koro gather around a coin beneath the AquaHaven title.
+01-aquarium.png — Goldies of different sizes swim near Lumi, a pearl and Koro on the sand.
+02-growth.png — A Goldie grows up and a coin pickup adds 15 to the balance.
+03-teamwork.png — Goldie swims inside Lumi’s ring while Koro collects a coin on the sand.
+04-chomper.png — Chomper drops five stolen coins as a Goldie swims away.
+05-bloo.png — Bloo puffs up and pushes Chomper away from Goldie.
+06-adventure.png — Completing a growth mission unlocks Lumi in the Adventure shop.
