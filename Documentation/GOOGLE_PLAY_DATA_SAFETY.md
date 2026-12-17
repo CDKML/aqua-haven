@@ -1,14 +1,30 @@
-# AquaHaven on Google Play
+# AquaHaven Google Play compliance checklist
 
-Reviewed 17 December 2026 for Android package `com.cdkgames.aquahaven`, internal release 0.1.43 (143) and the local Settings change. These are suggested answers based on source and build inspection. No device network trace was taken.
+**Package** `com.cdkgames.aquahaven` · **Reviewed** 17 December 2026
 
-| Play Console | Current answer | Reason |
+The baseline is the signed internal release 0.1.43 (143). The Settings link was reviewed in source and Unity for 0.1.45 (145). No device network trace was taken. These recommendations do not confirm what was saved in Play Console.
+
+## Review when a feature changes
+
+Use the Spanish field names to find each declaration. Compare the changes with every version still in distribution. Record decisions and outstanding work in the review log below.
+
+| Play Console area | Baseline or recommendation | When to revisit and what to do |
 | --- | --- | --- |
-| Acceso a la aplicación | No hay partes restringidas | No sign-in, membership, payment or external code. Test invitations only control installation. |
-| Anuncios | No, mi aplicación no contiene anuncios | No ads or ad SDK found. |
-| Seguridad de los datos — recogida o uso compartido | No | No transmission of reportable user data identified. Leave data types unselected. |
-| Creación de cuentas, if shown | La aplicación no permite crear cuentas | The game has no account system. |
-| Política de privacidad | https://cdkml.github.io/aquahaven-privacy/ | The new Pause → Settings → Privacy Policy button opens the public page in the browser without player identifiers or query parameters. |
+| [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) | **No** for collection or sharing. Progress and preferences stay on device. No reportable transmissions identified. | For analytics, diagnostics, cloud saves, network calls, permissions or SDK changes, inspect actual data flows. Record types, recipients, purposes, collection versus sharing, optionality, encryption and deletion where applicable. |
+| [Acceso a la aplicación](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en) | **No** restricted areas. Tester invitations only control installation. | For login, region limits, paywalls or access codes, provide working reviewer access in Play Console. Keep credentials out of Git. |
+| [Creación y eliminación de cuentas](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) | **No** account creation. Saves are local. | If players can create accounts, review deletion requirements, provide in-app and web request paths where required and document retention. |
+| [Anuncios](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en) | **No** ads or ad SDK identified. | Before showing ads, including rewarded videos, select **Sí**. Check mediation partners, advertising ID, consent, child audiences, privacy and Data Safety. |
+| [Política de privacidad](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) | [Public policy](https://cdkml.github.io/aquahaven-privacy/) published in English and Spanish. The reviewed page names 0.1.43. | Review both languages for changes to data use, recipients, retention, deletion or contact details. Coordinate updates in the [separate policy repository](https://github.com/CDKML/aquahaven-privacy). Confirm the live page, Console URL and in-game link agree. |
+| [Contenido y audiencia objetivo](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) | **Owner confirmation pending** for the selected age groups. | Review intended players, reading difficulty, marketing and interactions. If children are included, review Families requirements, SDKs and ad eligibility. Record the age groups separately from the content rating. |
+| [Clasificación de contenido](https://support.google.com/googleplay/android-developer/answer/9859655?hl=en) | **IARC responses and ratings pending confirmation.** | Reassess attacks, starvation, fish death, fear, violence, chat, purchases and randomized rewards. Retake the questionnaire if answers change. |
+| [Compras en la aplicación](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en) | **No** real-money purchases. The upgrade shop uses earned currency. | Before selling currency, paid upgrades, subscriptions or random items, check Play billing rules, price and odds disclosures where applicable, reviewer access, rating and data flows. |
+| [Declaración de recursos de IA](https://support.google.com/googleplay/android-developer/answer/17262077?hl=en) | **Per-asset choices pending confirmation.** See the asset notes below. | Review each new or edited listing image, video and promotional asset. Record its origin and the actual label selected for each locale. |
+
+## Store asset notes
+
+- The [listing pack](GooglePlay/README.md) documents the ImageGen feature graphic and six staged Unity gameplay captures. Recommend labeling the feature graphic as AI-generated.
+- The [icon script](../ArtSource/DrawIcon.ps1) composites Goldie layers over a drawn background. Review the source layers again if the artwork changes.
+- The captures show gameplay with a [generated Sunlit Cove background](../ArtSource/SunlitCove.md). Google’s guidance does not explicitly settle this mixed case. Labeling captures and trailers showing that background is a conservative recommendation. Record the owner's decision separately from the source description.
 
 ## Evidence
 
@@ -17,10 +33,19 @@ Reviewed 17 December 2026 for Android package `com.cdkgames.aquahaven`, internal
 - Both projects have blank Unity Cloud project IDs. Unity Analytics and crash reporting are off. The serialized engine diagnostics flag is set, but [Unity 6.3 disables diagnostics for unlinked projects](https://docs.unity.com/en-us/engine/6000.3/manual/unity-editor/editor-settings-reference/comp-manager-group/diagnostics-settings). Check build profile overrides and the effective setting again if linking Unity Cloud.
 - The new button uses [Application.OpenURL](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Application.OpenURL.html) with a fixed address. The game does not embed the page or send saved data to it.
 
-## Before expanding distribution
+## Release checks
 
-Google exempts internal-only testing. Complete [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) before closed testing. Review all distributed versions and SDKs together. Data processed only on the device is excluded.
+Google exempts apps distributed exclusively through internal testing from the [Data Safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en). Complete it before closed, open or production distribution. Review SDK behavior across distributed versions. Data processed only on the device is excluded.
 
-1. Check the final Android build on a phone. Confirm the policy opens from both modes and returning leaves gameplay paused. The published policy currently names 0.1.43. Review both languages for the next build.
-2. Verify outbound traffic during startup, gameplay, backgrounding and resume. Investigate any unexpected device IDs, crash reports, usage events or other transmissions before declaring no collection.
-3. Before shipping ads, including optional rewarded videos, change [Anuncios](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en) to Sí. Review the SDK and mediation partners' actual collection, sharing, purposes and consent requirements. Update Data safety and both policy translations before rollout. Repeat the data review for analytics, cloud saves or other networked services.
+- [ ] Identify the commit, version code and track. Compare the signed bundle's merged manifest, dependencies, permissions and Unity service settings against the baseline. Check any new Console declarations.
+- [ ] Check outbound traffic on a device during startup, gameplay, backgrounding and resume. Investigate unexpected identifiers, crash reports, usage events or other transmissions before declaring no collection.
+- [ ] Open Pause → Settings → Privacy Policy in Cove and Adventure on Android. Confirm the page loads without login and returning leaves gameplay paused. Check both policy languages and the version reference.
+- [ ] Compare the actual release with the store text, screenshots, trailer and audience choices. Verify all affected declarations in Play Console before rollout.
+- [ ] Add a dated entry below. Record verified submissions only after confirmation. Never include personal information or secrets.
+
+## Review log
+
+| Date | Build and track | Evidence and recommendation | Console confirmation and follow-up |
+| --- | --- | --- | --- |
+| 2026-12-17 | 0.1.43 (143), internal | Signed manifest, source and packages reviewed. See baseline above. | Saved answers unverified. Confirm audience, IARC, AI labels and device traffic. |
+| 2026-12-17 | 0.1.45 (145), PR #119 | [Unity tests](TEST_RESULTS.md) and public URL checked. No new player data sent by the link. | Android browser round trip and policy version review pending. |

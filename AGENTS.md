@@ -16,3 +16,10 @@ Inspect project and MCP availability. Produce a concise implementation plan, the
 
 ## v2 strategy update
 GAME_DESIGN.md and DEVELOPMENT_ROADMAP.md define the revised gameplay scope. Preserve the existing visual direction. The unique mechanic to validate is ecosystem synergy, not a larger feature list. Inspect current milestone progress before acting: complete M0/M1 if unfinished, otherwise build M2 (Goldie + Lumi + Koro). Do not restart an existing working project. Record decisions and tests in Documentation/DECISIONS.md, PROGRESS.md, BACKLOG.md and TEST_RESULTS.md if present; create them only as needed. Competitor figures are historical reported claims, not verified internal analytics.
+
+## Google Play compliance
+
+Before changing player-facing features, SDKs, permissions, Android builds or store assets, review the [Google Play checklist](Documentation/GOOGLE_PLAY_DATA_SAFETY.md). Check the affected rows again before release.
+- In the same PR, update affected recommendations, evidence and pending checks. Report which Play Console fields, policy translations or store assets need attention, or explain why no declaration changes are expected.
+- Keep observed build behavior separate from confirmed Console submissions. Leave unknown decisions pending. Never record tester details, credentials or signing material.
+- Flag required actions before rollout. Only submit Console changes or publish policy updates with explicit owner authorization.
