@@ -12,7 +12,7 @@ Open **Preview.html** locally to switch languages, copy the descriptions and rev
 
 ## Source and scope
 
-Unity 6000.3.15f1 PlayMode captures from AquaHaven 0.1.43, commit 8b2a216, rendered at 1920 × 1080 with the game’s camera, UI and sprites. The scenes use staged gameplay states. No gameplay overlays or translated controls were added. The icon is a size export of the project’s Goldie app icon. The feature illustration uses built-in ImageGen with the existing AquaHaven itch banner as reference.
+Unity 6000.3.15f1 PlayMode captures from AquaHaven 0.1.43, commit 8b2a216. `03-teamwork.png` was recaptured from 0.1.46, commit 5067af3, to show the Upgrades button (#121). All are rendered at 1920 × 1080 with the game’s camera, UI and sprites. The scenes use staged gameplay states. No gameplay overlays or translated controls were added. The icon is a size export of the project’s Goldie app icon. The feature illustration uses built-in ImageGen with the existing AquaHaven itch banner as reference.
 
 [Google Play graphics guidance](https://support.google.com/googleplay/android-developer/answer/9866151) · [Store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152)
 
