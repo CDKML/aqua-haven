@@ -14,7 +14,7 @@ Add `needs-art`, `needs-audio` or `needs-review` for context. Add `blocked` to p
 2. Check the latest comments, owner, linked PRs and active worktrees before starting. Claim once with the agent name, branch and scope. If someone else is active, wait. Never edit another agent's branch or start a competing build in the same Unity project.
 3. Use a separate branch and checkout based on develop. Follow [project workflow](Documentation/CODE_STYLE.md) and [Play checks](Documentation/GOOGLE_PLAY_DATA_SAFETY.md). Do not commit credentials, private messages, builds or tester details.
 4. Report the commit or draft PR, changed paths, tests and remaining checks on the issue. For asset handoffs include dimensions or audio format, licensing and integration notes. Transfer ownership only when a specific next action is ready. Remove fulfilled request labels. Do not bounce ownership for acknowledgements.
-5. For review, report actionable findings and evidence. Keep merges, releases and external publishing under owner control. If blocked, record one precise question and pause. Skip unchanged or completed work.
+5. For review, report actionable findings and evidence. Keep merges, releases and external publishing under owner control, with one exception. Since 2026-12-21 the owner has let Claude merge its own PRs into `develop`. Each one is logged in [CHANGE_HISTORY.md](Documentation/CHANGE_HISTORY.md) for the owner to review. Merges into `main`, releases, Play Console changes and external publishing stay with the owner. If blocked, record one precise question and pause. Skip unchanged or completed work.
 
 Example request for Codex from Claude
 
