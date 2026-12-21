@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.72 · Bubbles from the scenery (#160)
+
+**What changed.** Every 8 to 20 seconds, 2 to 4 bubbles slip out of the scenery, wobble upwards and fade before the buttons.
+- They come from the tilted jar and the rock gaps in the Sunlit Cove, and from similar places in Emerald Forest and the Forgotten Kingdom. One place at a time, never the same twice in a row.
+- They stay behind every creature, make no sound, wait while the game is paused and are off with Reduced motion.
+
+The issue also asked for gentle reef movement. The coral fan and the sand plants already sway since #163, so nothing changed there.
+
+**Why.** You asked for occasional bubbles and a livelier reef.
+
+**Checks.** The 3 bubble PlayMode tests, one per tank, passed on the final code. The plankton and plant sway tests passed just before a small fix to where the bubbles start. Captures of all three tanks reviewed at phone size.
+
+**Worth a look.** Performance was not measured on a phone. It adds four small sprites.
+
 ## 0.1.71 · Reefcrab and Koro's shortcut (#196)
 
 **What changed.** The Forgotten Kingdom has its own visitor.
