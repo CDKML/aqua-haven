@@ -1,6 +1,7 @@
 ﻿# Rebuilds Preview.html from the listing text files. Run after editing any locale:
 #   powershell -File Documentation/GooglePlay/BuildPreview.ps1
 # Locales appear in this order; the first is the Play Console default language.
+param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Web.Extensions
 $locales = [ordered]@{
@@ -10,6 +11,7 @@ $locales = [ordered]@{
 $utf8 = [Text.UTF8Encoding]::new($false)
 function Read-Text($locale, $file) { [IO.File]::ReadAllText((Join-Path $PSScriptRoot "$locale/$file"), $utf8).Trim() }
 
+if ($Check) { & "$PSScriptRoot/ValidateListing.ps1" -Locales $locales.Keys }
 $data = [ordered]@{}
 foreach ($locale in $locales.Keys) {
     $shots = foreach ($line in (Read-Text $locale 'alt-text.txt') -split "`r?`n") {
@@ -23,5 +25,16 @@ foreach ($locale in $locales.Keys) {
 }
 $json = [Web.Script.Serialization.JavaScriptSerializer]::new().Serialize($data)
 $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Preview.template.html'), $utf8)
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'Preview.html'), $template.Replace('/*DATA*/{}', $json), $utf8)
-"Preview.html rebuilt with $($data.Count) locales"
+$path = Join-Path $PSScriptRoot 'Preview.html'
+$html = $template.Replace('/*DATA*/{}', $json)
+if ($Check) {
+    # Git can convert literal line breaks as well as the ones in our input text files.
+    function Normalize-Preview($text) { $text.Replace("`r`n", "`n").Replace('\r\n', '\n') }
+    if ((Normalize-Preview ([IO.File]::ReadAllText($path))) -cne (Normalize-Preview $html)) {
+        throw 'Preview.html is stale. Run BuildPreview.ps1 without -Check to regenerate it.'
+    }
+    'Preview.html is current.'
+} else {
+    [IO.File]::WriteAllText($path, $html, $utf8)
+    "Preview.html rebuilt with $($data.Count) locales"
+}

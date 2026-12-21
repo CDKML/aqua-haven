@@ -2,6 +2,20 @@
 
 Open **Preview.html** locally to switch languages, copy the texts and check the screenshot order. It is generated: edit the locale files, then run `powershell -File Documentation/GooglePlay/BuildPreview.ps1`. This page is for review only.
 
+## Check the pack before upload
+
+Run this from the repository root in Windows PowerShell 5.1. The check works offline, leaves the pack unchanged and exits with a nonzero status on the first failure.
+
+```powershell
+powershell -NoProfile -File Documentation/GooglePlay/BuildPreview.ps1 -Check
+```
+
+- Checks each locale's title, short description and full description against the [Play field limits](https://support.google.com/googleplay/android-developer/answer/9859152) of 30, 80 and 4,000. The script counts UTF-16 units after trimming and normalizing newlines. This can count some emoji twice.
+- Checks the icon, feature graphic, raw captures and localized JPEGs for the project’s expected formats and dimensions. Caption and alt-text filenames must follow the six-shot order in the upload checklist. Each entry must have text.
+- Compares the preview with the template and current listing text. If stale, run the command again without `-Check`, then repeat the check.
+
+After changing a caption, regenerate the JPEGs with [DrawListingShots.ps1](../../ArtSource/DrawListingShots.ps1). Inspect the preview for clipping, translation quality and gameplay accuracy. The check cannot read lettering inside images or confirm which files are live in Play Console.
+
 ## Locales
 
 | Folder | Play Console language | Notes |
