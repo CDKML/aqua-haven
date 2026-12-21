@@ -176,6 +176,9 @@ namespace AquaHaven
         }
 
         public int Dying => dying.Count;
+        // The fright pose of the fish with this id (#85, test hook).
+        public float Fright(int id) => id > 0 && id <= fish.Length && fish[id - 1] ? fish[id - 1].Fright : 0;
+
         public GoldieView FirstDying => dying.Count > 0 ? dying[0] : null;
 
         public void Draw(TankState state, float dt)
