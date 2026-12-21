@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Forest layers</title>
+<style>canvas{display:block}a{margin:8px}</style>
+<script type="module">
+const plants=[];
+function add(name,x,y,w,h,paint){
+ const tile=document.createElement('canvas');
+ tile.width=w;tile.height=h;
+ const c=tile.getContext('2d');
+ function blade(path,a,b){
+   const g=c.createLinearGradient(0,0,0,h);
+   g.addColorStop(0,a);g.addColorStop(1,b);
+   c.fillStyle=g;c.fill(new Path2D(path));
+ }
+ function pod(x,y,r){
+   c.fillStyle='#b68738';c.beginPath();c.ellipse(x,y,r*.75,r,.4,0,7);c.fill();
+   c.fillStyle='#ebba52';c.beginPath();c.ellipse(x-2,y-3,r*.48,r*.66,.4,0,7);c.fill();
+ }
+ paint(c,blade,pod);plants.push({name,x,y,tile});
+}
+add('JadeFronds',1350,301,302,430,(c,blade)=>{
+ for(const [x,y,a,b] of [[255,9,270,85],[65,135,12,126],[179,56,108,245],[294,148,263,183],[14,240,92,42]]){
+   const base=151+(x-151)*.15;
+   const edge='M'+base+' 429 C'+b+' 294 '+a+' '+(y+107)+' '+x+' '+y;
+   blade(edge+' C'+(a+32)+' '+(y+91)+' '+(b+70)+' 280 '+(base+9)+' 429Z','#c7c555','#236657');
+   blade(edge+' C'+(a+18)+' '+(y+95)+' '+(b+39)+' 280 '+(base+5)+' 429Z','#82963d','#184e49');
+ }
+});
+add('AmberRosette',337,620,238,218,(c,blade,pod)=>{
+ for(const [x,y,b] of [[35,33,105],[208,38,109],[97,9,170],[7,105,74],[229,90,155],[62,84,150],[171,75,91]]){
+   const base=119+(x-119)*.21;
+   const edge='M'+base+' 217 Q'+b+' 107 '+x+' '+y;
+   blade(edge+' Q'+(b+(x<119?-74:74))+' 154 '+(base+7)+' 217Z','#b6d36e','#26634b');
+   c.strokeStyle='#659648';c.lineWidth=4;c.stroke(new Path2D(edge));
+ }
+ for(const [x,y,r] of [[86,145,15],[134,96,16],[162,152,12],[112,173,19]]){
+   c.strokeStyle='#567631';c.lineWidth=7;c.beginPath();c.moveTo(119,216);c.lineTo(x,y);c.stroke();
+   pod(x,y,r);
+ }
+});
+add('SunKelp',5,16,386,700,(c,blade,pod)=>{
+ c.lineCap='round';c.lineWidth=15;c.strokeStyle='#416836';
+ c.stroke(new Path2D('M193 692 C164 565 44 534 79 370 S173 193 102 56'));
+ for(const [x,y,length,tilt] of [[102,68,257,-41],[125,159,246,-65],[113,250,218,-62],
+   [78,358,203,-83],[72,440,167,-37],[112,557,168,-50],[166,627,146,-27],
+   [114,95,-101,-85],[132,199,-118,-93],[89,301,-78,-115],[76,396,-64,-72],[91,505,-82,-63],[152,601,-133,-53]]){
+   c.save();c.translate(x,y);c.scale(length/250,1);
+   const p='M0 0 C70 '+(-95-y%45)+' 160 '+(y%53)+' 250 '+tilt;
+   blade(p+' C205 76 101 -54 0 18Z','#547b37','#255443');
+   blade(p+' C181 34 104 -85 0 8Z','#c8bc48','#4d7839');
+   c.restore();
+   if(length>0)pod(x,y,14);
+ }
+});
+function link(name,canvas){
+ const a=document.createElement('a');a.textContent=a.download=name+'.png';
+ a.href=canvas.toDataURL();document.body.append(a);
+}
+const img=new Image();
+img.src='../../AquaHaven/Assets/AquaHaven/Content/Art/ForestPlants/EmeraldForestPlate.png';
+await img.decode();
+for(let i=0;i<=plants.length;i++){
+ const canvas=document.createElement('canvas');canvas.width=848;canvas.height=477;
+ const c=canvas.getContext('2d');c.scale(848/1672,477/941);c.drawImage(img,0,0);
+ for(const {tile,x,y} of plants.slice(0,i))c.drawImage(tile,x,y);
+ document.body.append(canvas);link('ForestStage'+i,canvas);
+}
+for(const {name,tile} of plants)link(name,tile);
+</script>
