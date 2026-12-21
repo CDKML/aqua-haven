@@ -16,6 +16,10 @@ The start screen has an Exit game button under the mode cards, and Android's bac
 
 Three tracks, open once Bloo is owned: guard range 1.8 to 3, recharge 4 to 2.2 s, and shove power 2 to 3 taps. Level 0 keeps the values from #48. Chomper has 8 health, so a full Bloo still needs three shoves to drive him off alone.
 
+## Emerald Forest is a tank of its own (#166)
+
+The second scenario is a third `GameMode` with Adventure's rules (`IsAdventure()`), its own save file (`-forest`) and its own `MissionList`. It opens once the Sunlit Cove Adventure is won and stays open. Each regrown stage adds 0.4 to Lumi's radius, following the kelp idea in `HABITATS.md`: restoring the habitat helps feeding. Coins don't carry over between tanks; the shared economy of #26 stays separate until this tank is playtested.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:
