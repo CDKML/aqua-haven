@@ -13,7 +13,7 @@ namespace AquaHaven
         [SerializeField] TankView view;
         [SerializeField] CoveHud hud;
         [SerializeField] WaterInput water;
-        [SerializeField, Range(1, 10)] int debugSpeed = 1;
+        [SerializeField, Range(1, 10)] float debugSpeed = 1;
         public AquariumSimulation Simulation { get; private set; }
         TankStore store;
         float remainder, saveIn;
@@ -24,7 +24,7 @@ namespace AquaHaven
         public static GameMode Mode { get; set; }
         // True once the start screen has been answered in this run, so reloads skip it. Tests set it to skip the screen.
         public static bool Launched { get; set; }
-        public int Speed => Debug.isDebugBuild ? debugSpeed : 1;
+        public float Speed => Debug.isDebugBuild ? debugSpeed : 1;
         public CoveAudio Sound => sound;
 
         void Awake()
@@ -100,6 +100,8 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
+            // Back on the start screen leaves the game, as its Exit button does (#164).
+            if (hud.AtStart && hud.CanExit && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Quit();
             if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 // Back closes the upgrade shop before it pauses.
@@ -463,9 +465,10 @@ namespace AquaHaven
 #endif
         }
 
+        // The developer speeds in order: 1x, 2.5x, 5x, then back (#164).
         public void ToggleSpeed()
         {
-            if (Debug.isDebugBuild) debugSpeed = debugSpeed == 1 ? 5 : 1;
+            if (Debug.isDebugBuild) debugSpeed = debugSpeed < 2 ? 2.5f : debugSpeed < 5 ? 5 : 1;
         }
 
         // Retry Adventure (#7): the mode's own restart, with the retry cue once the fresh tank loads.
