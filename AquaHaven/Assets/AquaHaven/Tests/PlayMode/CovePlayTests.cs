@@ -659,12 +659,12 @@ namespace AquaHaven.Tests
             hud.PressUpgradeTab(3);
             yield return null;
             Assert.AreEqual(1, hud.UpgradeRowsShown);
-            Assert.AreEqual("Restore the reef | Stage 1 of 3: regrow the sand tuft | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Restore the reef | Stage 1 of 3: grow sea grass on the sand | 120", hud.UpgradeRowText(0));
             yield return Capture("UpgradeShopReefPhone",848,477);
             hud.PressUpgradeBuy(0);
             yield return null;
             Assert.AreEqual(880, State.balance);
-            Assert.AreEqual(1, view.PlantsShown);
+            Assert.AreEqual(2, view.PlantsShown, "the sand tuft and the ribbon grass (#163)");
             Assert.AreEqual(0, view.PlantGrowth(1), "it waits for the shop to close");
             hud.PressUpgradeClose();
             yield return null;
@@ -676,6 +676,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(1, view.PlantGrowth(1));
             Assert.Greater(view.PlantHalo(1), .1f, "the restored tuft glows for a while (#152)");
             Assert.AreEqual(0, view.PlantHalo(2), "plants not yet restored have no halo");
+            yield return Capture("ReefStage1",848,477);
             hud.PressUpgrades();
             yield return null;
             hud.PressUpgradeTab(3);
@@ -686,7 +687,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(180, State.balance);
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
-            Assert.AreEqual(6, view.PlantsShown, "the full reef: three painted plants and three spread tufts (#152)");
+            Assert.AreEqual(6, view.PlantsShown, "the full reef: the three original plants and three painted pieces (#163)");
             Assert.Greater(view.PlantHalo(2), 0, "the kelp bed glows too");
             yield return Capture("ReefRestored",848,477);
         }
@@ -978,7 +979,7 @@ namespace AquaHaven.Tests
         {
             State.reducedMotion = false;
             for (int i = 0; i < 40; i++) yield return null;
-            Assert.AreEqual(6, view.PlantsShown, "the full reef: three painted plants and three spread tufts (#152)");
+            Assert.AreEqual(6, view.PlantsShown, "the full reef: the three original plants and three painted pieces (#163)");
             var renderers = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             int plants = 0;
             foreach (var r in renderers)

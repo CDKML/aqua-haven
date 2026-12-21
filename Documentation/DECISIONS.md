@@ -4,6 +4,10 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## Each reef stage adds its own painted piece (#163)
+
+The repeated sea-grass tufts of #152 made way for Codex's coral fan, ribbon grass and honey tubes (#154), one per stage, at the rectangles in `ArtSource/CovePlants/README.md`. Every plant now has its own cut-out, so `TankView.Plants` no longer reuses or mirrors art. The honey tubes are stiff and don't sway.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

@@ -62,7 +62,7 @@ namespace AquaHaven
         [Tooltip("1: Koro swims to where a falling coin will land and waits under it; 0: only once it is on the sand")]
         [SerializeField] UpgradeTrack koroSense = new UpgradeTrack(new[] { 0f, 1 }, new[] { 400 });
         [Header("Reef restoration (#13)")]
-        [Tooltip("Reef stages restored at each level: the sand tuft, the arch fronds, then the kelp bed")]
+        [Tooltip("Reef stages restored at each level: sea grass, the arch and coral fan, then the kelp and sponges")]
         [SerializeField] UpgradeTrack reef = new UpgradeTrack(new[] { 0f, 1, 2, 3 }, new[] { 120, 250, 450 });
         [Header("Lumi drift")]
         [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
