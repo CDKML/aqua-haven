@@ -819,6 +819,10 @@ namespace AquaHaven.Tests
             CollectionAssert.Contains(System.Array.ConvertAll(adventureCard.GetComponentsInChildren<Text>(), t => t.text), "New adventure");
             Assert.Zero(Object.FindFirstObjectByType<CoveHud>().GetComponent<CanvasGroup>().alpha, "game controls hide behind the start screen");
             AssertVersion(start.transform);
+            // #166: Emerald Forest is on show but closed until the Sunlit Cove is restored.
+            var forestCard = GameObject.Find("Forest mode");
+            Assert.False(forestCard.GetComponent<Button>().interactable);
+            CollectionAssert.Contains(System.Array.ConvertAll(forestCard.GetComponentsInChildren<Text>(), t => t.text), "Restore the Sunlit Cove first");
             // #164: leaving the game from the mode choice; pressing it would end the test run, so only its place is checked.
             var exit = GameObject.Find("Exit");
             Assert.NotNull(exit, "the start screen has an exit button");
@@ -855,6 +859,64 @@ namespace AquaHaven.Tests
             Assert.False(game, "the Cove scene was replaced");
             Assert.NotNull(Object.FindFirstObjectByType<CoveGame>());
             Assert.IsNull(GameObject.Find("Start screen"));
+        }
+
+        // #166: Emerald Forest shows its own painting, goals and restoration, and Lumi's ring grows with the kelp.
+        [UnityTest] public IEnumerator EmeraldForestIsATankOfItsOwn()
+        {
+            CoveGame.Mode = GameMode.Forest;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            yield return null;
+            Assert.AreEqual("EmeraldForest", view.transform.Find("SunlitCove").GetComponent<SpriteRenderer>().sprite.name);
+            Assert.AreEqual(0, view.PlantsShown, "it starts bare");
+            StringAssert.StartsWith("0/7  New shoal", hud.MissionPillText);
+            yield return Capture("ForestBare",848,477);
+            State.goals |= 1 << 1;
+            State.lumi = true;
+            State.balance = 1000;
+            yield return null;
+            var ring = view.transform.Find("Radius");
+            float before = ring.localScale.x;
+            hud.PressUpgrades();
+            yield return null;
+            hud.PressUpgradeTab(4);
+            Assert.AreEqual("Regrow the forest | Stage 1 of 3: ribbon grass. Lumi's glow +0.4 | 120", hud.UpgradeRowText(0));
+            for (int i = 0; i < 3; i++) hud.PressUpgradeBuy(0);
+            Assert.AreEqual("Regrow the forest | The forest is fully regrown | Done", hud.UpgradeRowText(0));
+            hud.PressUpgradeClose();
+            for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
+            Assert.AreEqual(5, view.PlantsShown);
+            Assert.Greater(ring.localScale.x, before * 1.3f, "the kelp carries Lumi's glow");
+            yield return Capture("ForestRestored",848,477);
+        }
+
+        // #166: restoring the Sunlit Cove Adventure opens the way to the forest from the win screen.
+        [UnityTest] public IEnumerator RestoringTheCoveOpensEmeraldForest()
+        {
+            CoveGame.ForestOpen = false;
+            CoveGame.Mode = GameMode.Adventure;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            State.balance = 1000000;
+            while (game.Simulation.Buy()) { }
+            foreach (var f in State.fish) f.stage = 2;
+            State.reefLevel = 3;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            for (float t = 0; t < 2 && !hud.WinShowing; t += Time.unscaledDeltaTime) yield return null;
+            Assert.True(hud.WinShowing);
+            Assert.True(CoveGame.ForestOpen);
+            yield return Capture("WinOpensForestPhone",848,477);
+            GameObject.Find("Emerald Forest").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameMode.Forest, CoveGame.Mode);
+            Assert.False(Object.FindFirstObjectByType<CoveHud>().AtStart, "straight into the new tank");
+            CoveGame.ForestOpen = false;
         }
 
         // #164: the developer speeds cycle 1x, 2.5x, 5x, and 2.5x runs the tank that much faster.

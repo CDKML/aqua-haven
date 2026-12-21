@@ -45,6 +45,8 @@ namespace AquaHaven
             if (f.boost > 0) flash = Mathf.Max(flash, .45f);
         }
 
+        // How much further the regrown kelp carries Lumi's glow (#166); the game sets it each frame.
+        public float KelpReach { get; set; }
         public void LumiArrived() => flash = 1.2f;
         public void Snap() => snap = .4f;
 
@@ -57,7 +59,7 @@ namespace AquaHaven
                 Vector2 at = state.lumiPos;
                 var center = World(at);
                 lumi.transform.position = radius.transform.position = center;
-                float range = rules.UpgradeValue(Upgrade.LumiRadius, state.lumiRadiusLevel);
+                float range = rules.UpgradeValue(Upgrade.LumiRadius, state.lumiRadiusLevel) + KelpReach;
                 Vector3 edge = World(at + Vector2.one * range);
                 Vector3 span = (edge - center) * (2f / radius.sprite.bounds.size.x);
                 radius.transform.localScale = new Vector3(span.x, span.y, 1);

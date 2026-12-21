@@ -20,7 +20,7 @@ namespace AquaHaven
         {
             Upgrade.Food => FoodUpgradeOpen,
             Upgrade.LumiRadius or Upgrade.LumiBoost => Ecosystem && State.lumi,
-            Upgrade.Reef => Mode == GameMode.Adventure && Granted(MissionUnlock.Chomper),
+            Upgrade.Reef => Mode.IsAdventure() && Granted(MissionUnlock.Chomper),
             Upgrade.BlooRange or Upgrade.BlooRecharge or Upgrade.BlooPower => BlooOwned,
             _ => Ecosystem && State.koro,
         };
@@ -41,14 +41,16 @@ namespace AquaHaven
         // Reef restoration (#13): an Adventure tank starts with its plants gone and buys them back, one stage at a
         // time, once Chomper's visits begin; the Cove always has its full reef. Sanctuary needs the whole reef.
         public const int ReefStageCount = 3;
-        public int ReefStages => Mode == GameMode.Adventure ? Math.Min(Level(Upgrade.Reef), ReefStageCount) : ReefStageCount;
+        public int ReefStages => Mode.IsAdventure() ? Math.Min(Level(Upgrade.Reef), ReefStageCount) : ReefStageCount;
         public bool ReefRestored => ReefStages >= ReefStageCount;
 
         // The helpers at the tank's levels.
         float KoroSpeed => UpgradeValue(Upgrade.KoroSpeed);
         float KoroPickup => UpgradeValue(Upgrade.KoroPickup);
         bool KoroSense => UpgradeValue(Upgrade.KoroSense) > 0;
-        public float LumiRadius => UpgradeValue(Upgrade.LumiRadius);
+        // In Emerald Forest the regrown kelp carries Lumi's glow further, a little with each stage (#166).
+        public float KelpReach => Mode == GameMode.Forest ? rules.KelpReach * ReefStages : 0;
+        public float LumiRadius => UpgradeValue(Upgrade.LumiRadius) + KelpReach;
         public float LumiBoost => UpgradeValue(Upgrade.LumiBoost);
         public float BlooRadius => UpgradeValue(Upgrade.BlooRange);
         float BlooCooldown => UpgradeValue(Upgrade.BlooRecharge);

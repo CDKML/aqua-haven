@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6722c195a6143c584ac4f1ec34a0022, type: 3}
+  m_Name: Emerald Forest Missions
+  m_EditorClassIdentifier: AquaHaven::AquaHaven.MissionList
+  missions:
+  - title: New shoal
+    goal: Own 3 Goldies
+    kind: 0
+    count: 3
+    grown: 0
+    reward: 25
+    grants: 1
+    requires: 0
+    unlocks: Lumi followed you here and joins the shop
+    tip: Grow a Goldie up, then feed it inside Lumi's glow
+    bonus: 0
+  - title: Light in the kelp
+    goal: Feed a grown Goldie inside Lumi's glow
+    kind: 2
+    count: 0
+    grown: 0
+    reward: 40
+    grants: 12
+    requires: 1
+    unlocks: Chomper found the forest too. Bloo joins the shop
+    tip: 'Regrow the forest in Upgrades: each stage carries Lumi''s glow further'
+    bonus: 0
+  - title: Green shoots
+    goal: Regrow the first stage of the forest
+    kind: 9
+    count: 1
+    grown: 0
+    reward: 60
+    grants: 0
+    requires: 8
+    unlocks: 
+    tip: 
+    bonus: 0
+  - title: Forest guard
+    goal: 'Bonus: chase Chomper away 3 times'
+    kind: 3
+    count: 3
+    grown: 0
+    reward: 100
+    grants: 0
+    requires: 8
+    unlocks: 
+    tip: 
+    bonus: 1
+  - title: Busy forest
+    goal: Grow up 6 Goldies
+    kind: 7
+    count: 6
+    grown: 0
+    reward: 0
+    grants: 2
+    requires: 0
+    unlocks: Koro joins the shop
+    tip: Koro sweeps the sand, so no coin fades away
+    bonus: 0
+  - title: Forest floor
+    goal: Koro catches 25 coins
+    kind: 8
+    count: 25
+    grown: 0
+    reward: 125
+    grants: 0
+    requires: 2
+    unlocks: 
+    tip: 
+    bonus: 0
+  - title: Emerald heart
+    goal: Regrow the forest and fill the tank with grown Goldies
+    kind: 6
+    count: 0
+    grown: 0
+    reward: 0
+    grants: 0
+    requires: 0
+    unlocks: Emerald Forest complete
+    tip: 
+    bonus: 0

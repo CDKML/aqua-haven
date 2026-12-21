@@ -12,7 +12,7 @@ namespace AquaHaven
     // Then a warm halo pulses behind it for a few seconds (#152), so the player sees what the purchase restored.
     public sealed partial class TankView
     {
-        // The plants-removed plate, and the cut-outs in PlantLayout order.
+        // The plants-removed plate, and the cut-outs in art order.
         [SerializeField] Sprite plate;
         [SerializeField] Texture2D[] plants;
 
@@ -27,22 +27,38 @@ namespace AquaHaven
             public float bend;       // most horizontal bend at the tip, in plate pixels
             public float rate, phase; // radians per second, start offset
             public int columns, rows;
+            public int art;          // its cut-out in plants
+            public int stage;        // the restoration stage that brings it back
         }
 
-        static readonly Plant[] PlantLayout =
+        // The Sunlit Cove. Each stage adds a clearly new piece (#163): the sand tuft with ribbon grass, the arch fronds
+        // with a coral fan, then the kelp bed with honey tubes (stiff, so no bend). The last three are Codex's (#154).
+        static readonly Plant[] CoveLayout =
         {
-            new Plant { crop = new Rect(55, 637, 45, 127), bend = 3, rate = 1.3f, phase = 0, columns = 2, rows = 6 },
-            new Plant { crop = new Rect(1180, 696, 110, 100), bend = 4, rate = 1.1f, phase = 2, columns = 3, rows = 6 },
-            new Plant { crop = new Rect(1395, 347, 277, 397), bend = 12, rate = .8f, phase = 4, columns = 8, rows = 12 },
-            // Codex's painted restoration pieces (#154): coral fan, ribbon grass, honey tubes (stiff, so no bend).
-            new Plant { crop = new Rect(308, 662, 164, 150), bend = 2, rate = 1.2f, phase = 1, columns = 3, rows = 6 },
-            new Plant { crop = new Rect(954, 696, 180, 156), bend = 5, rate = 1, phase = 3, columns = 3, rows = 6 },
-            new Plant { crop = new Rect(622, 742, 142, 98), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1 },
+            new Plant { crop = new Rect(55, 637, 45, 127), bend = 3, rate = 1.3f, phase = 0, columns = 2, rows = 6, art = 0, stage = 1 },
+            new Plant { crop = new Rect(1180, 696, 110, 100), bend = 4, rate = 1.1f, phase = 2, columns = 3, rows = 6, art = 1, stage = 0 },
+            new Plant { crop = new Rect(1395, 347, 277, 397), bend = 12, rate = .8f, phase = 4, columns = 8, rows = 12, art = 2, stage = 2 },
+            new Plant { crop = new Rect(308, 662, 164, 150), bend = 2, rate = 1.2f, phase = 1, columns = 3, rows = 6, art = 3, stage = 1 },
+            new Plant { crop = new Rect(954, 696, 180, 156), bend = 5, rate = 1, phase = 3, columns = 3, rows = 6, art = 4, stage = 0 },
+            new Plant { crop = new Rect(622, 742, 142, 98), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1, art = 5, stage = 2 },
         };
 
-        // The reef stage that brings back each plant in PlantLayout. Each stage adds a clearly new piece (#163): the sand
-        // tuft with ribbon grass, the arch fronds with a coral fan, then the kelp bed with honey tubes.
-        static readonly int[] PlantStage = { 1, 0, 2, 1, 0, 2 };
+        // Emerald Forest (#166), on the painting's open sand, from the same cut-outs until its own arrive (#168).
+        static readonly Plant[] ForestLayout =
+        {
+            new Plant { crop = new Rect(372, 640, 236, 205), bend = 6, rate = 1, phase = 0, columns = 3, rows = 6, art = 4, stage = 0 },
+            new Plant { crop = new Rect(1040, 700, 132, 120), bend = 5, rate = 1.1f, phase = 2, columns = 3, rows = 6, art = 1, stage = 0 },
+            new Plant { crop = new Rect(655, 680, 188, 172), bend = 2, rate = 1.2f, phase = 1, columns = 3, rows = 6, art = 3, stage = 1 },
+            new Plant { crop = new Rect(868, 590, 290, 251), bend = 8, rate = .9f, phase = 3, columns = 3, rows = 6, art = 4, stage = 2 },
+            new Plant { crop = new Rect(545, 752, 128, 88), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1, art = 5, stage = 2 },
+        };
+
+        [Tooltip("Emerald Forest's painting (#166)")]
+        [SerializeField] Sprite forest;
+        // Set before the first Draw: the tank shows Emerald Forest instead of the Sunlit Cove.
+        public bool Forest { get; set; }
+        Plant[] layout;
+
         const float GrowTime = 1.4f, FadeTime = .4f;
         // Seconds of play a newly restored plant glows, and the last part over which the glow fades.
         public const float HaloTime = 6, HaloFade = 2;
@@ -70,21 +86,23 @@ namespace AquaHaven
 
         void BuildPlants()
         {
-            if (plantMeshes != null || !plate || plants == null || plants.Length < PlantLayout.Length) return;
-            background.sprite = plate;
-            plantMeshes = new Mesh[PlantLayout.Length];
-            plantRest = new Vector3[PlantLayout.Length][];
-            plantBent = new Vector3[PlantLayout.Length][];
-            plantGrowth = new float[PlantLayout.Length];
-            plantHalo = new float[PlantLayout.Length];
-            halos = new SpriteRenderer[PlantLayout.Length];
+            if (plantMeshes != null || !plate || plants == null || plants.Length < 6) return;
+            bool woods = Forest && forest;
+            background.sprite = woods ? forest : plate;
+            layout = woods ? ForestLayout : CoveLayout;
+            plantMeshes = new Mesh[layout.Length];
+            plantRest = new Vector3[layout.Length][];
+            plantBent = new Vector3[layout.Length][];
+            plantGrowth = new float[layout.Length];
+            plantHalo = new float[layout.Length];
+            halos = new SpriteRenderer[layout.Length];
             glow ??= Glow(64);
-            plantColors = new Color32[PlantLayout.Length][];
-            plantRenderers = new MeshRenderer[PlantLayout.Length];
+            plantColors = new Color32[layout.Length][];
+            plantRenderers = new MeshRenderer[layout.Length];
             var block = new MaterialPropertyBlock();
-            for (int k = 0; k < PlantLayout.Length; k++)
+            for (int k = 0; k < layout.Length; k++)
             {
-                var p = PlantLayout[k];
+                var p = layout[k];
                 int cols = p.columns + 1, rows = p.rows + 1;
                 var rest = new Vector3[cols * rows];
                 var uv = new Vector2[rest.Length];
@@ -106,7 +124,7 @@ namespace AquaHaven
                     triangles[t++] = a; triangles[t++] = a + cols; triangles[t++] = a + 1;
                     triangles[t++] = a + 1; triangles[t++] = a + cols; triangles[t++] = a + cols + 1;
                 }
-                var mesh = new Mesh { name = plants[k].name };
+                var mesh = new Mesh { name = plants[p.art].name };
                 mesh.MarkDynamic();
                 mesh.vertices = rest;
                 mesh.uv = uv;
@@ -118,7 +136,7 @@ namespace AquaHaven
                 plantBent[k] = (Vector3[])rest.Clone();
                 plantColors[k] = colors;
 
-                var node = new GameObject("Plant " + plants[k].name);
+                var node = new GameObject("Plant " + plants[p.art].name);
                 node.transform.SetParent(background.transform, false);
                 node.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var renderer = node.AddComponent<MeshRenderer>();
@@ -126,12 +144,12 @@ namespace AquaHaven
                 renderer.sortingLayerID = background.sortingLayerID;
                 renderer.sortingOrder = PlantOrder;
                 block.Clear();
-                block.SetTexture("_MainTex", plants[k]);
+                block.SetTexture("_MainTex", plants[p.art]);
                 renderer.SetPropertyBlock(block);
                 plantRenderers[k] = renderer;
 
                 // The halo: the soft glow disc stretched over the plant, just behind it.
-                var halo = new GameObject("Halo " + plants[k].name).AddComponent<SpriteRenderer>();
+                var halo = new GameObject("Halo " + plants[p.art].name).AddComponent<SpriteRenderer>();
                 halo.transform.SetParent(background.transform, false);
                 halo.transform.localPosition = PlateLocal(p.crop.center.x, p.crop.center.y);
                 halo.transform.localScale = new Vector3(p.crop.width * 1.7f + 60, p.crop.height * 1.4f + 60, PlatePpu) / PlatePpu;
@@ -170,10 +188,10 @@ namespace AquaHaven
             float sway = 0;
             int shown = 0;
             ReefGrowing = false;
-            for (int k = 0; k < PlantLayout.Length; k++)
+            for (int k = 0; k < layout.Length; k++)
             {
-                var p = PlantLayout[k];
-                bool restored = ReefStages > PlantStage[k];
+                var p = layout[k];
+                bool restored = ReefStages > p.stage;
                 if (!restored) plantGrowth[k] = plantHalo[k] = 0;
                 else if (snap) plantGrowth[k] = 1;
                 else

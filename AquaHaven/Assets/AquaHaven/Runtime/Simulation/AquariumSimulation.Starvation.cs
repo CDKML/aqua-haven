@@ -13,7 +13,7 @@ namespace AquaHaven
         public event Action Stranded;
         bool strandRaised;
 
-        public bool CanStarve(Goldie f) => Mode == GameMode.Adventure && !f.persistent;
+        public bool CanStarve(Goldie f) => Mode.IsAdventure() && !f.persistent;
 
         // Seconds until this fish dies, or a negative value while it is not in danger.
         public float TimeLeft(Goldie f) =>
@@ -23,7 +23,7 @@ namespace AquaHaven
         {
             get
             {
-                if (Mode != GameMode.Adventure || State.fish.Count > 0) return false;
+                if (!Mode.IsAdventure() || State.fish.Count > 0) return false;
                 long reachable = State.balance;
                 foreach (var c in State.coins) if (c.active) reachable += rules.ValueOf(c);
                 return reachable < rules.Price;
@@ -32,7 +32,7 @@ namespace AquaHaven
 
         void UpdateStarvation()
         {
-            if (Mode != GameMode.Adventure) return;
+            if (!Mode.IsAdventure()) return;
             for (int i = State.fish.Count - 1; i >= 0; i--)
             {
                 var f = State.fish[i];

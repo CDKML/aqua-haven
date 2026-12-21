@@ -101,7 +101,7 @@ namespace AquaHaven.Editor
                 settings.spritePivot = name == "Fan" ? new Vector2(189,232)/512 :
                     name == "Wing" ? new Vector2(279,225)/512 : Vector2.one * .5f;
                 settings.spritePixelsPerUnit = name == "Pellet" ? 350 : name == "Coin" ? 180 :
-                    name == "Chip" ? 100 : name == "SunlitCove" ? 100 : 200;
+                    name == "Chip" ? 100 : name == "SunlitCove" || name == "EmeraldForest" ? 100 : 200;
                 if (name == "Chip") settings.spriteBorder = Vector4.one * 56;
                 settings.mipmapEnabled = name.StartsWith("Goldie") || name == "Fan" || name == "Wing";
                 settings.filterMode = FilterMode.Bilinear;
@@ -644,6 +644,27 @@ namespace AquaHaven.Editor
             list = ScriptableObject.CreateInstance<MissionList>();
             AssetDatabase.CreateAsset(list,MissionsPath);
             return list;
+        }
+
+        // Links Emerald Forest's painting and goals to the existing prefabs (#166). Safe to run again; the goal list is
+        // created once and then edited as data.
+        [MenuItem("AquaHaven/Install Emerald Forest")]
+        public static void InstallForest()
+        {
+            const string path = Content+"Levels/Emerald Forest Missions.asset";
+            var list = AssetDatabase.LoadAssetAtPath<MissionList>(path);
+            if (!list)
+            {
+                list = ScriptableObject.CreateInstance<MissionList>();
+                list.UseForest();
+                AssetDatabase.CreateAsset(list,path);
+            }
+            var painting = SpriteOf("EmeraldForest");
+            if (!painting) throw new System.InvalidOperationException("EmeraldForest.png");
+            Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),"forest",painting));
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"forestMissions",list));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Emerald Forest installed");
         }
 
         // Eight rows fit between the heading and Close (#107).

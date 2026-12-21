@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.64 · Emerald Forest, a second Adventure tank (#166)
+
+**What changed.** The first new scenario. Restoring the Sunlit Cove Adventure opens Emerald Forest, from a button on the win screen and a third card on the start screen. It has its own save, so the Cove stays as you left it.
+- **Its own goals.** Lumi arrives with your third Goldie, regrowing the first stage is a goal, and the last goal is a regrown forest full of grown Goldies.
+- **Its own rule.** Each stage you regrow carries Lumi's glow 0.4 further, on top of her Glow size upgrade.
+- Everything else follows Adventure's rules. Nothing happens in a tank you aren't playing.
+
+In development builds on a phone the forest is always open, so you can try it without finishing the Cove.
+
+**Why.** You asked for new scenarios. Codex's habitat study (#146) recommended starting with this one.
+
+**Checks.** 111 EditMode tests (the new `ForestTests`, plus saves, missions, reef, upgrades, wins, coach and layout) and 9 PlayMode tests passed, including two new ones for the forest and for opening it from the win screen. Captures reviewed at phone size. On the Xiaomi, 0.1.64 opened the forest as a new tank and kept both existing saves.
+
+**Worth a look.** The regrown pieces reuse the Cove's coral and grass until Codex paints the forest's own (#168). The painting's kelp doesn't sway yet. Eelshade, the forest's own visitor, comes next. The goals and the 0.4 are first guesses.
+
 ## 0.1.63 · Bloo's upgrades (#165)
 
 **What changed.** The upgrade shop has a Bloo tab once you own Bloo:
@@ -23,7 +38,7 @@ The tabs are narrower so five fit.
 
 **Why.** You asked for both.
 
-**Checks.** The start screen, pause menu and new speed-cycle PlayMode tests passed. The tests check that the exit button is there and where it sits, but don't press it, because that would end the test run.
+**Checks.** The start screen, pause menu and new speed-cycle PlayMode tests passed. The tests check that the exit button is there and where it sits, but don't press it, because that would end the test run. On the Xiaomi, Exit game closed the game. The first Back press after a launch was ignored and the second one worked (#173).
 
 ## 0.1.61 · Painted reef pieces at each restoration stage (#163)
 

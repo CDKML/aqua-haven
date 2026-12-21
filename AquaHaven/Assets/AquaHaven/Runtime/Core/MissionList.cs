@@ -16,6 +16,7 @@ namespace AquaHaven
         FullTank,         // a full tank of fully grown Goldies: the Adventure is complete
         GrownUp,          // `count` Goldies past their first stage (#107)
         KoroCatch,        // Koro catches `count` coins (#107)
+        Regrow,           // restore `count` stages of the habitat (#166)
     }
 
     // Helpers and events a goal can grant or need in Adventure (#107, #109).
@@ -55,6 +56,31 @@ namespace AquaHaven
 
         // Replaces the list with the approved default, for the editor installer.
         public void UseDefaults() => missions = Default();
+
+        // Emerald Forest's goals (#166): Lumi comes first, and regrowing the kelp is a goal of its own.
+        public void UseForest() => missions = Forest();
+
+        public static Mission[] Forest() => new[]
+        {
+            new Mission { title = "New shoal", goal = "Own 3 Goldies", kind = MissionGoal.OwnGoldies, count = 3, reward = 25,
+                grants = MissionUnlock.Lumi, unlocks = "Lumi followed you here and joins the shop",
+                tip = "Grow a Goldie up, then feed it inside Lumi's glow" },
+            new Mission { title = "Light in the kelp", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
+                requires = MissionUnlock.Lumi, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
+                unlocks = "Chomper found the forest too. Bloo joins the shop",
+                tip = "Regrow the forest in Upgrades: each stage carries Lumi's glow further" },
+            new Mission { title = "Green shoots", goal = "Regrow the first stage of the forest", kind = MissionGoal.Regrow,
+                count = 1, reward = 60, requires = MissionUnlock.Chomper },
+            new Mission { title = "Forest guard", goal = "Bonus: chase Chomper away 3 times", kind = MissionGoal.DriveOffChomper,
+                count = 3, reward = 100, requires = MissionUnlock.Chomper, bonus = true },
+            new Mission { title = "Busy forest", goal = "Grow up 6 Goldies", kind = MissionGoal.GrownUp, count = 6,
+                grants = MissionUnlock.Koro, unlocks = "Koro joins the shop",
+                tip = "Koro sweeps the sand, so no coin fades away" },
+            new Mission { title = "Forest floor", goal = "Koro catches 25 coins", kind = MissionGoal.KoroCatch,
+                count = 25, reward = 125, requires = MissionUnlock.Koro },
+            new Mission { title = "Emerald heart", goal = "Regrow the forest and fill the tank with grown Goldies",
+                kind = MissionGoal.FullTank, unlocks = "Emerald Forest complete" },
+        };
 
         public static Mission[] Default() => new[]
         {

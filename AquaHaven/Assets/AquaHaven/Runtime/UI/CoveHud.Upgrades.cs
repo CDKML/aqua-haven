@@ -127,8 +127,10 @@ namespace AquaHaven
                 var upgrade = list[row];
                 int level = sim.Level(upgrade), price = sim.UpgradePrice(upgrade);
                 upgradeIcons[row].sprite = upgradeSprites[(int)upgrade];
-                upgradeNames[row].text = UpgradeName(upgrade);
-                upgradeDetails[row].text = UpgradeDetail(rules, upgrade, level);
+                bool kelp = InForest && upgrade == Upgrade.Reef;
+                upgradeNames[row].text = kelp ? "Regrow the forest" : UpgradeName(upgrade);
+                upgradeDetails[row].text = kelp ? ForestStage(level, rules.KelpReach) : InForest && upgrade == Upgrade.LumiRadius
+                    ? GlowDetail(level, price <= 0, sim.KelpReach) : UpgradeDetail(rules, upgrade, level);
                 upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : upgrade == Upgrade.Reef ? "Done" : "Max";
                 // The coin beside the price goes away at the top level.
                 upgradePrices[row].transform.parent.GetChild(0).gameObject.SetActive(price > 0);
@@ -191,6 +193,22 @@ namespace AquaHaven
             2 => "Stage 3 of 3: grow the kelp and sponges",
             _ => "The reef is fully restored",
         };
+
+        // Emerald Forest (#166): every stage also carries Lumi's glow further.
+        public static string ForestStage(int restored, float reach) => restored switch
+        {
+            0 => $"Stage 1 of 3: ribbon grass. Lumi's glow +{Number(reach)}",
+            1 => $"Stage 2 of 3: coral fan. Lumi's glow +{Number(reach)}",
+            2 => $"Stage 3 of 3: tall grass. Lumi's glow +{Number(reach)}",
+            _ => "The forest is fully regrown",
+        };
+
+        // The ring as it is in this tank, with what the regrown forest adds.
+        string GlowDetail(int level, bool top, float kelp)
+        {
+            float now = rules.UpgradeValue(Upgrade.LumiRadius, level) + kelp, next = rules.UpgradeValue(Upgrade.LumiRadius, level + 1) + kelp;
+            return top ? $"Ring radius {Number(now)}" : $"Ring radius {Number(now)} → {Number(next)}";
+        }
 
         static string Pellets(float count) => count == 1 ? "pellet" : "pellets";
         static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
