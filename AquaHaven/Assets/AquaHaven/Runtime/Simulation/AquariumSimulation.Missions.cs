@@ -145,7 +145,7 @@ namespace AquaHaven
                 case MissionGoal.BlooShove: return (State.bloo && State.blooRepels > 0 ? 1 : 0, 1);
                 case MissionGoal.Thriving:
                     return (Math.Min(State.fish.Count, m.count) + Math.Min(GrownCount, m.grown), m.count + m.grown);
-                case MissionGoal.FullTank: return (TankComplete ? 1 : 0, 1);
+                case MissionGoal.FullTank: return (SanctuaryReached ? 1 : 0, 1);
                 default: return (0, 1);
             }
         }
@@ -163,7 +163,8 @@ namespace AquaHaven
                 case MissionGoal.OwnGoldies: return $"{Math.Min(State.fish.Count, m.count)} / {m.count}";
                 case MissionGoal.Thriving:
                     return $"{Math.Min(State.fish.Count, m.count)}/{m.count} · {Math.Min(GrownCount, m.grown)}/{m.grown} grown";
-                case MissionGoal.FullTank: return $"{GrownCount} / {rules.Capacity} grown";
+                case MissionGoal.FullTank:
+                    return TankComplete ? $"Reef {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
                 case MissionGoal.GrownUp: return $"{Math.Min(GrownUpCount, m.count)} / {m.count} grown up";
                 case MissionGoal.KoroCatch: return $"{Math.Min(State.koroPickups, m.count)} / {m.count} caught";
                 case MissionGoal.FirstLink: return "Lure a grown Goldie to Lumi";

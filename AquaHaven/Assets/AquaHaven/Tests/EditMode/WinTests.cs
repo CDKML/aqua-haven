@@ -79,11 +79,12 @@ namespace AquaHaven.Tests
             Assert.AreEqual(2, wins);
         }
 
-        // Adventure shares the win until its own ending exists (#101).
+        // Adventure shares the win (#101) once its reef is also restored (#13).
         [Test] public void AdventureWinsWithAFullGrownTankToo()
         {
             sim = New(GameMode.Adventure);
             sim.Won += () => wins++;
+            sim.State.reefLevel = AquariumSimulation.ReefStageCount;
             Fill(sim, false);
             for (int i = 0; i < 10; i++) sim.Tick();
             Assert.False(sim.TankComplete, "not until every Goldie is grown");

@@ -73,7 +73,7 @@ namespace AquaHaven
                 tip = "Koro sweeps the sand, so no coin fades away" },
             new Mission { title = "Helping claw", goal = "Koro catches 10 coins", kind = MissionGoal.KoroCatch,
                 count = 10, reward = 75, requires = MissionUnlock.Koro },
-            new Mission { title = "Sanctuary", goal = "Fill the tank with fully grown Goldies", kind = MissionGoal.FullTank,
+            new Mission { title = "Sanctuary", goal = "Restore the reef and fill the tank with grown Goldies", kind = MissionGoal.FullTank,
                 unlocks = "Adventure complete" },
         };
     }

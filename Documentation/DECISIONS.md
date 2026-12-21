@@ -4,6 +4,10 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## Reef restoration in Adventure (#13)
+
+Approved by the owner on 2026-12-21. A new Adventure tank starts bare: it shows the plants-removed plate, while the Cove always keeps its full reef. After the "First link" goal, which also starts Chomper's visits, the Upgrades shop opens a **Reef** tab with one row that sells three stages in order: the sand tuft (120), the arch fronds (250), then the kelp bed (450). A bought stage grows up from its root with a small overshoot and fades in once the shop closes, with a soft chime, then sways like the Cove's plants. Under Reduced motion it only fades in. Saves keep the stages, and older Adventure saves start bare. The final "Sanctuary" goal, and Adventure's win, now need the whole reef as well as a full tank of grown Goldies. The coach points at the first stage once it's affordable, and at the reef when a complete tank is still waiting on it. The art is Codex's plant cut-outs from #134, so nothing new was needed. A painted Reef icon is requested from Codex; the current one is the sand tuft cut-out.
+
 ## Chomper's wind-up before a lunge (#85)
 
 When Chomper's lunge is ready and his target comes within 1.1 units of his reach, he draws back: up to 14% narrower and 8% taller, warming toward coral. Then the existing lunge stretch snaps out. At his 2.2 units per second, that's about half a second of tell, enough for a tap or for Bloo. Only the view changes: lunge timing, reach and damage are untouched. Under Reduced motion the warm tint remains and the squash doesn't.

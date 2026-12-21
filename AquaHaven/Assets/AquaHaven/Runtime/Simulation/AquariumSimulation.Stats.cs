@@ -16,8 +16,8 @@ namespace AquaHaven
         public event Action Won;
         bool winRaised;
 
-        // A full tank in which every Goldie has reached its final stage, in either mode. Adventure shares this win
-        // until its own ending exists (missions #84, restoration M4); #101.
+        // A full tank in which every Goldie has reached its final stage, in either mode (#101). Adventure's win, the
+        // Sanctuary goal, also needs the whole reef restored (#13); see SanctuaryReached.
         public bool TankComplete
         {
             get
@@ -27,6 +27,9 @@ namespace AquaHaven
                 return true;
             }
         }
+
+        // The win: a complete tank, with the reef fully restored in Adventure (always so in the Cove).
+        public bool SanctuaryReached => TankComplete && ReefRestored;
 
         public int GrownCount
         {
@@ -53,7 +56,7 @@ namespace AquaHaven
                 if (State.coinHistory.Count > 0) State.statClock = Math.Max(0, State.statClock - State.statEvery);
                 Sample();
             }
-            if (!State.won && !winRaised && TankComplete)
+            if (!State.won && !winRaised && SanctuaryReached)
             {
                 winRaised = true;
                 Won?.Invoke();

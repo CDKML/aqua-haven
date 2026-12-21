@@ -1,10 +1,12 @@
+using System;
+
 namespace AquaHaven
 {
     // The upgrade shop (#114): one level at a time, bought with the tank's coins and saved with it. Food opens once
     // the tank needs more than one pellet; a helper's upgrades open once that helper is owned (PROGRESSION.md).
     public sealed partial class AquariumSimulation
     {
-        public const int UpgradeCount = (int)Upgrade.LumiBoost + 1;
+        public const int UpgradeCount = (int)Upgrade.Reef + 1;
 
         public int Level(Upgrade upgrade) => LevelSlot(upgrade);
 
@@ -17,6 +19,7 @@ namespace AquaHaven
         {
             Upgrade.Food => FoodUpgradeOpen,
             Upgrade.LumiRadius or Upgrade.LumiBoost => Ecosystem && State.lumi,
+            Upgrade.Reef => Mode == GameMode.Adventure && Granted(MissionUnlock.Chomper),
             _ => Ecosystem && State.koro,
         };
 
@@ -32,6 +35,12 @@ namespace AquaHaven
             LevelSlot(upgrade)++;
             return true;
         }
+
+        // Reef restoration (#13): an Adventure tank starts with its plants gone and buys them back, one stage at a
+        // time, once Chomper's visits begin; the Cove always has its full reef. Sanctuary needs the whole reef.
+        public const int ReefStageCount = 3;
+        public int ReefStages => Mode == GameMode.Adventure ? Math.Min(Level(Upgrade.Reef), ReefStageCount) : ReefStageCount;
+        public bool ReefRestored => ReefStages >= ReefStageCount;
 
         // The helpers at the tank's levels.
         float KoroSpeed => UpgradeValue(Upgrade.KoroSpeed);
@@ -49,6 +58,7 @@ namespace AquaHaven
                 case Upgrade.KoroSense: return ref State.koroSenseLevel;
                 case Upgrade.LumiRadius: return ref State.lumiRadiusLevel;
                 case Upgrade.LumiBoost: return ref State.lumiBoostLevel;
+                case Upgrade.Reef: return ref State.reefLevel;
                 default: return ref State.foodLevel;
             }
         }
