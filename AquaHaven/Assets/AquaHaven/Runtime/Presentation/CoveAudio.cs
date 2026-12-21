@@ -76,6 +76,51 @@ namespace AquaHaven
             if (rememberLevels) PlayerPrefs.SetFloat(VolumeRules.Key(channel), levels[(int)channel]);
         }
 
+        // Moving a sound slider plays its channel alone, although the pause menu keeps the tank silent (#200): the music
+        // or the water for a moment, or coin notes for the effects.
+        const float PreviewTime = 1.6f, PreviewGap = .24f;
+        SoundChannel previewing;
+        float previewUntil, nextPreview;
+        bool previewOn;
+        // The channel being played for a slider, or null (test hook), and the coin notes played for Effects.
+        public SoundChannel? Previewing => previewOn ? previewing : (SoundChannel?)null;
+        public int PreviewNotes { get; private set; }
+
+        public void Preview(SoundChannel channel)
+        {
+            if (!simulation.Paused) return;
+            if (previewOn && previewing != channel) EndPreview();
+            previewUntil = Time.unscaledTime + PreviewTime;
+            if (channel == SoundChannel.Effects && Time.unscaledTime >= nextPreview)
+            {
+                nextPreview = Time.unscaledTime + PreviewGap;
+                Pitched(pearl, coinGain, PreviewNotes++ % 2 == 0 ? 1 : 1.25f);
+            }
+            if (previewOn) return;
+            previewOn = true;
+            previewing = channel;
+            if (channel == SoundChannel.Music) ResumeMusic();
+            else if (channel == SoundChannel.Ambience) ambient.UnPause();
+            StartCoroutine(PreviewRuns());
+        }
+
+        System.Collections.IEnumerator PreviewRuns()
+        {
+            while (previewOn && Time.unscaledTime < previewUntil) yield return null;
+            EndPreview();
+        }
+
+        // Silences the channel again, unless play has resumed and wants it anyway.
+        public void EndPreview()
+        {
+            if (!previewOn) return;
+            previewOn = false;
+            StopAllCoroutines();
+            if (!simulation.Paused) return;
+            if (previewing == SoundChannel.Music) HoldMusic();
+            else if (previewing == SoundChannel.Ambience) ambient.Pause();
+        }
+
         public void SaveVolumes()
         {
             if (rememberLevels) PlayerPrefs.Save();
@@ -112,6 +157,7 @@ namespace AquaHaven
             simulation.CoinStolen += OnCoinStolen;
             simulation.EelChanged += OnEelChanged;
             simulation.EelHit += OnEelHit;
+            simulation.EelMissed += OnEelMissed;
             simulation.CrabChanged += OnCrabChanged;
             simulation.CrabLatched += OnCrabLatched;
             simulation.CrabBroke += OnCrabBroke;
@@ -153,6 +199,7 @@ namespace AquaHaven
             simulation.CoinStolen -= OnCoinStolen;
             simulation.EelChanged -= OnEelChanged;
             simulation.EelHit -= OnEelHit;
+            simulation.EelMissed -= OnEelMissed;
             simulation.CrabChanged -= OnCrabChanged;
             simulation.CrabLatched -= OnCrabLatched;
             simulation.CrabBroke -= OnCrabBroke;
@@ -195,40 +242,47 @@ namespace AquaHaven
 
         public void Pause(bool paused)
         {
+            EndPreview();
             if (paused)
             {
                 ambient.Pause();
                 StopChomperWarning();
-                if (scheduledMusicStart > AudioSettings.dspTime)
-                {
-                    // A pause before the first sample cancels both scheduled starts.
-                    music.Stop();
-                    undertow.Stop();
-                    scheduledMusicStart = double.NegativeInfinity;
-                    startMusicOnResume = true;
-                }
-                else
-                {
-                    music.Pause();
-                    if (hasUndertow) undertow.Pause();
-                }
+                HoldMusic();
                 effects.Stop();
                 foreach (var v in voices) v.Stop();
             }
             else
             {
                 ambient.UnPause();
-                if (startMusicOnResume)
-                {
-                    startMusicOnResume = false;
-                    StartMusic();
-                }
-                else
-                {
-                    music.UnPause();
-                    if (hasUndertow) undertow.UnPause();
-                }
+                ResumeMusic();
             }
+        }
+
+        void HoldMusic()
+        {
+            if (scheduledMusicStart > AudioSettings.dspTime)
+            {
+                // A pause before the first sample cancels both scheduled starts.
+                music.Stop();
+                undertow.Stop();
+                scheduledMusicStart = double.NegativeInfinity;
+                startMusicOnResume = true;
+                return;
+            }
+            music.Pause();
+            if (hasUndertow) undertow.Pause();
+        }
+
+        void ResumeMusic()
+        {
+            if (startMusicOnResume)
+            {
+                startMusicOnResume = false;
+                StartMusic();
+                return;
+            }
+            music.UnPause();
+            if (hasUndertow) undertow.UnPause();
         }
 
         void OnBite(Goldie fish) => Limited(nibble, .5f, ref nextBite, .09f);
@@ -340,6 +394,9 @@ namespace AquaHaven
         {
             if (chomperTap) Pitched(chomperTap, 1, 2);
         }
+
+        // The tap again, low and dull: that one did nothing.
+        void OnEelMissed() => Pitched(back, .8f, .7f);
 
         // Eelshade cues actually started; tests check that each step of a visit has one.
         public int EelCues { get; private set; }

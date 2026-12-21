@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.73 · Eelshade's timing ring, sound samples and a longer shop (#200)
+
+**What changed.**
+- **Eelshade is beaten by timing.** Once he coils, a dot runs round a ring. A tap counts only while the dot is in the bright arc. Three hits free Lumi, and the arc is shorter each time while the dot speeds up and turns round. A mistimed tap starts over, and he stays until beaten. Taps on his way in no longer hurt him.
+- **Lumi is held in place** a little lower while he has her, so the ring clears the shop buttons.
+- **Chomper can still come** if the eel is ignored for 20 seconds, so leaving him there is no shield.
+- **Sound sliders play a sample.** Music plays the tank music, Effects plays coin notes and Ambience plays the water, one at a time. A short line under each name says what it covers. Before, the pause menu kept the tank silent, so Effects and Ambience seemed to do nothing.
+- **The upgrade shop lasts longer.** Later levels cost much more, and Swim speed, Pickup time and Coin boost have two new levels each. First levels keep their price, except Landing sense (400 to 2,000) and Shove power (400 to 3,000), which have only one. The second and third restoration stages cost 600 and 2,000. Upgrades already bought keep their value.
+
+**Why.** You asked for all three after playing.
+
+**Checks.** The affected EditMode tests and 10 PlayMode tests passed. A simulated player who never rests needs about 37 minutes for the whole shop, up from under 10; the first upgrade still comes after 2.5. Captures reviewed at phone size.
+
+**Worth a look.** The dot's speed and arc sizes were not tried on a phone. They are `eelArcs`, `eelSpin` and `eelSpinPerHit` in `CoveBalance`.
+
 ## 0.1.72 · Bubbles from the scenery (#160)
 
 **What changed.** Every 8 to 20 seconds, 2 to 4 bubbles slip out of the scenery, wobble upwards and fade before the buttons.

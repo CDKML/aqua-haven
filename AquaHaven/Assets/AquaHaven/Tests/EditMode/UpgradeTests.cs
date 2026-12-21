@@ -40,22 +40,22 @@ namespace AquaHaven.Tests
 
         [Test] public void TracksFollowTheProgressionTable()
         {
-            Assert.AreEqual(new[] { 4, 5, 6.25f, 7.5f }, Values(Upgrade.KoroSpeed));
-            Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.KoroSpeed));
-            Assert.AreEqual(new[] { 1, .75f, .5f, .3f }, Values(Upgrade.KoroPickup));
-            Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.KoroPickup));
+            Assert.AreEqual(new[] { 4, 5, 6.25f, 7.5f, 8.75f, 10 }, Values(Upgrade.KoroSpeed));
+            Assert.AreEqual(new[] { 150, 500, 1500, 4000, 9000, 0 }, Prices(Upgrade.KoroSpeed));
+            Assert.AreEqual(new[] { 1, .75f, .5f, .3f, .2f, .1f }, Values(Upgrade.KoroPickup));
+            Assert.AreEqual(new[] { 150, 500, 1500, 4000, 9000, 0 }, Prices(Upgrade.KoroPickup));
             Assert.AreEqual(new[] { 0f, 1 }, Values(Upgrade.KoroSense));
-            Assert.AreEqual(new[] { 400, 0 }, Prices(Upgrade.KoroSense));
+            Assert.AreEqual(new[] { 2000, 0 }, Prices(Upgrade.KoroSense));
             Assert.AreEqual(new[] { 2.5f, 3.4f, 4.3f, 5.2f }, Values(Upgrade.LumiRadius));
-            Assert.AreEqual(new[] { 120, 240, 480, 0 }, Prices(Upgrade.LumiRadius));
-            Assert.AreEqual(new[] { .2f, .25f, .3f, .35f }, Values(Upgrade.LumiBoost));
-            Assert.AreEqual(new[] { 120, 240, 480, 0 }, Prices(Upgrade.LumiBoost));
+            Assert.AreEqual(new[] { 120, 800, 3500, 0 }, Prices(Upgrade.LumiRadius));
+            Assert.AreEqual(new[] { .2f, .25f, .3f, .35f, .4f, .45f }, Values(Upgrade.LumiBoost));
+            Assert.AreEqual(new[] { 120, 500, 1500, 4000, 9000, 0 }, Prices(Upgrade.LumiBoost));
             Assert.AreEqual(new[] { 1.8f, 2.2f, 2.6f, 3 }, Values(Upgrade.BlooRange));
-            Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.BlooRange));
+            Assert.AreEqual(new[] { 150, 1000, 4000, 0 }, Prices(Upgrade.BlooRange));
             Assert.AreEqual(new[] { 4, 3.4f, 2.8f, 2.2f }, Values(Upgrade.BlooRecharge));
-            Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.BlooRecharge));
+            Assert.AreEqual(new[] { 150, 1000, 4000, 0 }, Prices(Upgrade.BlooRecharge));
             Assert.AreEqual(new[] { 2f, 3 }, Values(Upgrade.BlooPower));
-            Assert.AreEqual(new[] { 400, 0 }, Prices(Upgrade.BlooPower));
+            Assert.AreEqual(new[] { 3000, 0 }, Prices(Upgrade.BlooPower));
             int most = Mathf.RoundToInt(rules.UpgradeValue(Upgrade.BlooPower, 1));
             Assert.Greater(rules.ChomperHealth, 2 * most, "a full Bloo still needs three shoves, so taps matter");
         }
@@ -89,12 +89,12 @@ namespace AquaHaven.Tests
             State.koro = true;
             Assert.True(sim.BuyUpgrade(Upgrade.KoroSpeed));
             Assert.AreEqual(10000 - 150, State.balance);
+            State.balance = 20000 - 150;
             Assert.AreEqual(1, sim.Level(Upgrade.KoroSpeed));
-            Assert.True(sim.BuyUpgrade(Upgrade.KoroSpeed));
-            Assert.True(sim.BuyUpgrade(Upgrade.KoroSpeed));
+            for (int i = 0; i < 4; i++) Assert.True(sim.BuyUpgrade(Upgrade.KoroSpeed));
             Assert.False(sim.BuyUpgrade(Upgrade.KoroSpeed), "no level past the top");
-            Assert.AreEqual(3, State.koroSpeedLevel);
-            Assert.AreEqual(10000 - 1050, State.balance);
+            Assert.AreEqual(5, State.koroSpeedLevel);
+            Assert.AreEqual(20000 - 15150, State.balance);
             Assert.AreEqual(0, State.koroPickupLevel, "each upgrade keeps its own level");
         }
 
@@ -275,7 +275,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual("Guard radius 1.8 → 2.2", CoveHud.UpgradeDetail(rules, Upgrade.BlooRange, 0));
             Assert.AreEqual("2.2 s between shoves", CoveHud.UpgradeDetail(rules, Upgrade.BlooRecharge, 3));
             Assert.AreEqual("Each shove counts as 2 → 3 taps", CoveHud.UpgradeDetail(rules, Upgrade.BlooPower, 0));
-            Assert.AreEqual("+35% coins in the ring", CoveHud.UpgradeDetail(rules, Upgrade.LumiBoost, 3));
+            Assert.AreEqual("+45% coins in the ring", CoveHud.UpgradeDetail(rules, Upgrade.LumiBoost, 5));
         }
     }
 }

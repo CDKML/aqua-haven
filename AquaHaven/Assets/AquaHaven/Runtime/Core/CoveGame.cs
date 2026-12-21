@@ -84,6 +84,7 @@ namespace AquaHaven
             Simulation.ChomperChanged += OnChomper;
             Simulation.EelHit += OnEelHit;
             Simulation.EelGlanced += OnEelGlanced;
+            Simulation.EelMissed += OnEelMissed;
             Simulation.EelChanged += OnEel;
             Simulation.CrabHit += OnCrabHit;
             Simulation.CrabGlanced += OnCrabGlanced;
@@ -528,23 +529,31 @@ namespace AquaHaven
         void OnEelHit()
         {
             view.EelHit();
-            bool last = Simulation.Eel.health <= 0;
+            int left = Simulation.Eel.health;
+            bool last = left <= 0;
+            if (!last) hud.Notify($"Got him! {left} more", 1.5f);
             Haptics.Pulse(last ? 50 : 28, last ? 220 : 140);
         }
 
-        void OnEelGlanced() => hud.Notify("Aim for Eelshade's head!", 1.5f);
+        void OnEelGlanced() => hud.Notify("Wait until he coils, then watch the ring", 1.5f);
+
+        void OnEelMissed()
+        {
+            view.EelMissed();
+            Haptics.Pulse(60, 90);
+            hud.Notify("Missed! He tightens his grip. Start again", 2);
+        }
 
         // Words back up the poses: what stopped, what to do and when it is over (#179).
         void OnEel(EelPhase from, EelPhase to)
         {
             dirty = true;
-            if (to == EelPhase.Approaching) hud.Notify("Eelshade is after Lumi! Tap his head", 3);
-            else if (to == EelPhase.Coiled) hud.Notify("Lumi's bonus is paused. Tap his head!", 3);
+            if (to == EelPhase.Approaching) hud.Notify("Eelshade is after Lumi!", 3);
+            else if (to == EelPhase.Coiled) hud.Notify("Tap when the dot is in the bright arc", 5);
             else if (to == EelPhase.Leaving)
             {
                 if (from == EelPhase.Coiled) view.LumiArrived();
-                hud.Notify(from != EelPhase.Coiled ? "Eelshade fled!" : Simulation.Eel.DrivenOff
-                    ? "Lumi is free! Her bonus is back" : "Eelshade let go. Lumi's bonus is back", 2.5f);
+                hud.Notify("Lumi is free! Her bonus is back", 2.5f);
             }
         }
 

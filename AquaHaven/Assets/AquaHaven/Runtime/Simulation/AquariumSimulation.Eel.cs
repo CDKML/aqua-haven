@@ -4,25 +4,31 @@ using UnityEngine;
 namespace AquaHaven
 {
     // Eelshade, Emerald Forest's own visitor (#179, HABITATS). It swims in, coils around Lumi and pauses only her
-    // bonus: ordinary coins keep coming and no fish is ever hurt. Hits on its head drive it off, on its way in or
-    // while it coils (#191); left alone, it lets go after a while. Pure rules on the fixed clock.
+    // bonus: ordinary coins keep coming and no fish is ever hurt. A marker then circles the coil, and only a tap while
+    // it crosses the bright arc loosens its grip (#200). Each hit shortens the arc, a mistimed tap starts over, and it
+    // stays until it is beaten. Pure rules on the fixed clock.
     public sealed partial class AquariumSimulation
     {
         public EelVisit Eel => State.eel;
         // The phase it left and the one it entered.
         public event Action<EelPhase, EelPhase> EelChanged;
-        // A hit on its head, and a tap that only met its body.
-        public event Action EelHit, EelGlanced;
+        // A well-timed tap, a mistimed one that starts the count over, and a tap before it has coiled.
+        public event Action EelHit, EelMissed, EelGlanced;
         // While it coils, Lumi's glow adds nothing.
         public bool LumiCaught => State.eel.Phase == EelPhase.Coiled;
 
         // It comes only after the player has seen what Lumi's glow does, so its loss means something.
         bool EelDue => Mode == GameMode.Forest && EncountersEnabled && State.lumi && State.linkSeen;
 
+        // Chomper waits for the eel, but not forever: leaving Lumi caught must not keep him away.
+        bool EelHoldsChomperOff => State.eel.Phase != EelPhase.Idle &&
+            !(State.eel.Phase == EelPhase.Coiled && State.eel.timer > rules.EelPatience);
+
         void UpdateEel()
         {
             var e = State.eel;
             e.cooldown = Mathf.Max(0, e.cooldown - Step);
+            e.pull = Mathf.MoveTowards(e.pull, e.Phase == EelPhase.Coiled ? 1 : 0, 2 * Step);
             switch (e.Phase)
             {
                 case EelPhase.Idle:
@@ -32,7 +38,7 @@ namespace AquaHaven
                     if (e.timer < (e.count == 0 ? rules.EelFirst : e.nextIn)) return;
                     e.side = RandomUnit() < .5f ? -1 : 1;
                     e.pos = new Vector2(e.side * OffScreen, State.lumiPos.y);
-                    e.health = rules.EelHealth;
+                    e.health = rules.EelHits;
                     EnterEel(e, EelPhase.Approaching);
                     return;
                 case EelPhase.Approaching:
@@ -42,12 +48,15 @@ namespace AquaHaven
                     if (left <= Step) e.pos = State.lumiPos;
                     else if (swim > 0) e.pos = SwimIn(e, e.timer / (e.timer + swim));
                     else e.pos = Beside(e, StrikeDistance(EelWindup));
-                    if (left <= Step) EnterEel(e, EelPhase.Coiled);
+                    if (left > Step) return;
+                    e.angle = 90;
+                    PlaceArc(e);
+                    EnterEel(e, EelPhase.Coiled);
                     return;
                 case EelPhase.Coiled:
                     e.pos = State.lumiPos;
-                    e.angle = Mathf.Repeat(e.angle + (e.reversed ? -1 : 1) * rules.EelSpin(rules.EelHealth - e.health) * Step, 360);
-                    if ((e.timer += Step) >= rules.EelHold) EnterEel(e, EelPhase.Leaving);
+                    e.timer = Mathf.Min(e.timer + Step, 1e6f);
+                    e.angle = Mathf.Repeat(e.angle + (e.reversed ? -1 : 1) * rules.EelSpin(EelHitsLanded) * Step, 360);
                     return;
                 case EelPhase.Leaving:
                     e.timer += Step;
@@ -59,6 +68,9 @@ namespace AquaHaven
                     return;
             }
         }
+
+        // Caught, Lumi is dragged down this far, so the timing ring clears the shop above the water.
+        const float EelDrag = .9f;
 
         // The wind-up (#183): it waits this far from Lumi, draws back a little more, then darts in over the last part.
         const float EelStandoff = 1.9f, EelDrawBack = .7f;
@@ -78,23 +90,8 @@ namespace AquaHaven
         }
 
         // How big a tank unit is on this screen, in the art's units; the game sets it. Wide screens stretch the tank but
-        // not the eel, so taps are measured the way it is drawn.
+        // not the creatures, so taps are measured the way they are drawn.
         public Vector2 TankScale { get; set; } = Vector2.one;
-        // The middle of its head from the middle of its body, in the art's units: the coil unturned, and the swimmer
-        // facing left.
-        static readonly Vector2 CoilHead = new Vector2(-.78f, -.65f), SwimHead = new Vector2(-.85f, .1f);
-
-        // Where its head is in the tank: the only place a hit counts.
-        public Vector2 EelHead
-        {
-            get
-            {
-                var e = State.eel;
-                Vector2 head = e.Phase == EelPhase.Coiled ? (Vector2)(Quaternion.Euler(0, 0, e.angle) * CoilHead)
-                    : new Vector2(SwimHead.x * e.side, SwimHead.y);
-                return e.pos + new Vector2(head.x / TankScale.x, head.y / TankScale.y);
-            }
-        }
 
         bool Touches(Vector2 p, Vector2 at, float radius) => Vector2.Scale(p - at, TankScale).sqrMagnitude <= radius * radius;
 
@@ -112,31 +109,51 @@ namespace AquaHaven
             var from = e.Phase;
             e.phase = (int)phase;
             e.timer = 0;
-            if (phase == EelPhase.Approaching) e.angle = e.cooldown = 0;
+            if (phase == EelPhase.Approaching) e.cooldown = 0;
             EelChanged?.Invoke(from, phase);
         }
+
+        // Well-timed taps so far in this try, and the width of the arc the next one has to meet, in degrees.
+        public int EelHitsLanded => Mathf.Clamp(rules.EelHits - State.eel.health, 0, rules.EelHits - 1);
+        public float EelArc => rules.EelArc(EelHitsLanded);
+
+        // Taps this close outside the arc still count: a finger lands a moment after the eye decides.
+        const float EelForgiveness = 6;
+        public bool EelInArc => Mathf.Abs(Mathf.DeltaAngle(State.eel.angle, State.eel.arcAt)) <= EelArc * .5f + EelForgiveness;
+
+        // The next arc lies well ahead of the marker, so there is always time to see it.
+        void PlaceArc(EelVisit e) =>
+            e.arcAt = Mathf.Repeat(e.angle + (e.reversed ? -1 : 1) * Mathf.Lerp(130, 240, RandomUnit()), 360);
 
         // An extra tap just after the last one lands here too, so it never buys food by accident.
         const float EelAfterTap = .5f;
 
-        // True when the tap landed anywhere on the eel, so it never also feeds or collects. Only its head takes a hit,
-        // and each hit sends it circling the other way, faster.
+        // True when the tap landed on the eel or its ring, so it never also feeds or collects. Where on the ring does
+        // not matter, only when.
         public bool HitEel(Vector2 p)
         {
             var e = State.eel;
             if (Paused || e.Phase == EelPhase.Idle) return false;
-            bool head = Touches(p, EelHead, rules.EelHeadRadius);
-            if (!head && !Touches(p, e.pos, rules.EelHitRadius)) return false;
-            if (e.Phase == EelPhase.Leaving) return e.health <= 0 && e.timer < EelAfterTap;
+            bool coiled = e.Phase == EelPhase.Coiled;
+            if (!Touches(p, e.pos, coiled ? rules.EelTapRadius : rules.EelHitRadius)) return false;
+            if (e.Phase == EelPhase.Leaving) return e.timer < EelAfterTap;
             if (e.cooldown > 0) return true;
-            if (!head)
+            e.cooldown = rules.EelTapCooldown;
+            if (!coiled)
             {
                 EelGlanced?.Invoke();
                 return true;
             }
-            e.cooldown = rules.EelTapCooldown;
+            if (!EelInArc)
+            {
+                e.health = rules.EelHits;
+                PlaceArc(e);
+                EelMissed?.Invoke();
+                return true;
+            }
+            e.health = Mathf.Min(e.health, rules.EelHits) - 1;
             e.reversed = !e.reversed;
-            e.health--;
+            if (e.health > 0) PlaceArc(e);
             EelHit?.Invoke();
             if (e.health <= 0) EnterEel(e, EelPhase.Leaving);
             return true;
@@ -149,22 +166,22 @@ namespace AquaHaven
     [Serializable]
     public sealed class EelVisit
     {
+        // health is how many well-timed taps are still missing.
         public int phase, health, count, side;
         // Seconds in the current phase, and how long the current wait between visits is.
         public float timer, nextIn;
         public Vector2 pos;
-        // Its turn around Lumi in degrees and which way it goes, and the wait until the next hit counts.
-        public float angle, cooldown;
+        // The marker on the ring and the middle of the arc, in degrees counterclockwise from the right; which way the
+        // marker goes; the wait until the next tap counts; and how far Lumi has been dragged down, 0 to 1.
+        public float angle, arcAt, cooldown, pull;
         public bool reversed;
 
         public EelPhase Phase => (EelPhase)phase;
-        // Driven off by taps, rather than leaving on its own.
-        public bool DrivenOff => Phase == EelPhase.Leaving && health <= 0;
 
         public bool Valid() => phase >= 0 && phase <= (int)EelPhase.Leaving && health >= 0 && health <= 99 &&
             count >= 0 && side >= -1 && side <= 1 && (phase != (int)EelPhase.Leaving || side != 0) &&
             timer >= 0 && timer < 1e8f && nextIn >= 0 && nextIn < 1e8f &&
-            angle >= 0 && angle <= 360 && cooldown >= 0 && cooldown < 1e8f &&
-            Mathf.Abs(pos.x) <= 11 && Mathf.Abs(pos.y) <= 3;
+            angle >= 0 && angle <= 360 && arcAt >= 0 && arcAt <= 360 && pull >= 0 && pull <= 1 &&
+            cooldown >= 0 && cooldown < 1e8f && Mathf.Abs(pos.x) <= 11 && Mathf.Abs(pos.y) <= 3;
     }
 }

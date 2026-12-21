@@ -36,7 +36,7 @@ namespace AquaHaven
             {
                 case ChomperPhase.Idle:
                     // One visitor at a time: Chomper waits while Eelshade (#179) or Reefcrab (#196) is here.
-                    if (!EncountersEnabled || State.eel.Phase != EelPhase.Idle ||
+                    if (!EncountersEnabled || EelHoldsChomperOff ||
                         State.crab.Phase != CrabPhase.Idle) return;
                     // The first visit follows the first synergy: a Goldie in Lumi's ring with Koro owned (in Adventure, the
                     // mission that grants it, #107).

@@ -37,7 +37,7 @@ namespace AquaHaven.Tests
                 prices[level] = rules.FoodUpgradePrice(level);
             }
             Assert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 8 }, limits);
-            Assert.AreEqual(new[] { 25, 50, 90, 150, 240, 380, 0, 0 }, prices);
+            Assert.AreEqual(new[] { 25, 50, 200, 600, 1500, 3500, 0, 0 }, prices);
             Assert.AreEqual(7, rules.UpgradeLevels(Upgrade.Food));
         }
 
@@ -105,7 +105,7 @@ namespace AquaHaven.Tests
             while (sim.BuyFoodUpgrade()) { }
             Assert.AreEqual(8, sim.FoodLimit);
             Assert.AreEqual(6, State.foodLevel);
-            Assert.AreEqual(balance - 935, State.balance);
+            Assert.AreEqual(balance - 5875, State.balance);
             Assert.AreEqual(0, sim.FoodUpgradePrice);
             Assert.False(sim.UpgradeOnSale(Upgrade.Food), "no level past the top");
             Assert.AreEqual(8, Drop(12));
