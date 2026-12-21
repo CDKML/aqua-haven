@@ -21,8 +21,7 @@ MonoBehaviour:
     reward: 25
     grants: 2
     requires: 0
-    unlocks: Koro found the old palace floor and joins the shop
-    tip: Koro sweeps the floor, so no coin fades away
+    tip: He sweeps up the coins you miss
     bonus: 0
   - title: First sweep
     goal: Koro catches 10 coins
@@ -32,8 +31,7 @@ MonoBehaviour:
     reward: 40
     grants: 12
     requires: 2
-    unlocks: Chomper found the palace too. Bloo joins the shop
-    tip: 'Restore the palace in Upgrades: each piece speeds Koro up'
+    tip: Restore the palace in Upgrades
     bonus: 0
   - title: Royal mosaic
     goal: Restore the first piece of the palace
@@ -43,7 +41,6 @@ MonoBehaviour:
     reward: 60
     grants: 0
     requires: 8
-    unlocks: 
     tip: 
     bonus: 0
   - title: Palace guard
@@ -54,7 +51,6 @@ MonoBehaviour:
     reward: 100
     grants: 0
     requires: 8
-    unlocks: 
     tip: 
     bonus: 1
   - title: Royal court
@@ -65,8 +61,7 @@ MonoBehaviour:
     reward: 0
     grants: 1
     requires: 0
-    unlocks: Lumi joins the shop
-    tip: Goldies in Lumi's glow make coins 25% faster
+    tip: Goldies in her glow make coins faster
     bonus: 0
   - title: Light for the queen
     goal: Feed a grown Goldie inside Lumi's glow
@@ -76,7 +71,6 @@ MonoBehaviour:
     reward: 125
     grants: 0
     requires: 1
-    unlocks: 
     tip: 
     bonus: 0
   - title: Crown of the deep
@@ -87,6 +81,5 @@ MonoBehaviour:
     reward: 0
     grants: 0
     requires: 0
-    unlocks: Forgotten Kingdom complete
     tip: 
     bonus: 0

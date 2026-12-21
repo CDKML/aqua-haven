@@ -4,27 +4,42 @@ using UnityEngine.UI;
 
 namespace AquaHaven
 {
-    // Adventure goals (#84, board since #109). A pill under the fish counter shows how many goals are done and the one
-    // closest to done; tapping it opens the board with every goal and what each still needs. A coin goal celebrates on
-    // the pill (gold, "+25") while play carries on; a goal that brings a new creature opens an introduction window
-    // (what was achieved, what joined, a tip), dismissed with one tap. In Adventure the pill replaces the old
-    // "Raise 3 Goldies" goal chip; the Cove keeps the chip.
+    // Adventure goals (#84, board since #109), told with pictures since #201. The pill under the fish counter shows the
+    // goal closest to done; tapping it opens the board, a card per goal, and tapping a card spells that goal out. A coin
+    // goal celebrates on the pill while play carries on; a goal that brings a new creature opens a window with its
+    // portrait, dismissed with one tap. In Adventure the pill replaces the old "Raise 3 Goldies" goal chip; the Cove
+    // keeps the chip.
     public sealed partial class CoveHud
     {
-        [Header("Missions (#84)")]
+        // The pictures goals are told with, in the order of goalPictures.
+        enum Pic { Goldie, Grown, FullGrown, Lumi, Koro, Bloo, Chomper, Coin, Pellet, Reef }
+
+        [Header("Goals (#84, #201)")]
         [SerializeField] Button missionPill;
+        [SerializeField] Image pillPicture, pillCoin;
+        [SerializeField] Text pillLabel, pillReward;
+        [SerializeField] GoalMeter pillMeter;
         [SerializeField] GameObject missionList, missionDone;
-        [SerializeField] RectTransform missionRow;
+        [SerializeField] GoalCard goalCard;
+        [SerializeField] Text goalHeading;
         [SerializeField] Button closeMissions, continueMission;
-        static readonly Color DoneMark = new Color(.49f, .84f, .76f, 1), OpenMark = new Color(.96f, .78f, .3f, 1),
-            LaterMark = new Color(.55f, .6f, .64f, 1), Celebration = new Color(.96f, .78f, .3f, 1);
+        [SerializeField] Image doneCoin;
+        [SerializeField] Text doneGoal, doneReward, doneTip;
+        [SerializeField] Image[] donePortraits;
+        [SerializeField] Text[] doneNames, doneNotes;
+        [SerializeField] Sprite[] goalPictures;
+        [Tooltip("What grows back first in Emerald Forest and the Forgotten Kingdom")]
+        [SerializeField] Texture2D[] regrowCutouts;
+        static readonly Color Celebration = new Color(.96f, .78f, .3f, 1), CelebrationText = new Color(.07f, .22f, .29f, 1);
         const float CelebrateSeconds = 2.6f, PillRefresh = .25f;
-        Text pillTitle, pillProgress, doneTitle, doneAchieved, doneUnlocked, doneNext;
+        const int GoalsPerRow = 4;
+        static readonly Vector2 GoalStep = new Vector2(232, 272);
+        static readonly MissionUnlock[] Arrivals = { MissionUnlock.Lumi, MissionUnlock.Koro, MissionUnlock.Bloo, MissionUnlock.Chomper };
         Image pillFace;
-        Color pillColor, pillTitleColor, pillProgressColor;
+        Color pillColor, pillTextColor;
         bool pillGolden;
-        static readonly Color CelebrationText = new Color(.07f, .22f, .29f, 1);
-        readonly List<RectTransform> rows = new List<RectTransform>();
+        readonly List<GoalCard> cards = new List<GoalCard>();
+        Sprite regrow;
         float pillDrawnAt = -10, celebrateUntil = -10;
         int celebrated = -1;
 
@@ -32,35 +47,96 @@ namespace AquaHaven
         public bool MissionListShowing => missionList && missionList.activeSelf;
         public bool MissionPillShowing => missionPill && missionPill.gameObject.activeSelf;
         public bool MissionCelebrating => Time.unscaledTime < celebrateUntil;
-        public string MissionPillText => pillTitle ? pillTitle.text + " | " + pillProgress.text : "";
-        public string MissionDoneText => doneTitle
-            ? string.Join(" | ", doneTitle.text, doneAchieved.text, doneUnlocked.text, doneNext.text) : "";
+        // What the pill, the board and the window say (test hooks).
+        public string MissionPillText => !pillLabel ? "" : pillLabel.text + " | " +
+            (pillReward.gameObject.activeSelf ? pillReward.text : pillMeter.Summary);
+        public IReadOnlyList<GoalCard> GoalCards => cards;
+        public string GoalHeading => goalHeading.text;
+        public string MissionDoneText
+        {
+            get
+            {
+                var said = new List<string> { doneGoal.text };
+                if (doneReward.gameObject.activeSelf) said.Add(doneReward.text);
+                for (int i = 0; i < doneNames.Length; i++)
+                    if (doneNames[i].gameObject.activeSelf) said.Add(doneNames[i].text + ": " + doneNotes[i].text);
+                said.Add(doneTip.text);
+                return string.Join(" | ", said);
+            }
+        }
 
         bool HasMissions => game.Simulation.Missions != null;
 
         void BindMissions()
         {
             if (!missionPill) return;
-            pillTitle = missionPill.transform.Find("Title").GetComponent<Text>();
-            pillProgress = missionPill.transform.Find("Progress").GetComponent<Text>();
             pillFace = (Image)missionPill.targetGraphic;
             pillColor = pillFace.color;
-            pillTitleColor = pillTitle.color;
-            pillProgressColor = pillProgress.color;
-            var plate = missionDone.transform.Find("Mission plate");
-            doneTitle = plate.Find("Title").GetComponent<Text>();
-            doneAchieved = plate.Find("Achieved").GetComponent<Text>();
-            doneUnlocked = plate.Find("Unlocked").GetComponent<Text>();
-            doneNext = plate.Find("Next").GetComponent<Text>();
+            pillTextColor = pillLabel.color;
             missionPill.onClick.AddListener(() => ShowMissionList(true));
             closeMissions.onClick.AddListener(() => ShowMissionList(false));
             continueMission.onClick.AddListener(game.ContinueMission);
-            missionRow.gameObject.SetActive(false);
+            goalCard.gameObject.SetActive(false);
             missionList.SetActive(false);
             missionDone.SetActive(false);
         }
 
-        // A coin goal done: the pill turns gold and names it with its reward, then returns to the closest goal.
+        Sprite Picture(Pic pic) => goalPictures[(int)pic];
+
+        // This tank's own scenery, for goals that restore it.
+        Sprite Regrow
+        {
+            get
+            {
+                if (!InForest && !InKingdom) return Picture(Pic.Reef);
+                if (regrow) return regrow;
+                var art = regrowCutouts[InForest ? 0 : 1];
+                return regrow = Sprite.Create(art, new Rect(0, 0, art.width, art.height), Vector2.one * .5f);
+            }
+        }
+
+        // The main picture, a small one that says what happens to it, and the picture its steps are counted in.
+        (Sprite main, Sprite extra, Sprite pip) GoalArt(Mission m) => m.kind switch
+        {
+            MissionGoal.OwnGoldies => (Picture(Pic.Goldie), null, Picture(Pic.Goldie)),
+            MissionGoal.GrowGoldie or MissionGoal.GrownUp => (Picture(Pic.Grown), Picture(Pic.Pellet), Picture(Pic.Grown)),
+            MissionGoal.FirstLink => (Picture(Pic.Lumi), Picture(Pic.Pellet), null),
+            MissionGoal.DriveOffChomper => (Picture(Pic.Chomper), null, Picture(Pic.Chomper)),
+            MissionGoal.BlooShove => (Picture(Pic.Bloo), Picture(Pic.Chomper), null),
+            MissionGoal.KoroCatch => (Picture(Pic.Koro), Picture(Pic.Coin), null),
+            MissionGoal.Regrow => (Regrow, null, Regrow),
+            MissionGoal.FullTank => (Regrow, Picture(Pic.FullGrown), null),
+            _ => (Picture(Pic.FullGrown), null, null),
+        };
+
+        // A few words under the picture.
+        public static string GoalLabel(Mission m) => m.kind switch
+        {
+            MissionGoal.OwnGoldies => $"Own {m.count} Goldies",
+            MissionGoal.GrowGoldie => "Grow one up",
+            MissionGoal.GrownUp => $"Grow up {m.count}",
+            MissionGoal.FirstLink => "Feed in the glow",
+            MissionGoal.DriveOffChomper => "Chase him off",
+            MissionGoal.BlooShove => "Shove Chomper",
+            MissionGoal.KoroCatch => $"Koro gets {m.count}",
+            MissionGoal.Regrow => m.count > 1 ? $"Restore {m.count}" : "Restore one",
+            MissionGoal.FullTank => "Restore and fill",
+            _ => "Fill the tank",
+        };
+
+        Sprite Portrait(MissionUnlock who) => Picture(who == MissionUnlock.Lumi ? Pic.Lumi : who == MissionUnlock.Koro
+            ? Pic.Koro : who == MissionUnlock.Bloo ? Pic.Bloo : Pic.Chomper);
+
+        // The first thing a goal waits for: buying a helper, or Chomper's visits.
+        static MissionUnlock First(MissionUnlock some)
+        {
+            foreach (var who in Arrivals) if ((some & who) != 0) return who;
+            return MissionUnlock.None;
+        }
+
+        static string NeedLabel(MissionUnlock who) => who == MissionUnlock.Chomper ? "Later" : "First";
+
+        // A coin goal done: the pill turns gold with its picture and reward, then returns to the closest goal.
         public void CelebrateMission(int index)
         {
             if (!missionPill) return;
@@ -79,33 +155,44 @@ namespace AquaHaven
             bool party = now < celebrateUntil;
             float glow = party ? Mathf.Clamp01((celebrateUntil - now) / .6f) : 0;
             pillFace.color = Color.Lerp(pillColor, Celebration, glow);
-            // Dark text while the pill is gold, the usual cream and gold otherwise.
+            // Dark text while the pill is gold, the usual cream otherwise.
             bool golden = glow > .5f;
             if (golden != pillGolden)
             {
                 pillGolden = golden;
-                pillTitle.color = golden ? CelebrationText : pillTitleColor;
-                pillProgress.color = golden ? CelebrationText : pillProgressColor;
+                pillLabel.color = pillReward.color = golden ? CelebrationText : pillTextColor;
             }
             missionPill.transform.localScale = Vector3.one *
                 (1 + (party ? Coach.Pulse(now, .06f, state.reducedMotion) : 0));
-            // The text changes only when progress does: refresh a few times a second, not every frame.
+            // The goal changes only when progress does: refresh a few times a second, not every frame.
             if (now - pillDrawnAt < PillRefresh) return;
             pillDrawnAt = now;
             var sim = game.Simulation;
             var list = sim.Missions;
-            if (party)
+            int index = party ? celebrated : sim.ClosestMission;
+            bool coins = party && list[index].reward > 0;
+            pillCoin.gameObject.SetActive(coins);
+            pillReward.gameObject.SetActive(coins);
+            if (index < 0)
             {
-                var done = list[celebrated];
-                pillTitle.text = $"Goal done!  {done.title}";
-                pillProgress.text = done.reward > 0 ? $"+{done.reward} coins" : done.goal;
-                return;
+                pillPicture.sprite = Picture(Pic.FullGrown);
+                pillLabel.text = "All goals done";
+                pillMeter.Hide();
             }
-            int closest = sim.ClosestMission;
-            string title = closest < 0 ? "Adventure complete" : $"{sim.DoneCount}/{list.Count}  {list[closest].title}";
-            string progress = closest < 0 ? "Every goal done" : sim.MissionProgressText(list[closest]);
-            if (pillTitle.text != title) pillTitle.text = title;
-            if (pillProgress.text != progress) pillProgress.text = progress;
+            else
+            {
+                var m = list[index];
+                var (main, _, pip) = GoalArt(m);
+                pillPicture.sprite = main;
+                pillLabel.text = party ? "Goal done!" : GoalLabel(m);
+                if (coins) pillReward.text = "+" + m.reward;
+                var (have, steps) = sim.MissionSteps(m);
+                if (party) pillMeter.Hide();
+                else pillMeter.Show(have, steps, pip);
+            }
+            // A label with nothing under it sits in the middle.
+            var at = pillLabel.rectTransform.anchoredPosition;
+            pillLabel.rectTransform.anchoredPosition = new Vector2(at.x, coins || pillMeter.Showing ? 17 : 0);
         }
 
         public void ShowMissionList(bool active)
@@ -114,42 +201,54 @@ namespace AquaHaven
             game.Sound.Click();
             missionList.SetActive(active);
             game.Simulation.Paused = active || menu.activeSelf;
-            if (active) FillMissionRows();
+            if (active) FillGoalCards();
         }
 
-        void FillMissionRows()
+        void FillGoalCards()
         {
             var sim = game.Simulation;
             var list = sim.Missions;
+            goalHeading.text = $"GOALS  {sim.DoneCount}/{list.Count}";
+            var top = ((RectTransform)goalCard.transform).anchoredPosition;
             for (int i = 0; i < list.Count; i++)
             {
-                if (i == rows.Count)
+                if (i == cards.Count)
                 {
-                    var made = Instantiate(missionRow, missionRow.parent);
-                    made.name = "Mission " + (i + 1);
-                    rows.Add(made);
+                    var made = Instantiate(goalCard, goalCard.transform.parent);
+                    made.name = "Goal " + (i + 1);
+                    int index = i;
+                    made.GetComponent<Button>().onClick.AddListener(() => ExplainGoal(index));
+                    cards.Add(made);
                 }
-                var row = rows[i];
-                row.gameObject.SetActive(true);
-                row.anchoredPosition = missionRow.anchoredPosition + Vector2.down * (i * missionRow.sizeDelta.y);
+                var card = cards[i];
+                card.gameObject.SetActive(true);
+                // Rows of four, each centered.
+                int row = i / GoalsPerRow, inRow = Mathf.Min(GoalsPerRow, list.Count - row * GoalsPerRow);
+                ((RectTransform)card.transform).anchoredPosition = new Vector2(
+                    (i % GoalsPerRow - (inRow - 1) * .5f) * GoalStep.x, top.y - row * GoalStep.y);
                 var m = list[i];
-                bool done = sim.IsDone(i), open = !done && sim.Missing(m) == MissionUnlock.None;
-                row.Find("Mark").GetComponent<Image>().color = done ? DoneMark : open ? OpenMark : LaterMark;
-                row.Find("Mark/Number").GetComponent<Text>().text = (i + 1).ToString();
-                var title = row.Find("Title").GetComponent<Text>();
-                var goal = row.Find("Goal").GetComponent<Text>();
-                var status = row.Find("Status").GetComponent<Text>();
-                title.text = m.title;
-                goal.text = m.reward > 0 ? $"{m.goal}  ·  +{m.reward}" : m.goal;
-                status.text = done ? "Done" : sim.MissionProgressText(m);
-                float alpha = done || open ? 1 : .55f;
-                title.color = new Color(title.color.r, title.color.g, title.color.b, alpha);
-                goal.color = new Color(goal.color.r, goal.color.g, goal.color.b, alpha * .85f);
-                status.color = new Color(status.color.r, status.color.g, status.color.b, alpha);
+                var (main, extra, pip) = GoalArt(m);
+                var (have, steps) = sim.MissionSteps(m);
+                var missing = First(sim.Missing(m));
+                card.Name(GoalLabel(m), main, extra);
+                card.Progress(sim.IsDone(i), missing == MissionUnlock.None ? null : Portrait(missing), NeedLabel(missing),
+                    have, steps, pip);
+                var helper = First(m.grants);
+                card.Reward(m.reward, helper == MissionUnlock.None ? null : Portrait(helper));
             }
         }
 
-        // The introduction window for a goal that brought a new creature; index < 0 closes it.
+        // The whole sentence, for a card the pictures don't make clear.
+        public void ExplainGoal(int index)
+        {
+            var sim = game.Simulation;
+            var m = sim.Missions[index];
+            game.Sound.Click();
+            bool waits = !sim.IsDone(index) && sim.Missing(m) != MissionUnlock.None;
+            goalHeading.text = waits ? $"{m.goal}  ·  {sim.MissionProgressText(m)}" : m.goal;
+        }
+
+        // The window for a goal that brought a new creature: who came, and one tip. index < 0 closes it.
         public void ShowMission(int index)
         {
             if (!missionDone) return;
@@ -157,12 +256,30 @@ namespace AquaHaven
             if (index < 0) return;
             menu.SetActive(false);
             var m = game.Simulation.Missions[index];
-            doneTitle.text = m.title;
-            doneAchieved.text = m.goal;
-            string reward = m.reward > 0 ? $"+{m.reward} coins" : "";
-            doneUnlocked.text = string.IsNullOrEmpty(m.unlocks) ? reward
-                : string.IsNullOrEmpty(reward) ? m.unlocks : $"{m.unlocks}  ·  {reward}";
-            doneNext.text = m.tip;
+            doneGoal.text = GoalLabel(m);
+            doneCoin.gameObject.SetActive(m.reward > 0);
+            doneReward.gameObject.SetActive(m.reward > 0);
+            doneReward.text = "+" + m.reward;
+            doneTip.text = m.tip;
+            int came = 0, slot = 0;
+            foreach (var who in Arrivals) if ((m.grants & who) != 0) came++;
+            foreach (var who in Arrivals)
+            {
+                if ((m.grants & who) == 0 || slot >= donePortraits.Length) continue;
+                float x = (slot - (came - 1) * .5f) * 300;
+                donePortraits[slot].sprite = Portrait(who);
+                doneNames[slot].text = who.ToString();
+                doneNotes[slot].text = who == MissionUnlock.Chomper ? "Watch out!" : "Now in the shop";
+                foreach (var part in new Graphic[] { donePortraits[slot], doneNames[slot], doneNotes[slot] })
+                    part.rectTransform.anchoredPosition = new Vector2(x, part.rectTransform.anchoredPosition.y);
+                slot++;
+            }
+            for (int i = 0; i < donePortraits.Length; i++)
+            {
+                donePortraits[i].gameObject.SetActive(i < slot);
+                doneNames[i].gameObject.SetActive(i < slot);
+                doneNotes[i].gameObject.SetActive(i < slot);
+            }
         }
     }
 }

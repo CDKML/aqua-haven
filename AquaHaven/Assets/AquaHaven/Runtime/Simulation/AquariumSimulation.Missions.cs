@@ -151,7 +151,11 @@ namespace AquaHaven
             }
         }
 
-        // Short status for the pill and the board, e.g. "2 / 3", "4 / 5 grown up" or "Needs Lumi".
+        // The same, for drawing: the last goal counts every grown Goldie and restored stage instead of one big step.
+        public (int have, int need) MissionSteps(Mission m) => m.kind == MissionGoal.FullTank
+            ? (Math.Min(GrownCount, rules.Capacity) + ReefStages, rules.Capacity + ReefStageCount) : MissionProgress(m);
+
+        // Short status for the board, e.g. "2 / 3", "4 / 5 grown up" or "Needs Lumi".
         public string MissionProgressText(Mission m)
         {
             var missing = Missing(m);

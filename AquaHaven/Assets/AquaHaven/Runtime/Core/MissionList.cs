@@ -27,7 +27,7 @@ namespace AquaHaven
     public sealed class Mission
     {
         public string title;
-        [Tooltip("The goal in a few words, shown on the board and as what was achieved")]
+        [Tooltip("The goal as a sentence, shown when its card is tapped")]
         public string goal;
         public MissionGoal kind;
         [Min(0)] public int count, grown;
@@ -37,8 +37,6 @@ namespace AquaHaven
         public MissionUnlock grants;
         [Tooltip("What it needs before it can progress: a helper owned, or Chomper's visits begun")]
         public MissionUnlock requires;
-        [Tooltip("What completing it opens up, shown in the window; empty for a coin reward only")]
-        public string unlocks;
         [Tooltip("A hint shown in the window about how to use what was unlocked")]
         public string tip;
         [Tooltip("A bonus goal completes whenever its event happens; nothing depends on it")]
@@ -66,66 +64,62 @@ namespace AquaHaven
         public static Mission[] Kingdom() => new[]
         {
             new Mission { title = "New arrivals", goal = "Own 3 Goldies", kind = MissionGoal.OwnGoldies, count = 3, reward = 25,
-                grants = MissionUnlock.Koro, unlocks = "Koro found the old palace floor and joins the shop",
-                tip = "Koro sweeps the floor, so no coin fades away" },
+                grants = MissionUnlock.Koro,
+                tip = "He sweeps up the coins you miss" },
             new Mission { title = "First sweep", goal = "Koro catches 10 coins", kind = MissionGoal.KoroCatch, count = 10,
                 requires = MissionUnlock.Koro, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
-                unlocks = "Chomper found the palace too. Bloo joins the shop",
-                tip = "Restore the palace in Upgrades: each piece speeds Koro up" },
+                tip = "Restore the palace in Upgrades" },
             new Mission { title = "Royal mosaic", goal = "Restore the first piece of the palace", kind = MissionGoal.Regrow,
                 count = 1, reward = 60, requires = MissionUnlock.Chomper },
             new Mission { title = "Palace guard", goal = "Bonus: chase Chomper away 3 times", kind = MissionGoal.DriveOffChomper,
                 count = 3, reward = 100, requires = MissionUnlock.Chomper, bonus = true },
             new Mission { title = "Royal court", goal = "Grow up 6 Goldies", kind = MissionGoal.GrownUp, count = 6,
-                grants = MissionUnlock.Lumi, unlocks = "Lumi joins the shop",
-                tip = "Goldies in Lumi's glow make coins 25% faster" },
+                grants = MissionUnlock.Lumi,
+                tip = "Goldies in her glow make coins faster" },
             new Mission { title = "Light for the queen", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
                 requires = MissionUnlock.Lumi, reward = 125 },
             new Mission { title = "Crown of the deep", goal = "Restore the palace and fill the tank with grown Goldies",
-                kind = MissionGoal.FullTank, unlocks = "Forgotten Kingdom complete" },
+                kind = MissionGoal.FullTank },
         };
 
         public static Mission[] Forest() => new[]
         {
             new Mission { title = "New shoal", goal = "Own 3 Goldies", kind = MissionGoal.OwnGoldies, count = 3, reward = 25,
-                grants = MissionUnlock.Lumi, unlocks = "Lumi followed you here and joins the shop",
-                tip = "Grow a Goldie up, then feed it inside Lumi's glow" },
+                grants = MissionUnlock.Lumi,
+                tip = "Grow a Goldie up, then feed it in her glow" },
             new Mission { title = "Light in the kelp", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
                 requires = MissionUnlock.Lumi, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
-                unlocks = "Chomper found the forest too. Bloo joins the shop",
-                tip = "Regrow the forest in Upgrades: each stage carries Lumi's glow further" },
+                tip = "Regrow the forest in Upgrades" },
             new Mission { title = "Green shoots", goal = "Regrow the first stage of the forest", kind = MissionGoal.Regrow,
                 count = 1, reward = 60, requires = MissionUnlock.Chomper },
             new Mission { title = "Forest guard", goal = "Bonus: chase Chomper away 3 times", kind = MissionGoal.DriveOffChomper,
                 count = 3, reward = 100, requires = MissionUnlock.Chomper, bonus = true },
             new Mission { title = "Busy forest", goal = "Grow up 6 Goldies", kind = MissionGoal.GrownUp, count = 6,
-                grants = MissionUnlock.Koro, unlocks = "Koro joins the shop",
-                tip = "Koro sweeps the sand, so no coin fades away" },
+                grants = MissionUnlock.Koro,
+                tip = "He sweeps up the coins you miss" },
             new Mission { title = "Forest floor", goal = "Koro catches 25 coins", kind = MissionGoal.KoroCatch,
                 count = 25, reward = 125, requires = MissionUnlock.Koro },
             new Mission { title = "Emerald heart", goal = "Regrow the forest and fill the tank with grown Goldies",
-                kind = MissionGoal.FullTank, unlocks = "Emerald Forest complete" },
+                kind = MissionGoal.FullTank },
         };
 
         public static Mission[] Default() => new[]
         {
             new Mission { title = "Raise 3 Goldies", goal = "Own 3 Goldies", kind = MissionGoal.OwnGoldies, count = 3, reward = 25 },
             new Mission { title = "Grow up", goal = "Grow a Goldie up", kind = MissionGoal.GrowGoldie,
-                grants = MissionUnlock.Lumi, unlocks = "Lumi joins the shop",
-                tip = "Goldies in Lumi's glow make coins 25% faster" },
+                grants = MissionUnlock.Lumi,
+                tip = "Goldies in her glow make coins faster" },
             new Mission { title = "First link", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
                 requires = MissionUnlock.Lumi, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
-                unlocks = "Your glowing cove draws Chomper in. Bloo joins the shop",
-                tip = "Tap Chomper to drive him off, or let Bloo guard your Goldies" },
+                tip = "Tap Chomper to drive him off" },
             new Mission { title = "Drive Chomper off", goal = "Bonus: chase Chomper away", kind = MissionGoal.DriveOffChomper,
                 count = 1, reward = 50, requires = MissionUnlock.Chomper, bonus = true },
             new Mission { title = "Busy cove", goal = "Grow up 5 Goldies", kind = MissionGoal.GrownUp, count = 5,
-                grants = MissionUnlock.Koro, unlocks = "Coins are piling up. Koro joins the shop",
-                tip = "Koro sweeps the sand, so no coin fades away" },
+                grants = MissionUnlock.Koro,
+                tip = "He sweeps up the coins you miss" },
             new Mission { title = "Helping claw", goal = "Koro catches 10 coins", kind = MissionGoal.KoroCatch,
                 count = 10, reward = 75, requires = MissionUnlock.Koro },
-            new Mission { title = "Sanctuary", goal = "Restore the reef and fill the tank with grown Goldies", kind = MissionGoal.FullTank,
-                unlocks = "Adventure complete" },
+            new Mission { title = "Sanctuary", goal = "Restore the reef and fill the tank with grown Goldies", kind = MissionGoal.FullTank },
         };
     }
 }
