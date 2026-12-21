@@ -17,6 +17,8 @@ If the phone still shows an old icon after installing, uninstall the app first: 
 
 ## Each release
 
+Use the [Android playtest kit](ANDROID_PLAYTEST.md) for English and Spanish tester messages, first-encounter checks and an update-in-place results sheet.
+
 Review the [release checks](GOOGLE_PLAY_DATA_SAFETY.md#release-checks) against the signed build and record any outstanding Play Console actions before rollout.
 
 1. Branch as usual. Bump PATCH in `VERSION`: Play rejects a repeated version code.
