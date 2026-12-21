@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.58 · The reef glow lasts a few seconds (#152)
+
+**What changed.** A newly restored plant now glows for 6 seconds, pulsing a little faster, then fades over the last 2. It used to glow for 3 minutes.
+
+**Why.** Your correction: you meant a few seconds.
+
+**Checks.** Ran only `AdventureRestoresTheReef`, which checks that the glow shows after a stage grows back. It passed. The 0.1.58 dev APK is on the Xiaomi.
+
+**Worth a look.** Whether 6 seconds feels right. It's `HaloTime` in `TankView.Plants.cs`.
+
 ## 0.1.57 · Your playtest notes: Lumi's glow, a spreading reef, Upgrades button, coin chimes (#152)
 
 **What changed.**

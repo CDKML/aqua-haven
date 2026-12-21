@@ -9,7 +9,7 @@ Open the bilingual policy in the system browser only when the player taps Privac
 From the owner's playtest of 0.1.54:
 - **Lumi's starting glow** is radius 2.5, down from 3.4. Its three upgrades now go 3.4, 4.3 and 5.2, so the top level is unchanged and each purchase widens it more.
 - **The reef spreads.** Stage 2's arch fronds were too faint to notice. Each later stage now also plants copies of the sea-grass tuft on open sand: two with stage 2 and one with stage 3. The full reef, which the Cove always shows, is the three painted plants plus three tufts. Stage 2 reads "spread sea grass across the sand".
-- **Restored plants glow.** A warm halo pulses behind each newly restored plant for 3 minutes of play and fades over the last 20 seconds, so it's clear what the purchase changed. It's steady under Reduced motion.
+- **Restored plants glow.** A warm halo pulses behind each newly restored plant for 6 seconds and fades over the last 2, so it's clear what the purchase changed. That's the owner's correction in 0.1.58: the first version glowed for 3 minutes. It's steady under Reduced motion.
 - **The Upgrades button** mirrors Feed in the bottom-right corner, where the hint bar already leaves room. It used to sit over the vase.
 - **Coin chimes.** A quick chain climbs a major pentatonic scale (root, 2nd, 3rd, 5th, 6th, octave) instead of semitones. Only a lone pickup gets the random detune, so overlapping chain notes stay consonant and in tune.
 
