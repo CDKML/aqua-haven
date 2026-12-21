@@ -941,6 +941,33 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(0, view.PlantSway, "held straight under Reduced motion");
         }
+        // #85: Chomper winds up as he closes on his target with the lunge ready, and not while it recharges.
+        [UnityTest] public IEnumerator ChomperWindsUpBeforeALunge()
+        {
+            var sim = game.Simulation;
+            var c = sim.Chomper;
+            c.phase = (int)ChomperPhase.Active;
+            c.health = 8;
+            c.pos = Vector2.zero;
+            c.target = 1;
+            c.retarget = 1000;
+            c.lungeCooldown = 0;
+            sim.Paused = true;
+            var prey = State.fish[0];
+            prey.pos = prey.goal = new Vector2(4, 0);
+            yield return null;
+            Assert.AreEqual(0, view.ChomperWindup, "calm while the fish is far away");
+            prey.pos = prey.goal = new Vector2(1.45f, 0);
+            yield return null;
+            Assert.That(view.ChomperWindup, Is.InRange(.3f, .7f), "drawing back as he closes in");
+            prey.pos = prey.goal = new Vector2(.5f, 0);
+            yield return null;
+            Assert.AreEqual(1, view.ChomperWindup, "fully coiled within reach");
+            c.lungeCooldown = 1;
+            yield return null;
+            Assert.AreEqual(0, view.ChomperWindup, "no wind-up while the lunge recharges");
+            sim.Paused = false;
+        }
         [UnityTest] public IEnumerator TapsDriveChomperOff()
         {
             var sim = game.Simulation;

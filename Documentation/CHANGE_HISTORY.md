@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.52 · Chomper winds up before he lunges (#85)
+
+**What changed.** As Chomper closes on a fish with his lunge ready, he draws back, squashing and warming in colour for about half a second, before the lunge snaps out. Reduced motion keeps the colour cue without the squash.
+
+**Why.** His lunge used to come with no warning, so a bite felt random. A readable wind-up gives you a beat to tap him or to see Bloo step in. It's the first slice of #85, livelier creature animation.
+
+**Checks.** Ran only the Chomper view tests: the new `ChomperWindsUpBeforeALunge` (calm when far, partial while closing in, full within reach, none while the lunge recharges) plus the existing tap and telegraph tests, 4 in all. All passed. An editor capture compared him at rest and coiled. The 0.1.52 dev APK installed and runs on the Xiaomi, but no Chomper visit happened during the check.
+
+**Worth a look.** Whether the wind-up is noticeable in a real encounter on your phone. The squash is deliberately small (14%), and the strength and lead distance are in `TankView.Chomper.cs`. The other creatures in #85 are later slices.
+
 ## 0.1.51 · Swaying plants (#134), with Codex's plant art (#136)
 
 **What changed**
