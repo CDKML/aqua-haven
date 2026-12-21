@@ -2,7 +2,7 @@
 using namespace System.Windows
 using namespace System.Windows.Media
 using namespace System.Windows.Media.Imaging
-param([switch]$HelpersOnly, [switch]$ReefOnly)
+param([switch]$HelpersOnly, [switch]$ReefOnly, [switch]$DrawingToolsOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $root = Join-Path $PSScriptRoot '../AquaHaven/Assets/AquaHaven/Content/Art'
@@ -33,6 +33,7 @@ function Save-Drawing($name,$size,$draw) {
     $stream = [IO.File]::Create((Join-Path $root "$name.png"))
     try { $png.Save($stream) } finally { $stream.Dispose() }
 }
+if ($DrawingToolsOnly) { return }
 if (!$HelpersOnly) {
 # Original Sunlit Cove sprout for the Reef tab (#148).
 Save-Drawing Reef 256 {
