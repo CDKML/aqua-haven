@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -94,6 +95,7 @@ namespace AquaHaven
             adventure.interactable = true;
             adventure.onClick.AddListener(() => game.Choose(GameMode.Adventure));
             adventureAction = adventure.GetComponentsInChildren<Text>(true)[2];
+            StartExit();
             ArrangeMenu();
             VersionLabels();
             ShowPause(false);
@@ -149,6 +151,20 @@ namespace AquaHaven
             }
         }
 
+        // Leaves the game from the mode choice (#164), below the two mode cards. Absent on iOS, like Save & exit.
+        public bool CanExit => quit.gameObject.activeSelf;
+
+        void StartExit()
+        {
+            if (!CanExit) return;
+            var exit = Instantiate(restart, start.transform);
+            exit.name = "Exit";
+            exit.onClick = new Button.ButtonClickedEvent();
+            exit.onClick.AddListener(game.Quit);
+            exit.GetComponentInChildren<Text>().text = "Exit game";
+            Shape(exit, Small, 92, 0, -316);
+        }
+
         // The installed version, small and dim, on the start screen and the pause menu (#78), so testers can tell
         // which build they are running. Built after ArrangeMenu, which moves the menu's children when it grows.
         public static string VersionText => "v" + Application.version + (Debug.isDebugBuild ? " dev" : "");
@@ -177,7 +193,7 @@ namespace AquaHaven
 
         void MenuLabels()
         {
-            speedLabel.text = "Speed  " + game.Speed + "x";
+            speedLabel.text = "Speed  " + game.Speed.ToString("0.#", CultureInfo.InvariantCulture) + "x";
             modelLabel.text = view.MeshMode ? "Goldie  3D" : "Goldie  2D";
             motionLabel.text = state.reducedMotion ? "Motion: Reduced" : "Motion: Full";
             motionNote.text = state.reducedMotion

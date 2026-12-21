@@ -813,6 +813,12 @@ namespace AquaHaven.Tests
             CollectionAssert.Contains(System.Array.ConvertAll(adventureCard.GetComponentsInChildren<Text>(), t => t.text), "New adventure");
             Assert.Zero(Object.FindFirstObjectByType<CoveHud>().GetComponent<CanvasGroup>().alpha, "game controls hide behind the start screen");
             AssertVersion(start.transform);
+            // #164: leaving the game from the mode choice; pressing it would end the test run, so only its place is checked.
+            var exit = GameObject.Find("Exit");
+            Assert.NotNull(exit, "the start screen has an exit button");
+            Assert.AreEqual("Exit game", exit.GetComponentInChildren<Text>().text);
+            Assert.True(exit.GetComponent<Button>().IsInteractable());
+            Assert.Less(exit.transform.position.y, coveCard.transform.position.y, "below the mode cards");
             yield return Capture("Start",1600,900);
             yield return Capture("StartPhone",848,477);
             var mouse = InputSystem.AddDevice<Mouse>();
@@ -843,6 +849,23 @@ namespace AquaHaven.Tests
             Assert.False(game, "the Cove scene was replaced");
             Assert.NotNull(Object.FindFirstObjectByType<CoveGame>());
             Assert.IsNull(GameObject.Find("Start screen"));
+        }
+
+        // #164: the developer speeds cycle 1x, 2.5x, 5x, and 2.5x runs the tank that much faster.
+        [UnityTest] public IEnumerator DeveloperSpeedCyclesThroughThreeSteps()
+        {
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.AreEqual(1, game.Speed);
+            game.ToggleSpeed();
+            Assert.AreEqual(2.5f, game.Speed);
+            game.Pause(true);
+            yield return null;
+            StringAssert.Contains("Speed  2.5x", string.Join("|", System.Array.ConvertAll(hud.GetComponentInParent<Canvas>().GetComponentsInChildren<Text>(true), t => t.text)));
+            game.ToggleSpeed();
+            Assert.AreEqual(5, game.Speed);
+            game.ToggleSpeed();
+            Assert.AreEqual(1, game.Speed);
+            game.Pause(false);
         }
 
         static Vector2 ScreenPoint(string name) =>

@@ -2,6 +2,14 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.62 · 2.5x dev speed and an exit on the mode screen (#164)
+
+**What changed.** In development builds, the Speed button in Settings now cycles 1x, 2.5x and 5x. The screen where you choose Cove or Adventure has an **Exit game** button, and Android's back button leaves the game from there too.
+
+**Why.** You asked for both.
+
+**Checks.** The start screen, pause menu and new speed-cycle PlayMode tests passed. The tests check that the exit button is there and where it sits, but don't press it, because that would end the test run.
+
 ## 0.1.61 · Painted reef pieces at each restoration stage (#163)
 
 **What changed.** Codex's new art (#154) replaces the three copied sea-grass tufts. Each stage now adds something clearly new: stage 1 the sand tuft and a ribbon-grass clump, stage 2 the arch fronds and a coral fan, stage 3 the kelp bed and a cluster of honey tubes. The stage names in the shop match.
