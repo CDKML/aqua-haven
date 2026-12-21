@@ -938,7 +938,7 @@ namespace AquaHaven.Tests
             Assert.IsNull(view.EelPose);
             var e = sim.Eel;
             e.phase = (int)EelPhase.Approaching;
-            e.health = 2;
+            e.health = 3;
             e.side = -1;
             e.timer = 2;
             e.pos = new Vector2(-4, 1);
@@ -971,10 +971,19 @@ namespace AquaHaven.Tests
             {
                 int balance = State.balance;
                 e.timer = 0;
-                yield return Click(mouse,view.ToScreen(e.pos));
-                Assert.AreEqual(1, e.health);
+                yield return Click(mouse,view.ToScreen(2 * e.pos - sim.EelHead));
+                Assert.AreEqual(3, e.health, "his body is not the target");
+                yield return Click(mouse,view.ToScreen(sim.EelHead));
+                Assert.AreEqual(2, e.health);
                 Assert.AreEqual(EelPhase.Coiled, e.Phase);
-                yield return Click(mouse,view.ToScreen(e.pos));
+                e.cooldown = 0;
+                yield return Click(mouse,view.ToScreen(sim.EelHead));
+                Assert.AreEqual(1, e.health);
+                e.angle = 150;
+                yield return Capture("EelCoilTurnedPhone",848,477);
+                e.cooldown = 0;
+                e.timer = 0;
+                yield return Click(mouse,view.ToScreen(sim.EelHead));
                 Assert.AreEqual(EelPhase.Leaving, e.Phase);
                 yield return null;
                 Assert.AreEqual("EelshadeStartled", view.EelPose);

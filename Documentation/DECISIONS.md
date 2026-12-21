@@ -41,6 +41,14 @@ From the owner's playtest of 0.1.66. He used to glide onto Lumi and switch to th
 - One plant per stage: jade fronds, amber rosette, sun kelp. They sit away from the rectangles in `ArtSource/ForestPlants/README.md`, which were made for the older plate: the kelp would have covered a painted trunk. `TankView.Plants` holds the current positions.
 - `Terrace.png` replaces the contents of `ForgottenKingdomPlate.png`. The builder now keeps that file at 100 pixels per unit. Nothing loads it until the third tank exists.
 
+## Eelshade's head is the target (#191)
+
+From the owner's playtest of 0.1.68: too weak and too easy to target. More health alone would only have meant more tapping on a still target, so the challenge is aim.
+- Only the head takes hits, four of them, at least 0.3 s apart. The rest of the body still absorbs taps, so a miss never buys food, and a notice says where to aim.
+- The head circles Lumi at 100 degrees a second. Each hit reverses it and adds 30.
+- Taps are measured in the art's units (`TankScale`), because the tank stretches on wide screens and the sprite doesn't.
+- He holds Lumi for 8 s instead of 3. The rule from #179 stays: he pauses her bonus and nothing else.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

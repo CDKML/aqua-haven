@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.69 · A tougher Eelshade (#191)
+
+**What changed.** You tested 0.1.68 and found him too weak and too easy to target.
+- **Only his head counts.** A tap on his body does nothing except remind you to aim for the head. It still never drops food.
+- **Four hits instead of two,** and mashing doesn't help: hits count 0.3 seconds apart.
+- **He moves.** He weaves on his way in. Once coiled, his head circles Lumi, and every hit makes him turn back and go faster.
+- **The target matches the drawing.** On wide phones it used to stretch sideways, which made him easier to hit.
+- **Ignoring him costs more.** He holds Lumi for 8 seconds, up from 3.
+
+He still only pauses Lumi's bonus: no fish or coins are lost.
+
+**Checks.** 29 EditMode and 2 PlayMode tests passed for the eel, forest and encounters, including new ones for each rule above. Capture reviewed at phone size.
+
+**Worth a look.** The difficulty is a first guess: hits, target size, circling speed and hold time are all settings in `CoveBalance`.
+
 ## 0.1.68 · Emerald Forest under its canopy (#186, #168)
 
 **What changed.** The forest no longer looks like a green Cove. It has Codex's canopy painting, with kelp trunks on both sides and one shaft of light. Its restoration now grows the forest's own plants instead of the Cove's: jade fronds, an amber rosette, then the sun kelp. They sway, and the shop names them. The rules, goals and prices are the same, and existing forest saves keep their stages.

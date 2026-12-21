@@ -78,6 +78,7 @@ namespace AquaHaven
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
             Simulation.EelHit += OnEelHit;
+            Simulation.EelGlanced += OnEelGlanced;
             Simulation.EelChanged += OnEel;
             Simulation.BlooRepelled += OnBlooRepelled;
             Simulation.CoinStolen += view.CoinStolen;
@@ -94,6 +95,7 @@ namespace AquaHaven
             hud.Bind(this, rules, view);
             view.Layout();
             view.ReefStages = Simulation.ReefStages;
+            Simulation.TankScale = view.TankScale;
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, 0);
             view.DrawChomper(Simulation, 0);
@@ -136,6 +138,7 @@ namespace AquaHaven
                 remainder -= AquariumSimulation.Step;
             }
             view.ReefStages = Simulation.ReefStages;
+            Simulation.TankScale = view.TankScale;
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
@@ -494,12 +497,14 @@ namespace AquaHaven
             Haptics.Pulse(last ? 50 : 28, last ? 220 : 140);
         }
 
+        void OnEelGlanced() => hud.Notify("Aim for Eelshade's head!", 1.5f);
+
         // Words back up the poses: what stopped, what to do and when it is over (#179).
         void OnEel(EelPhase from, EelPhase to)
         {
             dirty = true;
-            if (to == EelPhase.Approaching) hud.Notify("Eelshade is after Lumi! Tap it twice", 3);
-            else if (to == EelPhase.Coiled) hud.Notify("Lumi's bonus is paused. Tap Eelshade!", 3);
+            if (to == EelPhase.Approaching) hud.Notify("Eelshade is after Lumi! Tap his head", 3);
+            else if (to == EelPhase.Coiled) hud.Notify("Lumi's bonus is paused. Tap his head!", 3);
             else if (to == EelPhase.Leaving)
             {
                 if (from == EelPhase.Coiled) view.LumiArrived();
