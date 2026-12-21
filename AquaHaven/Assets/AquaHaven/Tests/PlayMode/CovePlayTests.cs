@@ -674,6 +674,8 @@ namespace AquaHaven.Tests
             for (float t = 0; t < 2 && view.ReefGrowing; t += Time.unscaledDeltaTime) yield return null;
             Assert.False(view.ReefGrowing);
             Assert.AreEqual(1, view.PlantGrowth(1));
+            Assert.Greater(view.PlantHalo(1), .1f, "the restored tuft glows for a while (#152)");
+            Assert.AreEqual(0, view.PlantHalo(2), "plants not yet restored have no halo");
             hud.PressUpgrades();
             yield return null;
             hud.PressUpgradeTab(3);
@@ -684,7 +686,8 @@ namespace AquaHaven.Tests
             Assert.AreEqual(180, State.balance);
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
-            Assert.AreEqual(3, view.PlantsShown);
+            Assert.AreEqual(6, view.PlantsShown, "the full reef: three painted plants and three spread tufts (#152)");
+            Assert.Greater(view.PlantHalo(2), 0, "the kelp bed glows too");
             yield return Capture("ReefRestored",848,477);
         }
         // #25, #114: owned helpers add their tabs; each row names the change and its price, and "Max" ends a track.
@@ -716,7 +719,7 @@ namespace AquaHaven.Tests
             hud.PressUpgradeTab(2);
             yield return null;
             Assert.AreEqual(2, hud.UpgradeRowsShown);
-            Assert.AreEqual("Glow size | Ring radius 3.4 → 4 | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Glow size | Ring radius 2.5 → 3.4 | 120", hud.UpgradeRowText(0));
             Assert.AreEqual("Coin boost | +20% → +25% coins in the ring | 120", hud.UpgradeRowText(1));
             State.balance = 100;
             hud.PressUpgradeTab(2);
@@ -975,7 +978,7 @@ namespace AquaHaven.Tests
         {
             State.reducedMotion = false;
             for (int i = 0; i < 40; i++) yield return null;
-            Assert.AreEqual(3, view.PlantsShown);
+            Assert.AreEqual(6, view.PlantsShown, "the full reef: three painted plants and three spread tufts (#152)");
             var renderers = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
             int plants = 0;
             foreach (var r in renderers)
@@ -984,7 +987,7 @@ namespace AquaHaven.Tests
                     plants++;
                     Assert.Less(r.sortingOrder, -50, "behind the plankton and every creature");
                 }
-            Assert.AreEqual(3, plants);
+            Assert.AreEqual(6, plants);
             Assert.Greater(view.PlantSway, 0, "the fronds bend");
             Assert.LessOrEqual(view.PlantSway, 12.01f, "no more than the art allows");
             State.reducedMotion = true;
@@ -1329,8 +1332,9 @@ namespace AquaHaven.Tests
                 State.balance = 300;
                 adult.stage = 1;
                 adult.fullness = 1;
-                adult.pos = new Vector2(-3,0);
-                adult.goal = new Vector2(5,0);
+                // Close to Lumi's home, inside even the smaller starting glow (#152).
+                adult.pos = new Vector2(-1,1);
+                adult.goal = new Vector2(1,1);
                 // The shop is activated during Update and registered by the next canvas pass.
                 yield return null;
                 Canvas.ForceUpdateCanvases();

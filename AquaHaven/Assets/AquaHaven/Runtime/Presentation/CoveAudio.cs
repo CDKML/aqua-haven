@@ -19,7 +19,7 @@ namespace AquaHaven
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
-        [Tooltip("Pickups closer together than this build a chain that rises a semitone per link")]
+        [Tooltip("Pickups closer together than this build a chain that climbs a major pentatonic scale")]
         [SerializeField, Min(0)] float chainWindow = .7f;
         [SerializeField, Range(0, 12)] int chainCap = 5;
         [Tooltip("Random detune per pickup, as a fraction of pitch")]
@@ -245,7 +245,7 @@ namespace AquaHaven
             if (fish.boost > 0) Limited(aura, .32f, ref nextLink, 4);
         }
 
-        // Quieter than before, slightly detuned each time, rising for quick chains; throttled for bursts.
+        // Quieter than before; a lone pickup is slightly detuned, a quick chain climbs a pentatonic scale in tune (#152).
         void OnCoin(Vector2 position)
         {
             float now = Time.unscaledTime;

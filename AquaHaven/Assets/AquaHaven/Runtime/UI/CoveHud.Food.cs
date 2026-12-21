@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace AquaHaven
 {
     // Food at a glance (#114): one pip per pellet the limit allows, along the bottom of the Feed button. A bright pip
-    // is a pellet you can still drop; a faded one is in the water. Above Feed, the Upgrades button opens the shop
+    // is a pellet you can still drop; a faded one is in the water. In the bottom-right corner, mirroring Feed (#152), the Upgrades button opens the shop
     // once anything is on sale, with a gold badge while the player can afford something.
     public sealed partial class CoveHud
     {

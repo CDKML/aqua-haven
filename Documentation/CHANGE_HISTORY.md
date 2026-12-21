@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.57 · Your playtest notes: Lumi's glow, a spreading reef, Upgrades button, coin chimes (#152)
+
+**What changed.**
+- Lumi's glow starts smaller (radius 2.5 instead of 3.4). Its upgrades still reach the same top size, so each one feels bigger.
+- The reef visibly spreads. Stage 2 now plants two fuller sea-grass tufts across the sand along with the arch fronds, and stage 3 adds one more next to the kelp bed. Every newly restored plant glows warmly for 3 minutes, so you can see what you bought.
+- The Upgrades button moved to the bottom-right corner, opposite Feed, and no longer covers the vase.
+- Picking up coins quickly now climbs a pleasant five-note scale, and chained notes are never detuned, so a fast sweep sounds harmonious instead of clashing.
+
+**Why.** Your notes from playing 0.1.54.
+
+**Checks.** Ran only the affected tests, and all passed. EditMode, 74 in all: upgrades (new radius track), ecosystem (the Lumi comparison now holds the fish inside the glow), HUD layout, missions, coach, reef, and audio (new pentatonic test). PlayMode, 7 in all: reef restoration (halo on, six plants), plant sway, helper purchase, both shop tests, Adventure goals and the background drift. Captures show the Upgrades button at bottom right and the glowing, fuller reef.
+
+**Worth a look.** The Cove now also shows the three extra tufts, since it always has the full reef. Listen to a fast coin sweep on the phone.
+
 ## 0.1.56 · A bitten Goldie panics (#85)
 
 **What changed.** When Chomper's lunge scares a Goldie, it now looks frightened for the 3 seconds it flees and makes no coins. Its fins beat much faster, it trembles and its colour cools, then it eases back to normal. With Reduced motion on, only the colour changes.

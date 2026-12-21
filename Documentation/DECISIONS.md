@@ -4,6 +4,15 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
+
+From the owner's playtest of 0.1.54:
+- **Lumi's starting glow** is radius 2.5, down from 3.4. Its three upgrades now go 3.4, 4.3 and 5.2, so the top level is unchanged and each purchase widens it more.
+- **The reef spreads.** Stage 2's arch fronds were too faint to notice. Each later stage now also plants copies of the sea-grass tuft on open sand: two with stage 2 and one with stage 3. The full reef, which the Cove always shows, is the three painted plants plus three tufts. Stage 2 reads "spread sea grass across the sand".
+- **Restored plants glow.** A warm halo pulses behind each newly restored plant for 3 minutes of play and fades over the last 20 seconds, so it's clear what the purchase changed. It's steady under Reduced motion.
+- **The Upgrades button** mirrors Feed in the bottom-right corner, where the hint bar already leaves room. It used to sit over the vase.
+- **Coin chimes.** A quick chain climbs a major pentatonic scale (root, 2nd, 3rd, 5th, 6th, octave) instead of semitones. Only a lone pickup gets the random detune, so overlapping chain notes stay consonant and in tune.
+
 ## The first link needs a meal inside Lumi's glow (#149)
 
 The link used to be recorded when any grown Goldie was inside Lumi's glow. The glow covers much of the tank, so "First link" completed on the tick after Lumi was bought, with no action from the player. Now a grown Goldie has to eat a pellet inside the glow, as the coach already said. The goal reads "Feed a grown Goldie inside Lumi's glow" and the pill "Drop food in Lumi's glow". The "Coins +x% in the ring" notice shows once per session instead of on every entry. In the Cove, Chomper's first visit also waits on the link, so it now follows the same meal. Saves that already have the link keep it.

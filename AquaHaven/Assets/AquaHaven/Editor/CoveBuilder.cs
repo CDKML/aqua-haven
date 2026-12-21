@@ -903,7 +903,7 @@ namespace AquaHaven.Editor
         // something is affordable. CoveHud shows it once any upgrade is on sale.
         static void AddUpgradesButton(CoveHud hud,RectTransform safe)
         {
-            var rect = Box(safe,"Upgrades",173,194,285,88,0,0);
+            var rect = Box(safe,"Upgrades",-173,81,285,88,1,0);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = Panel(rect,Dark,true);
             button.navigation = new Navigation {mode=Navigation.Mode.None};
@@ -987,6 +987,20 @@ namespace AquaHaven.Editor
 
         // Adds the upgrade shop, the Upgrades button and the food pips to the existing HUD prefab (#114), replacing
         // the food upgrade chip of #54. Safe to run again: the shop is rebuilt, the rest added only when missing.
+        // #152: the Upgrades button mirrors Feed in the bottom-right corner, off the vase in the bottom-left.
+        [MenuItem("AquaHaven/Place Upgrades Button")]
+        public static void PlaceUpgradesButton()
+        {
+            Edit(Prefabs+"HUD.prefab", root =>
+            {
+                var rect = (RectTransform)root.GetComponentInChildren<CoveHud>(true).transform.Find("Upgrades");
+                rect.anchorMin = rect.anchorMax = new Vector2(1,0);
+                rect.anchoredPosition = new Vector2(-173,81);
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Upgrades button placed bottom right");
+        }
+
         [MenuItem("AquaHaven/Install Upgrade Shop")]
         public static void InstallUpgradeShop()
         {

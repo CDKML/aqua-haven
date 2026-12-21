@@ -63,7 +63,14 @@ namespace AquaHaven.Tests
             int classic = 0, boosted = 0;
             baseline.Produced += _ => classic++;
             sim.Produced += _ => boosted++;
-            for (int i=0; i<42*60; i++) { baseline.Tick(); sim.Tick(); }
+            // Both fish hold still inside Lumi's glow, so the comparison measures the boost, not where they wander (#152).
+            for (int i=0; i<42*60; i++)
+            {
+                foreach (var f in baseline.State.fish) f.pos = f.goal = Tank.lumiPos;
+                foreach (var f in Tank.fish) f.pos = f.goal = Tank.lumiPos;
+                baseline.Tick();
+                sim.Tick();
+            }
             Debug.Log($"42s comparison classic={classic}, ecosystem={boosted}, Koro={Tank.koroPickups}");
             Assert.AreEqual(5,classic);
             Assert.AreEqual(6,boosted);

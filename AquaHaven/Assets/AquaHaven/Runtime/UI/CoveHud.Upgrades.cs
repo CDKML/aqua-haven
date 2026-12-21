@@ -177,8 +177,8 @@ namespace AquaHaven
         static string ReefStage(int restored) => restored switch
         {
             0 => "Stage 1 of 3: regrow the sand tuft",
-            1 => "Stage 2 of 3: regrow the arch fronds",
-            2 => "Stage 3 of 3: regrow the kelp bed",
+            1 => "Stage 2 of 3: spread sea grass across the sand",
+            2 => "Stage 3 of 3: grow the kelp bed",
             _ => "The reef is fully restored",
         };
 
