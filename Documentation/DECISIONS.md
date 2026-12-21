@@ -8,6 +8,10 @@ Open the bilingual policy in the system browser only when the player taps Privac
 
 The repeated sea-grass tufts of #152 made way for Codex's coral fan, ribbon grass and honey tubes (#154), one per stage, at the rectangles in `ArtSource/CovePlants/README.md`. Every plant now has its own cut-out, so `TankView.Plants` no longer reuses or mirrors art. The honey tubes are stiff and don't sway.
 
+## Leaving the game from the mode choice (#164)
+
+The start screen has an Exit game button under the mode cards, and Android's back button does the same there. As with Save & exit, iOS doesn't get it, because iOS apps must not close themselves. The developer speeds are 1x, 2.5x and 5x.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:
