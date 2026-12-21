@@ -1,0 +1,6 @@
+01-aquarium.png|귀여운 물고기로 가득한 수족관을 키워요
+04-chomper.png|동전 도둑 촘퍼를 쫓아내세요!
+03-teamwork.png|함께 일하는 팀을 만들어요
+05-bloo.png|블루가 몸을 부풀려 위험을 막아요
+02-growth.png|먹이를 주고 물고기가 자라는 걸 지켜봐요
+06-adventure.png|어드벤처 모드에서 미션에 도전하세요

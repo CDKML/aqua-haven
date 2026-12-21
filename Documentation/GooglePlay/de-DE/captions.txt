@@ -1,0 +1,6 @@
+01-aquarium.png|Ein Aquarium voller süßer Fische
+04-chomper.png|Verjage Chomper, den Münzdieb!
+03-teamwork.png|Ein Team, das zusammenarbeitet
+05-bloo.png|Bloo bläht sich auf und hält Gefahr fern
+02-growth.png|Füttere deine Fische und sieh sie wachsen
+06-adventure.png|Meistere Missionen im Abenteuer-Modus

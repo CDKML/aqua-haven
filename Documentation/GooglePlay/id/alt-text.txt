@@ -1,0 +1,8 @@
+icon.png — Goldie, ikan oranye dengan ekor kipas yang lebar.
+feature.png — Goldie, Lumi, dan Koro berkumpul di sekitar koin di bawah judul AquaHaven.
+1-aquarium.jpg — Goldie berbagai ukuran berenang di dekat Lumi dan sebutir mutiara, sementara Koro ada di pasir.
+2-chomper.jpg — Chomper menjatuhkan lima koin curian saat seekor Goldie berenang menjauh.
+3-teamwork.jpg — Goldie berenang di dalam lingkaran Lumi sementara Koro memungut koin di pasir.
+4-bloo.jpg — Bloo menggembung dan mendorong Chomper menjauh dari Goldie.
+5-growth.jpg — Seekor Goldie tumbuh dan koin yang diambil menambah saldo sebanyak 15.
+6-adventure.jpg — Menyelesaikan misi pertumbuhan membuka Lumi di toko Adventure.

@@ -1,0 +1,6 @@
+01-aquarium.png|Rawat akuarium penuh ikan menggemaskan
+04-chomper.png|Usir Chomper, si pencuri koin!
+03-teamwork.png|Bentuk tim yang saling membantu
+05-bloo.png|Bloo menggembung untuk mengusir bahaya
+02-growth.png|Beri makan ikanmu dan lihat mereka tumbuh
+06-adventure.png|Jalani misi di mode Petualangan
