@@ -184,6 +184,34 @@ function Paint-Bloo([bool]$puff) {
     Paint-Shape 82A5EE 'M0 0 Q-8 52 40 58 Q66 42 38 4 Q18 -6 0 0 Z' $line 8
     $dc.Pop()
 }
+# Bloo upgrade badges (#167). Keep the original poses and draw the cues at icon scale.
+function Paint-BadgeBloo($puff,$x,$y,$scale) {
+    $dc.PushTransform([TranslateTransform]::new($x,$y))
+    $dc.PushTransform([ScaleTransform]::new($scale,$scale))
+    Paint-Bloo $puff
+    $dc.Pop()
+    $dc.Pop()
+}
+Save-Drawing BlooRange 256 {
+    Paint-Oval '302BB493' 128 128 111 111 '8FEAD3' 14
+    foreach ($angle in 0,90,180,270) {
+        $dc.PushTransform([RotateTransform]::new($angle,128,128))
+        Paint-Oval 'FFF0BA' 128 17 13 13
+        $dc.Pop()
+    }
+    Paint-BadgeBloo $false 19 14 .43
+}
+Save-Drawing BlooRecharge 256 {
+    Paint-Shape '' 'M219 172 A102 102 0 1 1 202 57' 'FFCB66' 23
+    Paint-Shape 'FFDA80' 'M155 76 L216 16 L231 93 Z' 'FFDA80' 6
+    Paint-BadgeBloo $false 20 24 .41
+}
+Save-Drawing BlooPower 256 {
+    Paint-BadgeBloo $true -6 15 .43
+    Paint-Shape '78DADB' 'M155 15 Q317 118 156 241 Q249 126 155 15 Z' 'D8FFF3' 8
+    Paint-Shape '' 'M213 54 Q265 117 223 181' '96EBDD' 11
+}
+
 Save-Drawing Bloo 512 { Paint-Bloo $false }
 Save-Drawing BlooPuff 512 { Paint-Bloo $true }
 # Repel (#49): one short crescent of displaced water, a separate effect in front of Bloo. No shield dome.
