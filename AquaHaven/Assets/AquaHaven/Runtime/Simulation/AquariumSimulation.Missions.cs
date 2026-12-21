@@ -158,14 +158,14 @@ namespace AquaHaven
             if ((missing & MissionUnlock.Lumi) != 0) return "Needs Lumi";
             if ((missing & MissionUnlock.Koro) != 0) return "Needs Koro";
             if ((missing & MissionUnlock.Bloo) != 0) return "Needs Bloo";
-            if ((missing & MissionUnlock.Chomper) != 0) return "After the first link";
+            if ((missing & MissionUnlock.Chomper) != 0) return Mode == GameMode.Kingdom ? "After Koro's first sweep" : "After the first link";
             switch (m.kind)
             {
                 case MissionGoal.OwnGoldies: return $"{Math.Min(State.fish.Count, m.count)} / {m.count}";
                 case MissionGoal.Thriving:
                     return $"{Math.Min(State.fish.Count, m.count)}/{m.count} · {Math.Min(GrownCount, m.grown)}/{m.grown} grown";
                 case MissionGoal.FullTank:
-                    return TankComplete ? $"{(Mode == GameMode.Forest ? "Forest" : "Reef")} {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
+                    return TankComplete ? $"{(Mode == GameMode.Forest ? "Forest" : Mode == GameMode.Kingdom ? "Palace" : "Reef")} {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
                 case MissionGoal.GrownUp: return $"{Math.Min(GrownUpCount, m.count)} / {m.count} grown up";
                 case MissionGoal.KoroCatch: return $"{Math.Min(State.koroPickups, m.count)} / {m.count} caught";
                 case MissionGoal.FirstLink: return "Drop food in Lumi's glow";

@@ -95,7 +95,11 @@ namespace AquaHaven
             adventure.interactable = true;
             adventure.onClick.AddListener(() => game.Choose(GameMode.Adventure));
             adventureAction = adventure.GetComponentsInChildren<Text>(true)[2];
-            ForestCard();
+            forest = TankCard("Forest mode", GameMode.Forest, "Emerald Forest",
+                "A second Adventure tank. Regrow the kelp to carry Lumi's glow further.", out forestAction);
+            kingdom = TankCard("Kingdom mode", GameMode.Kingdom, "Forgotten Kingdom",
+                "A third Adventure tank. Restore the palace to speed Koro up.", out kingdomAction);
+            NarrowCards();
             StartExit();
             ArrangeMenu();
             VersionLabels();
@@ -105,9 +109,10 @@ namespace AquaHaven
 
         Text adventureAction;
         bool InForest => game.Simulation.Mode == GameMode.Forest;
+        bool InKingdom => game.Simulation.Mode == GameMode.Kingdom;
 
         // saved: which tanks have a save, by GameMode.
-        public void ShowStart(bool active, bool[] saved, bool forestOpen)
+        public void ShowStart(bool active, bool[] saved, bool forestOpen, bool kingdomOpen)
         {
             start.SetActive(active);
             // The game controls hide behind the start screen, so nothing there looks tappable.
@@ -125,15 +130,18 @@ namespace AquaHaven
             forest.interactable = forestOpen;
             forestAction.text = !forestOpen ? "Restore the Sunlit Cove first"
                 : saved[(int)GameMode.Forest] ? "Continue" : "New adventure";
-            // Three cards fit a 16:10 screen and wider; anything narrower shrinks them together.
-            float width = ((RectTransform)start.transform).rect.width;
-            float fit = width > 0 ? Mathf.Min(1, width / (3 * CardStep)) : 1;
-            var cards = new[] { cove, adventure, forest };
+            kingdom.interactable = kingdomOpen;
+            kingdomAction.text = !kingdomOpen ? "Restore Emerald Forest first"
+                : saved[(int)GameMode.Kingdom] ? "Continue" : "New adventure";
+            // Four cards fit a wide phone; narrower screens shrink them together.
+            var cards = new[] { cove, adventure, forest, kingdom };
+            float width = ((RectTransform)start.transform).rect.width - CardMargin;
+            float fit = width > 0 ? Mathf.Min(1, width / (cards.Length * CardStep)) : 1;
             for (int i = 0; i < cards.Length; i++)
             {
                 var box = (RectTransform)cards[i].transform;
                 box.localScale = Vector3.one * fit;
-                box.anchoredPosition = new Vector2((i - 1) * CardStep * fit, box.anchoredPosition.y);
+                box.anchoredPosition = new Vector2((i - (cards.Length - 1) * .5f) * CardStep * fit, box.anchoredPosition.y);
             }
         }
 
@@ -167,22 +175,29 @@ namespace AquaHaven
             }
         }
 
-        // Emerald Forest's card (#166), beside the Cove and Adventure cards, which narrow to make room.
+        // The later tanks' cards (#166, #194), beside the Cove and Adventure cards, which narrow to make room.
         const float CardStep = 490, CardWidth = 470;
-        Button forest;
-        Text forestAction;
+        // Kept free beside the outer cards, for rounded corners and notches.
+        const float CardMargin = 120;
+        Button forest, kingdom;
+        Text forestAction, kingdomAction;
 
-        void ForestCard()
+        Button TankCard(string name, GameMode mode, string title, string about, out Text action)
         {
-            forest = Instantiate(adventure, start.transform);
-            forest.name = "Forest mode";
-            forest.onClick = new Button.ButtonClickedEvent();
-            forest.onClick.AddListener(() => game.Choose(GameMode.Forest));
-            var texts = forest.GetComponentsInChildren<Text>(true);
-            texts[0].text = "Emerald Forest";
-            texts[1].text = "A second Adventure tank. Regrow the kelp to carry Lumi's glow further.";
-            forestAction = texts[2];
-            foreach (var card in new[] { cove, adventure, forest })
+            var card = Instantiate(adventure, start.transform);
+            card.name = name;
+            card.onClick = new Button.ButtonClickedEvent();
+            card.onClick.AddListener(() => game.Choose(mode));
+            var texts = card.GetComponentsInChildren<Text>(true);
+            texts[0].text = title;
+            texts[1].text = about;
+            action = texts[2];
+            return card;
+        }
+
+        void NarrowCards()
+        {
+            foreach (var card in new[] { cove, adventure, forest, kingdom })
             {
                 Shape(card, CardWidth, 340, 0, ((RectTransform)card.transform).anchoredPosition.y);
                 foreach (var text in card.GetComponentsInChildren<Text>(true))
@@ -472,8 +487,10 @@ namespace AquaHaven
             // The first food upgrade, once the player can afford it (#114).
             if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return "Upgrades: drop more food at once";
             // The reef (#13): its first stage once affordable, and the last step to Sanctuary on a complete tank.
-            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return InForest ? "Upgrades: regrow the forest" : "Upgrades: regrow the reef";
-            if (sim.TankComplete && !sim.ReefRestored) return InForest ? "Regrow the forest in Upgrades" : "Restore the reef in Upgrades";
+            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return InForest ? "Upgrades: regrow the forest"
+                : InKingdom ? "Upgrades: restore the palace" : "Upgrades: regrow the reef";
+            if (sim.TankComplete && !sim.ReefRestored) return InForest ? "Regrow the forest in Upgrades"
+                : InKingdom ? "Restore the palace in Upgrades" : "Restore the reef in Upgrades";
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
             if (full) return "Tank full: evolve your Goldies";

@@ -127,9 +127,11 @@ namespace AquaHaven
                 var upgrade = list[row];
                 int level = sim.Level(upgrade), price = sim.UpgradePrice(upgrade);
                 upgradeIcons[row].sprite = upgradeSprites[(int)upgrade];
-                bool kelp = InForest && upgrade == Upgrade.Reef;
-                upgradeNames[row].text = kelp ? "Regrow the forest" : UpgradeName(upgrade);
-                upgradeDetails[row].text = kelp ? ForestStage(level, rules.KelpReach) : InForest && upgrade == Upgrade.LumiRadius
+                bool kelp = InForest && upgrade == Upgrade.Reef, palace = InKingdom && upgrade == Upgrade.Reef;
+                upgradeNames[row].text = kelp ? "Regrow the forest" : palace ? "Restore the palace" : UpgradeName(upgrade);
+                upgradeDetails[row].text = kelp ? ForestStage(level, rules.KelpReach)
+                    : palace ? KingdomStage(level, rules.PalacePath)
+                    : InKingdom && upgrade == Upgrade.KoroSpeed ? SpeedDetail(level, price <= 0, sim.PalacePath) : InForest && upgrade == Upgrade.LumiRadius
                     ? GlowDetail(level, price <= 0, sim.KelpReach) : UpgradeDetail(rules, upgrade, level);
                 upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : upgrade == Upgrade.Reef ? "Done" : "Max";
                 // The coin beside the price goes away at the top level.
@@ -202,6 +204,22 @@ namespace AquaHaven
             2 => $"Stage 3 of 3: sun kelp. Lumi's glow +{Number(reach)}",
             _ => "The forest is fully regrown",
         };
+
+        // Forgotten Kingdom (#194): every piece also speeds Koro up.
+        public static string KingdomStage(int restored, float path) => restored switch
+        {
+            0 => $"Stage 1 of 3: royal mosaic. Koro +{Percent(path)} speed",
+            1 => $"Stage 2 of 3: rose coral. Koro +{Percent(path)} speed",
+            2 => $"Stage 3 of 3: shell gate. Koro +{Percent(path)} speed",
+            _ => "The palace is fully restored",
+        };
+
+        // Koro's speed as it is in this tank, with what the restored palace adds.
+        string SpeedDetail(int level, bool top, float path)
+        {
+            float now = rules.UpgradeValue(Upgrade.KoroSpeed, level) * path, next = rules.UpgradeValue(Upgrade.KoroSpeed, level + 1) * path;
+            return top ? $"{Number(now)} units/s" : $"{Number(now)} → {Number(next)} units/s";
+        }
 
         // The ring as it is in this tank, with what the regrown forest adds.
         string GlowDetail(int level, bool top, float kelp)

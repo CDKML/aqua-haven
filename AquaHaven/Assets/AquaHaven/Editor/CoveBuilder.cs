@@ -670,7 +670,7 @@ namespace AquaHaven.Editor
                 Link(root.GetComponent<TankView>(),"forest",painting);
                 var tank = new SerializedObject(root.GetComponent<TankView>());
                 var plants = tank.FindProperty("plants");
-                plants.arraySize = 6+grown.Length;
+                plants.arraySize = Mathf.Max(plants.arraySize, 6+grown.Length);
                 for (int i = 0; i < grown.Length; i++)
                     plants.GetArrayElementAtIndex(6+i).objectReferenceValue = Cutout(grown[i]);
                 tank.ApplyModifiedPropertiesWithoutUndo();
@@ -678,6 +678,40 @@ namespace AquaHaven.Editor
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"forestMissions",list));
             AssetDatabase.SaveAssets();
             Debug.Log("Emerald Forest installed");
+        }
+
+        // Links the Forgotten Kingdom's painting, its three pieces and its goals (#194). Safe to run again; run Install
+        // Emerald Forest first, because its plants come before these in the list.
+        [MenuItem("AquaHaven/Install Forgotten Kingdom")]
+        public static void InstallKingdom()
+        {
+            const string path = Content+"Levels/Forgotten Kingdom Missions.asset";
+            var list = AssetDatabase.LoadAssetAtPath<MissionList>(path);
+            if (!list)
+            {
+                list = ScriptableObject.CreateInstance<MissionList>();
+                list.UseKingdom();
+                AssetDatabase.CreateAsset(list,path);
+            }
+            var painting = SpriteOf("ForgottenKingdomPlate");
+            if (!painting) throw new System.InvalidOperationException("ForgottenKingdomPlate.png");
+            string[] pieces = { "RoyalMosaic", "RoseFan", "ShellGate" };
+            Edit(Prefabs+"Tank.prefab", root =>
+            {
+                Link(root.GetComponent<TankView>(),"kingdom",painting);
+                var tank = new SerializedObject(root.GetComponent<TankView>());
+                var plants = tank.FindProperty("plants");
+                if (plants.arraySize < 9) throw new System.InvalidOperationException("Install Emerald Forest first");
+                plants.arraySize = 9+pieces.Length;
+                for (int i = 0; i < pieces.Length; i++)
+                    plants.GetArrayElementAtIndex(9+i).objectReferenceValue =
+                        AssetDatabase.LoadAssetAtPath<Texture2D>(Content+"Art/Kingdom/"+pieces[i]+".png")
+                        ?? throw new System.InvalidOperationException(pieces[i]);
+                tank.ApplyModifiedPropertiesWithoutUndo();
+            });
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"kingdomMissions",list));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Forgotten Kingdom installed");
         }
 
         // Eelshade's poses and its two cues (#179).

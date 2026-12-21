@@ -32,6 +32,7 @@ namespace AquaHaven
                 else if (!title) title = text;
             }
             if (InForest) title.text = "Emerald Forest";
+            else if (InKingdom) title.text = "Forgotten Kingdom";
             Place(title, 0, 272);
             Place(paused, 0, 206);
 

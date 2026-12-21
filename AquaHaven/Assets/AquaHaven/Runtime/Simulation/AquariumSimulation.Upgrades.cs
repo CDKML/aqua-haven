@@ -45,11 +45,13 @@ namespace AquaHaven
         public bool ReefRestored => ReefStages >= ReefStageCount;
 
         // The helpers at the tank's levels.
-        float KoroSpeed => UpgradeValue(Upgrade.KoroSpeed);
+        float KoroSpeed => UpgradeValue(Upgrade.KoroSpeed) * PalacePath;
         float KoroPickup => UpgradeValue(Upgrade.KoroPickup);
         bool KoroSense => UpgradeValue(Upgrade.KoroSense) > 0;
         // In Emerald Forest the regrown kelp carries Lumi's glow further, a little with each stage (#166).
         public float KelpReach => Mode == GameMode.Forest ? rules.KelpReach * ReefStages : 0;
+        // In the Forgotten Kingdom each restored piece clears Koro's way along the floor (#194): 1 is its usual speed.
+        public float PalacePath => Mode == GameMode.Kingdom ? 1 + rules.PalacePath * ReefStages : 1;
         public float LumiRadius => UpgradeValue(Upgrade.LumiRadius) + KelpReach;
         public float LumiBoost => UpgradeValue(Upgrade.LumiBoost);
         public float BlooRadius => UpgradeValue(Upgrade.BlooRange);

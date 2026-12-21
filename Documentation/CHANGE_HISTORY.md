@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.70 · The Forgotten Kingdom, a third Adventure tank (#194)
+
+**What changed.** A new tank on Codex's palace terrace. Restoring Emerald Forest opens it, from the win screen or from a fourth card on the start screen. It has its own save.
+- **Koro comes first.** Koro joins with your third Goldie. Chomper and Bloo follow after Koro's first 10 coins, and Lumi only once 6 Goldies have grown up.
+- **Its own rule.** Each piece you restore (royal mosaic, rose coral, shell gate) makes Koro 20% faster.
+- Everything else follows Adventure's rules.
+
+In development builds on a phone it is always open. The start screen's cards are a little smaller so four fit.
+
+Also in this version: Codex's mossy base for the forest's amber rosette (#190).
+
+**Why.** You asked for new scenarios. Codex painted the background (#185) and the pieces (#189).
+
+**Checks.** 122 EditMode tests passed for the tanks, goals, reef, upgrades, wins, saves, coach, eel and layout, and 8 PlayMode tests for the tanks, start screen, reef and win screen. One of the new tests needed a fix to its own setup and passed on the rerun. Captures reviewed at phone size.
+
+**Worth a look.** Reefcrab, the Kingdom's own visitor, isn't in yet: his art and sounds are with Codex (#180). The goals and the 20% are first guesses.
+
 ## 0.1.69 · A tougher Eelshade (#191)
 
 **What changed.** You tested 0.1.68 and found him too weak and too easy to target.

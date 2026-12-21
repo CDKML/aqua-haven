@@ -181,6 +181,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual("sunlit-cove.json", TankStore.FileName(Experiment.Ecosystem, GameMode.Cove));
             Assert.AreEqual("sunlit-cove-adventure.json", TankStore.FileName(Experiment.Ecosystem, GameMode.Adventure));
             Assert.AreEqual("sunlit-cove-forest.json", TankStore.FileName(Experiment.Ecosystem, GameMode.Forest));
+            Assert.AreEqual("sunlit-cove-kingdom.json", TankStore.FileName(Experiment.Ecosystem, GameMode.Kingdom));
             Assert.AreEqual("classic.json", TankStore.FileName(Experiment.Classic, GameMode.Cove));
             string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString())).FullName;
             try

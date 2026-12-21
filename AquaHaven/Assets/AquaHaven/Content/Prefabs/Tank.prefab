@@ -802,7 +802,11 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 437cc610d37d4ce9a98dbe80d44cac07, type: 3}
   - {fileID: 2800000, guid: 86a72bd2297b41b089bb4af8fa067a15, type: 3}
   - {fileID: 2800000, guid: 33e0465568804a6b9d9891f1445973d6, type: 3}
+  - {fileID: 2800000, guid: d82b480bd1dc474d9df1c379425246b2, type: 3}
+  - {fileID: 2800000, guid: 3eb728ca4fb1490099beb5af023f76ba, type: 3}
+  - {fileID: 2800000, guid: 0f8844e77b3f4a0f86e51d1ea887edac, type: 3}
   forest: {fileID: 21300000, guid: 6e1f0d5b8c7a4e2f9b3d41c0a7586e92, type: 3}
+  kingdom: {fileID: 21300000, guid: bdb1f68d04bb4f5f9b36dfc2491c1d1c, type: 3}
   lens: {fileID: 0}
   background: {fileID: 3473492479811916460}
   pelletPrefab: {fileID: 8281276476077875077, guid: fe9bc40bab998ae49a5f671be98752fc, type: 3}
