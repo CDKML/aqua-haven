@@ -8,49 +8,90 @@ function add(name,x,y,w,h,paint){
  const tile=document.createElement('canvas');
  tile.width=w;tile.height=h;
  const c=tile.getContext('2d');
- function blade(path,a,b){
-   const g=c.createLinearGradient(0,0,0,h);
-   g.addColorStop(0,a);g.addColorStop(1,b);
-   c.fillStyle=g;c.fill(new Path2D(path));
+ // Stable brush grain across all stage exports.
+ let seed=168;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function dab(x,y,a,b,angle,color){
+   c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,angle,0,Math.PI*2);c.fill();
+ }
+ // Follow a cubic centreline. Lay short strokes along the grain of each blade.
+ function leaf(points,r,light=1,stem=false){
+   const [x0,y0,x1,y1,x2,y2,x3,y3]=points;
+   function sample(t){
+     const u=1-t;
+     const x=u**3*x0+3*u*u*t*x1+3*u*t*t*x2+t**3*x3;
+     const y=u**3*y0+3*u*u*t*y1+3*u*t*t*y2+t**3*y3;
+     const dx=u*u*(x1-x0)+2*u*t*(x2-x1)+t*t*(x3-x2);
+     const dy=u*u*(y1-y0)+2*u*t*(y2-y1)+t*t*(y3-y2);
+     const a=Math.atan2(dy,dx);
+     const width=stem?r*(1-.46*t):r*(.13*(1-t)+Math.sin(Math.PI*t)**.83*(1+.18*Math.sin(t*9)));
+     return {x,y,a,width};
+   }
+   for(let i=0;i<320;i++){
+     const t=i/320,{x,y,a,width}=sample(t);
+     const g=c.createLinearGradient(x+Math.sin(a)*width,y-Math.cos(a)*width,
+       x-Math.sin(a)*width,y+Math.cos(a)*width);
+     const sun=(.07+.51*t+.34*(1-y/h))*light;
+     for(const [p,f] of [[0,.76],[.35,1],[.55,.65],[1,.34]]){
+       const v=sun*(.7*f+.3)*(.87+.16*Math.cos(a+.75));
+       g.addColorStop(p,'rgb('+(35+175*v)+' '+(83+118*v)+' '+(68+7*v)+')');
+     }
+     dab(x,y,Math.min(3,width),width,a,g);
+   }
+   for(let i=0;i<950;i++){
+     const t=rnd(),{x,y,a,width}=sample(t),d=(rnd()*2-1)*width;
+     dab(x-Math.sin(a)*d,y+Math.cos(a)*d,Math.min(width,2+rnd()*10),
+       .22+rnd()*1.25,a+.15*(rnd()-.5),rnd()<.47?'#ffe68909':'#1249400b');
+   }
  }
  function pod(x,y,r){
-   c.fillStyle='#b68738';c.beginPath();c.ellipse(x,y,r*.75,r,.4,0,7);c.fill();
-   c.fillStyle='#ebba52';c.beginPath();c.ellipse(x-2,y-3,r*.48,r*.66,.4,0,7);c.fill();
+   const g=c.createRadialGradient(x+r*.36,y-r*.46,1,x,y,r);
+   g.addColorStop(0,'#eec260');g.addColorStop(.55,'#c38f38');g.addColorStop(1,'#886335');
+   dab(x,y,r*.75,r,.38,g);
+   for(let i=0;i<36;i++)dab(x+(rnd()-.5)*r,y+(rnd()-.5)*r*1.35,1,2.7,.45,'#ffd77b30');
  }
- paint(c,blade,pod);plants.push({name,x,y,tile});
+ paint(leaf,pod);
+ // Bury the ends in a broken wedge of moss or sand. No full-width crop at the root.
+ const sand=name==='AmberRosette',cx=w/2;
+ c.globalCompositeOperation='destination-in';
+ const mask=c.createLinearGradient(0,h-24,0,h-3);
+ mask.addColorStop(0,'white');mask.addColorStop(1,'transparent');
+ c.fillStyle=mask;c.fillRect(0,0,w,h);
+ c.globalCompositeOperation='source-over';
+ const colors=sand?['#9b795a','#ce9e65','#ecc17d','#ffdc99']:['#234e49','#466743','#748736','#a1a64a'];
+ for(let i=0;i<360;i++){
+   const off=(rnd()-.5)*96,z=rnd(),depth=(1-Math.abs(off)/48);
+   const py=h-9-depth*(4+z*(sand?9:18))+rnd()*3;
+   c.globalAlpha=.15+.68*depth;
+   dab(cx+off,py,2+rnd()*7,.6+rnd()*2.2,-rnd()*.45,colors[Math.min(3,Math.floor(z*3.1+off*.012+.5))]||colors[0]);
+ }
+ c.globalAlpha=1;
+ plants.push({name,x,y,tile});
 }
-add('JadeFronds',1350,301,302,430,(c,blade)=>{
- for(const [x,y,a,b] of [[255,9,270,85],[65,135,12,126],[179,56,108,245],[294,148,263,183],[14,240,92,42]]){
-   const base=151+(x-151)*.15;
-   const edge='M'+base+' 429 C'+b+' 294 '+a+' '+(y+107)+' '+x+' '+y;
-   blade(edge+' C'+(a+32)+' '+(y+91)+' '+(b+70)+' 280 '+(base+9)+' 429Z','#c7c555','#236657');
-   blade(edge+' C'+(a+18)+' '+(y+95)+' '+(b+39)+' 280 '+(base+5)+' 429Z','#82963d','#184e49');
+add('JadeFronds',1350,301,302,430,leaf=>{
+ leaf([148,424,50,256,274,206,171,66],14,.8);
+ leaf([150,424,294,235,167,228,294,140],13,.68);
+ leaf([141,421,120,316,5,280,54,170],12,.72);
+ leaf([145,420,155,183,295,181,257,8],20,1.3);
+ leaf([156,423,110,221,22,282,113,99],15,1.04);
+ leaf([159,417,193,288,273,344,283,223],12,.95);
+});
+add('AmberRosette',337,620,238,218,(leaf,pod)=>{
+ for(const [x,y,b,k] of [[31,31,104,.82],[204,36,95,.93],[98,9,146,1.19],[24,109,66,.78],[216,85,164,1.04],[69,89,158,.86],[166,68,88,1.13]])
+   leaf([119,211,b,160,x,135,x,y],17,k);
+ for(const [x,y,r] of [[86,145,13],[134,96,16],[162,152,12],[112,173,16]]){
+   leaf([119,211,119,190,x,y+34,x,y],5,.76,true);pod(x,y,r);
  }
 });
-add('AmberRosette',337,620,238,218,(c,blade,pod)=>{
- for(const [x,y,b] of [[35,33,105],[208,38,109],[97,9,170],[7,105,74],[229,90,155],[62,84,150],[171,75,91]]){
-   const base=119+(x-119)*.21;
-   const edge='M'+base+' 217 Q'+b+' 107 '+x+' '+y;
-   blade(edge+' Q'+(b+(x<119?-74:74))+' 154 '+(base+7)+' 217Z','#b6d36e','#26634b');
-   c.strokeStyle='#659648';c.lineWidth=4;c.stroke(new Path2D(edge));
- }
- for(const [x,y,r] of [[86,145,15],[134,96,16],[162,152,12],[112,173,19]]){
-   c.strokeStyle='#567631';c.lineWidth=7;c.beginPath();c.moveTo(119,216);c.lineTo(x,y);c.stroke();
-   pod(x,y,r);
- }
-});
-add('SunKelp',5,16,386,700,(c,blade,pod)=>{
- c.lineCap='round';c.lineWidth=15;c.strokeStyle='#416836';
- c.stroke(new Path2D('M193 692 C164 565 44 534 79 370 S173 193 102 56'));
- for(const [x,y,length,tilt] of [[102,68,257,-41],[125,159,246,-65],[113,250,218,-62],
-   [78,358,203,-83],[72,440,167,-37],[112,557,168,-50],[166,627,146,-27],
-   [114,95,-101,-85],[132,199,-118,-93],[89,301,-78,-115],[76,396,-64,-72],[91,505,-82,-63],[152,601,-133,-53]]){
-   c.save();c.translate(x,y);c.scale(length/250,1);
-   const p='M0 0 C70 '+(-95-y%45)+' 160 '+(y%53)+' 250 '+tilt;
-   blade(p+' C205 76 101 -54 0 18Z','#547b37','#255443');
-   blade(p+' C181 34 104 -85 0 8Z','#c8bc48','#4d7839');
-   c.restore();
-   if(length>0)pod(x,y,14);
+add('SunKelp',5,16,386,700,(leaf,pod)=>{
+ leaf([193,689,161,548,5,484,115,239],9,.65,true);
+ leaf([115,239,155,133,67,81,105,55],7,.66,true);
+ for(const [x,y,tx,ty] of [[105,83,12,10],[121,173,13,71],[95,296,22,145],
+   [76,406,11,308],[98,502,13,425],[152,596,24,532]])
+   leaf([x,y,x-30,y-67,tx+22,ty+78,tx,ty],13,.72);
+ for(const [x,y,tx,ty,b] of [[105,76,363,9,85],[125,166,375,88,53],[107,257,342,176,116],
+   [78,376,293,315,120],[84,473,245,391,24],[127,555,268,531,78],[177,639,311,598,33]]){
+   leaf([x,y,x+87,y-116,tx-51,ty+b,tx,ty],20,1.18);pod(x,y,14);
  }
 });
 function link(name,canvas){

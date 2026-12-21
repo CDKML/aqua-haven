@@ -16,7 +16,7 @@ Keep roots fixed. Bend the tall canopy inward on its leftmost swing to avoid cli
 | Second restoration | Full canopy |
 | ![Amber rosette](ForestStage2.png) | ![Sun kelp](ForestStage3.png) |
 
-These are offline 848 × 477 composites. Open Layers.html through a loopback web server rooted at the checkout to export the vector layers and previews. The source plate was generated with OpenAI image generation by removing foreground growth from the project’s EmeraldForestConcept.png. Codex drew the independent layers as original Canvas paths with gradient fills. No third-party assets. Revisit Play AI asset labelling if using these visuals in store materials.
+These are offline 848 × 477 composites. Open Layers.html through a loopback web server rooted at the checkout to export the vector layers and previews. The source plate was generated with OpenAI image generation by removing foreground growth from the project’s EmeraldForestConcept.png. Codex drew the independent layers as original curved ribbons with seeded brush strokes, shaded seed pods and feathered moss or sand bases. No third-party assets. Revisit Play AI asset labelling if using these visuals in store materials.
 
 ## Eelshade cue proposal
 
