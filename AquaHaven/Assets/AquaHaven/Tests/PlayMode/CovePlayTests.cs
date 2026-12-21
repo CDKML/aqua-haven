@@ -897,6 +897,27 @@ namespace AquaHaven.Tests
         }
 
         // #44: a tap on Chomper hits him and costs nothing; a drag past him collects but never hits.
+        // #23: plankton motes and sand light move behind the fish, and Reduced motion stills them by hiding them.
+        [UnityTest] public IEnumerator BackgroundDriftsUnlessMotionIsReduced()
+        {
+            State.reducedMotion = false;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(29, view.AmbienceShown, "26 motes and 3 sand lights");
+            var mote = view.transform.Find("Plankton mote 0");
+            Assert.NotNull(mote);
+            var renderer = mote.GetComponent<SpriteRenderer>();
+            Assert.Less(renderer.sortingOrder, -4, "behind every creature");
+            Assert.LessOrEqual(renderer.color.a, .3f, "faint, never brighter than gameplay objects");
+            var from = mote.position;
+            for (int i = 0; i < 30; i++) yield return null;
+            Assert.AreNotEqual(from, mote.position, "the motes drift");
+            State.reducedMotion = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, view.AmbienceShown);
+            Assert.False(renderer.enabled);
+        }
         [UnityTest] public IEnumerator TapsDriveChomperOff()
         {
             var sim = game.Simulation;

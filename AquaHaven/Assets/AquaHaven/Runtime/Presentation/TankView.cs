@@ -181,6 +181,7 @@ namespace AquaHaven
         public void Draw(TankState state, float dt)
         {
             clock += dt;
+            DrawAmbience(state);
             DrawHelpers(state, dt);
             for (int i = 0; i < state.fish.Count; i++)
             {

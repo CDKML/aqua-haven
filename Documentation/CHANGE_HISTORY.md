@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.50 · A living background (#23)
+
+**What changed**
+- Faint plankton specks drift slowly up through the water, and soft patches of sunlight wander over the sand. Both sit behind every fish, coin and pellet, and are dimmer than anything you tap.
+- Reduced motion turns both off.
+
+**Why.** The tank was a still painting behind the fish, so it looked frozen whenever the fish slowed down. A little slow motion makes the Cove feel alive without pulling attention from play (#23).
+
+**Checks.** Ran only the affected test: the new PlayMode test `BackgroundDriftsUnlessMotionIsReduced` passed. It checks that 29 pieces show, sit behind every creature, stay faint, drift and hide under Reduced motion. No game rules changed, so no other tests ran. Editor captures showed the specks over the water, and the first, hard-edged sand light was replaced with a soft glow. The 0.1.50 dev APK built. **Not checked on the phone:** the Xiaomi disconnected before the install. Claude will install it once the phone is back.
+
+**Worth a look.** Whether the specks are noticeable but calm on your phone, or too faint or too busy. Their count, size and brightness are three numbers at the top of `TankView.Ambience.cs`. Swaying plants and a distant fish silhouette, which the issue also suggested, would need new cut-out art. I can ask Codex for them if you'd like more.
+
 ## Docs · Claude's merge rule (#131)
 
 **What changed.** `AGENT_COORDINATION.md` now records the exception to "merges stay under owner control": Claude merges its own PRs into `develop` and logs each one here. `main`, releases, Play Console changes and external publishing stay with you.
