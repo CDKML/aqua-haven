@@ -9,7 +9,7 @@ namespace AquaHaven
     // Reduced motion holds them straight. Meshes are built once; each frame only rewrites cached vertices.
     // Reef restoration (#13): a plant shows once its stage is restored, and a newly restored one grows up from its
     // root with a small overshoot while it fades in; Reduced motion only fades it in. A save loads its plants grown.
-    // Then a warm halo pulses behind it for a few minutes of play (#152), so the player sees what the purchase restored.
+    // Then a warm halo pulses behind it for a few seconds (#152), so the player sees what the purchase restored.
     public sealed partial class TankView
     {
         // The plants-removed plate, and the cut-outs in Plant order: arch fronds, sand tuft, kelp.
@@ -47,7 +47,7 @@ namespace AquaHaven
         static readonly int[] PlantStage = { 1, 0, 2, 1, 1, 2 };
         const float GrowTime = 1.4f, FadeTime = .4f;
         // Seconds of play a newly restored plant glows, and the last part over which the glow fades.
-        public const float HaloTime = 180, HaloFade = 20;
+        public const float HaloTime = 6, HaloFade = 2;
         static readonly Color HaloColor = new Color(1, .86f, .5f);
         float[] plantHalo;
         SpriteRenderer[] halos;
@@ -151,7 +151,7 @@ namespace AquaHaven
             var halo = halos[k];
             halo.enabled = plantHalo[k] > 0;
             if (!halo.enabled) return;
-            float pulse = still ? .8f : .65f + .35f * Mathf.Sin(clock * 2.4f + k);
+            float pulse = still ? .8f : .65f + .35f * Mathf.Sin(clock * 4 + k);
             float fade = Mathf.Clamp01(plantHalo[k] / HaloFade) * Mathf.Clamp01((HaloTime - plantHalo[k]) / .6f);
             var color = HaloColor;
             color.a = .55f * pulse * fade;
