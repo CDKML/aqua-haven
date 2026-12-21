@@ -69,6 +69,10 @@ namespace AquaHaven
         // Health pips above Chomper (#46): one per hit he can take, so taps and Bloo's shoves visibly count down
         // to driving him off. Small and quiet; a pip that empties pops once (still under Reduced motion).
         const float PipSize = .2f, PipStep = .3f, PipLift = .78f, PopTime = .3f;
+        // Top of the play area in tank units (TankView.ToTank clamps y to 3).
+        const float PipCeiling = 3;
+        // The pips sit under Chomper this frame (test hook).
+        public bool PipsBelow { get; private set; }
         static Sprite pipSprite;
         SpriteRenderer[] pips = System.Array.Empty<SpriteRenderer>();
         float[] pipPop = System.Array.Empty<float>();
@@ -91,13 +95,16 @@ namespace AquaHaven
             ChomperPipsFilled = show ? filled : 0;
             bool calm = sim.State.reducedMotion;
             float unit = ToWorldUnit();
+            // Near the top of the water the row flips below him, so it never reaches the shop row above the tank.
+            float lift = c.pos.y + PipLift > PipCeiling ? -PipLift : PipLift;
+            PipsBelow = lift < 0;
             for (int i = 0; i < pips.Length; i++)
             {
                 var pip = pips[i];
                 pip.enabled = show && i < max;
                 pipPop[i] = Mathf.Max(0, pipPop[i] - dt);
                 if (!pip.enabled) continue;
-                var at = c.pos + new Vector2((i - (max - 1) * .5f) * PipStep, PipLift);
+                var at = c.pos + new Vector2((i - (max - 1) * .5f) * PipStep, lift);
                 pip.transform.position = World(at) + Vector3.back * .55f;
                 float pop = calm ? 0 : .6f * pipPop[i] / PopTime;
                 float size = PipSize * unit / pipSprite.bounds.size.x * (1 + pop);

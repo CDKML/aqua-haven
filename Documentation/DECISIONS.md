@@ -16,7 +16,7 @@ The painted Cove now has two restrained motion layers drawn in code. Plankton mo
 
 ## Encounter HUD: Chomper's health and the Bloo coach (#46)
 
-**Health pips.** While Chomper hunts, a row of small dots floats above him, one per hit he can take (8 by default). Each tap that lands, and each of Bloo's shoves, empties a dot, and the emptied dot pops briefly. The player can see that taps count and how close Chomper is to fleeing. The dots stay small and warm-toned instead of forming a big bar, so they never compete with the fish. They disappear when he leaves. With Reduced motion on, the pop is skipped.
+**Health pips.** While Chomper hunts, a row of small dots floats above him, one per hit he can take (8 by default). Each tap that lands, and each of Bloo's shoves, empties a dot, and the emptied dot pops briefly. The player can see that taps count and how close Chomper is to fleeing. The dots stay small and warm-toned instead of forming a big bar, so they never compete with the fish. They disappear when he leaves. With Reduced motion on, the pop is skipped. Near the surface, where the row would reach past the top of the play area into the shop row, it flips below him.
 
 **Bloo coach.** Bloo unlocks once Chomper has appeared. The first time the player can afford Bloo, the gold coach frame points at Bloo's shop slot and the hint reads "You can afford Bloo: it fights Chomper". This follows the same rule as the other purchases (#35). Lumi and Koro are still pointed out first.
 
