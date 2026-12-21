@@ -11,9 +11,8 @@ namespace AquaHaven
     public sealed partial class AquariumSimulation
     {
         public event Action BlooRepelled;
-        public float BlooRadius => rules.BlooRadius;
         // 1 just after an inflation, falling to 0 when Bloo is ready again: for the view (#49).
-        public float BlooRecharge => rules.BlooCooldown > 0 ? State.blooCooldown / rules.BlooCooldown : 0;
+        public float BlooRecharge => BlooCooldown > 0 ? Mathf.Clamp01(State.blooCooldown / BlooCooldown) : 0;
 
         // Bloo is offered once Chomper has shown up, so the player has met the threat it answers; in Adventure, once
         // the mission that grants it is done (#107).
@@ -35,7 +34,7 @@ namespace AquaHaven
             State.blooCooldown = Mathf.Max(0, State.blooCooldown - Step);
             State.blooPos = Vector2.MoveTowards(State.blooPos, Guarded(), rules.BlooSpeed * Step);
             var c = State.chomper;
-            float r = rules.BlooRadius, near = (c.pos - State.blooPos).sqrMagnitude;
+            float r = BlooRadius, near = (c.pos - State.blooPos).sqrMagnitude;
             bool attack = c.Phase == ChomperPhase.Active && State.blooCooldown <= 0;
             if (attack && near <= r * r)
             {
@@ -88,11 +87,11 @@ namespace AquaHaven
 
         void Repel(Encounter c)
         {
-            State.blooCooldown = rules.BlooCooldown;
+            State.blooCooldown = BlooCooldown;
             State.blooRepels++;
             Vector2 away = c.pos - State.blooPos;
             if (away.sqrMagnitude < .0001f) away = Vector2.right * (c.side != 0 ? c.side : 1);
-            Vector2 pushed = State.blooPos + away.normalized * (rules.BlooRadius + rules.BlooKnockback);
+            Vector2 pushed = State.blooPos + away.normalized * (BlooRadius + rules.BlooKnockback);
             // The hit commits now; only the movement is spread over a short eased slide (#88), shorter with Reduced motion.
             c.knockFrom = c.pos;
             c.knockTo = new Vector2(Mathf.Clamp(pushed.x, -9.5f, 9.5f), Mathf.Clamp(pushed.y, -2.8f, 2.8f));
@@ -101,7 +100,7 @@ namespace AquaHaven
             if (c.knockSpan <= 0) c.pos = c.knockTo;
             c.lungeCooldown = Mathf.Max(c.lungeCooldown, rules.BlooStun);
             c.retarget = 0;
-            c.health = Mathf.Max(0, c.health - rules.BlooDamage);
+            c.health = Mathf.Max(0, c.health - BlooDamage);
             BlooRepelled?.Invoke();
             // Like taps, Bloo driving Chomper off makes him drop what he stole.
             if (c.health <= 0) Retreat(c, true);
