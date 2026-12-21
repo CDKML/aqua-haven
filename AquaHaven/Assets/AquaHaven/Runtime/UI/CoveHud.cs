@@ -263,15 +263,44 @@ namespace AquaHaven
             {
                 var channel = (SoundChannel)i;
                 volumes[i].SetValueWithoutNotify(audio.Volume(channel));
-                volumes[i].onValueChanged.AddListener(level => audio.SetVolume(channel, level));
+                volumes[i].onValueChanged.AddListener(level =>
+                {
+                    audio.SetVolume(channel, level);
+                    audio.Preview(channel);
+                });
+                Explain(volumes[i], channel);
             }
             sound.onClick.AddListener(() => ShowSound(true));
             soundDone.onClick.AddListener(() => ShowSound(false));
         }
 
+        // A line under each slider's name says what it changes (#200).
+        void Explain(Slider slider, SoundChannel channel)
+        {
+            foreach (Transform child in slider.transform.parent)
+            {
+                var name = child.GetComponent<Text>();
+                if (!name || name.text != channel.ToString()) continue;
+                var hint = Instantiate(name, name.transform.parent);
+                hint.name = channel + " hint";
+                hint.text = channel switch
+                {
+                    SoundChannel.Music => "Tank and Chomper music",
+                    SoundChannel.Effects => "Coins, taps and creatures",
+                    _ => "Water in the background",
+                };
+                hint.fontStyle = FontStyle.Normal;
+                hint.resizeTextMaxSize = hint.fontSize = 18;
+                hint.resizeTextMinSize = 12;
+                hint.rectTransform.anchoredPosition += Vector2.down * 32;
+                return;
+            }
+        }
+
         void ShowSound(bool active)
         {
             game.Sound.Click();
+            game.Sound.EndPreview();
             if (!active) game.Sound.SaveVolumes();
             soundPanel.SetActive(active);
             menu.SetActive(!active);
@@ -283,6 +312,7 @@ namespace AquaHaven
             if (soundPanel.activeSelf)
             {
                 soundPanel.SetActive(false);
+                game.Sound.EndPreview();
                 game.Sound.SaveVolumes();
             }
             menu.SetActive(active);

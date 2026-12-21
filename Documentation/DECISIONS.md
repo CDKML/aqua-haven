@@ -69,6 +69,14 @@ From the owner's playtest of 0.1.68: too weak and too easy to target. More healt
 - They use their own random numbers, so they never change what happens in a tank.
 - All three tanks have them, although the issue named only the Cove.
 
+## Eelshade is a timing challenge (#200)
+
+A dot circles the coiled eel at 140 degrees per second, 15 faster after each hit. Taps count inside arcs of 110, 75 and 50 degrees, plus 6 degrees of forgiveness on each side. Where on the ring the finger lands does not matter, only when. A miss resets the count, and he never leaves unbeaten. The dot moves under Reduced motion too, because it is the game itself; the flash and shake go.
+
+## The shop is priced for more than one sitting (#200)
+
+Whole shop: 71,015 coins over 32 levels, from 7,615 over 26. `CurveTests` keeps the total time at more than 2.5 times the old one and the first upgrade as quick as before. Levels were only added at the top, so older saves keep what they bought.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

@@ -320,10 +320,27 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(-6.02f, sfxDb, .05f);
                 Assert.AreEqual(-6.02f, uiDb, .05f, "UI taps follow Effects");
                 Assert.AreEqual(0, audio.Volume(SoundChannel.Music));
+                // #200: each slider plays its own channel alone, and the tank goes quiet again.
+                var water = audio.transform.Find("Ambient").GetComponent<AudioSource>();
+                var tune = audio.transform.Find("Music").GetComponent<AudioSource>();
+                Assert.AreEqual(SoundChannel.Effects, audio.Previewing);
+                Assert.Greater(audio.PreviewNotes, 0);
+                Assert.False(water.isPlaying || tune.isPlaying);
+                GameObject.Find("Ambience volume").GetComponent<Slider>().value = .8f;
+                Assert.AreEqual(SoundChannel.Ambience, audio.Previewing);
+                Assert.True(water.isPlaying && !tune.isPlaying);
+                music.value = .7f;
+                Assert.True(tune.isPlaying && !water.isPlaying);
+                for (float t = 0; t < 3 && audio.Previewing != null; t += Time.unscaledDeltaTime) yield return null;
+                Assert.IsNull(audio.Previewing);
+                Assert.False(water.isPlaying || tune.isPlaying, "quiet again behind the menu");
+                GameObject.Find("Ambience volume").GetComponent<Slider>().value = 1;
+                Assert.NotNull(GameObject.Find("Ambience hint"));
                 yield return Click(mouse,ScreenPoint("Done"));
                 Assert.IsNull(GameObject.Find("Sound settings"));
                 Assert.NotNull(GameObject.Find("Pause menu"));
                 Assert.True(game.Simulation.Paused, "Done returns to the pause menu, still paused");
+                Assert.IsNull(audio.Previewing, "closing the panel ends the sample");
             }
             finally
             {
@@ -673,7 +690,7 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(0, view.PlantsShown, "a new Adventure tank starts bare");
             yield return Capture("ReefBare",848,477);
-            State.balance = 1000;
+            State.balance = 3000;
             State.goals |= 1 << 2;
             yield return null;
             hud.PressUpgrades();
@@ -686,7 +703,7 @@ namespace AquaHaven.Tests
             yield return Capture("UpgradeShopReefPhone",848,477);
             hud.PressUpgradeBuy(0);
             yield return null;
-            Assert.AreEqual(880, State.balance);
+            Assert.AreEqual(2880, State.balance);
             Assert.AreEqual(2, view.PlantsShown, "the sand tuft and the ribbon grass (#163)");
             Assert.AreEqual(0, view.PlantGrowth(1), "it waits for the shop to close");
             hud.PressUpgradeClose();
@@ -707,7 +724,7 @@ namespace AquaHaven.Tests
             hud.PressUpgradeBuy(0);
             yield return null;
             Assert.AreEqual("Restore the reef | The reef is fully restored | Done", hud.UpgradeRowText(0));
-            Assert.AreEqual(180, State.balance);
+            Assert.AreEqual(280, State.balance);
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
             Assert.AreEqual(6, view.PlantsShown, "the full reef: the three original plants and three painted pieces (#163)");
@@ -720,7 +737,7 @@ namespace AquaHaven.Tests
             var hud = Object.FindAnyObjectByType<CoveHud>();
             State.fish[0].stage = 1;
             State.koro = State.lumi = State.bloo = State.linkSeen = true;
-            State.balance = 800;
+            State.balance = 2400;
             yield return null;
             hud.PressUpgrades();
             yield return null;
@@ -729,7 +746,7 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual("Guard range | Guard radius 1.8 → 2.2 | 150", hud.UpgradeRowText(0));
             Assert.AreEqual("Recharge | 4 → 3.4 s between shoves | 150", hud.UpgradeRowText(1));
-            Assert.AreEqual("Shove power | Each shove counts as 2 → 3 taps | 400", hud.UpgradeRowText(2));
+            Assert.AreEqual("Shove power | Each shove counts as 2 → 3 taps | 3000", hud.UpgradeRowText(2));
             yield return Capture("UpgradeShopBlooPhone",848,477);
             hud.PressUpgradeTab(1);
             yield return null;
@@ -737,7 +754,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(3, hud.UpgradeRowsShown);
             Assert.AreEqual("Swim speed | 4 → 5 units/s | 150", hud.UpgradeRowText(0));
             Assert.AreEqual("Pickup time | 1 → 0.75 s per coin | 150", hud.UpgradeRowText(1));
-            Assert.AreEqual("Landing sense | Moves before the coin lands | 400", hud.UpgradeRowText(2));
+            Assert.AreEqual("Landing sense | Moves before the coin lands | 2000", hud.UpgradeRowText(2));
             yield return Capture("UpgradeShopKoro",1600,900);
             yield return Capture("UpgradeShopKoroPhone",848,477);
             hud.PressUpgradeBuy(2);
@@ -900,7 +917,7 @@ namespace AquaHaven.Tests
             yield return Capture("ForestBare",848,477);
             State.goals |= 1 << 1;
             State.lumi = true;
-            State.balance = 1000;
+            State.balance = 3000;
             yield return null;
             var ring = view.transform.Find("Radius");
             float before = ring.localScale.x;
@@ -918,7 +935,7 @@ namespace AquaHaven.Tests
             yield return Capture("ForestRestored",848,477);
         }
 
-        // #179: Eelshade coils around Lumi, her ring dims, and two taps free her without feeding or collecting.
+        // #179, #200: Eelshade coils around Lumi and her glow goes dim. Taps count only while the marker crosses the arc.
         [UnityTest] public IEnumerator EelshadeCoilsAroundLumiUntilTapped()
         {
             CoveGame.Mode = GameMode.Forest;
@@ -936,60 +953,66 @@ namespace AquaHaven.Tests
             var ring = view.transform.Find("Radius").GetComponent<SpriteRenderer>();
             float bright = ring.color.a;
             Assert.IsNull(view.EelPose);
+            var tuning = ScriptableObject.CreateInstance<CoveBalance>();
+            float approach = tuning.EelApproach, windup = tuning.EelWindup;
+            int needed = tuning.EelHits;
+            Object.DestroyImmediate(tuning);
             var e = sim.Eel;
             e.phase = (int)EelPhase.Approaching;
-            e.health = 3;
+            e.health = needed;
             e.side = -1;
             e.timer = 2;
             e.pos = new Vector2(-4, 1);
             yield return null;
             Assert.AreEqual("EelshadeSwim", view.EelPose);
-            Assert.False(view.EelRingShown);
-            yield return Capture("EelSwimPhone",848,477);
+            Assert.False(view.EelRingShown || view.TimingShown);
             // The wind-up (#183): beside Lumi with a ring closing on her, before anything is lost.
-            var tuning = ScriptableObject.CreateInstance<CoveBalance>();
-            e.timer = tuning.EelApproach - tuning.EelWindup * .5f;
-            Object.DestroyImmediate(tuning);
+            e.timer = approach - windup * .5f;
             yield return null;
             Assert.AreEqual(EelPhase.Approaching, e.Phase);
-            Assert.AreEqual("EelshadeSwim", view.EelPose);
             Assert.True(view.EelRingShown, "a ring closes on Lumi");
-            Assert.Greater((e.pos - State.lumiPos).magnitude, 1.5f);
             Assert.Greater(ring.color.a, bright * .5f, "her own ring still works");
             yield return Capture("EelWindupPhone",848,477);
             for (float t = 0; t < 4 && e.Phase != EelPhase.Coiled; t += Time.unscaledDeltaTime) yield return null;
             yield return null;
             Assert.AreEqual("EelshadeCoil", view.EelPose);
             Assert.False(view.EelRingShown);
+            Assert.True(view.TimingShown, "the timing ring takes over");
             int cues = game.Sound.EelCues;
             Assert.Greater(cues, 0, "the coil has a cue");
             Assert.Less(ring.color.a, bright * .5f, "the ring goes dim");
-            e.timer = 0;
-            yield return Capture("EelCoilPhone",848,477);
+            for (float t = 0; t < .8f; t += Time.unscaledDeltaTime) yield return null;
+            // The whole ring clears the shop row at the top.
+            yield return Capture("EelRing1Phone",848,477);
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
                 int balance = State.balance;
-                e.timer = 0;
-                yield return Click(mouse,view.ToScreen(2 * e.pos - sim.EelHead));
-                Assert.AreEqual(3, e.health, "his body is not the target");
-                yield return Click(mouse,view.ToScreen(sim.EelHead));
-                Assert.AreEqual(2, e.health);
+                // Puts the marker in the arc, or opposite it, and taps the eel.
+                IEnumerator Tap(bool inside)
+                {
+                    e.cooldown = 0;
+                    e.angle = Mathf.Repeat(e.arcAt + (inside ? 0 : 180), 360);
+                    yield return Click(mouse,view.ToScreen(e.pos));
+                }
+                yield return Tap(true);
+                Assert.AreEqual(needed - 1, e.health);
+                e.angle = Mathf.Repeat(e.arcAt + 90, 360);
+                yield return Capture("EelRing2Phone",848,477);
+                yield return Tap(false);
+                Assert.AreEqual(needed, e.health, "a mistimed tap starts over");
+                yield return Capture("EelMissPhone",848,477);
+                for (int i = 0; i < needed - 1; i++) yield return Tap(true);
                 Assert.AreEqual(EelPhase.Coiled, e.Phase);
-                e.cooldown = 0;
-                yield return Click(mouse,view.ToScreen(sim.EelHead));
-                Assert.AreEqual(1, e.health);
-                e.angle = 150;
-                yield return Capture("EelCoilTurnedPhone",848,477);
-                e.cooldown = 0;
-                e.timer = 0;
-                yield return Click(mouse,view.ToScreen(sim.EelHead));
+                e.angle = Mathf.Repeat(e.arcAt + 90, 360);
+                yield return Capture("EelRing3Phone",848,477);
+                yield return Tap(true);
                 Assert.AreEqual(EelPhase.Leaving, e.Phase);
                 yield return null;
                 Assert.AreEqual("EelshadeStartled", view.EelPose);
+                Assert.False(view.TimingShown);
                 Assert.AreEqual(cues + 1, game.Sound.EelCues, "and so does the release");
                 Assert.Greater(ring.color.a, bright * .5f, "the ring is back");
-                yield return Capture("EelStartledPhone",848,477);
                 foreach (var pellet in State.food) Assert.False(pellet.active, "a tap on the eel never drops food");
                 Assert.AreEqual(balance, State.balance);
             }
@@ -1017,7 +1040,7 @@ namespace AquaHaven.Tests
             State.lumi = State.koro = true;
             State.chomper.count = 1;
             State.chomper.nextIn = 1e6f;
-            State.balance = 1000;
+            State.balance = 3000;
             yield return null;
             hud.PressUpgrades();
             yield return null;

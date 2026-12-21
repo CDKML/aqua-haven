@@ -37,7 +37,7 @@ namespace AquaHaven
             if (saved == null) AddFish(Vector2.zero);
             // Tanks saved before #80 count the coins already collected as earned; their timeline starts now.
             if (State.earned == 0 && State.collected > 0) State.earned = (int)Math.Min(int.MaxValue, (long)State.collected * rules.Value);
-            State.lumiPos = LumiPath.At(State.lumiTime, rules.LumiRoam, rules.LumiLap);
+            State.lumiPos = LumiAt();
             // Restore an M1 tank, including coins dropped before pickup IDs existed.
             for (int i = 0; i < State.coins.Length; i++)
                 if (State.coins[i].active && State.coins[i].pickupId == 0) State.coins[i].pickupId = ++State.lastPickup;
@@ -238,9 +238,12 @@ namespace AquaHaven
         {
             // Wrap per lap so the clock never loses float precision in long sessions.
             float lap = rules.LumiLap;
-            State.lumiTime = lap > 0 ? (State.lumiTime + Step) % lap : 0;
-            State.lumiPos = LumiPath.At(State.lumiTime, rules.LumiRoam, lap);
+            // Caught, she drifts no further (#200).
+            if (!LumiCaught) State.lumiTime = lap > 0 ? (State.lumiTime + Step) % lap : 0;
+            State.lumiPos = LumiAt();
         }
+
+        Vector2 LumiAt() => LumiPath.At(State.lumiTime, rules.LumiRoam, rules.LumiLap) + Vector2.down * (EelDrag * State.eel.pull);
 
         public bool Starving(Goldie f) => f.fullness <= 0 && Hunger.IsStarving(f.empty, rules.StarveAfter);
 

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AquaHaven.Tests
 {
-    // Eelshade (#179): when it comes, what it pauses, how taps free Lumi, and that a save mid-visit resumes.
+    // Eelshade (#179, #200): when it comes, what it pauses, how well-timed taps free Lumi, and that a save resumes.
     public sealed class EelTests
     {
         CoveBalance rules;
@@ -31,6 +31,19 @@ namespace AquaHaven.Tests
         {
             for (int i = 0; i < 60 * 120 && sim.Eel.Phase != phase; i++) sim.Tick();
             Assert.AreEqual(phase, sim.Eel.Phase);
+        }
+
+        // Waits until the marker is inside the arc, or well clear of it, then taps the eel.
+        void Tap(AquariumSimulation sim, bool inside)
+        {
+            for (int i = 0; i < 60 * 10; i++)
+            {
+                float off = Mathf.Abs(Mathf.DeltaAngle(sim.Eel.angle, sim.Eel.arcAt));
+                if (sim.Eel.cooldown <= 0 && (inside ? off < sim.EelArc * .4f : off > sim.EelArc * .5f + 20)) break;
+                sim.Tick();
+            }
+            Assert.AreEqual(inside, sim.EelInArc);
+            Assert.True(sim.HitEel(sim.Eel.pos));
         }
 
         [Test] public void ComesOnlyToTheForestOnceLumisGlowIsKnown()
@@ -70,103 +83,132 @@ namespace AquaHaven.Tests
             float before = fish.production;
             Settle();
             Assert.AreEqual(AquariumSimulation.Step, fish.production - before, 1e-4f, "ordinary production goes on");
-            RunTo(sim, EelPhase.Leaving);
+            for (int i = 0; i < rules.EelHits; i++) Tap(sim, true);
             Settle();
             Assert.False(sim.LumiCaught);
             Assert.Greater(fish.boost, 0, "the bonus is back");
             Assert.AreEqual(1, sim.State.fish.Count);
         }
 
-        [Test] public void LeftAloneItLetsGoAndComesBackLater()
+        [Test] public void WellTimedTapsFreeLumiAndTheArcShrinks()
         {
             var sim = New();
+            int hits = 0;
+            sim.EelHit += () => hits++;
             RunTo(sim, EelPhase.Coiled);
-            Run(sim, rules.EelHold - .1f);
-            Assert.AreEqual(EelPhase.Coiled, sim.Eel.Phase);
-            Run(sim, .2f);
+            Assert.False(sim.HitEel(sim.Eel.pos + Vector2.right * (rules.EelTapRadius + .1f)), "a tap beside the ring is a miss");
+            float arc = 361, speed = 0;
+            for (int i = 0; i < rules.EelHits; i++)
+            {
+                Assert.True(sim.LumiCaught, "it hangs on until the last hit");
+                Assert.Less(sim.EelArc, arc);
+                Assert.GreaterOrEqual(rules.EelSpin(i), speed);
+                arc = sim.EelArc;
+                speed = rules.EelSpin(i);
+                Tap(sim, true);
+            }
+            Assert.AreEqual(rules.EelHits, hits);
             Assert.AreEqual(EelPhase.Leaving, sim.Eel.Phase);
-            Assert.False(sim.Eel.DrivenOff);
+            Assert.True(sim.HitEel(sim.Eel.pos), "one tap too many is still not a meal");
+            Run(sim, .6f);
+            Assert.False(sim.HitEel(sim.Eel.pos));
             RunTo(sim, EelPhase.Idle);
             Assert.AreEqual(1, sim.Eel.count);
             Assert.That(sim.Eel.nextIn, Is.InRange(rules.EelGap(0), rules.EelGap(1)));
             RunTo(sim, EelPhase.Approaching);
         }
 
-        // Hits its head as fast as hits count.
-        void Strike(AquariumSimulation sim, int times)
+        [Test] public void AMistimedTapStartsOver()
         {
-            for (int i = 0; i < times; i++)
+            var sim = New();
+            int missed = 0;
+            sim.EelMissed += () => missed++;
+            RunTo(sim, EelPhase.Coiled);
+            float first = sim.EelArc;
+            for (int i = 0; i < rules.EelHits - 1; i++) Tap(sim, true);
+            Assert.Less(sim.EelArc, first);
+            Tap(sim, false);
+            Assert.AreEqual(1, missed);
+            Assert.AreEqual(rules.EelHits, sim.Eel.health);
+            Assert.AreEqual(first, sim.EelArc);
+            Assert.True(sim.LumiCaught);
+        }
+
+        [Test] public void NeverLeavesUntilBeaten()
+        {
+            var sim = New();
+            RunTo(sim, EelPhase.Coiled);
+            for (int i = 0; i < 60 * 300; i++)
             {
-                Assert.True(sim.HitEel(sim.EelHead));
-                if (i < times - 1) Run(sim, rules.EelTapCooldown + .02f);
+                sim.State.fish[0].fullness = 1;
+                sim.Tick();
+            }
+            Assert.AreEqual(EelPhase.Coiled, sim.Eel.Phase);
+        }
+
+        // Every arc stays open long enough to react to, and lies ahead of the marker when it appears.
+        [Test] public void EveryArcCanBeHit()
+        {
+            for (int i = 0; i < rules.EelHits; i++)
+                Assert.Greater(rules.EelArc(i) / rules.EelSpin(i), .25f, $"seconds inside arc {i}");
+            var sim = New();
+            RunTo(sim, EelPhase.Coiled);
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.False(sim.EelInArc, "a second tap at once never counts by luck");
+                Tap(sim, i % 3 != 2);
+                if (sim.Eel.Phase == EelPhase.Leaving) RunTo(sim, EelPhase.Coiled);
             }
         }
 
-        [Test] public void HitsOnTheHeadFreeLumi()
+        [Test] public void MashingInsideOneArcCountsOnce()
         {
             var sim = New();
-            int hits = 0;
-            sim.EelHit += () => hits++;
             RunTo(sim, EelPhase.Coiled);
-            Assert.False(sim.HitEel(sim.Eel.pos + Vector2.right * (rules.EelHitRadius + rules.EelHeadRadius + .5f)), "a tap beside it is a miss");
-            Strike(sim, rules.EelHealth - 1);
-            Assert.True(sim.LumiCaught, "it hangs on until the last hit");
-            Run(sim, rules.EelTapCooldown + .02f);
-            Strike(sim, 1);
-            Assert.False(sim.LumiCaught);
-            Assert.True(sim.Eel.DrivenOff);
-            Assert.True(sim.HitEel(sim.Eel.pos), "one tap too many is still not a meal");
-            Assert.AreEqual(rules.EelHealth, hits);
-            Run(sim, .6f);
-            Assert.False(sim.HitEel(sim.Eel.pos));
+            Tap(sim, true);
+            for (int i = 0; i < 5; i++) Assert.True(sim.HitEel(sim.Eel.pos));
+            Assert.AreEqual(rules.EelHits - 1, sim.Eel.health);
         }
 
-        // #191: a tap on the coil's far side, or a second one straight after a hit, does nothing but never feeds.
-        [Test] public void BodyTapsAndMashingDoNotCount()
+        [Test] public void TapsOnTheWayInDoNothingButNeverFeed()
         {
             var sim = New();
             int hits = 0, glances = 0;
             sim.EelHit += () => hits++;
             sim.EelGlanced += () => glances++;
-            RunTo(sim, EelPhase.Coiled);
-            Assert.True(sim.HitEel(2 * sim.Eel.pos - sim.EelHead));
+            RunTo(sim, EelPhase.Approaching);
+            Run(sim, rules.EelApproach * .5f);
+            Assert.True(sim.HitEel(sim.Eel.pos));
             Assert.AreEqual(1, glances);
             Assert.AreEqual(0, hits);
-            for (int i = 0; i < 5; i++) Assert.True(sim.HitEel(sim.EelHead));
-            Assert.AreEqual(1, hits);
-            Assert.AreEqual(rules.EelHealth - 1, sim.Eel.health);
-        }
-
-        [Test] public void TheHeadCirclesLumiAndTurnsBackFasterWhenHit()
-        {
-            var sim = New();
             RunTo(sim, EelPhase.Coiled);
-            float Turn(float seconds)
-            {
-                float from = sim.Eel.angle;
-                Run(sim, seconds);
-                return Mathf.DeltaAngle(from, sim.Eel.angle);
-            }
-            float before = Turn(.5f);
-            Assert.Greater(Mathf.Abs(before), 40);
-            Assert.True(sim.HitEel(sim.EelHead));
-            float after = Turn(.5f);
-            Assert.Less(before * after, 0, "it turns back");
-            Assert.Greater(Mathf.Abs(after), Mathf.Abs(before) + 5, "and faster");
+            Assert.AreEqual(rules.EelHits, sim.Eel.health);
         }
 
-        // Wide screens stretch the tank but not the art: the same drawn distance counts everywhere.
-        [Test] public void TheTargetIsTheSizeItLooks()
+        // Wide screens stretch the tank but not the ring: the same drawn distance counts everywhere.
+        [Test] public void TheRingIsTheSizeItLooks()
         {
             var sim = New();
             sim.TankScale = new Vector2(1.3f, 1);
             RunTo(sim, EelPhase.Coiled);
-            var drawn = Vector2.Scale(sim.EelHead - sim.Eel.pos, sim.TankScale);
-            Assert.AreEqual(1.015f, drawn.magnitude, .01f);
-            sim.Eel.angle = 180;
-            Assert.False(sim.HitEel(sim.EelHead + Vector2.right * (rules.EelHeadRadius / 1.3f + .85f)));
-            Assert.True(sim.HitEel(sim.EelHead + Vector2.right * (rules.EelHeadRadius / 1.3f - .05f)));
-            Assert.AreEqual(rules.EelHealth - 1, sim.Eel.health);
+            Assert.False(sim.HitEel(sim.Eel.pos + Vector2.right * (rules.EelTapRadius / 1.3f + .05f)));
+            Assert.True(sim.HitEel(sim.Eel.pos + Vector2.right * (rules.EelTapRadius / 1.3f - .05f)));
+        }
+
+        // The ring needs room under the shop, so she is dragged down and held, and floats back once free.
+        [Test] public void LumiIsDraggedDownAndHeldWhileCaught()
+        {
+            var sim = New();
+            RunTo(sim, EelPhase.Coiled);
+            float time = sim.State.lumiTime, high = sim.State.lumiPos.y;
+            Run(sim, 2);
+            Assert.AreEqual(time, sim.State.lumiTime);
+            Assert.AreEqual(high - .9f, sim.State.lumiPos.y, 1e-3f);
+            Assert.LessOrEqual(sim.State.lumiPos.y, 1.15f);
+            for (int i = 0; i < rules.EelHits; i++) Tap(sim, true);
+            Run(sim, 1);
+            Assert.AreEqual(0, sim.Eel.pull);
+            Assert.Greater(sim.State.lumiTime, time);
         }
 
         [Test] public void WeavesOnTheWayIn()
@@ -184,19 +226,7 @@ namespace AquaHaven.Tests
             Assert.Greater(high - low, 1);
         }
 
-        [Test] public void TapsOnTheWayInKeepItOffLumi()
-        {
-            var sim = New();
-            bool caught = false;
-            sim.EelChanged += (_, to) => caught |= to == EelPhase.Coiled;
-            RunTo(sim, EelPhase.Approaching);
-            Run(sim, rules.EelApproach * .4f);
-            Strike(sim, rules.EelHealth);
-            RunTo(sim, EelPhase.Idle);
-            Assert.False(caught);
-        }
-
-        // #183: it pulls up beside Lumi, draws back, then covers the gap in a blink; taps count throughout.
+        // #183: it pulls up beside Lumi, draws back, then covers the gap in a blink.
         [Test] public void WindsUpBesideLumiBeforeItStrikes()
         {
             var sim = New();
@@ -225,19 +255,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(0, sim.EelWindup);
         }
 
-        [Test] public void TapsDuringTheWindupStopTheStrike()
-        {
-            var sim = New();
-            RunTo(sim, EelPhase.Approaching);
-            sim.Eel.health = 1;
-            Run(sim, rules.EelApproach - rules.EelWindup * .5f);
-            Strike(sim, 1);
-            Assert.AreEqual(EelPhase.Leaving, sim.Eel.Phase);
-            Assert.AreEqual(0, sim.EelWindup);
-            Assert.False(sim.LumiCaught);
-        }
-
-        [Test] public void OneVisitorAtATime()
+        [Test] public void OneVisitorAtATimeButAnIgnoredEelIsNoShield()
         {
             var sim = New();
             sim.State.chomper.phase = (int)ChomperPhase.Active;
@@ -247,25 +265,29 @@ namespace AquaHaven.Tests
             sim = New();
             RunTo(sim, EelPhase.Approaching);
             sim.State.chomper.nextIn = 0;
-            Run(sim, 1);
+            RunTo(sim, EelPhase.Coiled);
+            Run(sim, rules.EelPatience - 1);
             Assert.AreEqual(ChomperPhase.Idle, sim.Chomper.Phase, "Chomper waits for the eel");
-            RunTo(sim, EelPhase.Idle);
-            Run(sim, .1f);
-            Assert.AreEqual(ChomperPhase.Warning, sim.Chomper.Phase);
+            Run(sim, 2);
+            Assert.AreEqual(ChomperPhase.Warning, sim.Chomper.Phase, "but not forever");
         }
 
         [Test] public void ASaveMidVisitResumesTheSame()
         {
             var sim = New();
             RunTo(sim, EelPhase.Coiled);
+            Tap(sim, true);
             Run(sim, 1);
-            string json = JsonUtility.ToJson(sim.State);
-            var loaded = JsonUtility.FromJson<TankState>(json);
+            var loaded = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(sim.State));
             Assert.True(loaded.Valid());
             var again = New(GameMode.Forest, loaded);
+            Assert.AreEqual(sim.State.lumiPos.y, again.State.lumiPos.y, 1e-3f, "she is held down after loading too");
             Run(sim, 5);
             Run(again, 5);
             Assert.AreEqual(JsonUtility.ToJson(sim.State.eel), JsonUtility.ToJson(again.State.eel));
+            // A visit saved before #200 had more hits to go.
+            loaded.eel.health = 4;
+            Assert.AreEqual(rules.EelArc(0), New(GameMode.Forest, loaded).EelArc);
             loaded.eel.phase = 9;
             Assert.False(loaded.Valid());
             Assert.True(JsonUtility.FromJson<TankState>("{\"version\":1}").eel.Valid(), "older saves have no eel");

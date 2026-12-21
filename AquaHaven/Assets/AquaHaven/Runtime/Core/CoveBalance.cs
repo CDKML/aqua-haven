@@ -16,7 +16,7 @@ namespace AquaHaven
                  "first, so feeding a growing tank is a small struggle that each upgrade eases")]
         [SerializeField] int[] foodLimits = { 1, 2, 3, 4, 5, 6, 8 };
         [Tooltip("Coins for each upgrade, from level 0 to 1, 1 to 2 and so on")]
-        [SerializeField] int[] foodUpgradePrices = { 25, 50, 90, 150, 240, 380 };
+        [SerializeField] int[] foodUpgradePrices = { 25, 50, 200, 600, 1500, 3500 };
         [Header("Food and hunger")]
         [SerializeField, Min(1)] float foodLifetime = 12, fullBellySeconds = 75;
         [SerializeField, Range(.01f, 1)] float nutrition = .35f;
@@ -52,18 +52,18 @@ namespace AquaHaven
         [SerializeField, Min(1)] int lumiPrice = 100, koroPrice = 125;
         [Header("Helper upgrades (#25, #114)")]
         [Tooltip("Lumi's ring radius in tank units")]
-        [SerializeField] UpgradeTrack lumiRadius = new UpgradeTrack(new[] { 2.5f, 3.4f, 4.3f, 5.2f }, new[] { 120, 240, 480 });
+        [SerializeField] UpgradeTrack lumiRadius = new UpgradeTrack(new[] { 2.5f, 3.4f, 4.3f, 5.2f }, new[] { 120, 800, 3500 });
         [Tooltip("Extra coin production inside Lumi's ring, as a fraction")]
-        [SerializeField] UpgradeTrack lumiBoost = new UpgradeTrack(new[] { .2f, .25f, .3f, .35f }, new[] { 120, 240, 480 });
+        [SerializeField] UpgradeTrack lumiBoost = new UpgradeTrack(new[] { .2f, .25f, .3f, .35f, .4f, .45f }, new[] { 120, 500, 1500, 4000, 9000 });
         [Tooltip("Koro's swimming speed in tank units per second")]
-        [SerializeField] UpgradeTrack koroSpeed = new UpgradeTrack(new[] { 4, 5, 6.25f, 7.5f }, new[] { 150, 300, 600 });
+        [SerializeField] UpgradeTrack koroSpeed = new UpgradeTrack(new[] { 4, 5, 6.25f, 7.5f, 8.75f, 10 }, new[] { 150, 500, 1500, 4000, 9000 });
         [Tooltip("Seconds Koro spends picking up each coin")]
-        [SerializeField] UpgradeTrack koroPickup = new UpgradeTrack(new[] { 1, .75f, .5f, .3f }, new[] { 150, 300, 600 });
+        [SerializeField] UpgradeTrack koroPickup = new UpgradeTrack(new[] { 1, .75f, .5f, .3f, .2f, .1f }, new[] { 150, 500, 1500, 4000, 9000 });
         [Tooltip("1: Koro swims to where a falling coin will land and waits under it; 0: only once it is on the sand")]
-        [SerializeField] UpgradeTrack koroSense = new UpgradeTrack(new[] { 0f, 1 }, new[] { 400 });
+        [SerializeField] UpgradeTrack koroSense = new UpgradeTrack(new[] { 0f, 1 }, new[] { 2000 });
         [Header("Reef restoration (#13)")]
         [Tooltip("Reef stages restored at each level: sea grass, the arch and coral fan, then the kelp and sponges")]
-        [SerializeField] UpgradeTrack reef = new UpgradeTrack(new[] { 0f, 1, 2, 3 }, new[] { 120, 250, 450 });
+        [SerializeField] UpgradeTrack reef = new UpgradeTrack(new[] { 0f, 1, 2, 3 }, new[] { 120, 600, 2000 });
         [Tooltip("Emerald Forest (#166): how much further Lumi's glow reaches for each stage regrown")]
         [SerializeField, Min(0)] float kelpReach = .4f;
         [Tooltip("Forgotten Kingdom (#194): how much faster Koro moves for each stage restored, as a share of its speed")]
@@ -110,20 +110,18 @@ namespace AquaHaven
         [SerializeField, Min(.1f)] float eelApproach = 3.8f;
         [Tooltip("The last part of the approach: it stops beside Lumi, draws back and darts in (#183)")]
         [SerializeField, Min(0)] float eelWindup = 1.1f;
-        [Tooltip("Seconds it holds Lumi, pausing only her bonus, when nobody taps it")]
-        [SerializeField, Min(0)] float eelHold = 8;
-        [Tooltip("Hits on the head to drive it off")]
-        [SerializeField, Min(1)] int eelHealth = 4;
-        [Tooltip("Its whole body: a tap here never feeds, but only the head takes a hit")]
-        [SerializeField, Min(.1f)] float eelHitRadius = 1.4f, eelLeaveSpeed = 5;
-        [Tooltip("How close to the middle of its head a hit has to land (#191)")]
-        [SerializeField, Min(.1f)] float eelHeadRadius = .8f;
-        [Tooltip("Seconds between hits that count")]
-        [SerializeField, Min(0)] float eelTapCooldown = .3f;
+        [Tooltip("Width in degrees of the arc each tap has to meet; one entry per hit needed (#200)")]
+        [SerializeField] float[] eelArcs = { 110, 75, 50 };
+        [Tooltip("Degrees per second the marker circles, and how much faster after each hit")]
+        [SerializeField, Min(1)] float eelSpin = 140, eelSpinPerHit = 15;
+        [Tooltip("Coiled this long, it no longer keeps Chomper away")]
+        [SerializeField, Min(0)] float eelPatience = 20;
+        [Tooltip("Its body on the way in, and the ring once coiled: a tap there never feeds")]
+        [SerializeField, Min(.1f)] float eelHitRadius = 1.4f, eelTapRadius = 2.1f, eelLeaveSpeed = 5;
+        [Tooltip("Seconds until the next tap counts")]
+        [SerializeField, Min(0)] float eelTapCooldown = .25f;
         [Tooltip("How far up and down it weaves on the way in")]
         [SerializeField, Min(0)] float eelWeave = 1.2f;
-        [Tooltip("Degrees per second its head circles Lumi, and how much faster after each hit")]
-        [SerializeField, Min(0)] float eelSpin = 100, eelSpinPerHit = 30;
         [Tooltip("Seconds between visits after the first, chosen at random in this range")]
         [SerializeField] Vector2 eelGap = new Vector2(60, 100);
 
@@ -151,12 +149,12 @@ namespace AquaHaven
         [Tooltip("Price; Bloo can be bought once Chomper has appeared")]
         [SerializeField, Min(1)] int blooPrice = 200;
         [Tooltip("Bloo inflates when Chomper comes within this distance of it, at each guard range level (#165)")]
-        [SerializeField] UpgradeTrack blooRange = new UpgradeTrack(new[] { 1.8f, 2.2f, 2.6f, 3 }, new[] { 150, 300, 600 });
+        [SerializeField] UpgradeTrack blooRange = new UpgradeTrack(new[] { 1.8f, 2.2f, 2.6f, 3 }, new[] { 150, 1000, 4000 });
         [Tooltip("Seconds between inflations, at each recharge level (#165)")]
-        [SerializeField] UpgradeTrack blooRecharge = new UpgradeTrack(new[] { 4, 3.4f, 2.8f, 2.2f }, new[] { 150, 300, 600 });
+        [SerializeField] UpgradeTrack blooRecharge = new UpgradeTrack(new[] { 4, 3.4f, 2.8f, 2.2f }, new[] { 150, 1000, 4000 });
         [Tooltip("Taps' worth of damage per inflation, counting toward driving Chomper off, at each power level (#165). " +
                  "Even at the top, driving him off takes three shoves, so tapping still pays")]
-        [SerializeField] UpgradeTrack blooPower = new UpgradeTrack(new[] { 2f, 3 }, new[] { 400 });
+        [SerializeField] UpgradeTrack blooPower = new UpgradeTrack(new[] { 2f, 3 }, new[] { 3000 });
         [Tooltip("How far past Bloo's radius an inflation pushes Chomper")]
         [SerializeField, Min(0)] float blooKnockback = 2.5f;
         [Tooltip("Seconds the knockback slide takes; Chomper eases out to the pushed position instead of jumping (#88)")]
@@ -312,10 +310,11 @@ namespace AquaHaven
         public float EelFirst => eelFirst;
         public float EelApproach => eelApproach;
         public float EelWindup => Mathf.Min(eelWindup, eelApproach);
-        public float EelHold => eelHold;
-        public int EelHealth => eelHealth;
+        public int EelHits => Mathf.Max(1, eelArcs?.Length ?? 1);
+        public float EelArc(int hits) => eelArcs == null || eelArcs.Length == 0 ? 90 : eelArcs[Mathf.Clamp(hits, 0, eelArcs.Length - 1)];
+        public float EelPatience => eelPatience;
         public float EelHitRadius => eelHitRadius;
-        public float EelHeadRadius => eelHeadRadius;
+        public float EelTapRadius => eelTapRadius;
         public float EelTapCooldown => eelTapCooldown;
         public float EelWeave => eelWeave;
         public float EelSpin(int hits) => eelSpin + eelSpinPerHit * hits;

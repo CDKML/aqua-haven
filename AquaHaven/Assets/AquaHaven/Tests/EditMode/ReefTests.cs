@@ -51,7 +51,7 @@ namespace AquaHaven.Tests
             Assert.False(sim.UpgradeOpen(Upgrade.Reef), "not before Chomper's visits begin");
             sim.State.goals |= 1 << FirstLink;
             Assert.True(sim.UpgradeOpen(Upgrade.Reef));
-            int[] prices = { 120, 250, 450 };
+            int[] prices = { 120, 600, 2000 };
             for (int stage = 0; stage < 3; stage++)
             {
                 Assert.AreEqual(prices[stage], sim.UpgradePrice(Upgrade.Reef));
