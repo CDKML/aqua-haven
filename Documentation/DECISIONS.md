@@ -4,6 +4,10 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## Chomper's wind-up before a lunge (#85)
+
+When Chomper's lunge is ready and his target comes within 1.1 units of his reach, he draws back: up to 14% narrower and 8% taller, warming toward coral. Then the existing lunge stretch snaps out. At his 2.2 units per second, that's about half a second of tell, enough for a tap or for Bloo. Only the view changes: lunge timing, reach and damage are untouched. Under Reduced motion the warm tint remains and the squash doesn't.
+
 ## Living background (#23)
 
 The painted Cove now has two restrained motion layers drawn in code. Plankton motes are 26 small cream specks that drift slowly up through the water, sway a little and fade at the sand and the surface. Three very soft patches of sunlight wander and breathe over the sand. Both sit just above the painted background (sorting order -50) and below every creature and pickup. The motes peak at 30% opacity, so they never compete with fish, food or coins. Reduced motion hides both. There are no per-frame allocations, and the 29 sprites share two textures generated once.

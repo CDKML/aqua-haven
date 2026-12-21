@@ -46,6 +46,19 @@ namespace AquaHaven
         public float ChomperWave => waveCalm ? 0 : 1 - Mathf.Clamp01(waveAge / WaveTime);
         public void ChomperLunge() => lunge = 1;
 
+        // 0 to 1 as Chomper closes from just beyond his lunge reach to inside it, while his lunge is ready (test hook).
+        public float ChomperWindup { get; private set; }
+        const float WindupLead = 1.1f;
+
+        float Windup(AquariumSimulation sim)
+        {
+            var c = sim.Chomper;
+            if (c.Phase != ChomperPhase.Active || c.lungeCooldown > 0 || c.target <= 0 || c.target > sim.State.fish.Count)
+                return 0;
+            float distance = (sim.State.fish[c.target - 1].pos - c.pos).magnitude;
+            float reach = rules.ChomperLungeRange;
+            return Mathf.Clamp01(Mathf.InverseLerp(reach + WindupLead, reach, distance));
+        }
         public void DrawChomper(AquariumSimulation sim, float dt)
         {
             DrawChomperBody(sim, dt);
@@ -186,18 +199,24 @@ namespace AquaHaven
             ChomperRecoil = knock;
             float swim = calm ? 0 : Mathf.Sin(clock * 5);
             float stretch = calm ? 0 : .22f * Mathf.Sin(lunge * Mathf.PI);
+            // Anticipation (#85): closing on a fish with his lunge ready, he draws back and warms in tint, so the
+            // strike that follows is telegraphed. The squash eases out as the lunge stretch takes over.
+            float windup = Windup(sim);
+            ChomperWindup = windup;
+            float coil = calm ? 0 : .14f * windup * (1 - lunge);
             float recoil = calm ? 0 : .12f * hitFlash + .16f * shoved;
             // A small puff as he swallows a stolen coin (#95).
             float puff = calm ? 0 : .1f * gulp;
             chomper.transform.position = World(c.pos) + Vector3.back * .5f;
-            chomper.transform.localScale = new Vector3(chomperFacing * scale * (1 + stretch - recoil + puff),
-                scale * (1 - stretch * .5f + recoil + .03f * swim + puff), 1);
+            chomper.transform.localScale = new Vector3(chomperFacing * scale * (1 + stretch - recoil + puff - coil),
+                scale * (1 - stretch * .5f + recoil + .03f * swim + puff + coil * .6f), 1);
             chomperTilt = Mathf.MoveTowards(chomperTilt, calm ? 0 : 6 * swim, 40 * dt);
             chomper.transform.localRotation = Quaternion.Euler(0, 0, chomperTilt + chomperFacing * KnockTilt * shoved);
             // Restrained hit flash toward cream; while the tap cooldown runs he stays slightly dimmed,
             // so a tap that cannot land yet reads differently. Reduced motion keeps the dim, without the flash.
             var color = Color.Lerp(Color.white, new Color(1, .93f, .8f), calm ? 0 : hitFlash * .6f);
             color = Color.Lerp(color, new Color(.62f, .58f, .66f), .45f * sim.ChomperCooldown);
+            color = Color.Lerp(color, new Color(1, .72f, .62f), .35f * windup);
             color.a = 1;
             chomper.color = color;
 
