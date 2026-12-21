@@ -565,3 +565,9 @@ No physical phone or iOS run, mobile frame-time trace, long thermal test, 30-fis
 Original vector sprout drawn by Codex with the project’s WPF drawing helpers. No third-party art. Run `pwsh -Sta -File ArtSource/Draw.ps1 -ReefOnly` to recreate the transparent 256 × 256 Reef.png. The existing importer and GUID are unchanged.
 
 [Unity shop capture at 848 × 477](Screenshots/UpgradeShopReefPhone.png) shows the sprout on the selected tab and dark badge. All 27 PlayMode tests passed. EditMode passed 217 of 218. LumiBonusIsMeasuredAndHelpersCapAtOne also failed on the original game files at 7499c62. No simulation changes.
+
+## 2026-12-21 · Continuous Lumi bonus (#161)
+
+Lumi travels 3.2 units horizontally with a starting radius of 2.5. The stationary test Goldie lost coverage for part of the lap. The fixture now tracks Lumi each tick for 40 seconds. Expected bonus, tolerance and helper limits unchanged.
+
+Unity 6000.3.15f1 on 2979ea6 with the test fix passed 218/218 EditMode and 27/27 PlayMode tests via Tools/Validate.ps1.
