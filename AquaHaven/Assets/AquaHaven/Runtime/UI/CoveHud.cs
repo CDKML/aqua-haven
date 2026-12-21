@@ -361,12 +361,13 @@ namespace AquaHaven
         void ShowCoach()
         {
             var next = Coach.Next(state.fish.Count, rules.Capacity, state.balance, rules.Price,
-                game.Simulation.LumiUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice, game.Simulation.KoroUnlocked);
+                game.Simulation.LumiUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice, game.Simulation.KoroUnlocked,
+                game.Simulation.BlooUnlocked, state.bloo, rules.BlooPrice);
             if (next != coached)
             {
                 coached = next;
                 Button target = next == CoachTarget.Goldie ? buy : next == CoachTarget.Lumi ? lumi :
-                    next == CoachTarget.Koro ? koro : null;
+                    next == CoachTarget.Koro ? koro : next == CoachTarget.Bloo ? bloo : null;
                 coachFrame.gameObject.SetActive(target);
                 if (target)
                 {

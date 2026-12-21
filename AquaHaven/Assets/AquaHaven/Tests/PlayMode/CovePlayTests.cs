@@ -918,6 +918,9 @@ namespace AquaHaven.Tests
                 var at = view.ToScreen(c.pos);
                 yield return Click(mouse,at);
                 Assert.AreEqual(7,c.health,"a mouse click hits");
+                yield return null;
+                Assert.AreEqual(8,view.ChomperPipsShown,"one pip per hit he can take (#46)");
+                Assert.AreEqual(7,view.ChomperPipsFilled,"the hit emptied a pip");
                 c.hitCooldown = 10;
                 yield return Click(mouse,at);
                 Assert.AreEqual(7,c.health,"no damage while the tap cooldown runs");
@@ -951,6 +954,8 @@ namespace AquaHaven.Tests
                     Assert.AreEqual(i,c.health,$"tap {6 - i} of the last 6");
                 }
                 Assert.AreEqual(ChomperPhase.Retreating,c.Phase);
+                yield return null;
+                Assert.AreEqual(0,view.ChomperPipsShown,"pips go once he flees");
             }
             finally
             {
