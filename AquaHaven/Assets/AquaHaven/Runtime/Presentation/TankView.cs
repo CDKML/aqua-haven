@@ -182,6 +182,7 @@ namespace AquaHaven
         {
             clock += dt;
             DrawAmbience(state);
+            DrawPlants(state);
             DrawHelpers(state, dt);
             for (int i = 0; i < state.fish.Count; i++)
             {

@@ -8,7 +8,7 @@ Open the bilingual policy in the system browser only when the player taps Privac
 
 The painted Cove now has two restrained motion layers drawn in code. Plankton motes are 26 small cream specks that drift slowly up through the water, sway a little and fade at the sand and the surface. Three very soft patches of sunlight wander and breathe over the sand. Both sit just above the painted background (sorting order -50) and below every creature and pickup. The motes peak at 30% opacity, so they never compete with fish, food or coins. Reduced motion hides both. There are no per-frame allocations, and the 29 sprites share two textures generated once.
 
-The issue also suggested swaying plants and a distant fish silhouette. Both need cut-out art that the single painted background doesn't have, so they're left as a possible art request to Codex.
+**Swaying plants (#134).** Codex separated the arch fronds, the sand tuft and the right-hand kelp from the painted background, and painted a plate with them removed (`ArtSource/CovePlants`). The tank draws that plate, and the start screen keeps the original. Each plant is a small mesh on the background's transform, so it stretches with the plate on any screen shape. Each sways from its root and bends more toward the tip, by at most 3, 4 and 12 plate pixels. The kelp is pinned at the right screen edge, where its painting is cut off. A rigid rotation would show that cut. The plants sit at sorting order -60, above the plate and behind the plankton and every creature. Reduced motion holds them straight. A distant fish silhouette is still an idea for later.
 
 ## Encounter HUD: Chomper's health and the Bloo coach (#46)
 
