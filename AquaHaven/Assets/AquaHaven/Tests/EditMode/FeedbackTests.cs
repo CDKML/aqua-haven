@@ -302,14 +302,17 @@ namespace AquaHaven.Tests
         [Test] public void LumiBonusIsMeasuredAndHelpersCapAtOne()
         {
             OwnLumi();
-            First.pos = TankState.LumiPosition;
             int balance = Tank.balance;
             Assert.False(sim.BuyLumi(), "one Lumi per tank");
             Assert.True(sim.BuyKoro());
             Assert.False(sim.BuyKoro(), "one Koro per tank");
             Assert.AreEqual(balance - rules.KoroPrice, Tank.balance);
-            Seconds(40);
-            // Always inside the ring and never hungry: Lumi adds BonusRate / Period coins per second.
+            // Keep the chewing Goldie in the moving ring for the full measurement.
+            for (int tick = 0; tick < 40 * 60; tick++)
+            {
+                First.pos = Tank.lumiPos;
+                sim.Tick();
+            }
             Assert.AreEqual(40 * rules.BonusRate / rules.Period, Tank.lumiBonus, .02f);
         }
 
