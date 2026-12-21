@@ -52,7 +52,7 @@ namespace AquaHaven
         [SerializeField, Min(1)] int lumiPrice = 100, koroPrice = 125;
         [Header("Helper upgrades (#25, #114)")]
         [Tooltip("Lumi's ring radius in tank units")]
-        [SerializeField] UpgradeTrack lumiRadius = new UpgradeTrack(new[] { 3.4f, 4, 4.6f, 5.2f }, new[] { 120, 240, 480 });
+        [SerializeField] UpgradeTrack lumiRadius = new UpgradeTrack(new[] { 2.5f, 3.4f, 4.3f, 5.2f }, new[] { 120, 240, 480 });
         [Tooltip("Extra coin production inside Lumi's ring, as a fraction")]
         [SerializeField] UpgradeTrack lumiBoost = new UpgradeTrack(new[] { .2f, .25f, .3f, .35f }, new[] { 120, 240, 480 });
         [Tooltip("Koro's swimming speed in tank units per second")]
@@ -203,7 +203,7 @@ namespace AquaHaven
         public float UpgradeValue(Upgrade upgrade, int level) => upgrade switch
         {
             Upgrade.Food => FoodLimit(level),
-            Upgrade.LumiRadius => Mathf.Max(.1f, lumiRadius.Value(level, 4.6f)),
+            Upgrade.LumiRadius => Mathf.Max(.1f, lumiRadius.Value(level, 2.5f)),
             Upgrade.LumiBoost => Mathf.Clamp01(lumiBoost.Value(level, .25f)),
             Upgrade.KoroSpeed => Mathf.Max(.1f, koroSpeed.Value(level, 4)),
             Upgrade.KoroPickup => Mathf.Max(0, koroPickup.Value(level, 1)),

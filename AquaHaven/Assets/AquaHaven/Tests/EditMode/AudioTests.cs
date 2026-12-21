@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using UnityEditor;
@@ -116,10 +117,12 @@ namespace AquaHaven.Tests
             Assert.AreEqual(1, SoundRules.Chain(0, .7f, .7f, 5));
         }
 
-        [Test] public void ChainRisesBySemitonesWithASmallDetune()
+        [Test] public void ChainClimbsAPentatonicScaleInTune()
         {
+            Assert.AreEqual(new[] { 0, 2, 4, 7, 9, 12, 14 }, new[] { 0, 1, 2, 3, 4, 5, 6 }.Select(SoundRules.Steps).ToArray());
+            Assert.AreEqual(2, SoundRules.Pitch(5, .5f, 0), 1e-5f, "the cap is an octave above the first note");
+            Assert.AreEqual(Mathf.Pow(2, 7 / 12f), SoundRules.Pitch(3, 0, .025f), 1e-5f, "chained notes are never detuned (#152)");
             Assert.AreEqual(1, SoundRules.Pitch(0, .5f, .025f), 1e-5f);
-            Assert.AreEqual(Mathf.Pow(2, 5 / 12f), SoundRules.Pitch(5, .5f, 0), 1e-5f);
             Assert.AreEqual(.975f, SoundRules.Pitch(0, 0, .025f), 1e-5f);
             Assert.AreEqual(1.025f, SoundRules.Pitch(0, 1, .025f), 1e-5f);
         }

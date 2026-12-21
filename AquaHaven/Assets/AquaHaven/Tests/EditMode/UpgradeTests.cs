@@ -46,7 +46,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.KoroPickup));
             Assert.AreEqual(new[] { 0f, 1 }, Values(Upgrade.KoroSense));
             Assert.AreEqual(new[] { 400, 0 }, Prices(Upgrade.KoroSense));
-            Assert.AreEqual(new[] { 3.4f, 4, 4.6f, 5.2f }, Values(Upgrade.LumiRadius));
+            Assert.AreEqual(new[] { 2.5f, 3.4f, 4.3f, 5.2f }, Values(Upgrade.LumiRadius));
             Assert.AreEqual(new[] { 120, 240, 480, 0 }, Prices(Upgrade.LumiRadius));
             Assert.AreEqual(new[] { .2f, .25f, .3f, .35f }, Values(Upgrade.LumiBoost));
             Assert.AreEqual(new[] { 120, 240, 480, 0 }, Prices(Upgrade.LumiBoost));
@@ -168,10 +168,10 @@ namespace AquaHaven.Tests
         [Test] public void GlowSizeWidensLumisRing()
         {
             State.lumi = true;
-            Assert.AreEqual(3.4f, sim.LumiRadius);
-            Assert.AreEqual(0, BoostAt(3.7f), "just outside the starting ring");
+            Assert.AreEqual(2.5f, sim.LumiRadius);
+            Assert.AreEqual(0, BoostAt(3), "just outside the starting ring (#152)");
             Assert.True(sim.BuyUpgrade(Upgrade.LumiRadius));
-            Assert.AreEqual(.2f, BoostAt(3.7f), .001f);
+            Assert.AreEqual(.2f, BoostAt(3), .001f);
         }
 
         [Test] public void CoinBoostRaisesTheBonusInTheRing()
@@ -213,7 +213,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual("0.5 → 0.3 s per coin", CoveHud.UpgradeDetail(rules, Upgrade.KoroPickup, 2));
             Assert.AreEqual("Moves before the coin lands", CoveHud.UpgradeDetail(rules, Upgrade.KoroSense, 0));
             Assert.AreEqual("Waits where each coin will land", CoveHud.UpgradeDetail(rules, Upgrade.KoroSense, 1));
-            Assert.AreEqual("Ring radius 3.4 → 4", CoveHud.UpgradeDetail(rules, Upgrade.LumiRadius, 0));
+            Assert.AreEqual("Ring radius 2.5 → 3.4", CoveHud.UpgradeDetail(rules, Upgrade.LumiRadius, 0));
             Assert.AreEqual("+35% coins in the ring", CoveHud.UpgradeDetail(rules, Upgrade.LumiBoost, 3));
         }
     }

@@ -103,13 +103,20 @@ namespace AquaHaven
     // Sound rules (#20, #21), pure so they can be tested without audio hardware.
     public static class SoundRules
     {
-        // Pickups within the window build a chain; each link raises the chime a semitone, up to the cap.
+        // Pickups within the window build a chain; each link climbs the chime one step of a major pentatonic scale,
+        // up to the cap, so overlapping notes always stay consonant.
         public static int Chain(int previous, float sinceLast, float window, int cap) =>
             sinceLast <= window ? Mathf.Min(previous + 1, cap) : 0;
 
-        // Semitones up for the chain, times a small detune (random01 in 0..1, spread as a fraction).
+        static readonly int[] Pentatonic = { 0, 2, 4, 7, 9 };
+
+        // Semitones above the base note for a chain link: root, 2nd, 3rd, 5th, 6th, then the next octave.
+        public static int Steps(int chain) => chain <= 0 ? 0 : 12 * (chain / 5) + Pentatonic[chain % 5];
+
+        // The chain's scale step; a lone pickup (chain 0) also gets a small detune (random01 in 0..1, spread as a
+        // fraction) for variety, while chained notes stay in tune so a quick sweep never beats against itself.
         public static float Pitch(int chain, float random01, float spread) =>
-            Mathf.Pow(2, chain / 12f) * (1 + spread * (2 * random01 - 1));
+            Mathf.Pow(2, Steps(chain) / 12f) * (chain > 0 ? 1 : 1 + spread * (2 * random01 - 1));
 
         // Music level multiplier after a notification: held at depth, then eased back to 1 over release.
         public static float Duck(float sinceEvent, float hold, float release, float depth)

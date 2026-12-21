@@ -9,6 +9,7 @@ namespace AquaHaven
     // Reduced motion holds them straight. Meshes are built once; each frame only rewrites cached vertices.
     // Reef restoration (#13): a plant shows once its stage is restored, and a newly restored one grows up from its
     // root with a small overshoot while it fades in; Reduced motion only fades it in. A save loads its plants grown.
+    // Then a warm halo pulses behind it for a few minutes of play (#152), so the player sees what the purchase restored.
     public sealed partial class TankView
     {
         // The plants-removed plate, and the cut-outs in Plant order: arch fronds, sand tuft, kelp.
@@ -26,18 +27,30 @@ namespace AquaHaven
             public float bend;       // most horizontal bend at the tip, in plate pixels
             public float rate, phase; // radians per second, start offset
             public int columns, rows;
+            public int art;          // cut-out in plants: arch fronds, sand tuft, kelp
+            public bool flip;        // mirrored left to right
         }
 
         static readonly Plant[] PlantLayout =
         {
-            new Plant { crop = new Rect(55, 637, 45, 127), bend = 3, rate = 1.3f, phase = 0, columns = 2, rows = 6 },
-            new Plant { crop = new Rect(1180, 696, 110, 100), bend = 4, rate = 1.1f, phase = 2, columns = 3, rows = 6 },
-            new Plant { crop = new Rect(1395, 347, 277, 397), bend = 12, rate = .8f, phase = 4, columns = 8, rows = 12 },
+            new Plant { crop = new Rect(55, 637, 45, 127), bend = 3, rate = 1.3f, phase = 0, columns = 2, rows = 6, art = 0 },
+            new Plant { crop = new Rect(1180, 696, 110, 100), bend = 4, rate = 1.1f, phase = 2, columns = 3, rows = 6, art = 1 },
+            new Plant { crop = new Rect(1395, 347, 277, 397), bend = 12, rate = .8f, phase = 4, columns = 8, rows = 12, art = 2 },
+            // Extra sea-grass tufts the reef spreads to as it is restored (#152), planted on open sand.
+            new Plant { crop = new Rect(318, 682, 143, 130), bend = 5, rate = 1.2f, phase = 1, columns = 3, rows = 6, art = 1, flip = true },
+            new Plant { crop = new Rect(980, 737, 127, 115), bend = 4.5f, rate = 1, phase = 3, columns = 3, rows = 6, art = 1 },
+            new Plant { crop = new Rect(640, 745, 105, 95), bend = 4, rate = 1.25f, phase = 5, columns = 3, rows = 6, art = 1, flip = true },
         };
 
-        // The reef stage that brings back each plant in PlantLayout: sand tuft first, then the arch fronds, then kelp.
-        static readonly int[] PlantStage = { 1, 0, 2 };
+        // The reef stage that brings back each plant in PlantLayout: the sand tuft first; then the arch fronds with two
+        // fuller tufts on the open sand, so stage 2 reads as the reef spreading (#152); then the kelp bed and a last tuft.
+        static readonly int[] PlantStage = { 1, 0, 2, 1, 1, 2 };
         const float GrowTime = 1.4f, FadeTime = .4f;
+        // Seconds of play a newly restored plant glows, and the last part over which the glow fades.
+        public const float HaloTime = 180, HaloFade = 20;
+        static readonly Color HaloColor = new Color(1, .86f, .5f);
+        float[] plantHalo;
+        SpriteRenderer[] halos;
 
         // Restored reef stages to draw; the game sets it each frame (3, the whole reef, outside Adventure).
         public int ReefStages { get; set; } = AquariumSimulation.ReefStageCount;
@@ -48,6 +61,8 @@ namespace AquaHaven
         // A plant is still growing back (test hook).
         public bool ReefGrowing { get; private set; }
         public float PlantGrowth(int plant) => plantGrowth != null ? plantGrowth[plant] : 1;
+        // The halo's opacity behind a plant this frame (test hook).
+        public float PlantHalo(int plant) => halos != null && halos[plant].enabled ? halos[plant].color.a : 0;
 
         Mesh[] plantMeshes;
         Vector3[][] plantRest, plantBent;
@@ -57,12 +72,15 @@ namespace AquaHaven
 
         void BuildPlants()
         {
-            if (plantMeshes != null || !plate || plants == null || plants.Length < PlantLayout.Length) return;
+            if (plantMeshes != null || !plate || plants == null || plants.Length < 3) return;
             background.sprite = plate;
             plantMeshes = new Mesh[PlantLayout.Length];
             plantRest = new Vector3[PlantLayout.Length][];
             plantBent = new Vector3[PlantLayout.Length][];
             plantGrowth = new float[PlantLayout.Length];
+            plantHalo = new float[PlantLayout.Length];
+            halos = new SpriteRenderer[PlantLayout.Length];
+            glow ??= Glow(64);
             plantColors = new Color32[PlantLayout.Length][];
             plantRenderers = new MeshRenderer[PlantLayout.Length];
             var block = new MaterialPropertyBlock();
@@ -79,7 +97,7 @@ namespace AquaHaven
                     float u = i / (float)p.columns, v = j / (float)p.rows;
                     float x = p.crop.x + u * p.crop.width, y = p.crop.y + (1 - v) * p.crop.height;
                     rest[j * cols + i] = PlateLocal(x, y);
-                    uv[j * cols + i] = new Vector2(u, v);
+                    uv[j * cols + i] = new Vector2(p.flip ? 1 - u : u, v);
                     colors[j * cols + i] = new Color32(255, 255, 255, 255);
                 }
                 var triangles = new int[p.columns * p.rows * 6];
@@ -90,7 +108,7 @@ namespace AquaHaven
                     triangles[t++] = a; triangles[t++] = a + cols; triangles[t++] = a + 1;
                     triangles[t++] = a + 1; triangles[t++] = a + cols; triangles[t++] = a + cols + 1;
                 }
-                var mesh = new Mesh { name = plants[k].name };
+                var mesh = new Mesh { name = plants[p.art].name };
                 mesh.MarkDynamic();
                 mesh.vertices = rest;
                 mesh.uv = uv;
@@ -102,7 +120,7 @@ namespace AquaHaven
                 plantBent[k] = (Vector3[])rest.Clone();
                 plantColors[k] = colors;
 
-                var node = new GameObject("Plant " + plants[k].name);
+                var node = new GameObject("Plant " + plants[p.art].name);
                 node.transform.SetParent(background.transform, false);
                 node.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var renderer = node.AddComponent<MeshRenderer>();
@@ -110,10 +128,34 @@ namespace AquaHaven
                 renderer.sortingLayerID = background.sortingLayerID;
                 renderer.sortingOrder = PlantOrder;
                 block.Clear();
-                block.SetTexture("_MainTex", plants[k]);
+                block.SetTexture("_MainTex", plants[p.art]);
                 renderer.SetPropertyBlock(block);
                 plantRenderers[k] = renderer;
+
+                // The halo: the soft glow disc stretched over the plant, just behind it.
+                var halo = new GameObject("Halo " + plants[p.art].name).AddComponent<SpriteRenderer>();
+                halo.transform.SetParent(background.transform, false);
+                halo.transform.localPosition = PlateLocal(p.crop.center.x, p.crop.center.y);
+                halo.transform.localScale = new Vector3(p.crop.width * 1.7f + 60, p.crop.height * 1.4f + 60, PlatePpu) / PlatePpu;
+                halo.sprite = glow;
+                halo.sortingLayerID = background.sortingLayerID;
+                halo.sortingOrder = PlantOrder - 1;
+                halo.enabled = false;
+                halos[k] = halo;
             }
+        }
+
+        void DrawHalo(int k, float dt, bool still)
+        {
+            plantHalo[k] = Mathf.Max(0, plantHalo[k] - dt);
+            var halo = halos[k];
+            halo.enabled = plantHalo[k] > 0;
+            if (!halo.enabled) return;
+            float pulse = still ? .8f : .65f + .35f * Mathf.Sin(clock * 2.4f + k);
+            float fade = Mathf.Clamp01(plantHalo[k] / HaloFade) * Mathf.Clamp01((HaloTime - plantHalo[k]) / .6f);
+            var color = HaloColor;
+            color.a = .55f * pulse * fade;
+            halo.color = color;
         }
 
         // Plate pixels to the background's local space: the sprite is centred with 100 pixels per unit.
@@ -134,9 +176,15 @@ namespace AquaHaven
             {
                 var p = PlantLayout[k];
                 bool restored = ReefStages > PlantStage[k];
-                if (!restored) plantGrowth[k] = 0;
+                if (!restored) plantGrowth[k] = plantHalo[k] = 0;
                 else if (snap) plantGrowth[k] = 1;
-                else plantGrowth[k] = Mathf.MoveTowards(plantGrowth[k], 1, dt / (still ? FadeTime : GrowTime));
+                else
+                {
+                    // A plant that starts growing back also starts its halo.
+                    if (plantGrowth[k] <= 0) plantHalo[k] = HaloTime;
+                    plantGrowth[k] = Mathf.MoveTowards(plantGrowth[k], 1, dt / (still ? FadeTime : GrowTime));
+                }
+                DrawHalo(k, dt, still);
                 plantRenderers[k].enabled = restored;
                 if (!restored) continue;
                 shown++;
