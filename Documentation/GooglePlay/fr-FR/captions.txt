@@ -1,0 +1,6 @@
+01-aquarium.png|Un aquarium plein de poissons adorables
+04-chomper.png|Chasse Chomper, le voleur de pièces !
+03-teamwork.png|Une équipe qui travaille ensemble
+05-bloo.png|Bloo se gonfle pour repousser le danger
+02-growth.png|Nourris tes poissons et regarde-les grandir
+06-adventure.png|Relève des missions en mode Aventure

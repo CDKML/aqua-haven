@@ -1,0 +1,8 @@
+icon.png — Goldie, ein orangefarbener Fisch mit breitem Fächerschwanz.
+feature.png — Goldie, Lumi und Koro versammeln sich unter dem AquaHaven-Titel um eine Münze.
+1-aquarium.jpg — Goldies in verschiedenen Größen schwimmen bei Lumi und einer Perle, Koro sitzt im Sand.
+2-chomper.jpg — Chomper lässt fünf gestohlene Münzen fallen, während ein Goldie davonschwimmt.
+3-teamwork.jpg — Goldie schwimmt in Lumis Ring, während Koro im Sand eine Münze einsammelt.
+4-bloo.jpg — Bloo bläht sich auf und drängt Chomper von Goldie weg.
+5-growth.jpg — Ein Goldie wächst, und eine eingesammelte Münze erhöht das Guthaben um 15.
+6-adventure.jpg — Nach einer Wachstumsmission wird Lumi im Adventure-Shop freigeschaltet.

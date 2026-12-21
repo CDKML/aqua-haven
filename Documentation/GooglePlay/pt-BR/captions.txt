@@ -1,0 +1,6 @@
+01-aquarium.png|Crie um aquário cheio de peixes fofos
+04-chomper.png|Espante o Chomper, o ladrão de moedas!
+03-teamwork.png|Monte uma equipe que trabalha junto
+05-bloo.png|Bloo incha e afasta o perigo
+02-growth.png|Alimente seus peixes e veja-os crescer
+06-adventure.png|Encare missões no modo Aventura

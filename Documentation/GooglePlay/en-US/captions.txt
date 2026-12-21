@@ -1,0 +1,6 @@
+01-aquarium.png|Raise a tank full of adorable fish
+04-chomper.png|Chase off Chomper, the coin thief!
+03-teamwork.png|Build a team that works together
+05-bloo.png|Bloo puffs up to push danger away
+02-growth.png|Feed your fish and watch them grow
+06-adventure.png|Take on missions in Adventure mode

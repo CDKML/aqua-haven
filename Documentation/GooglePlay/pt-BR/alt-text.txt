@@ -1,0 +1,8 @@
+icon.png — Goldie, um peixe laranja com uma grande cauda em leque.
+feature.png — Goldie, Lumi e Koro se reúnem em volta de uma moeda abaixo do título AquaHaven.
+1-aquarium.jpg — Goldies de vários tamanhos nadam perto de Lumi e de uma pérola, com Koro na areia.
+2-chomper.jpg — Chomper deixa cair cinco moedas roubadas enquanto um Goldie se afasta.
+3-teamwork.jpg — Goldie nada dentro do anel de Lumi enquanto Koro pega uma moeda na areia.
+4-bloo.jpg — Bloo incha e empurra Chomper para longe de Goldie.
+5-growth.jpg — Um Goldie cresce e uma moeda coletada soma 15 ao saldo.
+6-adventure.jpg — Ao completar uma missão de crescimento, Lumi fica disponível na loja do Adventure.
