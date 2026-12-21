@@ -29,7 +29,20 @@ Review the [release checks](GOOGLE_PLAY_DATA_SAFETY.md#release-checks) against t
    powershell -File Tools/Validate.ps1 -Release
    ```
    Set `AQUAHAVEN_KEY_ALIAS` and `AQUAHAVEN_KEY_PASS` only if you didn't use the defaults: alias `upload`, and a key password equal to the keystore password.
-3. Upload `AquaHaven/Builds/AquaHaven-v<version>.aab` to the internal testing track. Then, on the bundle's ⋮ menu, choose **Upload native debug symbols** and pick `AquaHaven-v<version>.symbols.zip`, so crash reports show function names (#123). Roll it out.
-4. Testers open the opt-in link once, then install and update from the Play Store with no warnings.
+3. Run `powershell -File Tools/CheckAndroidSymbols.ps1` from the repository root. Resolve any [symbol errors](#native-symbol-check) before upload.
+4. Upload `AquaHaven/Builds/AquaHaven-v<version>.aab` to the internal testing track. Then, on the bundle's ⋮ menu, choose **Upload native debug symbols** and pick `AquaHaven-v<version>.symbols.zip`, so crash reports show function names (#123). Roll it out.
+5. Testers open the opt-in link once, then install and update from the Play Store with no warnings.
 
 `AquaHaven-v<version>-release.apk` is signed with the same upload key, for sharing directly. It still shows the unknown-app prompt, but successive versions update cleanly over each other.
+
+## Native symbol check
+
+The checker reads the AAB and matching `.symbols.zip` for `VERSION` in `AquaHaven/Builds`. It uses the project editor's Windows Android NDK. Pass `-ReadElf` with the full path to `llvm-readelf.exe` for a custom installation. To check a different pair, run
+
+```powershell
+powershell -File Tools/CheckAndroidSymbols.ps1 -Bundle .\build.aab -Symbols .\symbols.zip
+```
+
+For each ABI in the base module, Unity and IL2CPP symbols are required. Every supplied library must have a symbol table and the same ELF build ID as its bundle counterpart. A failure exits nonzero. Recover the ZIP from the exact build or rebuild both files together. Renaming a ZIP cannot fix a mismatch.
+
+Review any "No symbols supplied" lines. These are other libraries whose frames may remain unresolved even when the check passes. This offline check does not verify signing or Play acceptance.
