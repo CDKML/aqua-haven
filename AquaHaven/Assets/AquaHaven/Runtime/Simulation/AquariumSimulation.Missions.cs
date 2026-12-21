@@ -167,7 +167,7 @@ namespace AquaHaven
                     return TankComplete ? $"Reef {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
                 case MissionGoal.GrownUp: return $"{Math.Min(GrownUpCount, m.count)} / {m.count} grown up";
                 case MissionGoal.KoroCatch: return $"{Math.Min(State.koroPickups, m.count)} / {m.count} caught";
-                case MissionGoal.FirstLink: return "Lure a grown Goldie to Lumi";
+                case MissionGoal.FirstLink: return "Drop food in Lumi's glow";
                 case MissionGoal.DriveOffChomper: return "When he visits";
                 default:
                     var (have, need) = MissionProgress(m);

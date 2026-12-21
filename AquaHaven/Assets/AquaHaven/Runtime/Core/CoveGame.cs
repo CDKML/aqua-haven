@@ -192,10 +192,14 @@ namespace AquaHaven
                 ? $"Tank full ({rules.Capacity} Goldies). Evolve them for bigger coins" : "Collect more coins", 2.5f);
         }
 
+        bool ringNoticed;
+
         void OnAura(Goldie f)
         {
             view.Mark(f);
-            if (f.boost <= 0 || Simulation.State.linkSeen) return;
+            // Once per session until the first link: entering the ring no longer makes the link by itself (#149).
+            if (f.boost <= 0 || Simulation.State.linkSeen || ringNoticed) return;
+            ringNoticed = true;
             hud.Notify($"Coins +{f.boost:0%} in the ring", 2.5f);
             dirty = true;
         }

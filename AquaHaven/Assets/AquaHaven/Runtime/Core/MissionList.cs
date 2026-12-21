@@ -9,7 +9,7 @@ namespace AquaHaven
     {
         OwnGoldies,       // own at least `count` Goldies
         GrowGoldie,       // any Goldie past its first stage
-        FirstLink,        // a grown Goldie in Lumi's glow (#107)
+        FirstLink,        // a grown Goldie fed inside Lumi's glow (#107, #149)
         DriveOffChomper,  // drive Chomper off `count` times, by taps or Bloo
         BlooShove,        // Bloo shoves Chomper
         Thriving,         // own `count` Goldies with `grown` of them fully grown
@@ -62,7 +62,7 @@ namespace AquaHaven
             new Mission { title = "Grow up", goal = "Grow a Goldie up", kind = MissionGoal.GrowGoldie,
                 grants = MissionUnlock.Lumi, unlocks = "Lumi joins the shop",
                 tip = "Goldies in Lumi's glow make coins 25% faster" },
-            new Mission { title = "First link", goal = "Lead a grown Goldie into Lumi's glow", kind = MissionGoal.FirstLink,
+            new Mission { title = "First link", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
                 requires = MissionUnlock.Lumi, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
                 unlocks = "Your glowing cove draws Chomper in. Bloo joins the shop",
                 tip = "Tap Chomper to drive him off, or let Bloo guard your Goldies" },

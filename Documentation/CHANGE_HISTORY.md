@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.55 · The First link goal waits for you (#149)
+
+**What changed.** In Adventure, "First link" no longer completes the moment you buy Lumi. You now drop food inside Lumi's glow and let a grown Goldie eat it there. The goal and its pill say so.
+
+**Why.** You reported it while playing. A grown Goldie was usually already inside Lumi's large glow when Lumi arrived, so the goal, its reward and Chomper's arrival all happened without you doing anything.
+
+**Checks.** Ran only the affected tests, and all passed. The new `FirstLinkNeedsAMealInsideTheGlow` holds a grown Goldie inside the glow for a second without completing the goal, then completes it after a meal there. Also ran the mission, encounter, ecosystem, Bloo and coach tests, plus the PlayMode helper purchase test (now asserting that buying Lumi alone isn't the link) and the Adventure goals test. Phone check comes with the next build.
+
+**Worth a look.** In the Cove, Chomper's first visit also waits for this meal.
+
 ## Review · Codex's symbols check, playtest kit and Chomper music audition
 
 **What changed.** At your request, I reviewed and merged three Codex PRs into develop. #142 adds `Tools/CheckAndroidSymbols.ps1` and a step in `RELEASING.md` to run it before each upload. It's an offline check that a bundle and its `symbols.zip` come from the same build (#141). #138 adds `ANDROID_PLAYTEST.md`: English and Spanish tester messages, moderator checks and a private results sheet (#137). #139 adds four listening previews comparing the current Chomper warning and pursuit music with a more urgent candidate, plus their generator (#97).

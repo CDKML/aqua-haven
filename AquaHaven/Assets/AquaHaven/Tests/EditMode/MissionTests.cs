@@ -125,6 +125,30 @@ namespace AquaHaven.Tests
             Assert.True(sim.BlooUnlocked, "Bloo arrives with the threat");
         }
 
+        // #149: a grown Goldie already in Lumi's glow when Lumi arrives is not the link; feeding it there is.
+        [Test] public void FirstLinkNeedsAMealInsideTheGlow()
+        {
+            Own(1);
+            var fish = State.fish[0];
+            fish.stage = 1;
+            Tick(2);
+            Assert.True(sim.IsDone(GrowUp), "Grow up brings Lumi to the shop");
+            Assert.True(sim.BuyLumi());
+            for (int i = 0; i < 60; i++)
+            {
+                fish.pos = fish.goal = State.lumiPos;
+                sim.Tick();
+            }
+            Assert.Greater(fish.boost, 0, "inside the glow");
+            Assert.False(State.linkSeen);
+            Assert.False(sim.IsDone(FirstLink), "swimming in the glow is not enough");
+            Assert.AreEqual("Drop food in Lumi's glow", sim.MissionProgressText(list[FirstLink]));
+            fish.fullness = .2f;
+            Assert.True(sim.Feed(State.lumiPos));
+            for (int i = 0; i < 600 && !sim.IsDone(FirstLink); i++) sim.Tick();
+            Assert.True(State.linkSeen);
+            Assert.True(sim.IsDone(FirstLink), "a meal inside the glow makes the link");
+        }
         [Test] public void ChomperVisitsOnlyAfterTheFirstLink()
         {
             sim.EncountersEnabled = true;
