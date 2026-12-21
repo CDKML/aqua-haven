@@ -992,6 +992,28 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(0, view.PlantSway, "held straight under Reduced motion");
         }
+        // #85: a bitten Goldie panics while it is scared and makes no coins, then calms down.
+        [UnityTest] public IEnumerator BittenGoldiePanicsUntilItCalms()
+        {
+            var sim = game.Simulation;
+            var fish = State.fish[0];
+            fish.pos = fish.goal = new Vector2(-1, 0);
+            sim.Paused = true;
+            yield return null;
+            Assert.AreEqual(0, view.Fright(1), "calm before the bite");
+            yield return Capture("FrightCalm",848,477);
+            fish.scared = 3;
+            yield return null;
+            Assert.AreEqual(1, view.Fright(1), "full fright while scared");
+            yield return Capture("FrightScared",848,477);
+            fish.scared = .4f;
+            yield return null;
+            Assert.AreEqual(.5f, view.Fright(1), .01f, "easing off as it calms");
+            fish.scared = 0;
+            yield return null;
+            Assert.AreEqual(0, view.Fright(1));
+            sim.Paused = false;
+        }
         // #85: Chomper winds up as he closes on his target with the lunge ready, and not while it recharges.
         [UnityTest] public IEnumerator ChomperWindsUpBeforeALunge()
         {

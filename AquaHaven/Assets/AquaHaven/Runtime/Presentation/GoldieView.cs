@@ -85,6 +85,11 @@ namespace AquaHaven
             return true;
         }
 
+        // Fright after Chomper's lunge (#85): 1 while scared, easing to 0 over its last CalmTime seconds (test hook).
+        public float Fright { get; private set; }
+        const float CalmTime = .8f;
+        static readonly Color Pale = new Color(.62f, .76f, 1);
+
         public void Eat() => joy = .85f;
         public void Produce() => pop = .38f;
         public void Grow() => growth = 1;
@@ -101,7 +106,9 @@ namespace AquaHaven
             turn = simple ? facing : Mathf.MoveTowards(turn, facing, 8 * dt);
             // Fins beat faster inside Lumi's ring (strength made visible) and slow right down when starving.
             bool starving = appetite == Appetite.Starving;
-            stroke += dt * 5 * (1 + f.boost) * (starving ? .45f : 1);
+            // A bitten fish panics while it is scared and makes no coins: fins race, it trembles and blanches.
+            Fright = Mathf.Clamp01(f.scared / CalmTime);
+            stroke += dt * 5 * (1 + f.boost) * (starving ? .45f : 1) * (1 + 1.6f * Fright);
             float phase = stroke + f.id * 2;
             // Starving pose: nose tips down and the fish sags a little in the water.
             droop = simple ? (starving ? 1 : 0) : Mathf.MoveTowards(droop, starving ? 1 : 0, 1.5f * dt);
@@ -113,7 +120,8 @@ namespace AquaHaven
             float puff = simple ? 0 : .12f * recoil + .09f * Mathf.Sin(growth * Mathf.PI) +
                 .065f * Mathf.Sin(f.chew * 15);
             float flip = Mathf.Sign(turn) * Mathf.Lerp(.36f, 1, Mathf.Abs(turn));
-            transform.position = pos + new Vector3(-facing * recoil * .16f, wave * .036f - droop * sag * size);
+            float shiver = simple ? 0 : .045f * Fright * size * Mathf.Sin(time * 55 + f.id * 1.7f);
+            transform.position = pos + new Vector3(-facing * recoil * .16f + shiver, wave * .036f - droop * sag * size);
             portrait.localScale = new Vector3(flip * size * (1 - puff), size * (1 + puff), 1);
             // Tilt follows the drawn side (turn), not the swim direction, so a fish mid-turn never droops nose-up.
             portrait.localRotation = Quaternion.Euler(0, 0, Mathf.Sign(turn) * (wave * 3 + recoil * 8 - droop * droopDegrees));
@@ -134,7 +142,7 @@ namespace AquaHaven
             signal.transform.localScale = Vector3.one * (joy > 0 || urgent ? 1 : .8f);
             float bob = urgent && !simple ? .07f * Mathf.Sin(time * (starving ? 8 : 4) + f.id) : 0;
             signal.transform.localPosition = Vector3.up * (size * .93f + .3f + bob + (joy > 0 && !simple ? (.85f-joy)*.38f : 0));
-            body.color = tail.color = wing.color = tint;
+            body.color = tail.color = wing.color = Color.Lerp(tint, tint * Pale, .85f * Fright);
             body.enabled = tail.enabled = wing.enabled = !useMesh;
             if (useMesh && !mesh) mesh = Instantiate(meshPrefab, portrait).transform;
             if (mesh)
