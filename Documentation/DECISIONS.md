@@ -35,6 +35,12 @@ From the owner's playtest of 0.1.66. He used to glide onto Lumi and switch to th
 - Three cues instead of two. His arrival plays the coil notes a fourth lower, and the music dips under each one.
 - His tap sound is Chomper's an octave up, because most of the original sits below what a phone speaker plays.
 
+## Emerald Forest uses the canopy painting and its own plants (#186, #168)
+
+- `Canopy.png` replaces the contents of `Content/Art/EmeraldForest.png`, so its GUID and the prefab link stay. The painted canopy is permanent scenery.
+- One plant per stage: jade fronds, amber rosette, sun kelp. They sit away from the rectangles in `ArtSource/ForestPlants/README.md`, which were made for the older plate: the kelp would have covered a painted trunk. `TankView.Plants` holds the current positions.
+- `Terrace.png` replaces the contents of `ForgottenKingdomPlate.png`. The builder now keeps that file at 100 pixels per unit. Nothing loads it until the third tank exists.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

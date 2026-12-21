@@ -197,9 +197,9 @@ namespace AquaHaven
         // Emerald Forest (#166): every stage also carries Lumi's glow further.
         public static string ForestStage(int restored, float reach) => restored switch
         {
-            0 => $"Stage 1 of 3: ribbon grass. Lumi's glow +{Number(reach)}",
-            1 => $"Stage 2 of 3: coral fan. Lumi's glow +{Number(reach)}",
-            2 => $"Stage 3 of 3: tall grass. Lumi's glow +{Number(reach)}",
+            0 => $"Stage 1 of 3: jade fronds. Lumi's glow +{Number(reach)}",
+            1 => $"Stage 2 of 3: amber rosette. Lumi's glow +{Number(reach)}",
+            2 => $"Stage 3 of 3: sun kelp. Lumi's glow +{Number(reach)}",
             _ => "The forest is fully regrown",
         };
 

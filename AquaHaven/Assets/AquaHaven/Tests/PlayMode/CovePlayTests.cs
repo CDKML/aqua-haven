@@ -907,12 +907,13 @@ namespace AquaHaven.Tests
             hud.PressUpgrades();
             yield return null;
             hud.PressUpgradeTab(4);
-            Assert.AreEqual("Regrow the forest | Stage 1 of 3: ribbon grass. Lumi's glow +0.4 | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Regrow the forest | Stage 1 of 3: jade fronds. Lumi's glow +0.4 | 120", hud.UpgradeRowText(0));
             for (int i = 0; i < 3; i++) hud.PressUpgradeBuy(0);
             Assert.AreEqual("Regrow the forest | The forest is fully regrown | Done", hud.UpgradeRowText(0));
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
-            Assert.AreEqual(5, view.PlantsShown);
+            Assert.AreEqual(3, view.PlantsShown, "the fronds, the rosette and the kelp (#168)");
+            Assert.NotNull(view.transform.Find("SunlitCove/Plant SunKelp"));
             Assert.Greater(ring.localScale.x, before * 1.3f, "the kelp carries Lumi's glow");
             yield return Capture("ForestRestored",848,477);
         }

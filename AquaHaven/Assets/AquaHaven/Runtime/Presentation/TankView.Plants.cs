@@ -43,17 +43,16 @@ namespace AquaHaven
             new Plant { crop = new Rect(622, 742, 142, 98), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1, art = 5, stage = 2 },
         };
 
-        // Emerald Forest (#166), on the painting's open sand, from the same cut-outs until its own arrive (#168).
+        // Emerald Forest (#166), with its own plants (#168): jade fronds, the amber rosette, then the sun kelp. Placed for
+        // the canopy painting (#186): rooted on its moss and clear of the trunks, which stay as scenery.
         static readonly Plant[] ForestLayout =
         {
-            new Plant { crop = new Rect(372, 640, 236, 205), bend = 6, rate = 1, phase = 0, columns = 3, rows = 6, art = 4, stage = 0 },
-            new Plant { crop = new Rect(1040, 700, 132, 120), bend = 5, rate = 1.1f, phase = 2, columns = 3, rows = 6, art = 1, stage = 0 },
-            new Plant { crop = new Rect(655, 680, 188, 172), bend = 2, rate = 1.2f, phase = 1, columns = 3, rows = 6, art = 3, stage = 1 },
-            new Plant { crop = new Rect(868, 590, 290, 251), bend = 8, rate = .9f, phase = 3, columns = 3, rows = 6, art = 4, stage = 2 },
-            new Plant { crop = new Rect(545, 752, 128, 88), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1, art = 5, stage = 2 },
+            new Plant { crop = new Rect(1290, 436, 266, 378), bend = 10, rate = .9f, phase = 2, columns = 6, rows = 12, art = 6, stage = 0 },
+            new Plant { crop = new Rect(890, 610, 226, 207), bend = 4, rate = 1.1f, phase = 0, columns = 4, rows = 8, art = 7, stage = 1 },
+            new Plant { crop = new Rect(178, 240, 315, 572), bend = 14, rate = .7f, phase = 4, columns = 8, rows = 16, art = 8, stage = 2 },
         };
 
-        [Tooltip("Emerald Forest's painting (#166)")]
+        [Tooltip("Emerald Forest's canopy painting (#166, #186)")]
         [SerializeField] Sprite forest;
         // Set before the first Draw: the tank shows Emerald Forest instead of the Sunlit Cove.
         public bool Forest { get; set; }
@@ -86,7 +85,7 @@ namespace AquaHaven
 
         void BuildPlants()
         {
-            if (plantMeshes != null || !plate || plants == null || plants.Length < 6) return;
+            if (plantMeshes != null || !plate || plants == null || plants.Length < 9) return;
             bool woods = Forest && forest;
             background.sprite = woods ? forest : plate;
             layout = woods ? ForestLayout : CoveLayout;
