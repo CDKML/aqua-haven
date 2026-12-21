@@ -3,6 +3,7 @@
 Read `README.md`, `Documentation/COMPETITIVE_ANALYSIS.md` and the documents under `Documentation/` before making architectural or art decisions. The working title is provisional. The project is an original mobile aquarium arcade-management game inspired by Insaniquarium, not a clone of its assets, characters, code or branding.
 
 ## Operating rules
+- Follow [CODE_STYLE.md](Documentation/CODE_STYLE.md). Work on `feature/`, `bugfix/` or `hotfix/#<issue>-...` branches (or `codex/<issue>-...`) and bump PATCH in `VERSION` once per branch that changes the game.
 - Inspect the existing repository, Unity version, packages and available MCP tools before modifying anything. Do not assume a Unity project or Blender scene already exists. If absent, report that and establish the project in an appropriate directory without overwriting existing files.
 - Discover Blender and Unity MCP capabilities in the current Codex session; use them if connected. Never claim an operation succeeded without checking its result. If unavailable, generate reproducible Blender Python or Unity editor scripts and describe how to run them.
 - Start with a playable vertical slice, not all features. Preserve unrelated changes; avoid destructive operations, package upgrades or paid dependencies without approval. Use version control and small reviewable changes. Do not commit credentials or personal data.

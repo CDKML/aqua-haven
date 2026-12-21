@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## Docs · AGENTS.md points to the code style and branch rules (#14)
+
+**What changed.** `AGENTS.md`, Codex's instructions, now names `CODE_STYLE.md`, the branch naming and the once-per-branch version bump.
+
+**Why.** Issue #14 asked for it, and Codex now works in this repo every day.
+
+**Checks.** Docs only. No version bump and no tests.
+
+**Worth a look.** The bullet also lists the `codex/<issue>-...` branch names Codex actually uses, and says version bumps apply to branches that change the game. That matches what both agents already do.
+
 ## 0.1.53 · Chomper's health pips stay clear of the shop (#46)
 
 **What changed.** When Chomper hunts near the surface, his health dots now sit just below him instead of above. Above him, they would have climbed past the top of the water into the shop buttons.
