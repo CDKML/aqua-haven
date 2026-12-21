@@ -1307,6 +1307,37 @@ namespace AquaHaven.Tests
             Assert.AreEqual(0, view.AmbienceShown);
             Assert.False(renderer.enabled);
         }
+        // #160: a few bubbles rise from the scenery in each tank, behind the fish, and stop when paused or under Reduced motion.
+        [UnityTest] public IEnumerator BubblesSlipOutOfTheScenery([Values(GameMode.Cove, GameMode.Forest, GameMode.Kingdom)] GameMode mode)
+        {
+            CoveGame.Mode = mode;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            State.reducedMotion = false;
+            yield return null;
+            Assert.AreEqual(0, view.BubblesShown);
+            for (float t = 0; t < TankView.FirstBubbles + 6 && view.BubblesShown < 2; t += Time.unscaledDeltaTime) yield return null;
+            Assert.That(view.BubblesShown, Is.InRange(2, 4));
+            for (float t = 0; t < .7f; t += Time.unscaledDeltaTime) yield return null;
+            var bubble = view.transform.Find("Bubble 0");
+            Assert.Less(bubble.GetComponent<SpriteRenderer>().sortingOrder, -4, "behind every creature");
+            yield return Capture("Bubbles" + mode,848,477);
+            game.Pause(true);
+            yield return null;
+            var held = bubble.position;
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.AreEqual(held, bubble.position, "they wait while paused");
+            game.Pause(false);
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.Greater(bubble.position.y, held.y);
+            State.reducedMotion = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, view.BubblesShown);
+            Assert.False(bubble.GetComponent<SpriteRenderer>().enabled);
+        }
         // #134: the tank draws the plants-removed plate with three plants swaying from their roots; Reduced motion
         // holds them straight.
         [UnityTest] public IEnumerator PlantsSwayFromTheirRoots()

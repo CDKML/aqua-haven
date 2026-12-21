@@ -63,6 +63,12 @@ From the owner's playtest of 0.1.68: too weak and too easy to target. More healt
 - He first comes after Koro has used the gate, as Eelshade first comes after Lumi's glow has been seen.
 - The gate and mosaic positions come from the painting on the current screen, and he moves in where a notch would cover his right claw.
 
+## Bubbles are scenery, not signals (#160)
+
+- They are clear and silent, stay behind every creature and fade before the HUD, so they are not taken for hunger bubbles or coins.
+- They use their own random numbers, so they never change what happens in a tank.
+- All three tanks have them, although the issue named only the Cove.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:
