@@ -246,12 +246,17 @@ namespace AquaHaven
         }
 
         // Quieter than before; a lone pickup is slightly detuned, a quick chain climbs a pentatonic scale in tune (#152).
+        // Pickups in a row at the top of the chain, so the top note alternates (#152).
+        int atTop;
+
         void OnCoin(Vector2 position)
         {
             float now = Time.unscaledTime;
             if (now < nextCoin) return;
             nextCoin = now + .075f;
+            int before = chain;
             chain = SoundRules.Chain(chain, now - lastCoin, chainWindow, chainCap);
+            atTop = chain > 0 && chain == chainCap && before == chainCap ? atTop + 1 : 0;
             lastCoin = now;
             // A rare pearl (#27) rings brighter: the coin note a fourth higher with a soft chime over it.
             bool rare = simulation != null && simulation.LastPickupPearl;
@@ -263,7 +268,7 @@ namespace AquaHaven
             }
             var source = voices[voice];
             voice = (voice + 1) % voices.Length;
-            source.pitch = SoundRules.Pitch(chain, Random.value, detune) * (rare ? 1.335f : 1);
+            source.pitch = SoundRules.Pitch(chain, Random.value, detune, atTop) * (rare ? 1.335f : 1);
             source.PlayOneShot(pearl, rare ? coinGain * 1.2f : coinGain);
         }
 

@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.59 · A long coin sweep rings two notes (#152)
+
+**What changed.** When you keep picking coins up quickly, the chime climbs to its top note and then alternates between that note and the one a fifth below, like a soft ding-dong, instead of repeating one note.
+
+**Why.** Your note: the repeated top note sounded like a morning alarm clock.
+
+**Checks.** Ran only `AudioTests`, which now checks that the top notes alternate. All 8 passed. The 0.1.59 dev APK is on the Xiaomi.
+
+**Worth a listen.** A long sweep of fallen coins on the phone.
+
 ## 0.1.58 · The reef glow lasts a few seconds (#152)
 
 **What changed.** A newly restored plant now glows for 6 seconds, pulsing a little faster, then fades over the last 2. It used to glow for 3 minutes.

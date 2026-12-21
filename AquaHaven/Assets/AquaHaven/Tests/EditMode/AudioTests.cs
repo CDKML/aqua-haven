@@ -123,6 +123,10 @@ namespace AquaHaven.Tests
             Assert.AreEqual(2, SoundRules.Pitch(5, .5f, 0), 1e-5f, "the cap is an octave above the first note");
             Assert.AreEqual(Mathf.Pow(2, 7 / 12f), SoundRules.Pitch(3, 0, .025f), 1e-5f, "chained notes are never detuned (#152)");
             Assert.AreEqual(1, SoundRules.Pitch(0, .5f, .025f), 1e-5f);
+            // At the top, the octave and the fifth below it take turns, never one repeated note (#152).
+            Assert.AreEqual(2, SoundRules.Pitch(5, .5f, 0, 0), 1e-5f);
+            Assert.AreEqual(Mathf.Pow(2, 7 / 12f), SoundRules.Pitch(5, .5f, 0, 1), 1e-5f);
+            Assert.AreEqual(2, SoundRules.Pitch(5, .5f, 0, 2), 1e-5f);
             Assert.AreEqual(.975f, SoundRules.Pitch(0, 0, .025f), 1e-5f);
             Assert.AreEqual(1.025f, SoundRules.Pitch(0, 1, .025f), 1e-5f);
         }
