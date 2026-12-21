@@ -13,7 +13,7 @@ In development builds on a phone the forest is always open, so you can try it wi
 
 **Why.** You asked for new scenarios. Codex's habitat study (#146) recommended starting with this one.
 
-**Checks.** 111 EditMode tests (the new `ForestTests`, plus saves, missions, reef, upgrades, wins, coach and layout) and 9 PlayMode tests passed, including two new ones for the forest and for opening it from the win screen. Captures reviewed at phone size.
+**Checks.** 111 EditMode tests (the new `ForestTests`, plus saves, missions, reef, upgrades, wins, coach and layout) and 9 PlayMode tests passed, including two new ones for the forest and for opening it from the win screen. Captures reviewed at phone size. On the Xiaomi, 0.1.64 opened the forest as a new tank and kept both existing saves.
 
 **Worth a look.** The regrown pieces reuse the Cove's coral and grass until Codex paints the forest's own (#168). The painting's kelp doesn't sway yet. Eelshade, the forest's own visitor, comes next. The goals and the 0.4 are first guesses.
 
@@ -38,7 +38,7 @@ The tabs are narrower so five fit.
 
 **Why.** You asked for both.
 
-**Checks.** The start screen, pause menu and new speed-cycle PlayMode tests passed. The tests check that the exit button is there and where it sits, but don't press it, because that would end the test run.
+**Checks.** The start screen, pause menu and new speed-cycle PlayMode tests passed. The tests check that the exit button is there and where it sits, but don't press it, because that would end the test run. On the Xiaomi, Exit game closed the game. The first Back press after a launch was ignored and the second one worked (#173).
 
 ## 0.1.61 · Painted reef pieces at each restoration stage (#163)
 
