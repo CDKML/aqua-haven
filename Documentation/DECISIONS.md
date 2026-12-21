@@ -27,6 +27,14 @@ The second scenario is a third `GameMode` with Adventure's rules (`IsAdventure()
 - He and Chomper take turns, so there is never more than one thing to fight.
 - He gives no coins when driven off. Getting the bonus back is the reward, and nothing can be farmed.
 
+## Eelshade winds up before he strikes (#183)
+
+From the owner's playtest of 0.1.66. He used to glide onto Lumi and switch to the coil in one frame, with no sound on the way in.
+- The approach is 3.8 s instead of 3, and its last 1.1 s is a wind-up: he waits beside Lumi, draws back, then darts in. Taps count throughout, so the wind-up is also the moment to stop him.
+- A warm ring closes on Lumi and meets her as he strikes. Under Reduced motion it keeps its size and brightens.
+- Three cues instead of two. His arrival plays the coil notes a fourth lower, and the music dips under each one.
+- His tap sound is Chomper's an octave up, because most of the original sits below what a phone speaker plays.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

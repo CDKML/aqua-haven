@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.67 · Eelshade winds up, and you can hear him (#183)
+
+**What changed.** From your playtest of 0.1.66:
+- **Anticipation.** Eelshade stops beside Lumi, draws back and trembles while a bold ring closes on her, then darts in. The wind-up lasts 1.1 seconds and he takes 3.8 seconds in all, up from 3. Taps count the whole time.
+- **Louder sounds.** The coil and release cues are about 5 dB louder and the music dips under them. He now has a cue when he arrives. The tap plays an octave higher, because most of the old one was below what a phone speaker plays.
+
+Under Reduced motion the ring stays still and brightens instead.
+
+**Checks.** 33 EditMode and 3 PlayMode tests passed for the eel, encounters, audio and forest. The eel PlayMode test was rerun after the ring was made bolder. Wind-up capture reviewed at phone size. The loudness figures are calculated from the files with an estimate of a phone speaker.
+
+**Worth a look.** The sound balance needs your ear on a phone.
+
+Also merged after review: Codex's repainted forest plants (#175) and the bare Forgotten Kingdom background (#182). Neither is in a tank yet in this version.
+
 ## 0.1.66 · Eelshade in Emerald Forest (#179)
 
 **What changed.** The forest has its own visitor. About 25 seconds after your first link there, Eelshade swims in and coils around Lumi. Her ring goes dim and only her bonus stops: ordinary coins keep coming and no fish is hurt.
@@ -20,7 +34,7 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 
 **What changed.** After a launch, Android's Back button could be ignored the first time, on the start screen and in a tank. The game now hears every press.
 
-**Checks.** A new PlayMode test sends a quick first press from a keyboard that has just appeared. It failed on the old code and passes now. On the Xiaomi, Back opened the pause menu in 0.1.66. The phone was in use at the time, so whether that was the first press after launch is still to be confirmed.
+**Checks.** A new PlayMode test sends a quick first press from a keyboard that has just appeared. It failed on the old code and passes now. On the Xiaomi, Back opened the pause menu in 0.1.66. You tested the button on a phone afterwards and reported no problem.
 
 ## 0.1.64 · Emerald Forest, a second Adventure tank (#166)
 
