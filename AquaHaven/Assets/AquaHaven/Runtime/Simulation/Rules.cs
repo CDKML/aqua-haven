@@ -115,8 +115,10 @@ namespace AquaHaven
 
         // The chain's scale step; a lone pickup (chain 0) also gets a small detune (random01 in 0..1, spread as a
         // fraction) for variety, while chained notes stay in tune so a quick sweep never beats against itself.
-        public static float Pitch(int chain, float random01, float spread) =>
-            Mathf.Pow(2, Steps(chain) / 12f) * (chain > 0 ? 1 : 1 + spread * (2 * random01 - 1));
+        // atTop counts pickups in a row at the cap: every other one drops a fourth (octave, then the fifth below it),
+        // so a long sweep rings a two-note chime instead of repeating one alarm-like note.
+        public static float Pitch(int chain, float random01, float spread, int atTop = 0) =>
+            Mathf.Pow(2, (Steps(chain) - (atTop % 2 == 1 ? 5 : 0)) / 12f) * (chain > 0 ? 1 : 1 + spread * (2 * random01 - 1));
 
         // Music level multiplier after a notification: held at depth, then eased back to 1 over release.
         public static float Duck(float sinceEvent, float hold, float release, float depth)
