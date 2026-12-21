@@ -29,6 +29,8 @@ Use the Unity sprites for implementation and the concept sheets for visual direc
 
 ### Future habitat concepts
 
+[Compare the Cove, kelp canopy and palace terrace at phone size](Aquariums/README.md)
+
 [Try four Adventure encounters offline](Habitats.html) · [Phone previews and design proposals](HABITATS.md)
 
 These [proposed habitats](GAME_DESIGN.md#restoration-and-progression) keep the central swimming area clear. Check fish, coins and warning cues against each palette at phone size before using them in Unity.
