@@ -917,8 +917,8 @@ namespace AquaHaven.Editor
         }
 
         // Row icons in Upgrade order: Food, Koro's speed, pickup and landing sense, Lumi's ring and boost, the reef,
-        // Bloo's range, recharge and power (dedicated icons requested in #167).
-        static readonly string[] UpgradeIcons = { "Pellet", "Koro", "Coin", "Ripple", "Lumi", "Boost", "Reef", "BlooPuff", "Bloo", "Boost" };
+        // Bloo's range, recharge and power (#167).
+        static readonly string[] UpgradeIcons = { "Pellet", "Koro", "Coin", "Ripple", "Lumi", "Boost", "Reef", "BlooRange", "BlooRecharge", "BlooPower" };
         const int UpgradeRows = 3;
 
         // The upgrade shop (#114), after References/UpgradeShopConcept.png: the title, balance and close on the dark

@@ -15,7 +15,7 @@ The tabs are narrower so five fit.
 
 **Checks.** `UpgradeTests`, `BlooTests`, `EncounterTests`, `ReefTests` and `FeedbackTests` (83 EditMode), plus the shop and Bloo PlayMode tests, passed. The tab capture was reviewed at phone size.
 
-**Worth a look.** The values are first guesses. Chomper takes 8 hits, so even a full Bloo needs three shoves and your taps still matter. The row icons are stand-ins until Codex draws them (#167).
+**Worth a look.** The values are first guesses. Chomper takes 8 hits, so even a full Bloo needs three shoves and your taps still matter. Codex drew the three row icons (#170).
 
 ## 0.1.62 · 2.5x dev speed and an exit on the mode screen (#164)
 
