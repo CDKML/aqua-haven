@@ -49,6 +49,13 @@ From the owner's playtest of 0.1.68: too weak and too easy to target. More healt
 - Taps are measured in the art's units (`TankScale`), because the tank stretches on wide screens and the sprite doesn't.
 - He holds Lumi for 8 s instead of 3. The rule from #179 stays: he pauses her bonus and nothing else.
 
+## The Forgotten Kingdom puts Koro first (#194)
+
+- The third scenario is a fourth `GameMode` with Adventure's rules, its own save file (`-kingdom`) and its own `MissionList`. It opens once Emerald Forest is restored, as the forest does after the Cove.
+- Its own rule comes from `HABITATS.md`, where the repaired arch helps Koro. For now each restored piece makes Koro 20% faster. The shortcut through the shell gate waits for Reefcrab, who will grip that gate and close it.
+- The helpers arrive in a different order: Koro with the third Goldie, then Chomper and Bloo after Koro's first 10 coins, and Lumi once 6 Goldies have grown up.
+- The mosaic stands right of the place in `ArtSource/Kingdom/README.md`, clear of the Feed button.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

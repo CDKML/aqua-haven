@@ -66,6 +66,8 @@ namespace AquaHaven
         [SerializeField] UpgradeTrack reef = new UpgradeTrack(new[] { 0f, 1, 2, 3 }, new[] { 120, 250, 450 });
         [Tooltip("Emerald Forest (#166): how much further Lumi's glow reaches for each stage regrown")]
         [SerializeField, Min(0)] float kelpReach = .4f;
+        [Tooltip("Forgotten Kingdom (#194): how much faster Koro moves for each stage restored, as a share of its speed")]
+        [SerializeField, Min(0)] float palacePath = .2f;
         [Header("Lumi drift")]
         [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
         [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
@@ -274,6 +276,7 @@ namespace AquaHaven
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
         public float KelpReach => kelpReach;
+        public float PalacePath => palacePath;
         public float EelFirst => eelFirst;
         public float EelApproach => eelApproach;
         public float EelWindup => Mathf.Min(eelWindup, eelApproach);

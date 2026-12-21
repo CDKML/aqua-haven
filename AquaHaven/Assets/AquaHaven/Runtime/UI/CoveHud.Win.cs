@@ -16,7 +16,7 @@ namespace AquaHaven
         [SerializeField] LineGraph coinsGraph, tankGraph;
         readonly List<float> coinSeries = new List<float>(), fishSeries = new List<float>(), grownSeries = new List<float>();
         bool confirmRestartTank;
-        Button enterForest;
+        Button enterNext;
 
         public bool WinShowing => win && win.activeSelf;
 
@@ -31,11 +31,10 @@ namespace AquaHaven
                 restartTank.GetComponentInChildren<Text>().text = "Tap to confirm";
             });
             // Restoring the Sunlit Cove opens the way to the next tank (#166), between the two older choices.
-            enterForest = Instantiate(restartTank, restartTank.transform.parent);
-            enterForest.name = "Emerald Forest";
-            enterForest.onClick = new Button.ButtonClickedEvent();
-            enterForest.onClick.AddListener(game.EnterForest);
-            enterForest.GetComponentInChildren<Text>().text = "Emerald Forest";
+            enterNext = Instantiate(restartTank, restartTank.transform.parent);
+            enterNext.name = "Next tank";
+            enterNext.onClick = new Button.ButtonClickedEvent();
+            enterNext.onClick.AddListener(game.EnterNext);
             win.SetActive(false);
         }
 
@@ -48,13 +47,15 @@ namespace AquaHaven
             confirmRestartTank = false;
             restartTank.GetComponentInChildren<Text>().text = "Restart tank";
             var sim = game.Simulation;
-            bool onward = sim.Mode == GameMode.Adventure;
-            enterForest.gameObject.SetActive(onward);
+            var next = CoveGame.NextTank(sim.Mode);
+            bool onward = next != null;
+            enterNext.gameObject.SetActive(onward);
+            enterNext.GetComponentInChildren<Text>().text = next == GameMode.Kingdom ? "Forgotten Kingdom" : "Emerald Forest";
             float side = onward ? 370 : 190;
             var keep = (RectTransform)keepPlaying.transform;
             keep.anchoredPosition = new Vector2(-side, keep.anchoredPosition.y);
             ((RectTransform)restartTank.transform).anchoredPosition = new Vector2(side, keep.anchoredPosition.y);
-            ((RectTransform)enterForest.transform).anchoredPosition = new Vector2(0, keep.anchoredPosition.y);
+            ((RectTransform)enterNext.transform).anchoredPosition = new Vector2(0, keep.anchoredPosition.y);
             float end = WinStats.Series(state, sim.GrownCount, coinSeries, fishSeries, grownSeries);
             string played = WinStats.Duration(state.playTime);
             winSummary.text = $"A full tank of {state.fish.Count} grown Goldies\n" +

@@ -999,6 +999,67 @@ namespace AquaHaven.Tests
             }
         }
 
+        // #194: the Forgotten Kingdom shows its own painting, goals and pieces, and its shop row names what Koro gains.
+        [UnityTest] public IEnumerator ForgottenKingdomIsATankOfItsOwn()
+        {
+            CoveGame.Mode = GameMode.Kingdom;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            yield return null;
+            Assert.AreEqual("ForgottenKingdomPlate", view.transform.Find("SunlitCove").GetComponent<SpriteRenderer>().sprite.name);
+            Assert.AreEqual(0, view.PlantsShown, "it starts in ruins");
+            StringAssert.StartsWith("0/7  New arrivals", hud.MissionPillText);
+            yield return Capture("KingdomBare",848,477);
+            State.goals |= 1 << 1;
+            State.lumi = State.koro = true;
+            State.chomper.count = 1;
+            State.chomper.nextIn = 1e6f;
+            State.balance = 1000;
+            yield return null;
+            hud.PressUpgrades();
+            yield return null;
+            hud.PressUpgradeTab(4);
+            Assert.AreEqual("Restore the palace | Stage 1 of 3: royal mosaic. Koro +20% speed | 120", hud.UpgradeRowText(0));
+            for (int i = 0; i < 3; i++) hud.PressUpgradeBuy(0);
+            Assert.AreEqual("Restore the palace | The palace is fully restored | Done", hud.UpgradeRowText(0));
+            hud.PressUpgradeClose();
+            for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
+            Assert.AreEqual(3, view.PlantsShown);
+            yield return Capture("KingdomRestored",848,477);
+            game.Home();
+            yield return null;
+            yield return Capture("StartFourPhone",848,477);
+        }
+
+        // #194: restoring Emerald Forest opens the way to the Forgotten Kingdom.
+        [UnityTest] public IEnumerator RestoringTheForestOpensTheKingdom()
+        {
+            CoveGame.KingdomOpen = false;
+            CoveGame.Mode = GameMode.Forest;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            State.balance = 1000000;
+            while (game.Simulation.Buy()) { }
+            foreach (var f in State.fish) f.stage = 2;
+            State.reefLevel = 3;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            for (float t = 0; t < 2 && !hud.WinShowing; t += Time.unscaledDeltaTime) yield return null;
+            Assert.True(hud.WinShowing);
+            Assert.True(CoveGame.KingdomOpen);
+            var next = GameObject.Find("Next tank").GetComponent<Button>();
+            Assert.AreEqual("Forgotten Kingdom", next.GetComponentInChildren<Text>().text);
+            yield return Capture("WinOpensKingdomPhone",848,477);
+            next.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameMode.Kingdom, CoveGame.Mode);
+            CoveGame.KingdomOpen = false;
+        }
+
         // #166: restoring the Sunlit Cove Adventure opens the way to the forest from the win screen.
         [UnityTest] public IEnumerator RestoringTheCoveOpensEmeraldForest()
         {
@@ -1016,7 +1077,7 @@ namespace AquaHaven.Tests
             Assert.True(hud.WinShowing);
             Assert.True(CoveGame.ForestOpen);
             yield return Capture("WinOpensForestPhone",848,477);
-            GameObject.Find("Emerald Forest").GetComponent<Button>().onClick.Invoke();
+            GameObject.Find("Next tank").GetComponent<Button>().onClick.Invoke();
             yield return null;
             yield return null;
             Assert.AreEqual(GameMode.Forest, CoveGame.Mode);

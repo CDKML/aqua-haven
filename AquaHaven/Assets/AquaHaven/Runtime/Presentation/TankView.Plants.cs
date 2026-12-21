@@ -52,10 +52,22 @@ namespace AquaHaven
             new Plant { crop = new Rect(178, 240, 315, 572), bend = 14, rate = .7f, phase = 4, columns = 8, rows = 16, art = 8, stage = 2 },
         };
 
+        // Forgotten Kingdom (#194), from ArtSource/Kingdom/README.md: the royal mosaic, the rose coral, then the shell gate.
+        // The mosaic stands further right than drawn there, clear of the Feed button. Stone keeps still.
+        static readonly Plant[] KingdomLayout =
+        {
+            new Plant { crop = new Rect(336, 628, 344, 206), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1, art = 9, stage = 0 },
+            new Plant { crop = new Rect(12, 526, 210, 280), bend = 2, rate = .8f, phase = 1, columns = 3, rows = 6, art = 10, stage = 1 },
+            new Plant { crop = new Rect(1322, 232, 332, 492), bend = 0, rate = 1, phase = 0, columns = 1, rows = 1, art = 11, stage = 2 },
+        };
+
         [Tooltip("Emerald Forest's canopy painting (#166, #186)")]
         [SerializeField] Sprite forest;
+        [Tooltip("Forgotten Kingdom's terrace painting (#194)")]
+        [SerializeField] Sprite kingdom;
         // Set before the first Draw: the tank shows Emerald Forest instead of the Sunlit Cove.
         public bool Forest { get; set; }
+        public bool Kingdom { get; set; }
         Plant[] layout;
 
         const float GrowTime = 1.4f, FadeTime = .4f;
@@ -85,10 +97,10 @@ namespace AquaHaven
 
         void BuildPlants()
         {
-            if (plantMeshes != null || !plate || plants == null || plants.Length < 9) return;
-            bool woods = Forest && forest;
-            background.sprite = woods ? forest : plate;
-            layout = woods ? ForestLayout : CoveLayout;
+            if (plantMeshes != null || !plate || plants == null || plants.Length < 12) return;
+            bool woods = Forest && forest, palace = Kingdom && kingdom;
+            background.sprite = woods ? forest : palace ? kingdom : plate;
+            layout = woods ? ForestLayout : palace ? KingdomLayout : CoveLayout;
             plantMeshes = new Mesh[layout.Length];
             plantRest = new Vector3[layout.Length][];
             plantBent = new Vector3[layout.Length][];

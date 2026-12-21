@@ -60,6 +60,31 @@ namespace AquaHaven
         // Emerald Forest's goals (#166): Lumi comes first, and regrowing the kelp is a goal of its own.
         public void UseForest() => missions = Forest();
 
+        // Forgotten Kingdom's goals (#194): Koro comes first, and Lumi joins once the shoal has grown up.
+        public void UseKingdom() => missions = Kingdom();
+
+        public static Mission[] Kingdom() => new[]
+        {
+            new Mission { title = "New arrivals", goal = "Own 3 Goldies", kind = MissionGoal.OwnGoldies, count = 3, reward = 25,
+                grants = MissionUnlock.Koro, unlocks = "Koro found the old palace floor and joins the shop",
+                tip = "Koro sweeps the floor, so no coin fades away" },
+            new Mission { title = "First sweep", goal = "Koro catches 10 coins", kind = MissionGoal.KoroCatch, count = 10,
+                requires = MissionUnlock.Koro, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
+                unlocks = "Chomper found the palace too. Bloo joins the shop",
+                tip = "Restore the palace in Upgrades: each piece speeds Koro up" },
+            new Mission { title = "Royal mosaic", goal = "Restore the first piece of the palace", kind = MissionGoal.Regrow,
+                count = 1, reward = 60, requires = MissionUnlock.Chomper },
+            new Mission { title = "Palace guard", goal = "Bonus: chase Chomper away 3 times", kind = MissionGoal.DriveOffChomper,
+                count = 3, reward = 100, requires = MissionUnlock.Chomper, bonus = true },
+            new Mission { title = "Royal court", goal = "Grow up 6 Goldies", kind = MissionGoal.GrownUp, count = 6,
+                grants = MissionUnlock.Lumi, unlocks = "Lumi joins the shop",
+                tip = "Goldies in Lumi's glow make coins 25% faster" },
+            new Mission { title = "Light for the queen", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
+                requires = MissionUnlock.Lumi, reward = 125 },
+            new Mission { title = "Crown of the deep", goal = "Restore the palace and fill the tank with grown Goldies",
+                kind = MissionGoal.FullTank, unlocks = "Forgotten Kingdom complete" },
+        };
+
         public static Mission[] Forest() => new[]
         {
             new Mission { title = "New shoal", goal = "Own 3 Goldies", kind = MissionGoal.OwnGoldies, count = 3, reward = 25,
