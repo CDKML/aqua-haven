@@ -184,6 +184,7 @@ namespace AquaHaven.Tests
             State.linkSeen = true;
             State.drivenOff = 1;
             State.koroPickups = 10;
+            State.reefLevel = AquariumSimulation.ReefStageCount;
             Tick(10);
             Assert.True(sim.MissionsComplete);
             Assert.AreEqual(-1, sim.ClosestMission);

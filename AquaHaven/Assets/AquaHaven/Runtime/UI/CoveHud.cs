@@ -416,6 +416,9 @@ namespace AquaHaven
             if (sim.BlooUnlocked && !state.bloo) return "Bloo guards your fish from Chomper";
             // The first food upgrade, once the player can afford it (#114).
             if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return "Upgrades: drop more food at once";
+            // The reef (#13): its first stage once affordable, and the last step to Sanctuary on a complete tank.
+            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return "Upgrades: regrow the reef";
+            if (sim.TankComplete && !sim.ReefRestored) return "Restore the reef in Upgrades";
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
             if (full) return "Tank full: evolve your Goldies";

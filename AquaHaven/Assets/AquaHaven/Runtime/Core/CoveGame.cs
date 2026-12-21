@@ -75,6 +75,7 @@ namespace AquaHaven
             sound.LoadVolumes(store != null);
             hud.Bind(this, rules, view);
             view.Layout();
+            view.ReefStages = Simulation.ReefStages;
             view.Draw(Simulation.State, 0);
             view.DrawChomper(Simulation, 0);
             view.DrawBloo(Simulation, 0);
@@ -112,6 +113,7 @@ namespace AquaHaven
                 Simulation.Tick();
                 remainder -= AquariumSimulation.Step;
             }
+            view.ReefStages = Simulation.ReefStages;
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
             view.DrawBloo(Simulation, dt);
@@ -384,6 +386,7 @@ namespace AquaHaven
 
         // The upgrade shop (#114): the tank holds still while it is open, so shopping never costs a fish a meal.
         public bool Shopping { get; private set; }
+        bool reefBought;
 
         public void ShowUpgrades(bool open)
         {
@@ -392,7 +395,11 @@ namespace AquaHaven
             Shopping = open;
             sound.Click();
             hud.ShowUpgrades(open);
-            if (!open) Save();
+            if (open) return;
+            Save();
+            // A reef stage bought in the shop grows back now, over the open water (#13).
+            if (reefBought) sound.ReefGrows();
+            reefBought = false;
         }
 
         public void BuyUpgrade(Upgrade upgrade)
@@ -403,6 +410,7 @@ namespace AquaHaven
             dirty = true;
             // Lumi's ring flashes at its new size or strength once the shop closes.
             if (upgrade == Upgrade.LumiRadius || upgrade == Upgrade.LumiBoost) view.LumiArrived();
+            reefBought |= upgrade == Upgrade.Reef;
             hud.UpgradeBought(upgrade);
         }
 

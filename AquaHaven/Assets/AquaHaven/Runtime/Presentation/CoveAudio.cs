@@ -154,6 +154,13 @@ namespace AquaHaven
         }
 
         // Adventure starvation (#7), Codex auditions: a fish starts its countdown, a fish is lost, the Adventure restarts.
+        // A reef stage growing back (#13): the treasure chime over a soft growth swell.
+        public void ReefGrows()
+        {
+            effects.PlayOneShot(aura, .5f);
+            effects.PlayOneShot(growth, .4f);
+        }
+
         public void StarveWarning() => effects.PlayOneShot(starveWarning, .6f);
 
         public void FishLost()

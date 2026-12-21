@@ -61,6 +61,9 @@ namespace AquaHaven
         [SerializeField] UpgradeTrack koroPickup = new UpgradeTrack(new[] { 1, .75f, .5f, .3f }, new[] { 150, 300, 600 });
         [Tooltip("1: Koro swims to where a falling coin will land and waits under it; 0: only once it is on the sand")]
         [SerializeField] UpgradeTrack koroSense = new UpgradeTrack(new[] { 0f, 1 }, new[] { 400 });
+        [Header("Reef restoration (#13)")]
+        [Tooltip("Reef stages restored at each level: the sand tuft, the arch fronds, then the kelp bed")]
+        [SerializeField] UpgradeTrack reef = new UpgradeTrack(new[] { 0f, 1, 2, 3 }, new[] { 120, 250, 450 });
         [Header("Lumi drift")]
         [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
         [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
@@ -204,6 +207,7 @@ namespace AquaHaven
             Upgrade.LumiBoost => Mathf.Clamp01(lumiBoost.Value(level, .25f)),
             Upgrade.KoroSpeed => Mathf.Max(.1f, koroSpeed.Value(level, 4)),
             Upgrade.KoroPickup => Mathf.Max(0, koroPickup.Value(level, 1)),
+            Upgrade.Reef => reef.Value(level, level),
             _ => koroSense.Value(level, 0),
         };
 
@@ -213,6 +217,7 @@ namespace AquaHaven
             Upgrade.LumiBoost => lumiBoost,
             Upgrade.KoroSpeed => koroSpeed,
             Upgrade.KoroPickup => koroPickup,
+            Upgrade.Reef => reef,
             _ => koroSense,
         };
         public int Price => goldiePrice;

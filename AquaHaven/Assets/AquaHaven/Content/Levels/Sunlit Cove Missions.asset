@@ -80,7 +80,7 @@ MonoBehaviour:
     tip: 
     bonus: 0
   - title: Sanctuary
-    goal: Fill the tank with fully grown Goldies
+    goal: Restore the reef and fill the tank with grown Goldies
     kind: 6
     count: 0
     grown: 0

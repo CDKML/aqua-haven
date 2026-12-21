@@ -2,6 +2,26 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## Review · Codex's symbols check, playtest kit and Chomper music audition
+
+**What changed.** At your request, I reviewed and merged three Codex PRs into develop. #142 adds `Tools/CheckAndroidSymbols.ps1` and a step in `RELEASING.md` to run it before each upload. It's an offline check that a bundle and its `symbols.zip` come from the same build (#141). #138 adds `ANDROID_PLAYTEST.md`: English and Spanish tester messages, moderator checks and a private results sheet (#137). #139 adds four listening previews comparing the current Chomper warning and pursuit music with a more urgent candidate, plus their generator (#97).
+
+**Why.** All three are docs or offline tools, and they comply with the coordination and Play rules: no game, SDK, signing or Console changes, and no tester data.
+
+**Checks.** For #142, the script parses cleanly, and a run with a non-matching symbols ZIP failed with exit 1 as it should. No matching release pair was on disk for a passing run, so that part rests on Codex's report. For #138, the UI terms it names exist in the game. For #139, the previews are synthesized from the project's own recordings, with no outside samples.
+
+**Worth a look.** #97 stays open: the music only changes in the game once you've listened to the A and B previews (`Documentation/ChomperMusic/README.md`) and picked one.
+
+## 0.1.54 · Restore the reef in Adventure (#13)
+
+**What changed.** A new Adventure tank now starts with a bare cove. Once you make the first link, which is also when Chomper starts visiting, the Upgrades shop opens a **Reef** tab. It sells three stages in order: the sand tuft (120 coins), the arch fronds (250), then the kelp bed (450). When you close the shop, each stage grows back from its root with a soft chime, then sways. The final Sanctuary goal, and the Adventure win, now need the whole reef as well as a full tank of grown Goldies. The Cove is unchanged and keeps its full reef.
+
+**Why.** The Adventure promised to "restore the reef", but nothing in the game did that. Late in an Adventure, coins pile up with little to spend them on. Now they turn into something you can see, at your own pace, and the story ends on a living cove. You approved the proposal on #13.
+
+**Checks.** Ran only the affected tests, 78 in all, and all passed. EditMode: the new `ReefTests` (Cove always full, three stages after the first link at 120/250/450, Sanctuary and the win need the reef, saves keep it), plus the win, mission, upgrade, coach and food-limit tests. PlayMode: the new `AdventureRestoresTheReef` (bare start, Reef tab, growth waits for the shop to close, then all three stages), plus the shop, Adventure goal and plant-sway tests. Captures show the bare tank, the Reef tab and the restored reef. The 0.1.54 dev APK installed on the Xiaomi and opens Adventure on the bare cove. The phone saves were backed up first and left as they were.
+
+**Worth a look.** The prices. Adventure saves from before this start bare, so a tester mid-Adventure will see the plants disappear until they buy them back. The Reef icon is the sand tuft cut-out for now; Codex has a request for a painted one.
+
 ## Docs · AGENTS.md points to the code style and branch rules (#14)
 
 **What changed.** `AGENTS.md`, Codex's instructions, now names `CODE_STYLE.md`, the branch naming and the once-per-branch version bump.

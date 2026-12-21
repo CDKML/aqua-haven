@@ -636,6 +636,57 @@ namespace AquaHaven.Tests
             Assert.AreEqual(2, hud.FoodPipsShown);
         }
 
+        // #13: an Adventure tank starts bare; after the first link the Reef tab sells three stages, and each one grows
+        // back from its root once the shop closes, with the coach pointing at the first stage.
+        [UnityTest] public IEnumerator AdventureRestoresTheReef()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var sim = game.Simulation;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            yield return null;
+            Assert.AreEqual(0, view.PlantsShown, "a new Adventure tank starts bare");
+            yield return Capture("ReefBare",848,477);
+            State.balance = 1000;
+            State.goals |= 1 << 2;
+            yield return null;
+            hud.PressUpgrades();
+            yield return null;
+            Assert.True(hud.UpgradeTabShowing(3), "the Reef tab opens after the first link");
+            hud.PressUpgradeTab(3);
+            yield return null;
+            Assert.AreEqual(1, hud.UpgradeRowsShown);
+            Assert.AreEqual("Restore the reef | Stage 1 of 3: regrow the sand tuft | 120", hud.UpgradeRowText(0));
+            yield return Capture("UpgradeShopReefPhone",848,477);
+            hud.PressUpgradeBuy(0);
+            yield return null;
+            Assert.AreEqual(880, State.balance);
+            Assert.AreEqual(1, view.PlantsShown);
+            Assert.AreEqual(0, view.PlantGrowth(1), "it waits for the shop to close");
+            hud.PressUpgradeClose();
+            yield return null;
+            yield return null;
+            Assert.True(view.ReefGrowing);
+            Assert.That(view.PlantGrowth(1), Is.InRange(.001f, .5f));
+            for (float t = 0; t < 2 && view.ReefGrowing; t += Time.unscaledDeltaTime) yield return null;
+            Assert.False(view.ReefGrowing);
+            Assert.AreEqual(1, view.PlantGrowth(1));
+            hud.PressUpgrades();
+            yield return null;
+            hud.PressUpgradeTab(3);
+            hud.PressUpgradeBuy(0);
+            hud.PressUpgradeBuy(0);
+            yield return null;
+            Assert.AreEqual("Restore the reef | The reef is fully restored | Done", hud.UpgradeRowText(0));
+            Assert.AreEqual(180, State.balance);
+            hud.PressUpgradeClose();
+            for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
+            Assert.AreEqual(3, view.PlantsShown);
+            yield return Capture("ReefRestored",848,477);
+        }
         // #25, #114: owned helpers add their tabs; each row names the change and its price, and "Max" ends a track.
         [UnityTest] public IEnumerator UpgradeShopSellsHelperUpgrades()
         {

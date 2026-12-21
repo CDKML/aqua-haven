@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace AquaHaven
 {
     // The upgrade shop (#114): a panel over the frozen tank with the balance, a tab per group that has something open
-    // (Food, Koro, Lumi) and a row per upgrade. Each row says what the next level changes, now → next, and its price
+    // (Food, Koro, Lumi, Reef) and a row per upgrade. Each row says what the next level changes, now → next, and its price
     // pill buys it; a dim pill can't be afforded yet, and "Max" means the top level. Text changes only on open, on a
     // tab press and on a purchase.
     public sealed partial class CoveHud
@@ -14,7 +14,7 @@ namespace AquaHaven
         [SerializeField] GameObject upgradeShop;
         [SerializeField] Text upgradeWallet;
         [SerializeField] Button upgradeClose;
-        [Tooltip("Food, Koro and Lumi tabs")]
+        [Tooltip("Food, Koro, Lumi and Reef tabs")]
         [SerializeField] Button[] upgradeTabs;
         [Tooltip("Row slots, top to bottom")]
         [SerializeField] GameObject[] upgradeRows;
@@ -29,12 +29,13 @@ namespace AquaHaven
             new[] { Upgrade.Food },
             new[] { Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense },
             new[] { Upgrade.LumiRadius, Upgrade.LumiBoost },
+            new[] { Upgrade.Reef },
         };
         static readonly Color TabChosen = new Color(.96f, .78f, .3f), TabOther = new Color(1, .94f, .82f);
         // Dark ink on the mint pill; faded while the player is short of coins.
         static readonly Color PriceReady = new Color(.07f, .22f, .29f), PriceShort = new Color(.07f, .22f, .29f, .45f);
         // Matches the builder's tab spacing.
-        const float TabStep = 380;
+        const float TabStep = 300;
         int upgradeTab;
 
         public bool UpgradesShowing => upgradeShop && upgradeShop.activeSelf;
@@ -127,7 +128,7 @@ namespace AquaHaven
                 upgradeIcons[row].sprite = upgradeSprites[(int)upgrade];
                 upgradeNames[row].text = UpgradeName(upgrade);
                 upgradeDetails[row].text = UpgradeDetail(rules, upgrade, level);
-                upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : "Max";
+                upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : upgrade == Upgrade.Reef ? "Done" : "Max";
                 // The coin beside the price goes away at the top level.
                 upgradePrices[row].transform.parent.GetChild(0).gameObject.SetActive(price > 0);
                 bool affordable = sim.CanAffordUpgrade(upgrade);
@@ -143,6 +144,7 @@ namespace AquaHaven
             Upgrade.KoroPickup => "Pickup time",
             Upgrade.KoroSense => "Landing sense",
             Upgrade.LumiRadius => "Glow size",
+            Upgrade.Reef => "Restore the reef",
             _ => "Coin boost",
         };
 
@@ -162,12 +164,23 @@ namespace AquaHaven
                     return top ? $"{Number(now)} s per coin" : $"{Number(now)} → {Number(next)} s per coin";
                 case Upgrade.KoroSense:
                     return top ? "Waits where each coin will land" : "Moves before the coin lands";
+                case Upgrade.Reef:
+                    return ReefStage(level);
                 case Upgrade.LumiRadius:
                     return top ? $"Ring radius {Number(now)}" : $"Ring radius {Number(now)} → {Number(next)}";
                 default:
                     return top ? $"+{Percent(now)} coins in the ring" : $"+{Percent(now)} → +{Percent(next)} coins in the ring";
             }
         }
+
+        // The next stage to regrow, in the order the tank shows them (TankView.Plants).
+        static string ReefStage(int restored) => restored switch
+        {
+            0 => "Stage 1 of 3: regrow the sand tuft",
+            1 => "Stage 2 of 3: regrow the arch fronds",
+            2 => "Stage 3 of 3: regrow the kelp bed",
+            _ => "The reef is fully restored",
+        };
 
         static string Pellets(float count) => count == 1 ? "pellet" : "pellets";
         static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
