@@ -4,6 +4,12 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## Living background (#23)
+
+The painted Cove now has two restrained motion layers drawn in code. Plankton motes are 26 small cream specks that drift slowly up through the water, sway a little and fade at the sand and the surface. Three very soft patches of sunlight wander and breathe over the sand. Both sit just above the painted background (sorting order -50) and below every creature and pickup. The motes peak at 30% opacity, so they never compete with fish, food or coins. Reduced motion hides both. There are no per-frame allocations, and the 29 sprites share two textures generated once.
+
+The issue also suggested swaying plants and a distant fish silhouette. Both need cut-out art that the single painted background doesn't have, so they're left as a possible art request to Codex.
+
 ## Encounter HUD: Chomper's health and the Bloo coach (#46)
 
 **Health pips.** While Chomper hunts, a row of small dots floats above him, one per hit he can take (8 by default). Each tap that lands, and each of Bloo's shoves, empties a dot, and the emptied dot pops briefly. The player can see that taps count and how close Chomper is to fleeing. The dots stay small and warm-toned instead of forming a big bar, so they never compete with the fish. They disappear when he leaves. With Reduced motion on, the pop is skipped.
