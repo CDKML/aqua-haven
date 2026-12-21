@@ -12,6 +12,10 @@ The repeated sea-grass tufts of #152 made way for Codex's coral fan, ribbon gras
 
 The start screen has an Exit game button under the mode cards, and Android's back button does the same there. As with Save & exit, iOS doesn't get it, because iOS apps must not close themselves. The developer speeds are 1x, 2.5x and 5x.
 
+## Bloo's upgrades help without replacing taps (#165)
+
+Three tracks, open once Bloo is owned: guard range 1.8 to 3, recharge 4 to 2.2 s, and shove power 2 to 3 taps. Level 0 keeps the values from #48. Chomper has 8 health, so a full Bloo still needs three shoves to drive him off alone.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:
