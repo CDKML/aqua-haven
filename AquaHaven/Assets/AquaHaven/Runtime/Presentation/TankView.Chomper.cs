@@ -49,7 +49,82 @@ namespace AquaHaven
         public void DrawChomper(AquariumSimulation sim, float dt)
         {
             DrawChomperBody(sim, dt);
+            DrawChomperPips(sim, dt);
             DrawFlights(sim, dt);
+        }
+
+        // Health pips above Chomper (#46): one per hit he can take, so taps and Bloo's shoves visibly count down
+        // to driving him off. Small and quiet; a pip that empties pops once (still under Reduced motion).
+        const float PipSize = .2f, PipStep = .3f, PipLift = .78f, PopTime = .3f;
+        static Sprite pipSprite;
+        SpriteRenderer[] pips = System.Array.Empty<SpriteRenderer>();
+        float[] pipPop = System.Array.Empty<float>();
+        int pipHealth = -1;
+        // Pips shown and filled last frame (test hooks).
+        public int ChomperPipsShown { get; private set; }
+        public int ChomperPipsFilled { get; private set; }
+
+        void DrawChomperPips(AquariumSimulation sim, float dt)
+        {
+            var c = sim.Chomper;
+            int max = rules.ChomperHealth;
+            bool show = chomper && chomper.enabled && c.Phase == ChomperPhase.Active && max > 1;
+            if (pips.Length < max && show) GrowPips(max);
+            int filled = Mathf.Clamp(c.health, 0, max);
+            if (show && pipHealth > filled)
+                for (int i = filled; i < Mathf.Min(pipHealth, max); i++) pipPop[i] = PopTime;
+            pipHealth = show ? filled : -1;
+            ChomperPipsShown = show ? max : 0;
+            ChomperPipsFilled = show ? filled : 0;
+            bool calm = sim.State.reducedMotion;
+            float unit = ToWorldUnit();
+            for (int i = 0; i < pips.Length; i++)
+            {
+                var pip = pips[i];
+                pip.enabled = show && i < max;
+                pipPop[i] = Mathf.Max(0, pipPop[i] - dt);
+                if (!pip.enabled) continue;
+                var at = c.pos + new Vector2((i - (max - 1) * .5f) * PipStep, PipLift);
+                pip.transform.position = World(at) + Vector3.back * .55f;
+                float pop = calm ? 0 : .6f * pipPop[i] / PopTime;
+                float size = PipSize * unit / pipSprite.bounds.size.x * (1 + pop);
+                pip.transform.localScale = new Vector3(size, size, 1);
+                pip.color = i < filled ? new Color(1, .55f, .42f, .95f) : new Color(.08f, .1f, .16f, .45f);
+                pip.sortingLayerID = chomper.sortingLayerID;
+                pip.sortingOrder = chomper.sortingOrder + 1;
+            }
+        }
+
+        void GrowPips(int count)
+        {
+            pipSprite ??= Dot(32);
+            int old = pips.Length;
+            System.Array.Resize(ref pips, count);
+            System.Array.Resize(ref pipPop, count);
+            for (int i = old; i < count; i++)
+            {
+                var node = new GameObject("Chomper pip " + i);
+                node.transform.SetParent(transform, false);
+                pips[i] = node.AddComponent<SpriteRenderer>();
+                pips[i].sprite = pipSprite;
+            }
+        }
+
+        // A soft-edged white disc, built once, so the pips need no asset.
+        static Sprite Dot(int size)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            float r = size * .5f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = new Vector2(x + .5f - r, y + .5f - r).magnitude;
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(r - d)));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size);
         }
 
         void DrawChomperBody(AquariumSimulation sim, float dt)

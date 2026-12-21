@@ -4,6 +4,23 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## Encounter HUD: Chomper's health and the Bloo coach (#46)
+
+**Health pips.** While Chomper hunts, a row of small dots floats above him, one per hit he can take (8 by default). Each tap that lands, and each of Bloo's shoves, empties a dot, and the emptied dot pops briefly. The player can see that taps count and how close Chomper is to fleeing. The dots stay small and warm-toned instead of forming a big bar, so they never compete with the fish. They disappear when he leaves. With Reduced motion on, the pop is skipped.
+
+**Bloo coach.** Bloo unlocks once Chomper has appeared. The first time the player can afford Bloo, the gold coach frame points at Bloo's shop slot and the hint reads "You can afford Bloo: it fights Chomper". This follows the same rule as the other purchases (#35). Lumi and Koro are still pointed out first.
+
+**Hint priority.** The hint bar shows the first of these that applies:
+1. A timed notice, such as "Chomper is coming! Tap him to drive him off" (3 s). Each notice announces something that just happened, and the fish's own bubbles keep showing hunger meanwhile.
+2. An Adventure starvation countdown.
+3. "Collect a coin to buy food" when the player can't afford food.
+4. First-time steps: the first meal, then the first coin.
+5. "Starving! Feed now", then "Hungry! Tap to feed".
+6. The coach: the next purchase to make, in the order Goldie, Lumi, Koro, Bloo.
+7. Creature tips and growth progress.
+
+Hunger stays above the coach, so the game never asks the player to shop while a fish needs food.
+
 ## Upgrade shop, and food from one pellet (#114, #25)
 
 ![The upgrade shop on its Food tab](Screenshots/UpgradeShopFoodPhone.png)

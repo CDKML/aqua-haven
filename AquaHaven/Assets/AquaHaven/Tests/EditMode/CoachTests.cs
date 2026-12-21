@@ -30,13 +30,26 @@ namespace AquaHaven.Tests
             Assert.AreEqual(CoachTarget.None, Next(3, 1000, unlocked: true, lumi: true, koro: true));
         }
 
+        // #46: Bloo, offered once Chomper has shown up, is pointed out after the other helpers.
+        [Test] public void BlooIsPointedOutOnceUnlockedAndAffordable()
+        {
+            const int BlooPrice = 300;
+            CoachTarget Bloo(int balance, bool unlocked, bool bought = false) =>
+                Coach.Next(3, Capacity, balance, Price, true, true, LumiPrice, true, KoroPrice, true, unlocked, bought, BlooPrice);
+            Assert.AreEqual(CoachTarget.None, Bloo(1000, false), "not before Chomper has appeared");
+            Assert.AreEqual(CoachTarget.None, Bloo(BlooPrice - 1, true));
+            Assert.AreEqual(CoachTarget.Bloo, Bloo(BlooPrice, true));
+            Assert.AreEqual(CoachTarget.None, Bloo(1000, true, bought: true), "never again once bought");
+            Assert.AreEqual(CoachTarget.Lumi, Coach.Next(3, Capacity, 1000, Price, true, false, LumiPrice, false, KoroPrice,
+                true, true, false, BlooPrice), "earlier helpers come first");
+        }
         [Test] public void KoroWaitsForLumi() =>
             Assert.AreEqual(CoachTarget.None, Next(3, KoroPrice, unlocked: true), "Lumi first, even if only Koro is affordable");
 
         [Test] public void EveryTargetHasAHint()
         {
             Assert.IsNull(Coach.Hint(CoachTarget.None));
-            foreach (var t in new[] { CoachTarget.Goldie, CoachTarget.Lumi, CoachTarget.Koro })
+            foreach (var t in new[] { CoachTarget.Goldie, CoachTarget.Lumi, CoachTarget.Koro, CoachTarget.Bloo })
                 Assert.IsNotEmpty(Coach.Hint(t));
         }
 
