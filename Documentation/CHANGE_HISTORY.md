@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.74 · Goals told with pictures (#201)
+
+**What changed.**
+- **The goals board** is now a set of cards. Each has a picture, two to four words, its progress and its reward. Done cards turn green with a tick. Cards that need something first are dim and show who they wait for.
+- **Progress is drawn.** Goals of up to six steps show small pictures that light up one by one. Longer ones have a bar. The last goal now fills up from the start instead of staying at zero.
+- **The pill** in the tank shows the closest goal the same way, and its coin reward when it is done.
+- **The new creature window** shows large portraits and one short tip instead of three headed paragraphs.
+- **The full sentence** is still there: tap a card and it appears at the top of the board.
+
+Lumi's tip also claimed 25% more coins, which has not been true since her bonus started at 20%. It no longer gives a number.
+
+**Why.** You asked for missions with more visuals and less text.
+
+**Checks.** The goal, forest, kingdom and reef EditMode tests (33) and 8 PlayMode tests passed. After enlarging the small pictures, the goal tests ran again and passed. Captures of the pill, board and window reviewed at phone size.
+
+**Worth a look.** Whether the pictures alone explain "Feed in the glow" and "Restore and fill" to someone new.
+
 ## 0.1.73 · Eelshade's timing ring, sound samples and a longer shop (#200)
 
 **What changed.**

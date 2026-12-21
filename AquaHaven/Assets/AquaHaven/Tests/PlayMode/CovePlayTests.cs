@@ -531,7 +531,8 @@ namespace AquaHaven.Tests
             Assert.NotNull(sim.Missions, "Adventure has goals");
             yield return null;
             Assert.True(hud.MissionPillShowing);
-            Assert.AreEqual("0/7  Raise 3 Goldies | 1 / 3", hud.MissionPillText);
+            Assert.AreEqual("Own 3 Goldies | 1/3", hud.MissionPillText);
+            yield return Capture("GoalPillPhone",848,477);
             Assert.IsNull(GameObject.Find("Goal"), "the pill replaces the goal chip");
             State.balance = 1000;
             Assert.True(sim.Buy());
@@ -542,7 +543,7 @@ namespace AquaHaven.Tests
             Assert.False(sim.Paused, "a coin goal never stops play");
             Assert.False(hud.MissionShowing);
             yield return new WaitForSecondsRealtime(.3f);
-            Assert.AreEqual("Goal done!  Raise 3 Goldies | +25 coins", hud.MissionPillText);
+            Assert.AreEqual("Goal done! | +25", hud.MissionPillText);
             yield return Capture("GoalCelebratePhone",848,477);
             var first = State.fish[0];
             first.meals = 99;
@@ -550,7 +551,7 @@ namespace AquaHaven.Tests
             for (int i = 0; i < 30 && !hud.MissionShowing; i++) yield return null;
             Assert.True(hud.MissionShowing, "a new creature gets its introduction");
             Assert.True(sim.Paused, "play waits behind it");
-            Assert.AreEqual("Grow up | Grow a Goldie up | Lumi joins the shop | Goldies in Lumi's glow make coins 25% faster",
+            Assert.AreEqual("Grow one up | Lumi: Now in the shop | Goldies in her glow make coins faster",
                 hud.MissionDoneText);
             yield return Capture("MissionComplete",1600,900);
             yield return Capture("MissionCompletePhone",848,477);
@@ -562,16 +563,30 @@ namespace AquaHaven.Tests
                 Assert.False(sim.Paused);
                 Assert.True(sim.LumiUnlocked);
                 yield return new WaitForSecondsRealtime(3);
-                StringAssert.StartsWith("2/7  Busy cove | ", hud.MissionPillText, "the closest goal that can progress");
+                StringAssert.StartsWith("Grow up 5 | ", hud.MissionPillText, "the closest goal that can progress");
                 yield return Click(mouse,ScreenPoint("Mission"));
                 Assert.True(hud.MissionListShowing);
                 Assert.True(sim.Paused, "the board pauses too");
-                Assert.AreEqual(7, System.Linq.Enumerable.Count(GameObject.Find("Mission list").GetComponentsInChildren<Image>(),
-                    i => i.name == "Mark"), "every goal has a row");
-                var statuses = System.Array.ConvertAll(GameObject.Find("Mission list").GetComponentsInChildren<Text>(),
-                    t => t.text);
-                CollectionAssert.Contains(statuses, "Needs Lumi", "a goal says what it needs");
+                Assert.AreEqual(7, hud.GoalCards.Count, "every goal has a card");
+                Assert.AreEqual("GOALS  2/7", hud.GoalHeading);
+                Assert.True(hud.GoalCards[0].Ticked && hud.GoalCards[1].Ticked);
+                Assert.AreEqual("First", hud.GoalCards[2].Needs, "a goal shows the helper it needs");
+                Assert.AreEqual("1/5", hud.GoalCards[4].Meter.Summary);
+                Assert.True(hud.GoalCards[6].Meter.Showing, "the last goal counts up too");
                 yield return Capture("MissionListPhone",848,477);
+                yield return Capture("MissionListWide",1600,900);
+                yield return Click(mouse,ScreenPoint("Goal 3"));
+                Assert.AreEqual("Feed a grown Goldie inside Lumi's glow  ·  Needs Lumi", hud.GoalHeading, "a tap spells it out");
+                yield return Capture("MissionExplainPhone",848,477);
+                hud.ShowMissionList(false);
+                // Two arrivals and coins share the window.
+                hud.ShowMission(2);
+                Assert.AreEqual("Feed in the glow | +40 | Bloo: Now in the shop | Chomper: Watch out! | Tap Chomper to drive him off",
+                    hud.MissionDoneText);
+                yield return Capture("MissionArrivalsPhone",848,477);
+                hud.ShowMission(-1);
+                hud.ShowMissionList(true);
+                yield return null;
                 yield return Click(mouse,ScreenPoint("Close"));
                 Assert.False(hud.MissionListShowing);
                 Assert.False(sim.Paused);
@@ -913,7 +928,11 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual("EmeraldForest", view.transform.Find("SunlitCove").GetComponent<SpriteRenderer>().sprite.name);
             Assert.AreEqual(0, view.PlantsShown, "it starts bare");
-            StringAssert.StartsWith("0/7  New shoal", hud.MissionPillText);
+            StringAssert.StartsWith("Own 3 Goldies | ", hud.MissionPillText);
+            hud.ShowMissionList(true);
+            yield return null;
+            yield return Capture("MissionListForestPhone",848,477);
+            hud.ShowMissionList(false);
             yield return Capture("ForestBare",848,477);
             State.goals |= 1 << 1;
             State.lumi = true;
@@ -1034,7 +1053,7 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual("ForgottenKingdomPlate", view.transform.Find("SunlitCove").GetComponent<SpriteRenderer>().sprite.name);
             Assert.AreEqual(0, view.PlantsShown, "it starts in ruins");
-            StringAssert.StartsWith("0/7  New arrivals", hud.MissionPillText);
+            StringAssert.StartsWith("Own 3 Goldies | ", hud.MissionPillText);
             yield return Capture("KingdomBare",848,477);
             State.goals |= 1 << 1;
             State.lumi = State.koro = true;

@@ -21,7 +21,6 @@ MonoBehaviour:
     reward: 25
     grants: 0
     requires: 0
-    unlocks: 
     tip: 
     bonus: 0
   - title: Grow up
@@ -32,8 +31,7 @@ MonoBehaviour:
     reward: 0
     grants: 1
     requires: 0
-    unlocks: Lumi joins the shop
-    tip: Goldies in Lumi's glow make coins 25% faster
+    tip: Goldies in her glow make coins faster
     bonus: 0
   - title: First link
     goal: Feed a grown Goldie inside Lumi's glow
@@ -43,8 +41,7 @@ MonoBehaviour:
     reward: 40
     grants: 12
     requires: 1
-    unlocks: Your glowing cove draws Chomper in. Bloo joins the shop
-    tip: Tap Chomper to drive him off, or let Bloo guard your Goldies
+    tip: Tap Chomper to drive him off
     bonus: 0
   - title: Drive Chomper off
     goal: 'Bonus: chase Chomper away'
@@ -54,7 +51,6 @@ MonoBehaviour:
     reward: 50
     grants: 0
     requires: 8
-    unlocks: 
     tip: 
     bonus: 1
   - title: Busy cove
@@ -65,8 +61,7 @@ MonoBehaviour:
     reward: 0
     grants: 2
     requires: 0
-    unlocks: Coins are piling up. Koro joins the shop
-    tip: Koro sweeps the sand, so no coin fades away
+    tip: He sweeps up the coins you miss
     bonus: 0
   - title: Helping claw
     goal: Koro catches 10 coins
@@ -76,7 +71,6 @@ MonoBehaviour:
     reward: 75
     grants: 0
     requires: 2
-    unlocks: 
     tip: 
     bonus: 0
   - title: Sanctuary
@@ -87,6 +81,5 @@ MonoBehaviour:
     reward: 0
     grants: 0
     requires: 0
-    unlocks: Adventure complete
     tip: 
     bonus: 0

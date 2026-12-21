@@ -746,97 +746,135 @@ namespace AquaHaven.Editor
         }
 
         // Eight rows fit between the heading and Close (#107).
-        const float MissionRowTop = 290, MissionRowHeight = 64;
-
-        // Missions (#84): the pill under the fish counter, the list it opens and the Mission complete window.
+        // Goals (#84, in pictures since #201): the pill under the fish counter, the board of cards it opens and the
+        // window for a goal that brings a creature.
         static void AddMissions(CoveHud hud,Transform canvas,RectTransform safe)
         {
+            Image Art(Transform parent,string name,float x,float y,float size)
+            {
+                var image = Box(parent,name,x,y,size,size).gameObject.AddComponent<Image>();
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                return image;
+            }
+
+            Image Coin(Transform parent,float x,float y,float size)
+            {
+                var image = Art(parent,"Coin",x,y,size);
+                image.sprite = SpriteOf("Coin");
+                return image;
+            }
+
+            GoalMeter Meter(Transform parent,float x,float y,float width,float pip,bool centered)
+            {
+                var root = Box(parent,"Meter",x,y,width,pip);
+                var meter = root.gameObject.AddComponent<GoalMeter>();
+                float left = centered ? .5f : 0;
+                var pips = new Object[GoalMeter.MostPips];
+                for (int i = 0; i < pips.Length; i++)
+                {
+                    // The creature art has wide margins, so it is drawn larger than its slot.
+                    var image = Art(root,"Pip",0,0,pip*1.6f);
+                    image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(left,.5f);
+                    pips[i] = image;
+                }
+                var track = Box(root,"Track",-32,0,width-64,16);
+                Panel(track,"0B2230").pixelsPerUnitMultiplier = 4;
+                var fill = Full(track,"Fill");
+                Panel(fill,Gold).pixelsPerUnitMultiplier = 4;
+                var count = Label(root,"4/10",width*.5f-28,0,60,20);
+                Link(meter,"pips",pips,"track",track,"fill",fill,"count",count);
+                var data = new SerializedObject(meter);
+                data.FindProperty("step").floatValue = pip+2;
+                data.FindProperty("centered").boolValue = centered;
+                data.ApplyModifiedPropertiesWithoutUndo();
+                return meter;
+            }
+
             var pill = Box(safe,"Mission",202,-280,340,96,0,1);
             ButtonBox(pill,Dark);
-            var title = Label(pill,"1/7  Raise 3 Goldies",4,17,300,30);
-            title.name = "Title";
-            title.alignment = TextAnchor.MiddleLeft;
-            var progress = Label(pill,"1 / 3",4,-20,300,26,Gold);
-            progress.name = "Progress";
-            progress.alignment = TextAnchor.MiddleLeft;
+            var pillPicture = Art(pill,"Picture",-116,2,88);
+            var pillLabel = Label(pill,"Own 3 Goldies",40,17,220,26);
+            pillLabel.alignment = TextAnchor.MiddleLeft;
+            var pillMeter = Meter(pill,40,-20,220,30,false);
+            var pillCoin = Coin(pill,-54,-19,32);
+            var pillReward = Label(pill,"+25",18,-19,100,26);
+            pillReward.alignment = TextAnchor.MiddleLeft;
 
             var list = Full(canvas,"Mission list");
             list.gameObject.AddComponent<Image>().color = Tint("092439CA");
-            var plate = Box(list,"Missions plate",0,0,980,780);
+            var plate = Box(list,"Missions plate",0,0,980,790);
             Panel(plate,Dark);
-            Label(plate,"GOALS",0,345,500,26,Gold);
-            var row = Box(plate,"Row",0,MissionRowTop,900,MissionRowHeight);
-            var mark = Box(row,"Mark",-410,0,48,48);
-            Panel(mark,Gold).pixelsPerUnitMultiplier = 1.6f;
-            var number = Label(mark,"1",0,1,48,24,Dark);
-            number.name = "Number";
-            var rowTitle = Label(row,"Raise 3 Goldies",-130,11,500,25);
-            rowTitle.name = "Title";
-            rowTitle.alignment = TextAnchor.MiddleLeft;
-            var goal = Label(row,"Own 3 Goldies",-130,-15,500,18);
-            goal.name = "Goal";
-            goal.alignment = TextAnchor.MiddleLeft;
-            goal.fontStyle = FontStyle.Normal;
-            var status = Label(row,"1 / 3",320,0,240,24,Gold);
-            status.name = "Status";
-            status.alignment = TextAnchor.MiddleRight;
-            var close = MenuButton(plate,"Close",0,-300,Gold);
+            var heading = Label(plate,"GOALS",0,350,900,28,Gold);
+            var card = Box(plate,"Goal",0,190,220,260);
+            var face = Panel(card,"215C6E",true);
+            card.gameObject.AddComponent<Button>().targetGraphic = face;
+            card.GetComponent<Button>().navigation = new Navigation {mode=Navigation.Mode.None};
+            var body = Box(card,"Body",0,0,220,260);
+            var picture = Art(body,"Picture",0,54,116);
+            var badge = Art(body,"Badge",56,20,46);
+            var label = Label(body,"Own 3 Goldies",0,-26,204,24);
+            var meter = Meter(card,0,-62,190,28,true);
+            var need = Art(card,"Need",-34,-62,38);
+            var needLabel = Label(card,"First",24,-62,80,22);
+            var coin = Coin(card,-28,-101,30);
+            var reward = Label(card,"+25",20,-101,60,24,Gold);
+            var gift = Art(card,"Gift",0,-101,44);
+            var tick = Box(card,"Tick",82,102,44,44);
+            Panel(tick,"7ED6C2").pixelsPerUnitMultiplier = 1.6f;
+            void Stroke(float x,float y,float length,float turn)
+            {
+                var stroke = Box(tick,"Stroke",x,y,length,6);
+                stroke.localRotation = Quaternion.Euler(0,0,turn);
+                var line = stroke.gameObject.AddComponent<Image>();
+                line.color = Tint(Dark);
+                line.raycastTarget = false;
+            }
+            Stroke(-7,-3,13,-45);
+            Stroke(4,1,23,50);
+            var goal = card.gameObject.AddComponent<GoalCard>();
+            Link(goal,"face",face,"picture",picture,"badge",badge,"gift",gift,"need",need,
+                "body",body.gameObject.AddComponent<CanvasGroup>(),"label",label,"reward",reward,"needLabel",needLabel,
+                "coin",coin.gameObject,"tick",tick.gameObject,"meter",meter);
+            var close = MenuButton(plate,"Close",0,-322,Gold);
             list.gameObject.SetActive(false);
 
             var done = Full(canvas,"Mission complete");
             done.gameObject.AddComponent<Image>().color = Tint("092439CA");
-            var card = Box(done,"Mission plate",0,0,840,600);
-            Panel(card,Dark);
-            Label(card,"GOAL COMPLETE",0,238,600,24,Gold);
-            Name(Label(card,"Raise 3 Goldies",0,180,760,46),"Title");
-            float y = 108;
-            foreach (var (head, field) in new[] { ("YOU ACHIEVED","Achieved"), ("UNLOCKED","Unlocked"), ("TIP","Next") })
+            var window = Box(done,"Mission plate",0,0,840,640);
+            Panel(window,Dark);
+            var doneGoal = Label(window,"Grow one up",0,262,700,34,Gold);
+            var doneCoin = Coin(window,-30,214,36);
+            var doneReward = Label(window,"+40",26,214,80,28);
+            var portraits = new Object[2];
+            var names = new Object[2];
+            var notes = new Object[2];
+            for (int i = 0; i < 2; i++)
             {
-                Label(card,head,0,y,600,18,"7ED6C2");
-                var line = Label(card,"",0,y-32,760,26);
-                line.name = field;
-                line.fontStyle = FontStyle.Normal;
-                y -= 88;
+                portraits[i] = Art(window,"Portrait",0,84,210);
+                names[i] = Label(window,"Lumi",0,-42,280,36);
+                notes[i] = Label(window,"Now in the shop",0,-80,280,22,"7ED6C2");
             }
-            var next = MenuButton(card,"Continue",0,-228,Gold);
+            var doneTip = Label(window,"",0,-140,760,28);
+            doneTip.fontStyle = FontStyle.Normal;
+            var next = MenuButton(window,"Continue",0,-236,Gold);
             done.gameObject.SetActive(false);
-            Link(hud,"missionPill",pill.GetComponent<Button>(),"missionList",list.gameObject,"missionDone",done.gameObject,
-                "missionRow",row,"closeMissions",close,"continueMission",next);
+
+            Object Pic(string name) => SpriteOf(name) ? SpriteOf(name) : throw new System.InvalidOperationException(name);
+            Object Cutout(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Content+"Art/"+name+".png")
+                is Texture2D found ? found : throw new System.InvalidOperationException(name);
+            Link(hud,"missionPill",pill.GetComponent<Button>(),"pillPicture",pillPicture,"pillCoin",pillCoin,
+                "pillLabel",pillLabel,"pillReward",pillReward,"pillMeter",pillMeter,"missionList",list.gameObject,
+                "missionDone",done.gameObject,"goalCard",goal,"goalHeading",heading,"closeMissions",close,
+                "continueMission",next,"doneCoin",doneCoin,"doneGoal",doneGoal,"doneReward",doneReward,"doneTip",doneTip,
+                "donePortraits",portraits,"doneNames",names,"doneNotes",notes,
+                "goalPictures",new[] { Pic("Goldie0"),Pic("Goldie1"),Pic("Goldie2"),Pic("Lumi"),Pic("Koro"),
+                    Pic("Bloo"),Pic("Chomper"),Pic("Coin"),Pic("Pellet"),Pic("Reef") },
+                "regrowCutouts",new[] { Cutout("ForestPlants/JadeFronds"),Cutout("Kingdom/RoyalMosaic") });
         }
 
-        // Brings a HUD built for seven missions to the eight-row layout (#107).
-        static void FitMissionRows(Transform row)
-        {
-            var r = (RectTransform)row;
-            r.sizeDelta = new Vector2(r.sizeDelta.x,MissionRowHeight);
-            r.anchoredPosition = new Vector2(r.anchoredPosition.x,MissionRowTop);
-            foreach (var (name,y,size) in new[] { ("Title",11f,25), ("Goal",-15f,18) })
-            {
-                var t = row.Find(name).GetComponent<Text>();
-                t.rectTransform.anchoredPosition = new Vector2(t.rectTransform.anchoredPosition.x,y);
-                t.rectTransform.sizeDelta = new Vector2(t.rectTransform.sizeDelta.x,size*1.6f);
-                t.fontSize = t.resizeTextMaxSize = size;
-                t.resizeTextMinSize = size*2/3;
-            }
-        }
-
-        // The goal board (#109) renames the headings of a HUD built for the mission chain.
-        static void RenameMissionLabels(Transform root)
-        {
-            foreach (var label in root.GetComponentsInChildren<Text>(true))
-                label.text = label.text switch
-                {
-                    "MISSIONS" => "GOALS", "MISSION COMPLETE" => "GOAL COMPLETE", "NEXT" => "TIP", _ => label.text
-                };
-        }
-
-        static Text Name(Text text,string name)
-        {
-            text.name = name;
-            return text;
-        }
-
-        // Adds the missions to the existing HUD prefab and links the mission list to the game (#84). Safe to run again.
+        // Rebuilds the goal pill, board and window in the HUD prefab, links the mission list to the game and refreshes the
+        // three tanks' goals from the approved defaults (#84, #201). Safe to run again.
         [MenuItem("AquaHaven/Install Missions")]
         public static void InstallMissions()
         {
@@ -846,11 +884,33 @@ namespace AquaHaven.Editor
             Edit(Prefabs+"HUD.prefab", root =>
             {
                 var hud = root.GetComponentInChildren<CoveHud>(true);
-                if (!root.transform.Find("Mission complete")) AddMissions(hud,root.transform,(RectTransform)hud.transform);
-                FitMissionRows(root.transform.Find("Mission list/Missions plate/Row"));
-                RenameMissionLabels(root.transform);
+                var safe = (RectTransform)hud.transform;
+                var parents = new[] { safe, root.transform, root.transform };
+                string[] names = { "Mission", "Mission list", "Mission complete" };
+                var places = new int[names.Length];
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var old = parents[i].Find(names[i]);
+                    places[i] = old ? old.GetSiblingIndex() : -1;
+                }
+                foreach (var (parent, name) in new[] { (parents[0],names[0]), (parents[1],names[1]), (parents[2],names[2]) })
+                    if (parent.Find(name)) Object.DestroyImmediate(parent.Find(name).gameObject);
+                AddMissions(hud,root.transform,safe);
+                // Back where they were, so windows still open on top of the right things.
+                for (int i = 0; i < names.Length; i++) if (places[i] >= 0) parents[i].Find(names[i]).SetSiblingIndex(places[i]);
             });
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"missions",missions));
+            missions.UseDefaults();
+            EditorUtility.SetDirty(missions);
+            void Refresh(string tank, System.Action<MissionList> use)
+            {
+                var list = AssetDatabase.LoadAssetAtPath<MissionList>(Content+"Levels/"+tank+" Missions.asset");
+                if (!list) return;
+                use(list);
+                EditorUtility.SetDirty(list);
+            }
+            Refresh("Emerald Forest", list => list.UseForest());
+            Refresh("Forgotten Kingdom", list => list.UseKingdom());
             AssetDatabase.SaveAssets();
             Debug.Log("Missions installed in the HUD and Cove prefabs");
         }

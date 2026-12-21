@@ -77,6 +77,10 @@ A dot circles the coiled eel at 140 degrees per second, 15 faster after each hit
 
 Whole shop: 71,015 coins over 32 levels, from 7,615 over 26. `CurveTests` keeps the total time at more than 2.5 times the old one and the first upgrade as quick as before. Levels were only added at the top, so older saves keep what they bought.
 
+## Goals are told with pictures (#201)
+
+A goal's picture, its few words and the way its steps are counted come from its kind in `CoveHud.Missions`, so a new goal needs no new text. `Mission.goal` keeps the full sentence, shown only when a card is tapped. `Mission.unlocks` is gone: the window shows portraits of whoever `grants` brings.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

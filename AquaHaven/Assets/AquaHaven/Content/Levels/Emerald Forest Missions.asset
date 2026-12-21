@@ -21,8 +21,7 @@ MonoBehaviour:
     reward: 25
     grants: 1
     requires: 0
-    unlocks: Lumi followed you here and joins the shop
-    tip: Grow a Goldie up, then feed it inside Lumi's glow
+    tip: Grow a Goldie up, then feed it in her glow
     bonus: 0
   - title: Light in the kelp
     goal: Feed a grown Goldie inside Lumi's glow
@@ -32,8 +31,7 @@ MonoBehaviour:
     reward: 40
     grants: 12
     requires: 1
-    unlocks: Chomper found the forest too. Bloo joins the shop
-    tip: 'Regrow the forest in Upgrades: each stage carries Lumi''s glow further'
+    tip: Regrow the forest in Upgrades
     bonus: 0
   - title: Green shoots
     goal: Regrow the first stage of the forest
@@ -43,7 +41,6 @@ MonoBehaviour:
     reward: 60
     grants: 0
     requires: 8
-    unlocks: 
     tip: 
     bonus: 0
   - title: Forest guard
@@ -54,7 +51,6 @@ MonoBehaviour:
     reward: 100
     grants: 0
     requires: 8
-    unlocks: 
     tip: 
     bonus: 1
   - title: Busy forest
@@ -65,8 +61,7 @@ MonoBehaviour:
     reward: 0
     grants: 2
     requires: 0
-    unlocks: Koro joins the shop
-    tip: Koro sweeps the sand, so no coin fades away
+    tip: He sweeps up the coins you miss
     bonus: 0
   - title: Forest floor
     goal: Koro catches 25 coins
@@ -76,7 +71,6 @@ MonoBehaviour:
     reward: 125
     grants: 0
     requires: 2
-    unlocks: 
     tip: 
     bonus: 0
   - title: Emerald heart
@@ -87,6 +81,5 @@ MonoBehaviour:
     reward: 0
     grants: 0
     requires: 0
-    unlocks: Emerald Forest complete
     tip: 
     bonus: 0
