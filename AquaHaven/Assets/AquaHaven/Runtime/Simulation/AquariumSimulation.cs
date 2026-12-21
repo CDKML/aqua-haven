@@ -277,6 +277,8 @@ namespace AquaHaven
                     f.chew = .65f;
                     f.fullness = Mathf.Min(1, f.fullness + rules.Nutrition);
                     Ate?.Invoke(f);
+                    // The first link (#149): a grown Goldie fed inside Lumi's glow, not one that merely swims in it.
+                    if (f.stage > 0 && f.boost > 0) State.linkSeen = true;
                     if (f.warned)
                     {
                         f.warned = false;
@@ -304,7 +306,6 @@ namespace AquaHaven
             {
                 f.boost = boost;
                 AuraChanged?.Invoke(f);
-                if (boost > 0) State.linkSeen = true;
             }
             // A scared fish makes no coins until it calms down (#43).
             float rate = f.scared > 0 ? 0 : Step * (f.Hungry ? .35f : 1);

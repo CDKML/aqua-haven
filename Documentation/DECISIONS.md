@@ -4,6 +4,10 @@
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
 
+## The first link needs a meal inside Lumi's glow (#149)
+
+The link used to be recorded when any grown Goldie was inside Lumi's glow. The glow covers much of the tank, so "First link" completed on the tick after Lumi was bought, with no action from the player. Now a grown Goldie has to eat a pellet inside the glow, as the coach already said. The goal reads "Feed a grown Goldie inside Lumi's glow" and the pill "Drop food in Lumi's glow". The "Coins +x% in the ring" notice shows once per session instead of on every entry. In the Cove, Chomper's first visit also waits on the link, so it now follows the same meal. Saves that already have the link keep it.
+
 ## Reef restoration in Adventure (#13)
 
 Approved by the owner on 2026-12-21. A new Adventure tank starts bare: it shows the plants-removed plate, while the Cove always keeps its full reef. After the "First link" goal, which also starts Chomper's visits, the Upgrades shop opens a **Reef** tab with one row that sells three stages in order: the sand tuft (120), the arch fronds (250), then the kelp bed (450). A bought stage grows up from its root with a small overshoot and fades in once the shop closes, with a soft chime, then sways like the Cove's plants. Under Reduced motion it only fades in. Saves keep the stages, and older Adventure saves start bare. The final "Sanctuary" goal, and Adventure's win, now need the whole reef as well as a full tank of grown Goldies. The coach points at the first stage once it's affordable, and at the reef when a complete tank is still waiting on it. The art is Codex's plant cut-outs from #134, so nothing new was needed. A painted Reef icon is requested from Codex; the current one is the sand tuft cut-out.

@@ -36,7 +36,7 @@ MonoBehaviour:
     tip: Goldies in Lumi's glow make coins 25% faster
     bonus: 0
   - title: First link
-    goal: Lead a grown Goldie into Lumi's glow
+    goal: Feed a grown Goldie inside Lumi's glow
     kind: 2
     count: 0
     grown: 0

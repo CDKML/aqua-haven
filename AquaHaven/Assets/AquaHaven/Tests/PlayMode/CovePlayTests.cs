@@ -1315,7 +1315,8 @@ namespace AquaHaven.Tests
                 yield return null;
                 yield return Click(mouse,ScreenPoint("Buy Lumi"));
                 yield return Click(mouse,ScreenPoint("Buy Koro"));
-                Assert.True(State.lumi && State.koro && State.linkSeen);
+                Assert.True(State.lumi && State.koro);
+                Assert.False(State.linkSeen, "buying Lumi alone is not the first link (#149)");
                 Assert.AreEqual(75,State.balance);
                 Assert.AreEqual(.2f,adult.boost,1e-6f,"Lumi's starting boost (#114)");
                 adult.production = 8;
