@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## Docs · Claude's merge rule (#131)
+
+**What changed.** `AGENT_COORDINATION.md` now records the exception to "merges stay under owner control": Claude merges its own PRs into `develop` and logs each one here. `main`, releases, Play Console changes and external publishing stay with you.
+
+**Why.** You confirmed "Keep merging" on 2026-12-21. The coordination file said otherwise, so Codex would have read the old rule.
+
+**Checks.** Docs only. No version bump and no tests.
+
+**Worth a look.** Nothing.
+
 ## 0.1.49 · Chomper's health pips and the Bloo coach (#46)
 
 **What changed**
