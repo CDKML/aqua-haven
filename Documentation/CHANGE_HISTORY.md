@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.51 · Swaying plants (#134), with Codex's plant art (#136)
+
+**What changed**
+- The kelp on the right, the sand tuft by the coral and the small fronds at the stone arch now sway gently from their roots. They bend more toward the tips, like fronds in a current.
+- The tank uses a copy of the background with those plants painted out, so a swaying plant never shows a doubled or empty edge. The start screen keeps the original painting.
+- Reduced motion holds the plants straight.
+- **Merged Codex's PR #136**, the plant art, after review under your 2026-12-21 rule that lets me merge Codex PRs that comply. It stayed within its issue's scope (`ArtSource/CovePlants` only), the image sizes matched its placement notes, the cleaned-up background was intact, and its AI provenance is written down. It had no Unity, store or credential changes.
+
+**Why.** It finishes #23: the plants were the last still part of the Cove.
+
+**Checks.** Ran only the affected tests: the new `PlantsSwayFromTheirRoots` (3 plants behind the plankton, bending within the art's limits, straight under Reduced motion) and the #23 background test. Both passed. An editor capture at full bend showed no seams or doubled fronds. The 0.1.51 dev APK was installed on the Xiaomi: the plants and plankton render in the tank, and the start screen keeps the original painting. This also covers 0.1.50's phone check, which was missed.
+
+**Worth a look.** Whether the kelp's sway feels like a gentle current on your phone. Its speed and reach are at the top of `TankView.Plants.cs`. The plate and plant layers come from the AI-generated background, so the pending AI-label decision in the Play checklist covers them as well.
+
 ## 0.1.50 · A living background (#23)
 
 **What changed**

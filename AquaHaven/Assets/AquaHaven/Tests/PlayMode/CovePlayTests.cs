@@ -918,6 +918,29 @@ namespace AquaHaven.Tests
             Assert.AreEqual(0, view.AmbienceShown);
             Assert.False(renderer.enabled);
         }
+        // #134: the tank draws the plants-removed plate with three plants swaying from their roots; Reduced motion
+        // holds them straight.
+        [UnityTest] public IEnumerator PlantsSwayFromTheirRoots()
+        {
+            State.reducedMotion = false;
+            for (int i = 0; i < 40; i++) yield return null;
+            Assert.AreEqual(3, view.PlantsShown);
+            var renderers = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            int plants = 0;
+            foreach (var r in renderers)
+                if (r.name.StartsWith("Plant "))
+                {
+                    plants++;
+                    Assert.Less(r.sortingOrder, -50, "behind the plankton and every creature");
+                }
+            Assert.AreEqual(3, plants);
+            Assert.Greater(view.PlantSway, 0, "the fronds bend");
+            Assert.LessOrEqual(view.PlantSway, 12.01f, "no more than the art allows");
+            State.reducedMotion = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, view.PlantSway, "held straight under Reduced motion");
+        }
         [UnityTest] public IEnumerator TapsDriveChomperOff()
         {
             var sim = game.Simulation;
