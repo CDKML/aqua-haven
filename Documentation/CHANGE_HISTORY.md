@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.61 · Painted reef pieces at each restoration stage (#163)
+
+**What changed.** Codex's new art (#154) replaces the three copied sea-grass tufts. Each stage now adds something clearly new: stage 1 the sand tuft and a ribbon-grass clump, stage 2 the arch fronds and a coral fan, stage 3 the kelp bed and a cluster of honey tubes. The stage names in the shop match.
+
+**Why.** You expected each upgrade to visibly add more reef.
+
+**Checks.** `ReefTests` and `FeedbackTests` (39 EditMode) and the reef and plant sway tests (2 PlayMode) passed. Captures at phone size after stages 1 and 3 show the new pieces glowing.
+
+**Also merged.** Codex's PR #162 fixes a Lumi bonus test that my smaller glow broke in 0.1.57. I hadn't run that test then. Codex's Reef shop icon (#158) and habitat prototypes (#157) were already in.
+
 ## 0.1.59 · A long coin sweep rings two notes (#152)
 
 **What changed.** When you keep picking coins up quickly, the chime climbs to its top note and then alternates between that note and the one a fifth below, like a soft ding-dong, instead of repeating one note.

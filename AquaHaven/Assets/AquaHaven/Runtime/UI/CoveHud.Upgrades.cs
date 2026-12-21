@@ -176,9 +176,9 @@ namespace AquaHaven
         // The next stage to regrow, in the order the tank shows them (TankView.Plants).
         static string ReefStage(int restored) => restored switch
         {
-            0 => "Stage 1 of 3: regrow the sand tuft",
-            1 => "Stage 2 of 3: spread sea grass across the sand",
-            2 => "Stage 3 of 3: grow the kelp bed",
+            0 => "Stage 1 of 3: grow sea grass on the sand",
+            1 => "Stage 2 of 3: grow a coral fan by the arch",
+            2 => "Stage 3 of 3: grow the kelp and sponges",
             _ => "The reef is fully restored",
         };
 

@@ -64,7 +64,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(0, sim.UpgradePrice(Upgrade.Reef));
             Assert.False(sim.BuyUpgrade(Upgrade.Reef), "three stages in all");
             Assert.AreEqual("Restore the reef", CoveHud.UpgradeName(Upgrade.Reef));
-            Assert.AreEqual("Stage 1 of 3: regrow the sand tuft", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 0));
+            Assert.AreEqual("Stage 1 of 3: grow sea grass on the sand", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 0));
             Assert.AreEqual("The reef is fully restored", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 3));
         }
 
