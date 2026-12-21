@@ -98,6 +98,7 @@ namespace AquaHaven
                 float hop = state.reducedMotion ? 0 : .32f * Mathf.Sin(snap * Mathf.PI / .4f);
                 koro.transform.position = World(new Vector2(state.koroX, -3)) + Vector3.up * hop;
                 koro.transform.localRotation = Quaternion.Euler(0,0,hop * 35);
+                DrawPassage(state);
             }
         }
 

@@ -2,6 +2,22 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.71 · Reefcrab and Koro's shortcut (#196)
+
+**What changed.** The Forgotten Kingdom has its own visitor.
+- **The shortcut.** With the shell gate restored, Koro goes in there and comes out behind the mosaic, or the other way round, whenever that is quicker.
+- **Reefcrab shuts it.** He walks in from the left, winds up with a closing ring and a sound, then grips the gate with both claws. Fish, coins and the restored pieces are never touched.
+- **Beating him.** A claw you hit lets go, then grabs again after 1.1 seconds. Knock both loose in that time to break his grip. It takes three broken grips, and the time drops to 0.9 and then 0.7 seconds.
+- **Ignoring him.** He lets go by himself after 14 seconds.
+
+He comes only after Koro has used the shortcut, and never together with Chomper.
+
+**Why.** You asked for new scenarios, and found Eelshade too weak and too easy to target, so this one asks for two targets from the start. Codex made his poses and sounds (#193).
+
+**Checks.** 89 EditMode tests passed for Reefcrab, the tanks, Eelshade, Chomper, upgrades, sound and saves, and 3 PlayMode tests for Reefcrab, the Kingdom and Eelshade. Captures reviewed at two phone shapes. A shop line was shortened after those runs.
+
+**Worth a look.** Not tried on a phone by me. Tell me if the timing is too hard or too easy, and whether his right claw is comfortable to reach.
+
 ## 0.1.70 · The Forgotten Kingdom, a third Adventure tank (#194)
 
 **What changed.** A new tank on Codex's palace terrace. Restoring Emerald Forest opens it, from the win screen or from a fourth card on the start screen. It has its own save.

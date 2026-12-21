@@ -729,6 +729,22 @@ namespace AquaHaven.Editor
             Debug.Log("Eelshade installed");
         }
 
+        // Reefcrab's poses and his two cues (#196).
+        [MenuItem("AquaHaven/Install Reefcrab")]
+        public static void InstallReefcrab()
+        {
+            Object Need(Object asset, string name) => asset ? asset : throw new System.InvalidOperationException(name);
+            Object Cue(string name) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+name+".wav"),name);
+            Object Pose(string name) => Need(SpriteOf(name),name);
+            Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
+                "crabWalk",Pose("ReefcrabWalk"),"crabBoth",Pose("ReefcrabBoth"),"crabLeft",Pose("ReefcrabLeft"),
+                "crabRight",Pose("ReefcrabRight"),"crabStartled",Pose("ReefcrabStartled")));
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),
+                "crabGrip",Cue("ReefcrabGrip"),"crabRelease",Cue("ReefcrabRelease")));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Reefcrab installed");
+        }
+
         // Eight rows fit between the heading and Close (#107).
         const float MissionRowTop = 290, MissionRowHeight = 64;
 

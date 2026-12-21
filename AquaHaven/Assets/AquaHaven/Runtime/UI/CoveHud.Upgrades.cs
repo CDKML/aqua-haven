@@ -210,7 +210,7 @@ namespace AquaHaven
         {
             0 => $"Stage 1 of 3: royal mosaic. Koro +{Percent(path)} speed",
             1 => $"Stage 2 of 3: rose coral. Koro +{Percent(path)} speed",
-            2 => $"Stage 3 of 3: shell gate. Koro +{Percent(path)} speed",
+            2 => $"Stage 3 of 3: shell gate. Koro +{Percent(path)}, a shortcut",
             _ => "The palace is fully restored",
         };
 
