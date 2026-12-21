@@ -101,6 +101,19 @@ namespace AquaHaven
         [Tooltip("Seconds between encounters after the first, chosen at random in this range")]
         [SerializeField] Vector2 chomperGap = new Vector2(180, 300);
 
+        [Header("Eelshade, Emerald Forest (#179)")]
+        [Tooltip("Seconds of play before its first visit, once Lumi's bonus has been seen")]
+        [SerializeField, Min(0)] float eelFirst = 25;
+        [Tooltip("Seconds it takes to swim in and reach Lumi")]
+        [SerializeField, Min(.1f)] float eelApproach = 3;
+        [Tooltip("Seconds it holds Lumi, pausing only her bonus, when nobody taps it")]
+        [SerializeField, Min(0)] float eelHold = 3;
+        [Tooltip("Taps to drive it off")]
+        [SerializeField, Min(1)] int eelHealth = 2;
+        [SerializeField, Min(.1f)] float eelHitRadius = 1.4f, eelLeaveSpeed = 5;
+        [Tooltip("Seconds between visits after the first, chosen at random in this range")]
+        [SerializeField] Vector2 eelGap = new Vector2(60, 100);
+
         [Header("Bloo defender (M3, #48)")]
         [Tooltip("Price; Bloo can be bought once Chomper has appeared")]
         [SerializeField, Min(1)] int blooPrice = 200;
@@ -250,6 +263,13 @@ namespace AquaHaven
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
         public float KelpReach => kelpReach;
+        public float EelFirst => eelFirst;
+        public float EelApproach => eelApproach;
+        public float EelHold => eelHold;
+        public int EelHealth => eelHealth;
+        public float EelHitRadius => eelHitRadius;
+        public float EelLeaveSpeed => eelLeaveSpeed;
+        public float EelGap(float random01) => Mathf.Lerp(Mathf.Min(eelGap.x, eelGap.y), Mathf.Max(eelGap.x, eelGap.y), random01);
         public float BlooRadius => UpgradeValue(Upgrade.BlooRange, 0);
         public float BlooCooldown => UpgradeValue(Upgrade.BlooRecharge, 0);
         public int BlooDamage => Mathf.RoundToInt(UpgradeValue(Upgrade.BlooPower, 0));

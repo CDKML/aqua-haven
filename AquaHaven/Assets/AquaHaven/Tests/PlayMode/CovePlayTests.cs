@@ -917,6 +917,62 @@ namespace AquaHaven.Tests
             yield return Capture("ForestRestored",848,477);
         }
 
+        // #179: Eelshade coils around Lumi, her ring dims, and two taps free her without feeding or collecting.
+        [UnityTest] public IEnumerator EelshadeCoilsAroundLumiUntilTapped()
+        {
+            CoveGame.Mode = GameMode.Forest;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var sim = game.Simulation;
+            // The first goals are done, and Chomper is a long way off.
+            State.goals |= 3;
+            State.chomper.count = 1;
+            State.chomper.nextIn = 1e6f;
+            State.lumi = State.linkSeen = true;
+            yield return null;
+            var ring = view.transform.Find("Radius").GetComponent<SpriteRenderer>();
+            float bright = ring.color.a;
+            Assert.IsNull(view.EelPose);
+            var e = sim.Eel;
+            e.phase = (int)EelPhase.Approaching;
+            e.health = 2;
+            e.side = -1;
+            e.timer = 2;
+            e.pos = new Vector2(-4, 1);
+            yield return null;
+            Assert.AreEqual("EelshadeSwim", view.EelPose);
+            yield return Capture("EelSwimPhone",848,477);
+            for (float t = 0; t < 4 && e.Phase != EelPhase.Coiled; t += Time.unscaledDeltaTime) yield return null;
+            yield return null;
+            Assert.AreEqual("EelshadeCoil", view.EelPose);
+            Assert.Less(ring.color.a, bright * .5f, "the ring goes dim");
+            e.timer = 0;
+            yield return Capture("EelCoilPhone",848,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                int balance = State.balance;
+                e.timer = 0;
+                yield return Click(mouse,view.ToScreen(e.pos));
+                Assert.AreEqual(1, e.health);
+                Assert.AreEqual(EelPhase.Coiled, e.Phase);
+                yield return Click(mouse,view.ToScreen(e.pos));
+                Assert.AreEqual(EelPhase.Leaving, e.Phase);
+                yield return null;
+                Assert.AreEqual("EelshadeStartled", view.EelPose);
+                Assert.Greater(ring.color.a, bright * .5f, "the ring is back");
+                yield return Capture("EelStartledPhone",848,477);
+                foreach (var pellet in State.food) Assert.False(pellet.active, "a tap on the eel never drops food");
+                Assert.AreEqual(balance, State.balance);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
         // #166: restoring the Sunlit Cove Adventure opens the way to the forest from the win screen.
         [UnityTest] public IEnumerator RestoringTheCoveOpensEmeraldForest()
         {

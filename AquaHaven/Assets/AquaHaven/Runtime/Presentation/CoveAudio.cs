@@ -16,6 +16,8 @@ namespace AquaHaven
         [Tooltip("Bloo (#49): inflating as Chomper closes in, and the shove; the shove wins over a tap at the same moment")]
         [SerializeField] AudioClip blooInflate, blooRepel;
         [SerializeField] AudioClip starveWarning, fishLost, adventureRetry;
+        [Tooltip("Eelshade (#179): two falling notes as it coils, the same two rising as Lumi is free")]
+        [SerializeField] AudioClip eelCoil, eelRelease;
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
@@ -106,6 +108,8 @@ namespace AquaHaven
                 effects.PlayOneShot(pearl, coinGain * 1.3f);
             };
             simulation.CoinStolen += OnCoinStolen;
+            simulation.EelChanged += OnEelChanged;
+            simulation.EelHit += OnEelHit;
             musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
             hasUndertow = music.clip && undertow && undertow.clip;
@@ -141,6 +145,8 @@ namespace AquaHaven
             simulation.BlooBracing -= OnBlooBracing;
             simulation.BlooRepelled -= OnBlooRepelled;
             simulation.CoinStolen -= OnCoinStolen;
+            simulation.EelChanged -= OnEelChanged;
+            simulation.EelHit -= OnEelHit;
         }
 
         public void Feed() => effects.PlayOneShot(pellet, .55f);
@@ -311,6 +317,20 @@ namespace AquaHaven
             if (!chomperTap || Time.unscaledTime < tapsMutedUntil) return;
             pendingTap = Time.frameCount;
             enabled = true;
+        }
+
+        void OnEelHit()
+        {
+            if (chomperTap) effects.PlayOneShot(chomperTap, .4f);
+        }
+
+        void OnEelChanged(EelPhase from, EelPhase to)
+        {
+            if (to == EelPhase.Coiled && eelCoil) effects.PlayOneShot(eelCoil, .55f);
+            if (from != EelPhase.Coiled) return;
+            if (eelRelease) effects.PlayOneShot(eelRelease, .55f);
+            // The fish link again at once; the release already says so.
+            nextLink = Time.unscaledTime + 4;
         }
 
         void OnBlooBracing()

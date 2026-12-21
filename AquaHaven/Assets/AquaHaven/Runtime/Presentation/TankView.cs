@@ -75,8 +75,12 @@ namespace AquaHaven
                 float burst = Mathf.Clamp01(flash / 1.2f);
                 Color ring = ringBase;
                 ring.a = Mathf.Clamp01(ringBase.a * (1 + .6f * ringGlow + 1.6f * burst));
+                // Caught by Eelshade, her glow stops working and the ring goes dim (#179).
+                bool caught = state.eel.Phase == EelPhase.Coiled;
+                if (caught) ring.a = ringBase.a * CaughtRing;
                 radius.color = ring;
                 lumi.color = Color.Lerp(Color.white, new Color(.85f, 1, .95f, 1), Mathf.Max(burst, .5f * ringGlow));
+                if (caught) lumi.color = new Color(.68f, .74f, .8f, 1);
                 // Arrival hop: a quick squash-and-stretch on Lumi itself, not on the ring.
                 float hop = state.reducedMotion ? 0 : .3f * burst * Mathf.Sin(flash * 9);
                 float pulse = state.reducedMotion ? 0 : .055f * Mathf.Sin(clock * (3 + 2 * ringGlow)) + hop;
