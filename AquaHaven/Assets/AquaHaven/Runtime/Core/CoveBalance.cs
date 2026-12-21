@@ -102,12 +102,13 @@ namespace AquaHaven
         [Header("Bloo defender (M3, #48)")]
         [Tooltip("Price; Bloo can be bought once Chomper has appeared")]
         [SerializeField, Min(1)] int blooPrice = 200;
-        [Tooltip("Bloo inflates when Chomper comes within this distance of it")]
-        [SerializeField, Min(.1f)] float blooRadius = 1.8f;
-        [Tooltip("Seconds between inflations")]
-        [SerializeField, Min(Step)] float blooCooldown = 4;
-        [Tooltip("Taps' worth of damage per inflation, counting toward driving Chomper off")]
-        [SerializeField, Min(0)] int blooDamage = 2;
+        [Tooltip("Bloo inflates when Chomper comes within this distance of it, at each guard range level (#165)")]
+        [SerializeField] UpgradeTrack blooRange = new UpgradeTrack(new[] { 1.8f, 2.2f, 2.6f, 3 }, new[] { 150, 300, 600 });
+        [Tooltip("Seconds between inflations, at each recharge level (#165)")]
+        [SerializeField] UpgradeTrack blooRecharge = new UpgradeTrack(new[] { 4, 3.4f, 2.8f, 2.2f }, new[] { 150, 300, 600 });
+        [Tooltip("Taps' worth of damage per inflation, counting toward driving Chomper off, at each power level (#165). " +
+                 "Even at the top, driving him off takes three shoves, so tapping still pays")]
+        [SerializeField] UpgradeTrack blooPower = new UpgradeTrack(new[] { 2f, 3 }, new[] { 400 });
         [Tooltip("How far past Bloo's radius an inflation pushes Chomper")]
         [SerializeField, Min(0)] float blooKnockback = 2.5f;
         [Tooltip("Seconds the knockback slide takes; Chomper eases out to the pushed position instead of jumping (#88)")]
@@ -208,6 +209,9 @@ namespace AquaHaven
             Upgrade.KoroSpeed => Mathf.Max(.1f, koroSpeed.Value(level, 4)),
             Upgrade.KoroPickup => Mathf.Max(0, koroPickup.Value(level, 1)),
             Upgrade.Reef => reef.Value(level, level),
+            Upgrade.BlooRange => Mathf.Max(.1f, blooRange.Value(level, 1.8f)),
+            Upgrade.BlooRecharge => Mathf.Max(Step, blooRecharge.Value(level, 4)),
+            Upgrade.BlooPower => Mathf.Max(0, blooPower.Value(level, 2)),
             _ => koroSense.Value(level, 0),
         };
 
@@ -218,6 +222,9 @@ namespace AquaHaven
             Upgrade.KoroSpeed => koroSpeed,
             Upgrade.KoroPickup => koroPickup,
             Upgrade.Reef => reef,
+            Upgrade.BlooRange => blooRange,
+            Upgrade.BlooRecharge => blooRecharge,
+            Upgrade.BlooPower => blooPower,
             _ => koroSense,
         };
         public int Price => goldiePrice;
@@ -240,9 +247,9 @@ namespace AquaHaven
         public float ChomperHitRadius => chomperHitRadius;
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
-        public float BlooRadius => blooRadius;
-        public float BlooCooldown => blooCooldown;
-        public int BlooDamage => blooDamage;
+        public float BlooRadius => UpgradeValue(Upgrade.BlooRange, 0);
+        public float BlooCooldown => UpgradeValue(Upgrade.BlooRecharge, 0);
+        public int BlooDamage => Mathf.RoundToInt(UpgradeValue(Upgrade.BlooPower, 0));
         public float BlooKnockback => blooKnockback;
         public float BlooKnockTime => blooKnockTime;
         public float BlooStun => blooStun;

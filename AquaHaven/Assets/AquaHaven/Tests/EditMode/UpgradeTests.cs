@@ -50,6 +50,14 @@ namespace AquaHaven.Tests
             Assert.AreEqual(new[] { 120, 240, 480, 0 }, Prices(Upgrade.LumiRadius));
             Assert.AreEqual(new[] { .2f, .25f, .3f, .35f }, Values(Upgrade.LumiBoost));
             Assert.AreEqual(new[] { 120, 240, 480, 0 }, Prices(Upgrade.LumiBoost));
+            Assert.AreEqual(new[] { 1.8f, 2.2f, 2.6f, 3 }, Values(Upgrade.BlooRange));
+            Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.BlooRange));
+            Assert.AreEqual(new[] { 4, 3.4f, 2.8f, 2.2f }, Values(Upgrade.BlooRecharge));
+            Assert.AreEqual(new[] { 150, 300, 600, 0 }, Prices(Upgrade.BlooRecharge));
+            Assert.AreEqual(new[] { 2f, 3 }, Values(Upgrade.BlooPower));
+            Assert.AreEqual(new[] { 400, 0 }, Prices(Upgrade.BlooPower));
+            int most = Mathf.RoundToInt(rules.UpgradeValue(Upgrade.BlooPower, 1));
+            Assert.Greater(rules.ChomperHealth, 2 * most, "a full Bloo still needs three shoves, so taps matter");
         }
 
         [Test] public void HelperUpgradesOpenOnlyOnceTheHelperIsOwned()
@@ -182,15 +190,65 @@ namespace AquaHaven.Tests
             Assert.AreEqual(.25f, BoostAt(1), .001f);
         }
 
+        // Chomper hunting this far from Bloo, who holds still over its lone fish; true if Bloo shoved him this tick.
+        bool Shoved(float distance)
+        {
+            State.fish[0].pos = State.fish[0].goal = new Vector2(-6, 0);
+            State.blooPos = Vector2.zero;
+            State.chomper.phase = (int)ChomperPhase.Active;
+            State.chomper.health = rules.ChomperHealth;
+            State.chomper.knockTime = 0;
+            State.chomper.pos = new Vector2(distance, 0);
+            int before = State.blooRepels;
+            sim.Tick();
+            return State.blooRepels > before;
+        }
+
+        [Test] public void BlooUpgradesOpenWithBloo()
+        {
+            foreach (var upgrade in new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower })
+                Assert.False(sim.BuyUpgrade(upgrade), upgrade.ToString());
+            State.bloo = true;
+            foreach (var upgrade in new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower })
+                Assert.True(sim.BuyUpgrade(upgrade), upgrade.ToString());
+        }
+
+        [Test] public void GuardRangeLetsBlooShoveFromFartherAway()
+        {
+            State.bloo = true;
+            sim.EncountersEnabled = true;
+            Assert.False(Shoved(2.1f), "outside the starting range");
+            Assert.True(sim.BuyUpgrade(Upgrade.BlooRange));
+            Assert.True(Shoved(2.1f));
+        }
+
+        [Test] public void RechargeAndPowerChangeTheShove()
+        {
+            State.bloo = true;
+            sim.EncountersEnabled = true;
+            Assert.True(Shoved(1));
+            Assert.AreEqual(4, State.blooCooldown, .001f);
+            Assert.AreEqual(rules.ChomperHealth - 2, State.chomper.health);
+            Assert.True(sim.BuyUpgrade(Upgrade.BlooRecharge));
+            Assert.LessOrEqual(sim.BlooRecharge, 1, "bought mid-recharge, the cue stays in range");
+            Assert.True(sim.BuyUpgrade(Upgrade.BlooPower));
+            State.blooCooldown = 0;
+            Assert.True(Shoved(1));
+            Assert.AreEqual(3.4f, State.blooCooldown, .001f);
+            Assert.AreEqual(rules.ChomperHealth - 3, State.chomper.health);
+        }
+
         [Test] public void LevelsAreSavedAndChecked()
         {
-            State.koro = State.lumi = true;
-            foreach (var upgrade in new[] { Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense, Upgrade.LumiRadius, Upgrade.LumiBoost })
+            State.koro = State.lumi = State.bloo = true;
+            foreach (var upgrade in new[] { Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense, Upgrade.LumiRadius, Upgrade.LumiBoost,
+                Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower })
                 Assert.True(sim.BuyUpgrade(upgrade), upgrade.ToString());
             var copy = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(State));
             Assert.True(copy.Valid());
-            Assert.AreEqual(new[] { 1, 1, 1, 1, 1 },
-                new[] { copy.koroSpeedLevel, copy.koroPickupLevel, copy.koroSenseLevel, copy.lumiRadiusLevel, copy.lumiBoostLevel });
+            Assert.AreEqual(new[] { 1, 1, 1, 1, 1, 1, 1, 1 },
+                new[] { copy.koroSpeedLevel, copy.koroPickupLevel, copy.koroSenseLevel, copy.lumiRadiusLevel, copy.lumiBoostLevel,
+                    copy.blooRangeLevel, copy.blooRechargeLevel, copy.blooPowerLevel });
             copy.lumiBoostLevel = -1;
             Assert.False(copy.Valid());
             copy.lumiBoostLevel = 17;
@@ -214,6 +272,9 @@ namespace AquaHaven.Tests
             Assert.AreEqual("Moves before the coin lands", CoveHud.UpgradeDetail(rules, Upgrade.KoroSense, 0));
             Assert.AreEqual("Waits where each coin will land", CoveHud.UpgradeDetail(rules, Upgrade.KoroSense, 1));
             Assert.AreEqual("Ring radius 2.5 → 3.4", CoveHud.UpgradeDetail(rules, Upgrade.LumiRadius, 0));
+            Assert.AreEqual("Guard radius 1.8 → 2.2", CoveHud.UpgradeDetail(rules, Upgrade.BlooRange, 0));
+            Assert.AreEqual("2.2 s between shoves", CoveHud.UpgradeDetail(rules, Upgrade.BlooRecharge, 3));
+            Assert.AreEqual("Each shove counts as 2 → 3 taps", CoveHud.UpgradeDetail(rules, Upgrade.BlooPower, 0));
             Assert.AreEqual("+35% coins in the ring", CoveHud.UpgradeDetail(rules, Upgrade.LumiBoost, 3));
         }
     }

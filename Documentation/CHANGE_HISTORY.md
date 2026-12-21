@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.63 · Bloo's upgrades (#165)
+
+**What changed.** The upgrade shop has a Bloo tab once you own Bloo:
+- **Guard range:** he shoves Chomper from farther away (1.8, 2.2, 2.6, 3; 150, 300 and 600 coins). His danger ring grows to match.
+- **Recharge:** less time between shoves (4, 3.4, 2.8, 2.2 seconds; same prices).
+- **Shove power:** each shove counts as 3 taps instead of 2 (400 coins).
+
+The tabs are narrower so five fit.
+
+**Why.** You asked for upgrades on Bloo.
+
+**Checks.** `UpgradeTests`, `BlooTests`, `EncounterTests`, `ReefTests` and `FeedbackTests` (83 EditMode), plus the shop and Bloo PlayMode tests, passed. The tab capture was reviewed at phone size.
+
+**Worth a look.** The values are first guesses. Chomper takes 8 hits, so even a full Bloo needs three shoves and your taps still matter. Codex drew the three row icons (#170).
+
 ## 0.1.62 · 2.5x dev speed and an exit on the mode screen (#164)
 
 **What changed.** In development builds, the Speed button in Settings now cycles 1x, 2.5x and 5x. The screen where you choose Cove or Adventure has an **Exit game** button, and Android's back button leaves the game from there too.

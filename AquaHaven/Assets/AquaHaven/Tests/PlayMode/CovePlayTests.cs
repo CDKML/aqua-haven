@@ -655,8 +655,8 @@ namespace AquaHaven.Tests
             yield return null;
             hud.PressUpgrades();
             yield return null;
-            Assert.True(hud.UpgradeTabShowing(3), "the Reef tab opens after the first link");
-            hud.PressUpgradeTab(3);
+            Assert.True(hud.UpgradeTabShowing(4), "the Reef tab opens after the first link");
+            hud.PressUpgradeTab(4);
             yield return null;
             Assert.AreEqual(1, hud.UpgradeRowsShown);
             Assert.AreEqual("Restore the reef | Stage 1 of 3: grow sea grass on the sand | 120", hud.UpgradeRowText(0));
@@ -679,7 +679,7 @@ namespace AquaHaven.Tests
             yield return Capture("ReefStage1",848,477);
             hud.PressUpgrades();
             yield return null;
-            hud.PressUpgradeTab(3);
+            hud.PressUpgradeTab(4);
             hud.PressUpgradeBuy(0);
             hud.PressUpgradeBuy(0);
             yield return null;
@@ -696,12 +696,18 @@ namespace AquaHaven.Tests
         {
             var hud = Object.FindAnyObjectByType<CoveHud>();
             State.fish[0].stage = 1;
-            State.koro = State.lumi = State.linkSeen = true;
+            State.koro = State.lumi = State.bloo = State.linkSeen = true;
             State.balance = 800;
             yield return null;
             hud.PressUpgrades();
             yield return null;
             Assert.True(hud.UpgradeTabShowing(0) && hud.UpgradeTabShowing(1) && hud.UpgradeTabShowing(2));
+            hud.PressUpgradeTab(3);
+            yield return null;
+            Assert.AreEqual("Guard range | Guard radius 1.8 → 2.2 | 150", hud.UpgradeRowText(0));
+            Assert.AreEqual("Recharge | 4 → 3.4 s between shoves | 150", hud.UpgradeRowText(1));
+            Assert.AreEqual("Shove power | Each shove counts as 2 → 3 taps | 400", hud.UpgradeRowText(2));
+            yield return Capture("UpgradeShopBlooPhone",848,477);
             hud.PressUpgradeTab(1);
             yield return null;
             Assert.AreEqual(1, hud.UpgradeTab);

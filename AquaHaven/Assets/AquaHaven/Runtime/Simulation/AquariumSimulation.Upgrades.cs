@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace AquaHaven
 {
@@ -6,7 +7,7 @@ namespace AquaHaven
     // the tank needs more than one pellet; a helper's upgrades open once that helper is owned (PROGRESSION.md).
     public sealed partial class AquariumSimulation
     {
-        public const int UpgradeCount = (int)Upgrade.Reef + 1;
+        public const int UpgradeCount = (int)Upgrade.BlooPower + 1;
 
         public int Level(Upgrade upgrade) => LevelSlot(upgrade);
 
@@ -20,6 +21,7 @@ namespace AquaHaven
             Upgrade.Food => FoodUpgradeOpen,
             Upgrade.LumiRadius or Upgrade.LumiBoost => Ecosystem && State.lumi,
             Upgrade.Reef => Mode == GameMode.Adventure && Granted(MissionUnlock.Chomper),
+            Upgrade.BlooRange or Upgrade.BlooRecharge or Upgrade.BlooPower => BlooOwned,
             _ => Ecosystem && State.koro,
         };
 
@@ -48,6 +50,9 @@ namespace AquaHaven
         bool KoroSense => UpgradeValue(Upgrade.KoroSense) > 0;
         public float LumiRadius => UpgradeValue(Upgrade.LumiRadius);
         public float LumiBoost => UpgradeValue(Upgrade.LumiBoost);
+        public float BlooRadius => UpgradeValue(Upgrade.BlooRange);
+        float BlooCooldown => UpgradeValue(Upgrade.BlooRecharge);
+        int BlooDamage => Mathf.RoundToInt(UpgradeValue(Upgrade.BlooPower));
 
         ref int LevelSlot(Upgrade upgrade)
         {
@@ -59,6 +64,9 @@ namespace AquaHaven
                 case Upgrade.LumiRadius: return ref State.lumiRadiusLevel;
                 case Upgrade.LumiBoost: return ref State.lumiBoostLevel;
                 case Upgrade.Reef: return ref State.reefLevel;
+                case Upgrade.BlooRange: return ref State.blooRangeLevel;
+                case Upgrade.BlooRecharge: return ref State.blooRechargeLevel;
+                case Upgrade.BlooPower: return ref State.blooPowerLevel;
                 default: return ref State.foodLevel;
             }
         }

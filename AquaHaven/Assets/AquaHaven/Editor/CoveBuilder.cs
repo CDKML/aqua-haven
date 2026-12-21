@@ -916,12 +916,13 @@ namespace AquaHaven.Editor
             Link(hud,"upgrades",button,"upgradeBadge",badge.gameObject);
         }
 
-        // Row icons in Upgrade order: Food, Koro's speed, pickup and landing sense, Lumi's ring and boost, the reef.
-        static readonly string[] UpgradeIcons = { "Pellet", "Koro", "Coin", "Ripple", "Lumi", "Boost", "Reef" };
+        // Row icons in Upgrade order: Food, Koro's speed, pickup and landing sense, Lumi's ring and boost, the reef,
+        // Bloo's range, recharge and power (#167).
+        static readonly string[] UpgradeIcons = { "Pellet", "Koro", "Coin", "Ripple", "Lumi", "Boost", "Reef", "BlooRange", "BlooRecharge", "BlooPower" };
         const int UpgradeRows = 3;
 
         // The upgrade shop (#114), after References/UpgradeShopConcept.png: the title, balance and close on the dark
-        // header; Food, Koro, Lumi and Reef tabs; and up to three cream rows, each with an icon on a dark badge, the name,
+        // header; Food, Koro, Lumi, Bloo and Reef tabs; and up to three cream rows, each with an icon on a dark badge, the name,
         // what the next level changes, and a mint price pill. CoveHud fills it in when it opens.
         static void AddUpgradeShop(CoveHud hud,Transform canvas)
         {
@@ -937,15 +938,15 @@ namespace AquaHaven.Editor
             var wallet = Label(funds,"0",26,1,170,44);
             var close = Box(plate,"Close",543,316,108,104);
             Label(ButtonBox(close,Cream),"X",0,0,80,46,Dark);
-            // Four tabs at CoveHud's TabStep (300) fit the 1240 plate; CoveHud recentres the ones that are open.
-            string[] tabNames = { "Food", "Koro", "Lumi", "Reef" }, tabIcons = { "Pellet", "Koro", "Lumi", "Reef" };
+            // Five tabs at CoveHud's TabStep (236) fit the 1240 plate; CoveHud recentres the ones that are open.
+            string[] tabNames = { "Food", "Koro", "Lumi", "Bloo", "Reef" }, tabIcons = { "Pellet", "Koro", "Lumi", "Bloo", "Reef" };
             var tabs = new Button[tabNames.Length];
             for (int i = 0; i < tabs.Length; i++)
             {
-                var tab = Box(plate,tabNames[i]+" tab",(i-1.5f)*300,196,280,100);
+                var tab = Box(plate,tabNames[i]+" tab",(i-2)*236,196,222,100);
                 var face = ButtonBox(tab,Cream);
-                Icon(face,tabIcons[i],-78,0,64);
-                Label(face,tabNames[i],36,0,160,40,Dark);
+                Icon(face,tabIcons[i],-62,0,60);
+                Label(face,tabNames[i],30,0,120,38,Dark);
                 tabs[i] = tab.GetComponent<Button>();
             }
             var rows = new GameObject[UpgradeRows];

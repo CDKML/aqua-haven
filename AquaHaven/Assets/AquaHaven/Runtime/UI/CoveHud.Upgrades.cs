@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace AquaHaven
 {
     // The upgrade shop (#114): a panel over the frozen tank with the balance, a tab per group that has something open
-    // (Food, Koro, Lumi, Reef) and a row per upgrade. Each row says what the next level changes, now → next, and its price
+    // (Food, Koro, Lumi, Bloo, Reef) and a row per upgrade. Each row says what the next level changes, now → next, and its price
     // pill buys it; a dim pill can't be afforded yet, and "Max" means the top level. Text changes only on open, on a
     // tab press and on a purchase.
     public sealed partial class CoveHud
@@ -14,7 +14,7 @@ namespace AquaHaven
         [SerializeField] GameObject upgradeShop;
         [SerializeField] Text upgradeWallet;
         [SerializeField] Button upgradeClose;
-        [Tooltip("Food, Koro, Lumi and Reef tabs")]
+        [Tooltip("Food, Koro, Lumi, Bloo and Reef tabs")]
         [SerializeField] Button[] upgradeTabs;
         [Tooltip("Row slots, top to bottom")]
         [SerializeField] GameObject[] upgradeRows;
@@ -29,13 +29,14 @@ namespace AquaHaven
             new[] { Upgrade.Food },
             new[] { Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense },
             new[] { Upgrade.LumiRadius, Upgrade.LumiBoost },
+            new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower },
             new[] { Upgrade.Reef },
         };
         static readonly Color TabChosen = new Color(.96f, .78f, .3f), TabOther = new Color(1, .94f, .82f);
         // Dark ink on the mint pill; faded while the player is short of coins.
         static readonly Color PriceReady = new Color(.07f, .22f, .29f), PriceShort = new Color(.07f, .22f, .29f, .45f);
         // Matches the builder's tab spacing.
-        const float TabStep = 300;
+        const float TabStep = 236;
         int upgradeTab;
 
         public bool UpgradesShowing => upgradeShop && upgradeShop.activeSelf;
@@ -145,6 +146,9 @@ namespace AquaHaven
             Upgrade.KoroSense => "Landing sense",
             Upgrade.LumiRadius => "Glow size",
             Upgrade.Reef => "Restore the reef",
+            Upgrade.BlooRange => "Guard range",
+            Upgrade.BlooRecharge => "Recharge",
+            Upgrade.BlooPower => "Shove power",
             _ => "Coin boost",
         };
 
@@ -166,6 +170,12 @@ namespace AquaHaven
                     return top ? "Waits where each coin will land" : "Moves before the coin lands";
                 case Upgrade.Reef:
                     return ReefStage(level);
+                case Upgrade.BlooRange:
+                    return top ? $"Guard radius {Number(now)}" : $"Guard radius {Number(now)} → {Number(next)}";
+                case Upgrade.BlooRecharge:
+                    return top ? $"{Number(now)} s between shoves" : $"{Number(now)} → {Number(next)} s between shoves";
+                case Upgrade.BlooPower:
+                    return top ? $"Each shove counts as {Number(now)} taps" : $"Each shove counts as {Number(now)} → {Number(next)} taps";
                 case Upgrade.LumiRadius:
                     return top ? $"Ring radius {Number(now)}" : $"Ring radius {Number(now)} → {Number(next)}";
                 default:
