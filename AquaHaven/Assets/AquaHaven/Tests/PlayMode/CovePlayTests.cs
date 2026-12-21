@@ -46,6 +46,29 @@ namespace AquaHaven.Tests
             Assert.AreEqual(100,State.balance);
         }
 
+        // #173: a keyboard that only appears with the first Back press, pressed and released before the next frame.
+        [UnityTest] public IEnumerator TheFirstQuickBackPressPauses()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                yield return null;
+                Assert.True(game.Simulation.Paused, "the first press pauses");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                yield return null;
+                Assert.False(game.Simulation.Paused, "the next one resumes");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
         [UnityTest] public IEnumerator AudioRoutesAndCues()
         {
             var audio = game.GetComponentInChildren<CoveAudio>();

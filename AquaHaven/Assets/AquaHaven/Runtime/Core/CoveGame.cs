@@ -34,6 +34,14 @@ namespace AquaHaven
         public float Speed => Debug.isDebugBuild ? debugSpeed : 1;
         public CoveAudio Sound => sound;
 
+        // Back on Android, Escape on a keyboard. An action hears every press, even the first one from a keyboard that
+        // only just appeared and one released within the same frame; reading the key directly missed those (#173).
+        readonly InputAction back = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
+
+        void OnEnable() => back.Enable();
+        void OnDisable() => back.Disable();
+        void OnDestroy() => back.Dispose();
+
         void Awake()
         {
             Application.targetFrameRate = 60;
@@ -110,8 +118,8 @@ namespace AquaHaven
         {
             view.Layout();
             // Back on the start screen leaves the game, as its Exit button does (#164).
-            if (hud.AtStart && hud.CanExit && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Quit();
-            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
+            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
             {
                 // Back closes the upgrade shop before it pauses.
                 if (Shopping) ShowUpgrades(false);
