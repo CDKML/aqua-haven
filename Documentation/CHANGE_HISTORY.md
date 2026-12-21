@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.56 · A bitten Goldie panics (#85)
+
+**What changed.** When Chomper's lunge scares a Goldie, it now looks frightened for the 3 seconds it flees and makes no coins. Its fins beat much faster, it trembles and its colour cools, then it eases back to normal. With Reduced motion on, only the colour changes.
+
+**Why.** A bite used to look like a plain change of direction, so you couldn't tell a fish had stopped earning. It's the second slice of #85, livelier creature animation.
+
+**Checks.** Ran only the affected PlayMode tests, 3 in all, and all passed: the new `BittenGoldiePanicsUntilItCalms` (calm, full fright, easing at 0.4 s, calm again) plus Chomper's wind-up and tap tests.
+
+**Worth a look.** Whether the panic reads on your phone during a real bite. The tremble and fin speed are in `GoldieView.cs`.
+
 ## 0.1.55 · The First link goal waits for you (#149)
 
 **What changed.** In Adventure, "First link" no longer completes the moment you buy Lumi. You now drop food inside Lumi's glow and let a grown Goldie eat it there. The goal and its pill say so.
