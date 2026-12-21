@@ -2,6 +2,19 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.49 · Chomper's health pips and the Bloo coach (#46)
+
+**What changed**
+- While Chomper hunts, a row of small dots above him shows how many more hits he can take. Each tap that lands, and each of Bloo's shoves, empties one with a small pop.
+- The first time Bloo is affordable, the gold coach frame points at Bloo's shop slot: "You can afford Bloo: it fights Chomper".
+- The hint-bar priority order is now written down in `DECISIONS.md`.
+
+**Why.** Before this change, players tapped Chomper with no sign of progress, so they couldn't tell whether their taps did anything or how close he was to fleeing. Bloo was the only purchase the coach never pointed out. The M3 phone playtest (#50) checks both: "can tell what their taps did" and "understand how Bloo changes the outcome".
+
+**Checks.** Full suite passed: 212 EditMode and 22 PlayMode tests. The Chomper tap test now also checks that 8 pips show, that a hit empties one, and that they vanish when he flees. A new coach test covers when Bloo is pointed out. An editor capture showed 5 of 8 pips filled above Chomper. A dev APK of this change was installed on the Xiaomi test phone. It was built before rebasing onto #127, so it shows 0.1.48. It opened, and the Cove loaded with the existing save.
+
+**Worth a look.** Whether the dots read well on your phone during a real Chomper visit. The on-phone check didn't include an encounter, because Chomper's arrival can't be triggered from outside the game. Also, whether 3 s is the right length for the "Chomper is coming!" notice over hunger hints (see the hint priority in DECISIONS.md).
+
 ## 0.1.48 · Store listing upgrade (#127)
 
 **What changed**
