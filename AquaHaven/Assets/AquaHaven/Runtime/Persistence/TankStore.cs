@@ -12,7 +12,7 @@ namespace AquaHaven
 
         // The Cove keeps the original file names, so tanks saved before modes existed load as the Cove.
         public static string FileName(Experiment variant, GameMode mode) =>
-            (variant == Experiment.Classic ? "classic" : "sunlit-cove") + (mode == GameMode.Adventure ? "-adventure" : "") + ".json";
+            (variant == Experiment.Classic ? "classic" : "sunlit-cove") + (mode == GameMode.Adventure ? "-adventure" : mode == GameMode.Forest ? "-forest" : "") + ".json";
 
         public bool Exists => File.Exists(file) || File.Exists(file + ".bak");
 

@@ -21,7 +21,7 @@ namespace AquaHaven
             get => missions;
             set
             {
-                missions = Mode == GameMode.Adventure ? value : null;
+                missions = Mode.IsAdventure() ? value : null;
                 if (missions == null || State.goalVersion >= GoalBoardVersion) return;
                 // An older tank marks done, without rewards or windows, the goals it already met or passed in the chain.
                 for (int i = 0; i < missions.Count && i < 31; i++)
@@ -145,6 +145,7 @@ namespace AquaHaven
                 case MissionGoal.BlooShove: return (State.bloo && State.blooRepels > 0 ? 1 : 0, 1);
                 case MissionGoal.Thriving:
                     return (Math.Min(State.fish.Count, m.count) + Math.Min(GrownCount, m.grown), m.count + m.grown);
+                case MissionGoal.Regrow: return (Math.Min(ReefStages, m.count), m.count);
                 case MissionGoal.FullTank: return (SanctuaryReached ? 1 : 0, 1);
                 default: return (0, 1);
             }
@@ -164,11 +165,12 @@ namespace AquaHaven
                 case MissionGoal.Thriving:
                     return $"{Math.Min(State.fish.Count, m.count)}/{m.count} · {Math.Min(GrownCount, m.grown)}/{m.grown} grown";
                 case MissionGoal.FullTank:
-                    return TankComplete ? $"Reef {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
+                    return TankComplete ? $"{(Mode == GameMode.Forest ? "Forest" : "Reef")} {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
                 case MissionGoal.GrownUp: return $"{Math.Min(GrownUpCount, m.count)} / {m.count} grown up";
                 case MissionGoal.KoroCatch: return $"{Math.Min(State.koroPickups, m.count)} / {m.count} caught";
                 case MissionGoal.FirstLink: return "Drop food in Lumi's glow";
-                case MissionGoal.DriveOffChomper: return "When he visits";
+                case MissionGoal.DriveOffChomper:
+                    return m.count > 1 ? $"{Math.Min(State.drivenOff, m.count)} / {m.count} chased off" : "When he visits";
                 default:
                     var (have, need) = MissionProgress(m);
                     return $"{have} / {need}";

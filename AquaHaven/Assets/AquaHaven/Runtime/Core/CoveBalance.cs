@@ -64,6 +64,8 @@ namespace AquaHaven
         [Header("Reef restoration (#13)")]
         [Tooltip("Reef stages restored at each level: sea grass, the arch and coral fan, then the kelp and sponges")]
         [SerializeField] UpgradeTrack reef = new UpgradeTrack(new[] { 0f, 1, 2, 3 }, new[] { 120, 250, 450 });
+        [Tooltip("Emerald Forest (#166): how much further Lumi's glow reaches for each stage regrown")]
+        [SerializeField, Min(0)] float kelpReach = .4f;
         [Header("Lumi drift")]
         [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
         [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
@@ -247,6 +249,7 @@ namespace AquaHaven
         public float ChomperHitRadius => chomperHitRadius;
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
+        public float KelpReach => kelpReach;
         public float BlooRadius => UpgradeValue(Upgrade.BlooRange, 0);
         public float BlooCooldown => UpgradeValue(Upgrade.BlooRecharge, 0);
         public int BlooDamage => Mathf.RoundToInt(UpgradeValue(Upgrade.BlooPower, 0));

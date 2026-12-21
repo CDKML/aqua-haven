@@ -9,6 +9,8 @@ namespace AquaHaven
         [SerializeField] CoveBalance rules;
         // The Adventure missions (#84); Cove tanks ignore them.
         [SerializeField] MissionList missions;
+        [Tooltip("Emerald Forest's goals (#166)")]
+        [SerializeField] MissionList forestMissions;
         [SerializeField] CoveAudio sound;
         [SerializeField] TankView view;
         [SerializeField] CoveHud hud;
@@ -17,8 +19,13 @@ namespace AquaHaven
         public AquariumSimulation Simulation { get; private set; }
         TankStore store;
         float remainder, saveIn;
-        bool dirty, coveSaved, adventureSaved;
-        const string LastMode = "AquaHaven.Mode";
+        bool dirty;
+        // Which tanks have a save, by GameMode, for the start screen.
+        readonly bool[] tankSaved = new bool[GameModes.Count];
+        const string LastMode = "AquaHaven.Mode", ForestKey = "AquaHaven.Forest";
+        // Emerald Forest opens once the Sunlit Cove Adventure is restored (#166), and stays open. Always open in a
+        // development build on a device, so it can be tried without finishing the Cove first.
+        public static bool ForestOpen { get; set; }
         public static bool IsolateSaves { get; set; }
         // The mode being played; each mode loads its own save.
         public static GameMode Mode { get; set; }
@@ -33,7 +40,7 @@ namespace AquaHaven
             QualitySettings.vSyncCount = 0;
             if (!Application.isBatchMode && !IsolateSaves)
             {
-                if (!Launched) Mode = PlayerPrefs.GetInt(LastMode) == (int)GameMode.Adventure ? GameMode.Adventure : GameMode.Cove;
+                if (!Launched) Mode = (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(LastMode), 0, GameModes.Count - 1);
                 store = new TankStore(Application.persistentDataPath, rules.Variant, Mode);
             }
             var saved = store?.Load();
@@ -46,10 +53,11 @@ namespace AquaHaven
             }
 #endif
             Simulation = new AquariumSimulation(rules, saved, null, Mode);
-            Simulation.Missions = missions;
+            Simulation.Missions = Mode == GameMode.Forest ? forestMissions : missions;
             Simulation.MissionCompleted += OnMissionCompleted;
             Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
             view.Configure(Simulation.Ecosystem, rules);
+            view.Forest = Mode == GameMode.Forest;
             Simulation.AuraChanged += OnAura;
             Simulation.KoroCollected += view.Snap;
             Simulation.Ate += view.Eat;
@@ -76,18 +84,19 @@ namespace AquaHaven
             hud.Bind(this, rules, view);
             view.Layout();
             view.ReefStages = Simulation.ReefStages;
+            view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, 0);
             view.DrawChomper(Simulation, 0);
             view.DrawBloo(Simulation, 0);
             hud.Refresh();
             if (Launched) return;
             // On launch the tank waits behind the start screen until a mode is chosen (#29).
-            coveSaved = store != null && (Mode == GameMode.Cove ? saved != null
-                : new TankStore(Application.persistentDataPath, rules.Variant).Exists);
-            adventureSaved = store != null && (Mode == GameMode.Adventure ? saved != null
-                : new TankStore(Application.persistentDataPath, rules.Variant, GameMode.Adventure).Exists);
+            for (int i = 0; i < tankSaved.Length && store != null; i++)
+                tankSaved[i] = i == (int)Mode ? saved != null
+                    : new TankStore(Application.persistentDataPath, rules.Variant, (GameMode)i).Exists;
+            CheckForest();
             Simulation.Paused = true;
-            hud.ShowStart(true, coveSaved, adventureSaved);
+            hud.ShowStart(true, tankSaved, ForestOpen);
         }
 
         void Start()
@@ -116,6 +125,7 @@ namespace AquaHaven
                 remainder -= AquariumSimulation.Step;
             }
             view.ReefStages = Simulation.ReefStages;
+            view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
             view.DrawBloo(Simulation, dt);
@@ -156,7 +166,7 @@ namespace AquaHaven
             }
             if (mode == Mode)
             {
-                hud.ShowStart(false, coveSaved, adventureSaved);
+                hud.ShowStart(false, tankSaved, ForestOpen);
                 Simulation.Paused = false;
                 return;
             }
@@ -173,12 +183,14 @@ namespace AquaHaven
             water.Cancel();
             Simulation.Paused = true;
             Save();
-            if (Mode == GameMode.Cove && store != null) coveSaved = true;
-            if (Mode == GameMode.Adventure && store != null) adventureSaved = true;
+            if (store != null)
+                for (int i = 0; i < tankSaved.Length; i++)
+                    tankSaved[i] = i == (int)Mode || new TankStore(Application.persistentDataPath, rules.Variant, (GameMode)i).Exists;
+            CheckForest();
             sound.Click();
             sound.Pause(false);
             hud.ShowPause(false);
-            hud.ShowStart(true, coveSaved, adventureSaved);
+            hud.ShowStart(true, tankSaved, ForestOpen);
         }
 
         public void Buy()
@@ -288,12 +300,44 @@ namespace AquaHaven
             Save();
         }
 
+        // Opens Emerald Forest for good once the Adventure is restored, also for a tank restored before this version.
+        void CheckForest()
+        {
+            if (store == null || ForestOpen) return;
+            ForestOpen = PlayerPrefs.GetInt(ForestKey) == 1 || tankSaved[(int)GameMode.Forest] ||
+                         (Debug.isDebugBuild && !Application.isEditor);
+            if (ForestOpen) return;
+            var adventure = Mode == GameMode.Adventure ? Simulation.State
+                : new TankStore(Application.persistentDataPath, rules.Variant, GameMode.Adventure).Load();
+            if (adventure == null) return;
+            bool restored = adventure.won;
+            for (int i = 0; i < missions.Count && i < 31; i++)
+                restored |= missions[i].kind == MissionGoal.FullTank && (adventure.goals & (1 << i)) != 0;
+            if (restored) OpenForest();
+        }
+
+        void OpenForest()
+        {
+            ForestOpen = true;
+            if (store == null) return;
+            PlayerPrefs.SetInt(ForestKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        // From the win screen: the restored Cove stays as it is, and the next tank begins.
+        public void EnterForest()
+        {
+            Simulation.KeepPlaying();
+            Choose(GameMode.Forest);
+        }
+
         // The Cove is complete (#80): the tank waits behind the win screen until the player chooses.
         void OnWon()
         {
             water.Cancel();
             Simulation.Paused = true;
             sound.Win();
+            if (Mode == GameMode.Adventure) OpenForest();
             hud.ShowWin(true);
             Save();
         }

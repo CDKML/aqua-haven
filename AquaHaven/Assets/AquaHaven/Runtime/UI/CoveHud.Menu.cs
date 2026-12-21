@@ -31,6 +31,7 @@ namespace AquaHaven
                 if (text.text == "PAUSED") paused = text;
                 else if (!title) title = text;
             }
+            if (InForest) title.text = "Emerald Forest";
             Place(title, 0, 272);
             Place(paused, 0, 206);
 

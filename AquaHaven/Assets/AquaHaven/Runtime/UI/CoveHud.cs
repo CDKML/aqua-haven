@@ -95,6 +95,7 @@ namespace AquaHaven
             adventure.interactable = true;
             adventure.onClick.AddListener(() => game.Choose(GameMode.Adventure));
             adventureAction = adventure.GetComponentsInChildren<Text>(true)[2];
+            ForestCard();
             StartExit();
             ArrangeMenu();
             VersionLabels();
@@ -103,8 +104,10 @@ namespace AquaHaven
         }
 
         Text adventureAction;
+        bool InForest => game.Simulation.Mode == GameMode.Forest;
 
-        public void ShowStart(bool active, bool coveSaved, bool adventureSaved = false)
+        // saved: which tanks have a save, by GameMode.
+        public void ShowStart(bool active, bool[] saved, bool forestOpen)
         {
             start.SetActive(active);
             // The game controls hide behind the start screen, so nothing there looks tappable.
@@ -117,8 +120,21 @@ namespace AquaHaven
             controls.blocksRaycasts = !active;
             if (!active) return;
             menu.SetActive(false);
-            coveAction.text = coveSaved ? "Continue" : "New tank";
-            if (adventureAction) adventureAction.text = adventureSaved ? "Continue" : "New adventure";
+            coveAction.text = saved[(int)GameMode.Cove] ? "Continue" : "New tank";
+            if (adventureAction) adventureAction.text = saved[(int)GameMode.Adventure] ? "Continue" : "New adventure";
+            forest.interactable = forestOpen;
+            forestAction.text = !forestOpen ? "Restore the Sunlit Cove first"
+                : saved[(int)GameMode.Forest] ? "Continue" : "New adventure";
+            // Three cards fit a 16:10 screen and wider; anything narrower shrinks them together.
+            float width = ((RectTransform)start.transform).rect.width;
+            float fit = width > 0 ? Mathf.Min(1, width / (3 * CardStep)) : 1;
+            var cards = new[] { cove, adventure, forest };
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var box = (RectTransform)cards[i].transform;
+                box.localScale = Vector3.one * fit;
+                box.anchoredPosition = new Vector2((i - 1) * CardStep * fit, box.anchoredPosition.y);
+            }
         }
 
         // The pause menu gains an exit button and a one-line motion explanation.
@@ -148,6 +164,29 @@ namespace AquaHaven
                 motionNote.fontStyle = FontStyle.Normal;
                 motionNote.resizeTextMaxSize = 22;
                 motionNote.resizeTextMinSize = 14;
+            }
+        }
+
+        // Emerald Forest's card (#166), beside the Cove and Adventure cards, which narrow to make room.
+        const float CardStep = 490, CardWidth = 470;
+        Button forest;
+        Text forestAction;
+
+        void ForestCard()
+        {
+            forest = Instantiate(adventure, start.transform);
+            forest.name = "Forest mode";
+            forest.onClick = new Button.ButtonClickedEvent();
+            forest.onClick.AddListener(() => game.Choose(GameMode.Forest));
+            var texts = forest.GetComponentsInChildren<Text>(true);
+            texts[0].text = "Emerald Forest";
+            texts[1].text = "A second Adventure tank. Regrow the kelp to carry Lumi's glow further.";
+            forestAction = texts[2];
+            foreach (var card in new[] { cove, adventure, forest })
+            {
+                Shape(card, CardWidth, 340, 0, ((RectTransform)card.transform).anchoredPosition.y);
+                foreach (var text in card.GetComponentsInChildren<Text>(true))
+                    text.rectTransform.sizeDelta = new Vector2(CardWidth - 60, text.rectTransform.sizeDelta.y);
             }
         }
 
@@ -433,8 +472,8 @@ namespace AquaHaven
             // The first food upgrade, once the player can afford it (#114).
             if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return "Upgrades: drop more food at once";
             // The reef (#13): its first stage once affordable, and the last step to Sanctuary on a complete tank.
-            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return "Upgrades: regrow the reef";
-            if (sim.TankComplete && !sim.ReefRestored) return "Restore the reef in Upgrades";
+            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return InForest ? "Upgrades: regrow the forest" : "Upgrades: regrow the reef";
+            if (sim.TankComplete && !sim.ReefRestored) return InForest ? "Regrow the forest in Upgrades" : "Restore the reef in Upgrades";
             if (first.stage == 0) return growth;
             if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
             if (full) return "Tank full: evolve your Goldies";
