@@ -123,6 +123,47 @@ namespace AquaHaven.Tests
             Assert.False(caught);
         }
 
+        // #183: it pulls up beside Lumi, draws back, then covers the gap in a blink; taps count throughout.
+        [Test] public void WindsUpBesideLumiBeforeItStrikes()
+        {
+            var sim = New();
+            RunTo(sim, EelPhase.Approaching);
+            float Gap() => (sim.Eel.pos - sim.State.lumiPos).magnitude;
+            Run(sim, rules.EelApproach - rules.EelWindup - .2f);
+            Assert.AreEqual(0, sim.EelWindup, "still swimming in");
+            Run(sim, .25f);
+            Assert.Greater(sim.EelWindup, 0);
+            float arrived = Gap();
+            Assert.Greater(arrived, 1.5f, "it stops short of her");
+            Run(sim, rules.EelWindup * .65f);
+            float drawn = Gap();
+            Assert.Greater(drawn, arrived + .3f, "it draws back");
+            Assert.False(sim.LumiCaught);
+            float last = drawn, step = 0;
+            for (int i = 0; i < 60 && sim.Eel.Phase == EelPhase.Approaching; i++)
+            {
+                sim.Tick();
+                step = Mathf.Max(step, last - Gap());
+                last = Gap();
+            }
+            Assert.AreEqual(EelPhase.Coiled, sim.Eel.Phase);
+            Assert.AreEqual(0, last, 1e-3f);
+            Assert.Less(step, 1, "a dart, not a jump");
+            Assert.AreEqual(0, sim.EelWindup);
+        }
+
+        [Test] public void TapsDuringTheWindupStopTheStrike()
+        {
+            var sim = New();
+            RunTo(sim, EelPhase.Approaching);
+            Run(sim, rules.EelApproach - rules.EelWindup * .5f);
+            Assert.True(sim.HitEel(sim.Eel.pos));
+            Assert.True(sim.HitEel(sim.Eel.pos));
+            Assert.AreEqual(EelPhase.Leaving, sim.Eel.Phase);
+            Assert.AreEqual(0, sim.EelWindup);
+            Assert.False(sim.LumiCaught);
+        }
+
         [Test] public void OneVisitorAtATime()
         {
             var sim = New();

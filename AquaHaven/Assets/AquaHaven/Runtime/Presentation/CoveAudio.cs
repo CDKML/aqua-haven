@@ -227,15 +227,21 @@ namespace AquaHaven
         {
             if (Time.unscaledTime < nextGulp) return;
             nextGulp = Time.unscaledTime + .12f;
+            Pitched(nibble, .75f, .68f);
+        }
+
+        // A cue at another pitch, on a pooled voice so it bends nothing else.
+        void Pitched(AudioClip sound, float gain, float pitch)
+        {
             if (voices == null || voices.Length == 0)
             {
-                effects.PlayOneShot(nibble, .7f);
+                effects.PlayOneShot(sound, gain);
                 return;
             }
             var source = voices[voice];
             voice = (voice + 1) % voices.Length;
-            source.pitch = .68f;
-            source.PlayOneShot(nibble, .75f);
+            source.pitch = pitch;
+            source.PlayOneShot(sound, gain);
         }
 
         void OnKoro() => effects.PlayOneShot(shell, .28f);
@@ -319,16 +325,38 @@ namespace AquaHaven
             enabled = true;
         }
 
+        // An octave up: at its own pitch the tap sits below what a phone speaker plays (#183).
         void OnEelHit()
         {
-            if (chomperTap) effects.PlayOneShot(chomperTap, .4f);
+            if (chomperTap) Pitched(chomperTap, 1, 2);
         }
+
+        // Eelshade cues actually started; tests check that each step of a visit has one.
+        public int EelCues { get; private set; }
+        // The coil notes a fourth lower announce him.
+        const float EelArrivalPitch = .75f;
 
         void OnEelChanged(EelPhase from, EelPhase to)
         {
-            if (to == EelPhase.Coiled && eelCoil) effects.PlayOneShot(eelCoil, .55f);
+            if (to == EelPhase.Approaching && eelCoil)
+            {
+                Pitched(eelCoil, .8f, EelArrivalPitch);
+                EelCues++;
+                Duck();
+            }
+            if (to == EelPhase.Coiled && eelCoil)
+            {
+                effects.PlayOneShot(eelCoil, 1);
+                EelCues++;
+                Duck();
+            }
             if (from != EelPhase.Coiled) return;
-            if (eelRelease) effects.PlayOneShot(eelRelease, .55f);
+            if (eelRelease)
+            {
+                effects.PlayOneShot(eelRelease, 1);
+                EelCues++;
+                Duck();
+            }
             // The fish link again at once; the release already says so.
             nextLink = Time.unscaledTime + 4;
         }

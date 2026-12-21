@@ -35,9 +35,11 @@ namespace AquaHaven
                     return;
                 case EelPhase.Approaching:
                     e.timer += Step;
-                    // Closes the gap in the time that is left, so it reaches Lumi on the dot wherever she drifts.
-                    float left = rules.EelApproach - e.timer;
-                    e.pos = left <= Step ? State.lumiPos : Vector2.Lerp(e.pos, State.lumiPos, Step / left);
+                    // Closes the gap in the time that is left, so it is beside Lumi on the dot wherever she drifts.
+                    float left = rules.EelApproach - e.timer, swim = left - rules.EelWindup;
+                    if (left <= Step) e.pos = State.lumiPos;
+                    else if (swim > 0) e.pos = Vector2.Lerp(e.pos, Beside(e, EelStandoff), Mathf.Min(1, Step / swim));
+                    else e.pos = Beside(e, StrikeDistance(EelWindup));
                     if (left <= Step) EnterEel(e, EelPhase.Coiled);
                     return;
                 case EelPhase.Coiled:
@@ -53,6 +55,23 @@ namespace AquaHaven
                     EnterEel(e, EelPhase.Idle);
                     return;
             }
+        }
+
+        // The wind-up (#183): it waits this far from Lumi, draws back a little more, then darts in over the last part.
+        const float EelStandoff = 1.9f, EelDrawBack = .7f;
+        public const float EelStrike = .78f;
+
+        // 0 while it swims in, rising to 1 as it reaches Lumi.
+        public float EelWindup => State.eel.Phase != EelPhase.Approaching || rules.EelWindup <= 0 ? 0
+            : Mathf.Clamp01(1 - (rules.EelApproach - State.eel.timer) / rules.EelWindup);
+
+        Vector2 Beside(EelVisit e, float distance) => State.lumiPos + new Vector2(e.side * distance, 0);
+
+        static float StrikeDistance(float windup)
+        {
+            if (windup < EelStrike) return EelStandoff + EelDrawBack * Mathf.SmoothStep(0, 1, windup / EelStrike);
+            float dart = (windup - EelStrike) / (1 - EelStrike);
+            return (EelStandoff + EelDrawBack) * (1 - dart * dart);
         }
 
         void EnterEel(EelVisit e, EelPhase phase)

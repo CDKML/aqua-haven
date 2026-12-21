@@ -104,8 +104,10 @@ namespace AquaHaven
         [Header("Eelshade, Emerald Forest (#179)")]
         [Tooltip("Seconds of play before its first visit, once Lumi's bonus has been seen")]
         [SerializeField, Min(0)] float eelFirst = 25;
-        [Tooltip("Seconds it takes to swim in and reach Lumi")]
-        [SerializeField, Min(.1f)] float eelApproach = 3;
+        [Tooltip("Seconds from its arrival until it coils around Lumi, wind-up included")]
+        [SerializeField, Min(.1f)] float eelApproach = 3.8f;
+        [Tooltip("The last part of the approach: it stops beside Lumi, draws back and darts in (#183)")]
+        [SerializeField, Min(0)] float eelWindup = 1.1f;
         [Tooltip("Seconds it holds Lumi, pausing only her bonus, when nobody taps it")]
         [SerializeField, Min(0)] float eelHold = 3;
         [Tooltip("Taps to drive it off")]
@@ -265,6 +267,7 @@ namespace AquaHaven
         public float KelpReach => kelpReach;
         public float EelFirst => eelFirst;
         public float EelApproach => eelApproach;
+        public float EelWindup => Mathf.Min(eelWindup, eelApproach);
         public float EelHold => eelHold;
         public int EelHealth => eelHealth;
         public float EelHitRadius => eelHitRadius;

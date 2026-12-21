@@ -83,7 +83,8 @@ namespace AquaHaven
                 if (caught) lumi.color = new Color(.68f, .74f, .8f, 1);
                 // Arrival hop: a quick squash-and-stretch on Lumi itself, not on the ring.
                 float hop = state.reducedMotion ? 0 : .3f * burst * Mathf.Sin(flash * 9);
-                float pulse = state.reducedMotion ? 0 : .055f * Mathf.Sin(clock * (3 + 2 * ringGlow)) + hop;
+                float pulse = state.reducedMotion ? 0 : .055f * Mathf.Sin(clock * (3 + 2 * ringGlow)) + hop +
+                    .06f * eelThreat * Mathf.Sin(clock * 40);
                 lumi.transform.localScale = new Vector3(1 + pulse, 1 - pulse, 1);
                 // Lean gently into the drift; a jellyfish trails its bell rather than turning.
                 float lean = state.reducedMotion || dt <= 0 ? 0 : Mathf.Clamp((at.x - lumiLast.x) / dt * -9, -12, 12);

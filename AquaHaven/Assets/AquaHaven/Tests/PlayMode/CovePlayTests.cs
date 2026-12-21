@@ -943,10 +943,25 @@ namespace AquaHaven.Tests
             e.pos = new Vector2(-4, 1);
             yield return null;
             Assert.AreEqual("EelshadeSwim", view.EelPose);
+            Assert.False(view.EelRingShown);
             yield return Capture("EelSwimPhone",848,477);
+            // The wind-up (#183): beside Lumi with a ring closing on her, before anything is lost.
+            var tuning = ScriptableObject.CreateInstance<CoveBalance>();
+            e.timer = tuning.EelApproach - tuning.EelWindup * .5f;
+            Object.DestroyImmediate(tuning);
+            yield return null;
+            Assert.AreEqual(EelPhase.Approaching, e.Phase);
+            Assert.AreEqual("EelshadeSwim", view.EelPose);
+            Assert.True(view.EelRingShown, "a ring closes on Lumi");
+            Assert.Greater((e.pos - State.lumiPos).magnitude, 1.5f);
+            Assert.Greater(ring.color.a, bright * .5f, "her own ring still works");
+            yield return Capture("EelWindupPhone",848,477);
             for (float t = 0; t < 4 && e.Phase != EelPhase.Coiled; t += Time.unscaledDeltaTime) yield return null;
             yield return null;
             Assert.AreEqual("EelshadeCoil", view.EelPose);
+            Assert.False(view.EelRingShown);
+            int cues = game.Sound.EelCues;
+            Assert.Greater(cues, 0, "the coil has a cue");
             Assert.Less(ring.color.a, bright * .5f, "the ring goes dim");
             e.timer = 0;
             yield return Capture("EelCoilPhone",848,477);
@@ -962,6 +977,7 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(EelPhase.Leaving, e.Phase);
                 yield return null;
                 Assert.AreEqual("EelshadeStartled", view.EelPose);
+                Assert.AreEqual(cues + 1, game.Sound.EelCues, "and so does the release");
                 Assert.Greater(ring.color.a, bright * .5f, "the ring is back");
                 yield return Capture("EelStartledPhone",848,477);
                 foreach (var pellet in State.food) Assert.False(pellet.active, "a tap on the eel never drops food");
