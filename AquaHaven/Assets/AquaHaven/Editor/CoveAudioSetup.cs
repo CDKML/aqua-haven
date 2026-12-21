@@ -98,6 +98,8 @@ namespace AquaHaven.Editor
             Link("starveWarning", "StarvationWarning.wav");
             Link("fishLost", "FishLost.wav");
             Link("adventureRetry", "AdventureRetry.wav");
+            Link("eelCoil", "EelshadeCoil.wav");
+            Link("eelRelease", "EelshadeRelease.wav");
             data.ApplyModifiedPropertiesWithoutUndo();
             var target = new SerializedObject(game);
             target.FindProperty("sound").objectReferenceValue = controller;

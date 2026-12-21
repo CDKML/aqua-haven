@@ -667,6 +667,21 @@ namespace AquaHaven.Editor
             Debug.Log("Emerald Forest installed");
         }
 
+        // Eelshade's poses and its two cues (#179).
+        [MenuItem("AquaHaven/Install Eelshade")]
+        public static void InstallEelshade()
+        {
+            Object Need(Object asset, string name) => asset ? asset : throw new System.InvalidOperationException(name);
+            Object Cue(string name) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+name+".wav"),name);
+            Object Pose(string name) => Need(SpriteOf(name),name);
+            Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
+                "eelSwim",Pose("EelshadeSwim"),"eelCoil",Pose("EelshadeCoil"),"eelStartled",Pose("EelshadeStartled")));
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),
+                "eelCoil",Cue("EelshadeCoil"),"eelRelease",Cue("EelshadeRelease")));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Eelshade installed");
+        }
+
         // Eight rows fit between the heading and Close (#107).
         const float MissionRowTop = 290, MissionRowHeight = 64;
 

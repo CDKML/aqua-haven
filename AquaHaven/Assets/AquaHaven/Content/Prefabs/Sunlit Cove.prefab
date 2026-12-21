@@ -475,6 +475,8 @@ MonoBehaviour:
   starveWarning: {fileID: 8300000, guid: 48410de403134946b99bb07439cd6203, type: 3}
   fishLost: {fileID: 8300000, guid: 9277034409934b8c9bf7219a2a0f70eb, type: 3}
   adventureRetry: {fileID: 8300000, guid: fb476532fb38487f9a390aa36e3d88e7, type: 3}
+  eelCoil: {fileID: 8300000, guid: 392205982d094e9b91dafc29b2bf7de9, type: 3}
+  eelRelease: {fileID: 8300000, guid: 0986118fcd0848ceaf278878712b9f0a, type: 3}
   coinGain: 0.34
   chainWindow: 0.7
   chainCap: 5

@@ -20,6 +20,13 @@ Three tracks, open once Bloo is owned: guard range 1.8 to 3, recharge 4 to 2.2 s
 
 The second scenario is a third `GameMode` with Adventure's rules (`IsAdventure()`), its own save file (`-forest`) and its own `MissionList`. It opens once the Sunlit Cove Adventure is won and stays open. Each regrown stage adds 0.4 to Lumi's radius, following the kelp idea in `HABITATS.md`: restoring the habitat helps feeding. Coins don't carry over between tanks; the shared economy of #26 stays separate until this tank is playtested.
 
+## Eelshade pauses Lumi's bonus and nothing else (#179)
+
+- He comes only after the player has seen a link in the forest, so losing the bonus means something.
+- Taps count on his way in as well as while he coils. The habitat study only had taps on the coil; acting on the warning should pay off.
+- He and Chomper take turns, so there is never more than one thing to fight.
+- He gives no coins when driven off. Getting the bonus back is the reward, and nothing can be farmed.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

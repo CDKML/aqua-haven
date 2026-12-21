@@ -2,6 +2,26 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.66 · Eelshade in Emerald Forest (#179)
+
+**What changed.** The forest has its own visitor. About 25 seconds after your first link there, Eelshade swims in and coils around Lumi. Her ring goes dim and only her bonus stops: ordinary coins keep coming and no fish is hurt.
+- **Two taps free her.** They count while he swims in too, so a quick player can keep him off her.
+- **Left alone,** he lets go after 3 seconds. He returns every 60 to 100 seconds of play.
+- He and Chomper never visit at the same time.
+- He has two falling notes as he coils and the same two rising when Lumi is free.
+
+**Why.** You asked for new scenarios, and this makes the forest play differently from the Cove. Codex drew him (#176) and made the sounds (#178); both pull requests were reviewed and merged on 2026-12-21.
+
+**Checks.** 109 EditMode tests passed, including the new `EelTests`. The five related PlayMode tests passed, one of them after a fix to the test's own setup. Captures reviewed at phone size. 0.1.66 is installed on the Xiaomi and opens its tanks, but an Eelshade visit has not been seen on a phone yet. The sound balance needs your ear.
+
+**Worth a look.** The timings are first guesses. Codex's forest plants (#175) are not in: their bases are cut flat and the flat style clashes with the painting, so changes were requested.
+
+## 0.1.65 · The first Back press works (#173)
+
+**What changed.** After a launch, Android's Back button could be ignored the first time, on the start screen and in a tank. The game now hears every press.
+
+**Checks.** A new PlayMode test sends a quick first press from a keyboard that has just appeared. It failed on the old code and passes now. On the Xiaomi, Back opened the pause menu in 0.1.66. The phone was in use at the time, so whether that was the first press after launch is still to be confirmed.
+
 ## 0.1.64 · Emerald Forest, a second Adventure tank (#166)
 
 **What changed.** The first new scenario. Restoring the Sunlit Cove Adventure opens Emerald Forest, from a button on the win screen and a third card on the start screen. It has its own save, so the Cove stays as you left it.

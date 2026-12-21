@@ -34,6 +34,14 @@ namespace AquaHaven
         public float Speed => Debug.isDebugBuild ? debugSpeed : 1;
         public CoveAudio Sound => sound;
 
+        // Back on Android, Escape on a keyboard. An action hears every press, even the first one from a keyboard that
+        // only just appeared and one released within the same frame; reading the key directly missed those (#173).
+        readonly InputAction back = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
+
+        void OnEnable() => back.Enable();
+        void OnDisable() => back.Disable();
+        void OnDestroy() => back.Dispose();
+
         void Awake()
         {
             Application.targetFrameRate = 60;
@@ -69,6 +77,8 @@ namespace AquaHaven
             Simulation.ChomperHit += OnChomperHit;
             Simulation.Scared += _ => view.ChomperLunge();
             Simulation.ChomperChanged += OnChomper;
+            Simulation.EelHit += OnEelHit;
+            Simulation.EelChanged += OnEel;
             Simulation.BlooRepelled += OnBlooRepelled;
             Simulation.CoinStolen += view.CoinStolen;
             Simulation.LootSettled += OnLootSettled;
@@ -87,6 +97,7 @@ namespace AquaHaven
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, 0);
             view.DrawChomper(Simulation, 0);
+            view.DrawEel(Simulation, 0);
             view.DrawBloo(Simulation, 0);
             hud.Refresh();
             if (Launched) return;
@@ -110,8 +121,8 @@ namespace AquaHaven
         {
             view.Layout();
             // Back on the start screen leaves the game, as its Exit button does (#164).
-            if (hud.AtStart && hud.CanExit && Keyboard.current?.escapeKey.wasPressedThisFrame == true) Quit();
-            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
+            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
             {
                 // Back closes the upgrade shop before it pauses.
                 if (Shopping) ShowUpgrades(false);
@@ -128,6 +139,7 @@ namespace AquaHaven
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
+            view.DrawEel(Simulation, dt);
             view.DrawBloo(Simulation, dt);
             view.DrawDying(Mathf.Min(.1f, Time.unscaledDeltaTime));
             if (strandedPending && view.Dying == 0)
@@ -280,7 +292,8 @@ namespace AquaHaven
 
         // Nothing else on screen and Chomper away, so the window interrupts nothing.
         bool CanIntroduce => !Simulation.Paused && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
-            !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle;
+            !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle &&
+            Simulation.Eel.Phase == EelPhase.Idle;
 
         void Introduce(int index)
         {
@@ -466,8 +479,34 @@ namespace AquaHaven
 
         public bool Collect(Vector2 from, Vector2 to) => Simulation.Sweep(view.ToTank(from), view.ToTank(to), .54f);
 
-        // True when the press landed on Chomper, even while the tap cooldown runs, so it never feeds or collects (#44).
-        public bool Strike(Vector2 screen) => Simulation.HitChomper(view.ToTank(screen));
+        // True when the press landed on Chomper, even while the tap cooldown runs, or on Eelshade (#179), so it never
+        // feeds or collects (#44).
+        public bool Strike(Vector2 screen)
+        {
+            var at = view.ToTank(screen);
+            return Simulation.HitChomper(at) || Simulation.HitEel(at);
+        }
+
+        void OnEelHit()
+        {
+            view.EelHit();
+            bool last = Simulation.Eel.health <= 0;
+            Haptics.Pulse(last ? 50 : 28, last ? 220 : 140);
+        }
+
+        // Words back up the poses: what stopped, what to do and when it is over (#179).
+        void OnEel(EelPhase from, EelPhase to)
+        {
+            dirty = true;
+            if (to == EelPhase.Approaching) hud.Notify("Eelshade is after Lumi! Tap it twice", 3);
+            else if (to == EelPhase.Coiled) hud.Notify("Lumi's bonus is paused. Tap Eelshade!", 3);
+            else if (to == EelPhase.Leaving)
+            {
+                if (from == EelPhase.Coiled) view.LumiArrived();
+                hud.Notify(from != EelPhase.Coiled ? "Eelshade fled!" : Simulation.Eel.DrivenOff
+                    ? "Lumi is free! Her bonus is back" : "Eelshade let go. Lumi's bonus is back", 2.5f);
+            }
+        }
 
         // Every hit bends him from the tap point and buzzes the phone; the hit that drives him off buzzes harder.
         void OnChomperHit()

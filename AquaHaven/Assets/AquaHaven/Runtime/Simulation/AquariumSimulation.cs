@@ -216,7 +216,8 @@ namespace AquaHaven
             // Bloo acts before Chomper hunts, so an inflation can stop a lunge in the same tick.
             if (Ecosystem && State.bloo) UpdateBloo();
             if (Ecosystem) UpdateEncounter();
-            sources[0] = new AuraSystem.Source(State.lumiPos, LumiRadius, LumiBoost);
+            if (Ecosystem) UpdateEel();
+            sources[0] = new AuraSystem.Source(State.lumiPos, LumiRadius, LumiCaught ? 0 : LumiBoost);
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateStarvation();
             UpdateStats();
