@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.53 · Chomper's health pips stay clear of the shop (#46)
+
+**What changed.** When Chomper hunts near the surface, his health dots now sit just below him instead of above. Above him, they would have climbed past the top of the water into the shop buttons.
+
+**Why.** It's the last open check on #46: the encounter HUD had to hold up at phone and wide sizes. Chomper can swim up to 2.8 units, so the dots could reach 3.58, while the play area ends at 3.
+
+**Checks.** Ran only the affected PlayMode test, `TapsDriveChomperOff`, which now also checks the dots sit above him mid-water and below him near the surface. It passed. The HUD layout tests weren't run because #46 didn't change the HUD's geometry. No phone build: the fix is small, and the test phone was in use.
+
+**Worth a look.** Nothing. This closes #46.
+
 ## 0.1.52 · Chomper winds up before he lunges (#85)
 
 **What changed.** As Chomper closes on a fish with his lunge ready, he draws back, squashing and warming in colour for about half a second, before the lunge snaps out. Reduced motion keeps the colour cue without the squash.

@@ -992,6 +992,11 @@ namespace AquaHaven.Tests
                 yield return null;
                 Assert.AreEqual(8,view.ChomperPipsShown,"one pip per hit he can take (#46)");
                 Assert.AreEqual(7,view.ChomperPipsFilled,"the hit emptied a pip");
+                Assert.False(view.PipsBelow,"above him mid-water");
+                c.pos = new Vector2(0, 2.8f);
+                yield return null;
+                Assert.True(view.PipsBelow,"under him near the surface, clear of the shop row");
+                c.pos = Vector2.zero;
                 c.hitCooldown = 10;
                 yield return Click(mouse,at);
                 Assert.AreEqual(7,c.health,"no damage while the tap cooldown runs");
