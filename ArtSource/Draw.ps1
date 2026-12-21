@@ -2,7 +2,7 @@
 using namespace System.Windows
 using namespace System.Windows.Media
 using namespace System.Windows.Media.Imaging
-param([switch]$HelpersOnly)
+param([switch]$HelpersOnly, [switch]$ReefOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $root = Join-Path $PSScriptRoot '../AquaHaven/Assets/AquaHaven/Content/Art'
@@ -33,6 +33,24 @@ function Save-Drawing($name,$size,$draw) {
     $stream = [IO.File]::Create((Join-Path $root "$name.png"))
     try { $png.Save($stream) } finally { $stream.Dispose() }
 }
+if (!$HelpersOnly) {
+# Original Sunlit Cove sprout for the Reef tab (#148).
+Save-Drawing Reef 256 {
+    $edge = '214A48'
+    Paint-Shape '49AA83' 'M121,206 C85,151 120,125 96,88 Q68,39 142,14 C132,64 182,66 146,134 Q127,161 141,206 Z' $edge 9
+    Paint-Shape 'ACD96D' 'M119,167 C123,110 65,67 133,26 C108,74 152,95 119,167 Z'
+    Paint-Shape '388E80' 'M120,211 Q114,148 68,141 C27,133 14,106 17,67 Q34,81 64,72 C103,66 128,110 120,147 L135,206 Z' $edge 9
+    Paint-Shape '83D29A' 'M23,79 Q94,62 111,131 Q70,92 23,79 Z'
+    Paint-Shape '68B862' 'M130,211 C120,166 145,152 158,114 Q173,68 237,76 C211,96 236,146 192,157 Q153,163 148,213 Z' $edge 9
+    Paint-Shape 'D4E783' 'M144,172 Q170,77 224,83 Q190,95 175,142 Z'
+    Paint-Shape '63BC9A' 'M107,213 Q100,193 66,193 Q27,189 22,155 C70,166 91,135 122,204 Z' $edge 8
+    Paint-Shape 'D98D58' 'M60,221 Q62,198 95,202 Q121,174 151,200 Q188,192 201,223 Q153,245 60,221 Z' '683E36' 8
+    Paint-Shape 'FFDA88' 'M74,216 Q82,204 100,208 Q125,184 146,205 Q172,198 185,216 Q124,206 74,216 Z'
+}
+if ($ReefOnly) { return }
+
+}
+
 
 Save-Drawing Lumi 256 {
     foreach ($x in 69,106,144,181) {

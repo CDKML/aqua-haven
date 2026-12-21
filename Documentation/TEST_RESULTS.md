@@ -559,3 +559,9 @@ Unity warned about stripped unused terrain shader passes and rate limiting on an
 ## Open checks
 
 No physical phone or iOS run, mobile frame-time trace, long thermal test, 30-fish stress run, analytics cohort or D1 measurement. Offline growth, threats, audio and a level-ending victory were outside this pass.
+
+## 0.1.60 · Reef shop icon (#148)
+
+Original vector sprout drawn by Codex with the project’s WPF drawing helpers. No third-party art. Run `pwsh -Sta -File ArtSource/Draw.ps1 -ReefOnly` to recreate the transparent 256 × 256 Reef.png. The existing importer and GUID are unchanged.
+
+[Unity shop capture at 848 × 477](Screenshots/UpgradeShopReefPhone.png) shows the sprout on the selected tab and dark badge. All 27 PlayMode tests passed. EditMode passed 217 of 218. LumiBonusIsMeasuredAndHelpersCapAtOne also failed on the original game files at 7499c62. No simulation changes.
