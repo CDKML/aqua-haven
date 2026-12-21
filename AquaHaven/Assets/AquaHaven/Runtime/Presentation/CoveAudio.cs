@@ -18,6 +18,8 @@ namespace AquaHaven
         [SerializeField] AudioClip starveWarning, fishLost, adventureRetry;
         [Tooltip("Eelshade (#179): two falling notes as it coils, the same two rising as Lumi is free")]
         [SerializeField] AudioClip eelCoil, eelRelease;
+        [Tooltip("Reefcrab (#196): both claws on the gate, and the last one coming loose")]
+        [SerializeField] AudioClip crabGrip, crabRelease;
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
@@ -110,6 +112,10 @@ namespace AquaHaven
             simulation.CoinStolen += OnCoinStolen;
             simulation.EelChanged += OnEelChanged;
             simulation.EelHit += OnEelHit;
+            simulation.CrabChanged += OnCrabChanged;
+            simulation.CrabLatched += OnCrabLatched;
+            simulation.CrabBroke += OnCrabBroke;
+            simulation.CrabHit += OnEelHit;
             musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
             hasUndertow = music.clip && undertow && undertow.clip;
@@ -147,6 +153,10 @@ namespace AquaHaven
             simulation.CoinStolen -= OnCoinStolen;
             simulation.EelChanged -= OnEelChanged;
             simulation.EelHit -= OnEelHit;
+            simulation.CrabChanged -= OnCrabChanged;
+            simulation.CrabLatched -= OnCrabLatched;
+            simulation.CrabBroke -= OnCrabBroke;
+            simulation.CrabHit -= OnEelHit;
         }
 
         public void Feed() => effects.PlayOneShot(pellet, .55f);
@@ -360,6 +370,28 @@ namespace AquaHaven
             // The fish link again at once; the release already says so.
             nextLink = Time.unscaledTime + 4;
         }
+
+        // Reefcrab cues actually started (test hook).
+        public int CrabCues { get; private set; }
+
+        void CrabCue(AudioClip clip, float pitch)
+        {
+            if (!clip) return;
+            if (pitch == 1) effects.PlayOneShot(clip, 1);
+            else Pitched(clip, .8f, pitch);
+            CrabCues++;
+            Duck();
+        }
+
+        // His grip a fourth lower announces him, as Eelshade's coil does.
+        void OnCrabChanged(CrabPhase from, CrabPhase to)
+        {
+            if (to == CrabPhase.Approaching) CrabCue(crabGrip, EelArrivalPitch);
+            else if (to == CrabPhase.Leaving && !simulation.Crab.beaten) CrabCue(crabRelease, 1);
+        }
+
+        void OnCrabLatched() => CrabCue(crabGrip, 1);
+        void OnCrabBroke() => CrabCue(crabRelease, 1);
 
         void OnBlooBracing()
         {

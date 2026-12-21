@@ -1034,6 +1034,83 @@ namespace AquaHaven.Tests
             yield return Capture("StartFourPhone",848,477);
         }
 
+        // #196: Reefcrab shuts Koro's shortcut. His claws come loose one by one and grab again; breaking his grip drives him off.
+        [UnityTest] public IEnumerator ReefcrabGripsTheGateUntilBothClawsLetGo()
+        {
+            CoveGame.Mode = GameMode.Kingdom;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var sim = game.Simulation;
+            State.goals |= 3;
+            State.chomper.count = 1;
+            State.chomper.nextIn = 1e6f;
+            State.koro = true;
+            State.reefLevel = 3;
+            State.koroPassages = 1;
+            yield return null;
+            Assert.IsNull(view.CrabPose);
+            Assert.True(sim.ShortcutOpen);
+            var tuning = ScriptableObject.CreateInstance<CoveBalance>();
+            var c = sim.Crab;
+            c.phase = (int)CrabPhase.Approaching;
+            c.timer = 1.8f;
+            yield return null;
+            Assert.AreEqual("ReefcrabWalk", view.CrabPose);
+            Assert.False(view.CrabRingShown);
+            yield return Capture("CrabWalkPhone",848,477);
+            c.timer = tuning.CrabApproach - tuning.CrabWindup * .5f;
+            yield return null;
+            Assert.True(view.CrabRingShown, "a ring closes on the gate");
+            Assert.True(sim.ShortcutOpen, "nothing is shut yet");
+            yield return Capture("CrabWindupPhone",848,477);
+            for (float t = 0; t < 4 && c.Phase != CrabPhase.Gripping; t += Time.unscaledDeltaTime) yield return null;
+            yield return null;
+            Assert.AreEqual("ReefcrabBoth", view.CrabPose);
+            Assert.False(sim.ShortcutOpen);
+            int cues = game.Sound.CrabCues;
+            Assert.Greater(cues, 0, "the grip has a cue");
+            yield return Capture("CrabGripPhone",848,477);
+            yield return Capture("CrabGripWide",1060,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                int balance = State.balance;
+                yield return null;
+                Assert.Less(view.ToScreen(sim.CrabClaw(1)).x, Screen.safeArea.xMax - 10, "his right claw is in reach");
+                c.timer = 0;
+                yield return Click(mouse,view.ToScreen(sim.CrabPos));
+                Assert.True(c.LeftHolds && c.RightHolds, "his body is not the target");
+                yield return Click(mouse,view.ToScreen(sim.CrabClaw(1)));
+                Assert.Greater(c.right, 0);
+                c.right = 1;
+                yield return null;
+                Assert.AreEqual("ReefcrabLeft", view.CrabPose);
+                yield return Capture("CrabOneClawPhone",848,477);
+                c.right = .001f;
+                for (float t = 0; t < 1 && !c.RightHolds; t += Time.unscaledDeltaTime) yield return null;
+                yield return null;
+                Assert.AreEqual("ReefcrabBoth", view.CrabPose, "too slow: it grabs again");
+                c.broken = tuning.CrabGrips - 1;
+                yield return Click(mouse,view.ToScreen(sim.CrabClaw(1)));
+                c.right = 5;
+                yield return Click(mouse,view.ToScreen(sim.CrabClaw(-1)));
+                Assert.AreEqual(CrabPhase.Leaving, c.Phase);
+                yield return null;
+                Assert.AreEqual("ReefcrabStartled", view.CrabPose);
+                Assert.AreEqual(cues + 1, game.Sound.CrabCues, "and so does the release");
+                Assert.True(sim.ShortcutOpen);
+                foreach (var pellet in State.food) Assert.False(pellet.active, "a tap on him never drops food");
+                Assert.AreEqual(balance, State.balance);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                Object.DestroyImmediate(tuning);
+            }
+        }
+
         // #194: restoring Emerald Forest opens the way to the Forgotten Kingdom.
         [UnityTest] public IEnumerator RestoringTheForestOpensTheKingdom()
         {

@@ -127,6 +127,26 @@ namespace AquaHaven
         [Tooltip("Seconds between visits after the first, chosen at random in this range")]
         [SerializeField] Vector2 eelGap = new Vector2(60, 100);
 
+        [Header("The shell gate and Reefcrab, Forgotten Kingdom (#196)")]
+        [Tooltip("Seconds Koro spends inside the passage between the gate and the mosaic")]
+        [SerializeField, Min(0)] float koroPassage = .4f;
+        [Tooltip("Seconds of play before his first visit, once Koro has used the passage")]
+        [SerializeField, Min(0)] float crabFirst = 20;
+        [Tooltip("Seconds from his arrival until he grips the gate, and the last part of it spent winding up")]
+        [SerializeField, Min(.1f)] float crabApproach = 5, crabWindup = 1.2f;
+        [Tooltip("Seconds he keeps the passage shut when nobody drives him off")]
+        [SerializeField, Min(0)] float crabHold = 14;
+        [Tooltip("How often both claws must be loose at once to drive him off")]
+        [SerializeField, Min(1)] int crabGrips = 3;
+        [Tooltip("Seconds until a claw that was hit grabs again, how much sooner after each broken grip, and the shortest")]
+        [SerializeField, Min(.1f)] float crabRegrab = 1.1f, crabRegrabFaster = .2f, crabRegrabShortest = .6f;
+        [Tooltip("Seconds he reels after a broken grip")]
+        [SerializeField, Min(.1f)] float crabStagger = .7f;
+        [Tooltip("How close to the middle of a claw a hit has to land, and his whole body: a tap there never feeds")]
+        [SerializeField, Min(.1f)] float crabClawRadius = .75f, crabHitRadius = 1.3f, crabLeaveSpeed = 5;
+        [Tooltip("Seconds between visits after the first, chosen at random in this range")]
+        [SerializeField] Vector2 crabGap = new Vector2(60, 100);
+
         [Header("Bloo defender (M3, #48)")]
         [Tooltip("Price; Bloo can be bought once Chomper has appeared")]
         [SerializeField, Min(1)] int blooPrice = 200;
@@ -277,6 +297,18 @@ namespace AquaHaven
         public int BlooPrice => blooPrice;
         public float KelpReach => kelpReach;
         public float PalacePath => palacePath;
+        public float KoroPassage => koroPassage;
+        public float CrabFirst => crabFirst;
+        public float CrabApproach => crabApproach;
+        public float CrabWindup => Mathf.Min(crabWindup, crabApproach);
+        public float CrabHold => crabHold;
+        public int CrabGrips => crabGrips;
+        public float CrabRegrab(int broken) => Mathf.Max(crabRegrabShortest, crabRegrab - crabRegrabFaster * broken);
+        public float CrabStagger => crabStagger;
+        public float CrabClawRadius => crabClawRadius;
+        public float CrabHitRadius => crabHitRadius;
+        public float CrabLeaveSpeed => crabLeaveSpeed;
+        public float CrabGap(float random01) => Mathf.Lerp(Mathf.Min(crabGap.x, crabGap.y), Mathf.Max(crabGap.x, crabGap.y), random01);
         public float EelFirst => eelFirst;
         public float EelApproach => eelApproach;
         public float EelWindup => Mathf.Min(eelWindup, eelApproach);

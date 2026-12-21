@@ -85,6 +85,10 @@ namespace AquaHaven
             Simulation.EelHit += OnEelHit;
             Simulation.EelGlanced += OnEelGlanced;
             Simulation.EelChanged += OnEel;
+            Simulation.CrabHit += OnCrabHit;
+            Simulation.CrabGlanced += OnCrabGlanced;
+            Simulation.CrabBroke += OnCrabBroke;
+            Simulation.CrabChanged += OnCrab;
             Simulation.BlooRepelled += OnBlooRepelled;
             Simulation.CoinStolen += view.CoinStolen;
             Simulation.LootSettled += OnLootSettled;
@@ -104,7 +108,9 @@ namespace AquaHaven
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, 0);
             view.DrawChomper(Simulation, 0);
+            view.PlaceGate(Simulation);
             view.DrawEel(Simulation, 0);
+            view.DrawCrab(Simulation, 0);
             view.DrawBloo(Simulation, 0);
             hud.Refresh();
             if (Launched) return;
@@ -147,7 +153,9 @@ namespace AquaHaven
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, dt);
             view.DrawChomper(Simulation, dt);
+            view.PlaceGate(Simulation);
             view.DrawEel(Simulation, dt);
+            view.DrawCrab(Simulation, dt);
             view.DrawBloo(Simulation, dt);
             view.DrawDying(Mathf.Min(.1f, Time.unscaledDeltaTime));
             if (strandedPending && view.Dying == 0)
@@ -301,7 +309,7 @@ namespace AquaHaven
         // Nothing else on screen and Chomper away, so the window interrupts nothing.
         bool CanIntroduce => !Simulation.Paused && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
             !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle &&
-            Simulation.Eel.Phase == EelPhase.Idle;
+            Simulation.Eel.Phase == EelPhase.Idle && Simulation.Crab.Phase == CrabPhase.Idle;
 
         void Introduce(int index)
         {
@@ -509,12 +517,12 @@ namespace AquaHaven
 
         public bool Collect(Vector2 from, Vector2 to) => Simulation.Sweep(view.ToTank(from), view.ToTank(to), .54f);
 
-        // True when the press landed on Chomper, even while the tap cooldown runs, or on Eelshade (#179), so it never
-        // feeds or collects (#44).
+        // True when the press landed on Chomper, even while the tap cooldown runs, on Eelshade (#179)
+        // or on Reefcrab (#196), so it never feeds or collects (#44).
         public bool Strike(Vector2 screen)
         {
             var at = view.ToTank(screen);
-            return Simulation.HitChomper(at) || Simulation.HitEel(at);
+            return Simulation.HitChomper(at) || Simulation.HitEel(at) || Simulation.HitCrab(view.ToTankFree(screen));
         }
 
         void OnEelHit()
@@ -538,6 +546,31 @@ namespace AquaHaven
                 hud.Notify(from != EelPhase.Coiled ? "Eelshade fled!" : Simulation.Eel.DrivenOff
                     ? "Lumi is free! Her bonus is back" : "Eelshade let go. Lumi's bonus is back", 2.5f);
             }
+        }
+
+        void OnCrabHit()
+        {
+            view.CrabHit();
+            Haptics.Pulse(28, 140);
+        }
+
+        void OnCrabGlanced() => hud.Notify(Simulation.Crab.Phase == CrabPhase.Approaching
+            ? "Wait until he grabs the gate, then hit his claws" : "Aim for Reefcrab's claws!", 1.5f);
+
+        void OnCrabBroke()
+        {
+            Haptics.Pulse(50, 220);
+            if (!Simulation.Crab.beaten) hud.Notify("He's slipping! Both claws again", 1.5f);
+        }
+
+        // Words back up the poses: what is shut, what to do and when it is over (#196).
+        void OnCrab(CrabPhase from, CrabPhase to)
+        {
+            dirty = true;
+            if (to == CrabPhase.Approaching) hud.Notify("Reefcrab is after the shell gate!", 3);
+            else if (to == CrabPhase.Gripping) hud.Notify("Koro's shortcut is shut. Knock both claws loose!", 3);
+            else if (to == CrabPhase.Leaving) hud.Notify(Simulation.Crab.beaten
+                ? "The gate is free! Koro's shortcut is back" : "Reefcrab let go. Koro's shortcut is back", 2.5f);
         }
 
         // Every hit bends him from the tap point and buzzes the phone; the hit that drives him off buzzes harder.

@@ -788,6 +788,11 @@ MonoBehaviour:
   blooPuff: {fileID: 21300000, guid: eb1e1254ef664e60b09efc28f466e5bc, type: 3}
   chomper: {fileID: 2495983722203222206}
   ripple: {fileID: 2430677819899313462}
+  crabWalk: {fileID: 21300000, guid: 12e2ca2295e24b2883544ae76482f668, type: 3}
+  crabBoth: {fileID: 21300000, guid: 87ccf3e2981a442bbcd04bbf55e8daa3, type: 3}
+  crabLeft: {fileID: 21300000, guid: a2c5c0c5464f410e845fb5ea1f514a54, type: 3}
+  crabRight: {fileID: 21300000, guid: 36187ca31ea04e40abd31fd20f8d310a, type: 3}
+  crabStartled: {fileID: 21300000, guid: 4c89271de350432eac819a7ee5de8888, type: 3}
   eelSwim: {fileID: 21300000, guid: fb361f9ea31d45e5bd30c12566382b57, type: 3}
   eelCoil: {fileID: 21300000, guid: 890e631c470a46d08d0dcdf035ac61ee, type: 3}
   eelStartled: {fileID: 21300000, guid: 1fa07a0d7d424f81a87682243fd44abc, type: 3}

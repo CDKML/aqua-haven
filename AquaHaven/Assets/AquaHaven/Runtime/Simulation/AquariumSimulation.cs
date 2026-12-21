@@ -150,6 +150,8 @@ namespace AquaHaven
         void MoveKoro()
         {
             if (State.cooldownTicks > 0) State.cooldownTicks--;
+            if (KoroInPassage()) return;
+            float speed = KoroSpeed;
             // Coins on the sand come first; with the landing sense Koro waits under a falling coin
             // only when none is left to grab (#117).
             bool sense = KoroSense;
@@ -159,7 +161,7 @@ namespace AquaHaven
             {
                 ref Drop coin = ref State.coins[i];
                 if (!coin.active) continue;
-                float dx = Mathf.Abs(coin.pos.x - State.koroX);
+                float dx = KoroRoute(coin.pos.x, speed, out _, out _);
                 if (coin.floor > 0)
                 {
                     if (dx >= landedDistance) continue;
@@ -175,7 +177,13 @@ namespace AquaHaven
             int nearest = landed >= 0 ? landed : falling;
             if (nearest < 0) return;
             var target = State.coins[nearest];
-            State.koroX = Mathf.MoveTowards(State.koroX, target.pos.x, KoroSpeed * Step);
+            // Through the shell gate, when that way is quicker (#196).
+            if (KoroRoute(target.pos.x, speed, out float door, out float exit) < Mathf.Abs(target.pos.x - State.koroX))
+            {
+                WalkToDoor(door, exit, speed);
+                return;
+            }
+            State.koroX = Mathf.MoveTowards(State.koroX, target.pos.x, speed * Step);
             if (State.cooldownTicks != 0 || target.floor <= 0 || Mathf.Abs(State.koroX - target.pos.x) > .25f) return;
             if (!TryCollect(nearest, target.pickupId)) return;
             State.cooldownTicks = Mathf.CeilToInt(KoroPickup * 60);
@@ -217,6 +225,7 @@ namespace AquaHaven
             if (Ecosystem && State.bloo) UpdateBloo();
             if (Ecosystem) UpdateEncounter();
             if (Ecosystem) UpdateEel();
+            if (Ecosystem) UpdateCrab();
             sources[0] = new AuraSystem.Source(State.lumiPos, LumiRadius, LumiCaught ? 0 : LumiBoost);
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateStarvation();

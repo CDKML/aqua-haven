@@ -56,6 +56,13 @@ From the owner's playtest of 0.1.68: too weak and too easy to target. More healt
 - The helpers arrive in a different order: Koro with the third Goldie, then Chomper and Bloo after Koro's first 10 coins, and Lumi once 6 Goldies have grown up.
 - The mosaic stands right of the place in `ArtSource/Kingdom/README.md`, clear of the Feed button.
 
+## Reefcrab shuts only the shortcut (#196)
+
+- `HABITATS.md` left two options: a miss pauses Koro, or Reefcrab closes just the shortcut. The second is in the game, so a miss never costs more than time.
+- One tap per claw would repeat what made the first Eelshade too easy. Claws grab again, and he must lose his grip three times.
+- He first comes after Koro has used the gate, as Eelshade first comes after Lumi's glow has been seen.
+- The gate and mosaic positions come from the painting on the current screen, and he moves in where a notch would cover his right claw.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:
