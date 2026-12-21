@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sunlit Cove · Restoration studies</title>
+<style>body{background:#163a4a;color:ivory;font:16px system-ui}a{color:inherit;margin:1em}canvas{display:block}</style>
+<canvas id="scene" width="848" height="477"></canvas>
+<script>window.onerror=m=>document.body.append(m)</script><script>
+// Original vector cutouts in plate pixels. The three roots replace repeated sand tufts.
+const pieces = {};
+function paint(name,w,h,x,y,draw){
+  const tile=document.createElement('canvas');
+  tile.width=w; tile.height=h;
+  const c=tile.getContext('2d');
+  const wash=(a,b)=>{
+    const g=c.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,a); g.addColorStop(1,b); return g;
+  };
+  function oval(x,y,a,b,color){
+    c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill();
+  }
+  c.save();
+  c.translate(w/2,h-6); c.scale(1,.075);
+  const shadow=c.createRadialGradient(0,0,0,0,0,w*.45);
+  shadow.addColorStop(0,'#274c50a0');shadow.addColorStop(1,'#274c5000');
+  oval(0,0,w*.45,80,shadow);c.restore();
+  draw(c,wash,oval);
+  pieces[name]={tile,x,y};
+}
+paint('RibbonGrass',180,156,954,696,(c,wash)=>{
+  const greens=[['#54b89c','#205e62'],['#b6ce72','#327560'],['#83c384','#286862']];
+  for(const [x,y,bend,width,k=0] of [[36,34,32,14,2],[104,7,-46,17,1],[160,50,-39,18,0],
+    [13,70,37,17],[71,24,31,16,2],[135,27,19,15,1],[84,58,-32,15],[168,87,-26,13],
+    [39,86,19,14],[115,79,-24,14,2],[72,102,19,12,1]]){
+    const base=90+(x-90)*.22,mid=(152+y)/2;
+    const spine='M'+base+' 154 Q'+(base+bend)+' '+mid+' '+x+' '+y;
+    c.fillStyle=wash(...greens[k]);
+    c.fill(new Path2D(spine+' Q'+(base+bend+width*2.7)+' '+mid+' '+(base+4)+' 154Z'));
+    c.strokeStyle='#e2ed9b66';c.lineWidth=1.6;c.stroke(new Path2D(spine));
+  }
+});
+paint('ApricotFan',164,150,308,662,(c,wash)=>{
+  const stems=[
+    [16,'M81 145 Q68 97 88 61 T87 14'],
+    [12,'M76 110 Q31 91 43 50 L39 26 M44 76 Q9 73 13 43'],
+    [10,'M79 83 Q55 68 64 39 M91 56 Q118 50 119 22'],
+    [14,'M79 126 Q127 104 119 78 Q114 61 146 43'],
+    [9,'M121 93 Q149 93 151 71 M106 108 Q94 95 102 76 M64 123 Q40 126 26 101']
+  ];
+  c.lineCap=c.lineJoin='round';
+  for(const [offset,scale,top,base] of [[1,1.22,'#cd7160','#884958'],[0,1,'#ffb36b','#b54f55'],[-2,.35,'#ffdd94','#ef8765']]){
+    c.save();c.translate(offset,offset);
+    c.strokeStyle=wash(top,base);
+    for(const [width,path] of stems){c.lineWidth=width*scale;c.stroke(new Path2D(path))}
+    c.restore();
+  }
+});
+paint('HoneyTubes',142,98,622,742,(c,wash,oval)=>{
+  for (const [x,y,r,lean] of [[33,33,16,-14],[76,17,19,4],[114,37,15,13],[53,57,20,-7],[93,62,15,5]]){
+    c.save();c.translate(x,y);
+    const h=96-y;
+    c.fillStyle=wash('#ffd177','#ae5343');
+    c.beginPath();c.moveTo(-r,0);c.quadraticCurveTo(-r*.7,h*.6,-lean-r*.8,h-5);
+    c.quadraticCurveTo(-lean,h+4,-lean+r*.8,h-5);c.quadraticCurveTo(r*.7,h*.5,r,0);c.fill();
+    oval(0,0,r,r*.56,'#ffdb85');oval(0,0,r*.68,r*.34,'#934b43');
+    oval(-r*.52,r,.14*r,.26*r,'#ffdc8799');oval(0,r*1.35,.13*r,.15*r,'#a24e4566');
+    c.restore();
+  }
+});
+function link(label,canvas){
+  const a=document.createElement('a');a.textContent=a.download=label+'.png';
+  a.href=canvas.toDataURL();document.body.append(a);
+}
+(async()=>{
+  const plate=new Image();plate.src='../../AquaHaven/Assets/AquaHaven/Content/Art/SunlitCove.png';
+  await plate.decode();
+  const c=document.querySelector('canvas').getContext('2d');
+  c.scale(848/1672,477/941);c.drawImage(plate,0,0);
+  for(const [name,{tile,x,y}] of Object.entries(pieces)){c.drawImage(tile,x,y);link(name,tile)}
+  link('ReefStudy',c.canvas);
+})().catch(e=>document.body.append(e.message));
+</script>

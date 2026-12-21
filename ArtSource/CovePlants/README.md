@@ -32,3 +32,19 @@ The [original background](../SunlitCove.md) was AI-generated. ImageGen supplied 
 At 848 × 477, the neutral composite differed from the original by 0.006 on average per RGB channel, with a peak of 9 on a 0–255 scale. Inspected both bend extremes without visible doubled plants or holes at that size. These checks used offline composites. Check the Unity import, reduced motion and wide-screen framing during integration.
 
 No SDK, data, audience or store upload changed here. When recapturing screenshots or trailers, review each asset under [Google Play AI declarations](../../Documentation/GOOGLE_PLAY_DATA_SAFETY.md).
+
+## Additional restoration pieces · #154
+
+![Suggested restored sand at phone size](../../Documentation/Screenshots/ReefStudy.png)
+
+Codex drew these original vector silhouettes with gradient washes in [Reef.html](Reef.html). No third-party artwork. Serve the repository locally over loopback and open that page to export the transparent PNGs and preview. The preview uses the existing baked Cove as a stand-in for the three restored layers. Keep the clean plate in Unity.
+
+Replace the three duplicate Sand placements in TankView.Plants with these proposed rectangles. Keep the original three layers. Use 100 PPU, bottom centre pivots, no flip. Keep roots fixed and disable bending in Reduced Motion.
+
+| Piece | Plate rectangle | Root | Suggested bend |
+| --- | --- | --- | --- |
+| ApricotFan | 308, 662, 164, 150 | 390, 812 | 2 px |
+| RibbonGrass | 954, 696, 180, 156 | 1044, 852 | 5 px |
+| HoneyTubes | 622, 742, 142, 98 | 693, 840 | static |
+
+The warm fan makes the arch stage easier to spot. Keep each piece below fish and pickups. Both side columns tested fully transparent. Verify import, stage reveals, coin contrast and wide screens during integration. No runtime or store changes in this handoff.
