@@ -82,7 +82,7 @@ namespace AquaHaven.Tests
 
         [Test] public void RowsNameTheForestStages()
         {
-            Assert.AreEqual("Stage 1 of 3: ribbon grass. Lumi's glow +0.4", CoveHud.ForestStage(0, .4f));
+            Assert.AreEqual("Stage 1 of 3: jade fronds. Lumi's glow +0.4", CoveHud.ForestStage(0, .4f));
             Assert.AreEqual("The forest is fully regrown", CoveHud.ForestStage(3, .4f));
         }
     }

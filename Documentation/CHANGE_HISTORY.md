@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.68 · Emerald Forest under its canopy (#186, #168)
+
+**What changed.** The forest no longer looks like a green Cove. It has Codex's canopy painting, with kelp trunks on both sides and one shaft of light. Its restoration now grows the forest's own plants instead of the Cove's: jade fronds, an amber rosette, then the sun kelp. They sway, and the shop names them. The rules, goals and prices are the same, and existing forest saves keep their stages.
+
+I placed the plants differently from Codex's notes, because on the new painting the kelp disappeared against a trunk.
+
+The Forgotten Kingdom's terrace painting replaced its earlier background in the project. That tank can't be played yet.
+
+**Why.** You asked for new scenarios, and issue #186 records your approval of the two paintings (#185).
+
+**Checks.** 26 EditMode and 5 PlayMode tests passed for the forest, reef, upgrades and Eelshade. Captures of the bare tank, the regrown tank and Eelshade's wind-up reviewed at phone size.
+
+**Worth a look.** The rosette still has a small sandy base from the older painting. Codex is asked for a mossy one.
+
 ## 0.1.67 · Eelshade winds up, and you can hear him (#183)
 
 **What changed.** From your playtest of 0.1.66:

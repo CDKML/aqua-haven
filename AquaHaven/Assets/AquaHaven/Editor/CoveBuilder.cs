@@ -101,7 +101,7 @@ namespace AquaHaven.Editor
                 settings.spritePivot = name == "Fan" ? new Vector2(189,232)/512 :
                     name == "Wing" ? new Vector2(279,225)/512 : Vector2.one * .5f;
                 settings.spritePixelsPerUnit = name == "Pellet" ? 350 : name == "Coin" ? 180 :
-                    name == "Chip" ? 100 : name == "SunlitCove" || name == "EmeraldForest" ? 100 : 200;
+                    name == "Chip" ? 100 : name is "SunlitCove" or "EmeraldForest" or "ForgottenKingdomPlate" ? 100 : 200;
                 if (name == "Chip") settings.spriteBorder = Vector4.one * 56;
                 settings.mipmapEnabled = name.StartsWith("Goldie") || name == "Fan" || name == "Wing";
                 settings.filterMode = FilterMode.Bilinear;
@@ -661,7 +661,20 @@ namespace AquaHaven.Editor
             }
             var painting = SpriteOf("EmeraldForest");
             if (!painting) throw new System.InvalidOperationException("EmeraldForest.png");
-            Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),"forest",painting));
+            // The three plants that grow back in it, after the Cove's six (#168).
+            Texture2D Cutout(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Content+"Art/ForestPlants/"+name+".png")
+                ?? throw new System.InvalidOperationException(name);
+            string[] grown = { "JadeFronds", "AmberRosette", "SunKelp" };
+            Edit(Prefabs+"Tank.prefab", root =>
+            {
+                Link(root.GetComponent<TankView>(),"forest",painting);
+                var tank = new SerializedObject(root.GetComponent<TankView>());
+                var plants = tank.FindProperty("plants");
+                plants.arraySize = 6+grown.Length;
+                for (int i = 0; i < grown.Length; i++)
+                    plants.GetArrayElementAtIndex(6+i).objectReferenceValue = Cutout(grown[i]);
+                tank.ApplyModifiedPropertiesWithoutUndo();
+            });
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveGame>(true),"forestMissions",list));
             AssetDatabase.SaveAssets();
             Debug.Log("Emerald Forest installed");
