@@ -15,6 +15,8 @@ namespace AquaHaven
         static readonly Color ThreatRing = new Color(1, .74f, .4f), ThreatTint = new Color(1, .66f, .52f);
 
         public void EelHit() => eelHit = 1;
+        // The size of a tank unit on this screen, for judging taps on art that does not stretch with the tank.
+        public Vector2 TankScale => World(Vector2.one) - World(Vector2.zero);
         // The pose on screen, or null while the eel is away (test hook).
         public string EelPose => eel && eel.enabled ? eel.sprite.name : null;
         // The ring closing on Lumi is on screen (test hook).
@@ -49,8 +51,8 @@ namespace AquaHaven
             // The coil never mirrors, so its opening stays over Lumi's face.
             float facing = e.Phase == EelPhase.Leaving ? e.side : -e.side;
             eel.flipX = !coiled && facing > 0;
-            // Tapped once, the coil sits looser.
-            float loose = coiled && e.health < rules.EelHealth ? 1.14f : 1;
+            // Each hit leaves the coil a little looser.
+            float loose = coiled ? 1 + .08f * (1 - e.health / (float)rules.EelHealth) : 1;
             float squeeze = calm ? 0 : coiled ? .03f * Mathf.Sin(clock * 6) : 0;
             float jolt = calm ? 0 : .12f * eelHit;
             // Wind-up (#183): it bunches up, trembles and warms in tint, then stretches out as it darts.
@@ -61,7 +63,8 @@ namespace AquaHaven
             eel.transform.localScale = new Vector3(loose + squeeze + jolt - .24f * coil + .22f * dart,
                 loose + squeeze - jolt + .16f * coil - .12f * dart, 1);
             float sway = calm || coiled ? 0 : 7 * Mathf.Sin(clock * 7) * (1 - coil) + 3 * Mathf.Sin(clock * 45) * coil;
-            eel.transform.localRotation = Quaternion.Euler(0, 0, sway);
+            // The coil turns, so its head circles Lumi: that is where taps count (#191).
+            eel.transform.localRotation = Quaternion.Euler(0, 0, coiled ? e.angle : sway);
             eel.color = Color.Lerp(Color.Lerp(Color.white, ThreatTint, .8f * bunch), new Color(1, .85f, .7f), calm ? 0 : eelHit);
         }
 

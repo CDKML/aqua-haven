@@ -109,10 +109,19 @@ namespace AquaHaven
         [Tooltip("The last part of the approach: it stops beside Lumi, draws back and darts in (#183)")]
         [SerializeField, Min(0)] float eelWindup = 1.1f;
         [Tooltip("Seconds it holds Lumi, pausing only her bonus, when nobody taps it")]
-        [SerializeField, Min(0)] float eelHold = 3;
-        [Tooltip("Taps to drive it off")]
-        [SerializeField, Min(1)] int eelHealth = 2;
+        [SerializeField, Min(0)] float eelHold = 8;
+        [Tooltip("Hits on the head to drive it off")]
+        [SerializeField, Min(1)] int eelHealth = 4;
+        [Tooltip("Its whole body: a tap here never feeds, but only the head takes a hit")]
         [SerializeField, Min(.1f)] float eelHitRadius = 1.4f, eelLeaveSpeed = 5;
+        [Tooltip("How close to the middle of its head a hit has to land (#191)")]
+        [SerializeField, Min(.1f)] float eelHeadRadius = .8f;
+        [Tooltip("Seconds between hits that count")]
+        [SerializeField, Min(0)] float eelTapCooldown = .3f;
+        [Tooltip("How far up and down it weaves on the way in")]
+        [SerializeField, Min(0)] float eelWeave = 1.2f;
+        [Tooltip("Degrees per second its head circles Lumi, and how much faster after each hit")]
+        [SerializeField, Min(0)] float eelSpin = 100, eelSpinPerHit = 30;
         [Tooltip("Seconds between visits after the first, chosen at random in this range")]
         [SerializeField] Vector2 eelGap = new Vector2(60, 100);
 
@@ -271,6 +280,10 @@ namespace AquaHaven
         public float EelHold => eelHold;
         public int EelHealth => eelHealth;
         public float EelHitRadius => eelHitRadius;
+        public float EelHeadRadius => eelHeadRadius;
+        public float EelTapCooldown => eelTapCooldown;
+        public float EelWeave => eelWeave;
+        public float EelSpin(int hits) => eelSpin + eelSpinPerHit * hits;
         public float EelLeaveSpeed => eelLeaveSpeed;
         public float EelGap(float random01) => Mathf.Lerp(Mathf.Min(eelGap.x, eelGap.y), Mathf.Max(eelGap.x, eelGap.y), random01);
         public float BlooRadius => UpgradeValue(Upgrade.BlooRange, 0);
