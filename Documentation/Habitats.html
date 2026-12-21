@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AquaHaven · Beyond Sunlit Cove</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(848px,100%);background:radial-gradient(ellipse at top,#163e49,#081d29 80%);min-height:100vh;color:#fbf2d9;font:16px/1.45 system-ui}
+header,footer,.controls,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0}
+h1,h2,p{margin:0}h1{font:normal clamp(24px,5vw,36px) Georgia}h2{font:26px Georgia;margin-bottom:7px}
+small{font:bold 11px system-ui;letter-spacing:2px;color:#8bd5c3}
+button{color:inherit;background:#183c49;border:1px solid #41626b;border-radius:12px;padding:10px 15px;font:bold 14px system-ui;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:default}button:hover{border-color:#ffe098}button:focus-visible{outline:3px solid white;outline-offset:2px}
+button[aria-pressed=true],#run{color:#152f39;background:#ffdc93;border-color:#ffdc93}
+nav{display:grid;grid-template-columns:repeat(4,1fr);padding-top:0}nav button{padding:8px 3px}
+#tank{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;background:#245c7a;isolation:isolate}
+#water{width:100%;height:100%;object-fit:cover}
+.sprite,.target,.zone{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1}
+.sprite img,svg{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+.sprite{pointer-events:none}
+.zone{border:2px dashed #fff3ccaa;border-radius:50%;background:#a2ffe22b}
+.target{border:2px dashed #fff9db;border-radius:50%;background:#fffad51f;box-shadow:0 0 0 2px #09263966;min-height:0;padding:0}
+.target:hover,.target:focus-visible{background:#ffdf8566}
+.target b:empty{display:none}.target b{position:absolute;bottom:-.5em;right:-.2em;background:#fff0c4;border-radius:50%;width:1.55em;line-height:1.55;color:#19354b;font-size:max(12px,1.8cqw)}
+#cue,#tag{position:absolute;left:50%;transform:translateX(-50%);background:#102e40ef;border-radius:18px;padding:.4em 1em;text-align:center;white-space:nowrap;font:bold 2.25cqw system-ui}
+#cue{top:4%;color:#fff3cf}#tag{bottom:4%;font-size:2cqw}
+#meter{position:absolute;bottom:0;height:1%;background:#ffdb91;left:0}
+.controls{justify-content:flex-start;flex-wrap:wrap}.controls label{margin-left:auto}
+article{border-top:1px solid #38616a;padding:15px 0}p,label,footer{color:#b4d7da}footer{font-size:13px;border-top:1px solid #38616a}
+@keyframes float{to{translate:0 -4px}}.drift{animation:float 2.1s ease-in-out infinite alternate}
+@keyframes gone{to{opacity:0;filter:grayscale(1);translate:-8px -14px}}.lost{animation:gone .95s forwards}
+.still .drift{animation:none}.still .lost{animation:none;opacity:0}
+@media(max-width:870px){header,footer,article,.controls,nav{padding-inline:10px}}
+@media(max-width:600px){nav{grid-template-columns:1fr 1fr;gap:5px}.controls label{margin-left:0}button{font-size:13px}header small{font-size:9px}}
+</style>
+<header><div><small>AQUAHAVEN &nbsp; / &nbsp; ADVENTURE</small><h1>Beyond Sunlit Cove</h1></div><small>PLAYABLE STUDY</small></header>
+<nav aria-label="Aquariums"></nav>
+<section id="tank" aria-label="Encounter">
+<img id="water" alt=""><div id="actors"></div>
+<div id="cue" role="status"></div><div id="tag"></div><div id="meter"></div>
+</section>
+<div class="controls">
+<button id="run">Start 6 s challenge</button><button id="miss">See a miss</button><button id="reset">Reset</button>
+<label><input id="motion" type="checkbox"> Reduced motion</label>
+</div>
+<article><h2 id="name"></h2><p id="note"></p></article>
+<footer>Try the marked targets at your own pace or start a timed round. Each round resets independently. No progress is saved.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const art = '../AquaHaven/Assets/AquaHaven/Content/Art/';
+const places = [
+  ['Emerald Forest','Eelshade','Tap the eel twice to free Lumi','Lumi keeps her boost','Lumi loses her boost for 3 s',
+   'The eel winds around Lumi’s light. A first tap loosens the coil. A second breaks it. A miss pauses the bonus while ordinary coin production continues.'],
+  ['Forgotten Kingdom','Reefcrab','Tap both claws to save the arch','The arch stays open','The arch closes for 3 s',
+   'A crab clamps down on a restored arch. Release each claw once, in either order. While the gate is shut, Koro takes a break. The restoration itself stays intact.'],
+  ['Amethyst Caverns','Bubble Thief','Collect the three coins before the thief','All three coins saved','Uncollected coins swept away',
+   'A siphon draws in loose coins. Rescue as many as you can. The pearl is safe, as is everything already in your wallet.'],
+  ['Midnight Abyss','Duskwing','Tap Bloo, then the shield to block the strike','Bloo stops the dive','One Adventure Goldie lost',
+   'The ray lines up a dive. Send Bloo into its path to protect the marked Goldie. A missed block costs one Adventure fish. The other survives and play continues.']
+];
+const drawings = [
+  `<path d="M108 20Q80 49 58 29Q27 7 11 38L29 37Q64 70 87 49L72 66Z" fill="#c36b76"/>
+   <path d="M114 18Q97 72 52 50Q26 39 22 65Q23 77 57 70Q102 61 85 91Q78 104 48 94Q88 95 76 82Q73 79 42 87Q2 97 4 63Q8 16 53 33Q91 47 114 18" fill="#583451"/>
+   <path d="M7 68Q22 91 56 77Q97 68 78 94Q90 76 58 84Q14 99 7 68" fill="#ebb88a" stroke="none"/>
+   <path d="M10 51L34 44Q31 65 10 51" fill="#ffda88"/><circle cx="18" cy="51" r="3"/><path d="M7 63L24 61" fill="none"/>`,
+  `<path d="M30 80L12 87L6 102M38 85L27 104M90 80L108 87L114 102M82 85L93 104" stroke-width="7" fill="none"/>
+   <path d="M25 67L36 42L83 42L97 67L85 89Q60 102 35 89Z" fill="#aa514b"/>
+   <path d="M31 70Q60 92 89 70L82 89Q60 100 38 89Z" fill="#e2aa73"/>
+   <path d="M35 53L54 59Q42 74 35 53M85 53L66 59Q78 74 85 53" fill="#ffe392"/><circle cx="45" cy="58" r="2"/><circle cx="75" cy="58" r="2"/><path d="M48 77Q60 70 72 77" fill="none"/>
+   <path id="claw" d="M31 71L14 56Q-9 29 18 10L18 33L33 18Q48 43 26 52L38 64Z" fill="#de7152"/>
+   <use href="#claw" transform="translate(120 0) scale(-1 1)"/>`,
+  `<path d="M74 74Q98 88 107 52L116 86L100 82Q90 106 64 92Z" fill="#ef9971"/>
+   <path d="M11 70L32 62Q27 20 69 22Q110 23 98 68Q85 100 42 84L18 92Z" fill="#387a88"/>
+   <path d="M35 49Q77 24 99 46L91 64L39 66Z" fill="#303955"/>
+   <path d="M43 49L62 53Q47 67 43 49M71 53L88 49Q87 65 71 53" fill="#ffdf94"/>
+   <ellipse cx="16" cy="80" rx="10" ry="14" fill="#ffb182"/><ellipse cx="16" cy="80" rx="4" ry="7"/>
+   <path d="M60 75Q86 68 85 83Q81 94 60 75" fill="#f3bd75"/>`,
+  `<path d="M68 55Q122 77 114 26Q108 66 69 50Z" fill="#db7966"/>
+   <path d="M9 62Q27 42 28 8Q62 14 67 44L95 61L67 72Q55 112 19 113Q34 80 9 62Z" fill="#483554"/>
+   <path d="M29 12L55 52L26 40M25 109L54 69L32 83" fill="#db7365" stroke="none"/>
+   <path d="M9 62Q23 42 59 56Q30 79 9 62Z" fill="#b85660"/>
+   <path d="M17 53L39 55Q29 68 17 53Z" fill="#fff1b1"/>`
+];
+let index = 0, hits = new Set(), phase = 'ready', timer, end;
+const nav = document.querySelector('nav');
+places.forEach(([place],i) => {
+  const button = document.createElement('button');
+  button.textContent = place;
+  button.onclick = () => select(i);
+  nav.append(button);
+});
+function select(i){
+  index = i;
+  const [place,enemy,,,,note] = places[i];
+  $('water').src = 'References/'+place.replaceAll(' ','')+'Concept.png';
+  $('name').textContent = enemy;
+  $('note').textContent = note;
+  [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  reset();
+}
+function box(x,y,w){return 'left:'+x+'%;top:'+y+'%;width:'+w+'%'}
+function sprite(key,x,y,w,extra=''){
+  const parts = key==='Goldie1' ? ['Fan',key,'Wing'] : [key];
+  return '<div class="sprite '+extra+'" style="'+box(x,y,w)+'">'+
+    parts.map(k=>'<img alt="" src="'+art+k+'.png">').join('')+'</div>';
+}
+function draw(){
+  const playing = phase==='ready'||phase==='timed';
+  const missed = phase==='miss';
+  const enemy = playing || (missed && index<2);
+  let html = sprite('Goldie1',24,39,13,'drift') + sprite('Goldie1',41,60,14,
+    index===3 && missed?'lost':'drift');
+  const zone=(x,y,w)=>'<div class="zone" style="'+box(x,y,w)+'"></div>';
+  if(index===0){
+    if(!missed) html=zone(53,42,24)+html;
+    html+=sprite('Lumi',53,42,10,missed?'':'drift');
+  }
+  if(index===1){
+    html+=sprite('Koro',35,81,11,missed?'':'drift');
+    if(missed)html+='<div style="position:absolute;left:85%;top:46%;width:8%;height:28%;border-block:4px solid #6b5546;background:repeating-linear-gradient(90deg,#93735a 0 10%,#142f4366 10% 22%)"></div>';
+  }
+  if(index===2) html+=sprite('Pearl',39,78,5);
+  if(index===3){
+    if(playing) html+=zone(41,60,14)+'<div style="position:absolute;left:47%;width:23%;top:60%;border-top:3px dashed #ffdda4"></div>';
+    const guard=phase==='win';
+    html+=guard?sprite('BlooPuff',56,60,14):sprite(hits.size&&playing?'BlooPuff':'Bloo',27,77,11);
+  }
+  if(enemy){
+    const [x,y,w]=[[hits.size?69:64,45,17],[81,64,22],[74,42,14],[76,60,19]][index];
+    html+='<div class="sprite drift" style="'+box(x,y,w)+'"><svg viewBox="0 0 120 120" fill="#332439" stroke="#38283b" stroke-width="3" stroke-linejoin="round">'+drawings[index]+'</svg></div>';
+  }
+  const targets=[
+    [[hits.size?64:59,45,12,'Eel']],
+    [[74,55,10,'Left claw'],[88,55,10,'Right claw']],
+    [[51,42,10,'High coin'],[58,66,10,'Low coin'],[27,58,10,'Left coin']],
+    [[27,77,12,'Bloo'],[56,60,12,'Shield']]
+  ][index];
+  if(index===1&&playing) {
+    for(const i of hits) html+='<div class="sprite" style="'+box(targets[i][0],55,8)+';background:#12464ce6;color:#ffefb9;border-radius:50%;display:grid;place-items:center;font:bold 5cqw system-ui">✓</div>';
+  }
+  if(playing) targets.forEach(([x,y,w,label],i)=>{
+    if(index===3?i!==hits.size:index!==0&&hits.has(i))return;
+    if(index===2)html+=sprite('Coin',x,y,5);
+    if(index===3&&i===1){
+      html+='<div class="sprite" style="'+box(x,y,8)+'"><svg viewBox="0 0 60 60"><path fill="#257383" stroke="#fff1bd" stroke-width="3" d="M30 4L51 13Q52 42 30 55Q8 42 9 13Z"/><path fill="none" stroke="#fff1bd" stroke-width="5" d="M18 29L27 37L43 19"/></svg></div>';
+    }
+    html+='<button class="target" aria-label="'+label+'" style="'+box(x,y,w)+'" data-hit="'+i+'"><b>'+
+      (index===3&&i===1?'◆':index===0?2-hits.size:'')+'</b></button>';
+  });
+  $('actors').innerHTML=html;
+  $('cue').textContent=playing?(index===3&&hits.size?'Tap the shield to send Bloo':places[index][2]):phase==='win'?places[index][3]:
+    index===2?'Lost '+(3-hits.size)+' loose coin'+(hits.size===2?'':'s'):places[index][4];
+  $('tag').textContent=playing?places[index][1]+'  ·  '+(phase==='timed'?'Timed':'Practice'):
+    phase==='win'?'Protected':index===3?'1 Goldie remains':'Missed';
+  $('miss').disabled=!playing;
+  $('run').textContent=playing?'Start 6 s challenge':'Try again · 6 s';
+}
+function reset(){
+  clearInterval(timer);
+  phase='ready'; hits.clear(); $('meter').style.width='0%'; draw();
+}
+function finish(success){
+  clearInterval(timer);
+  phase=success?'win':'miss';
+  $('meter').style.width='0%';draw();
+  if(!success&&index<2) timer=setTimeout(reset,3000);
+}
+$('actors').onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button||!$('actors').contains(button))return;
+  if(phase==='timed'&&performance.now()>=end)return finish(false);
+  hits.add(index===0?hits.size:Number(button.dataset.hit));
+  if(hits.size===(index===2?3:2))return finish(true);
+  draw();
+  if(!e.detail)$('actors').querySelector('button').focus();
+};
+$('run').onclick=()=>{
+  reset();phase='timed';draw();end=performance.now()+6000;
+  timer=setInterval(()=>{
+    const left=end-performance.now();
+    if(left<=0)return finish(false);
+    $('meter').style.width=left/60+'%';
+    $('tag').textContent=places[index][1]+'  ·  '+Math.ceil(left/1000)+' s';
+  },50);
+};
+$('motion').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('motion').onchange=()=>$('tank').classList.toggle('still',$('motion').checked);
+$('motion').onchange();
+$('miss').onclick=()=>finish(false);
+$('reset').onclick=reset;
+select(0);
+</script>
+</html>
