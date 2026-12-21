@@ -51,17 +51,17 @@ function add(name,x,y,w,h,paint){
    for(let i=0;i<36;i++)dab(x+(rnd()-.5)*r,y+(rnd()-.5)*r*1.35,1,2.7,.45,'#ffd77b30');
  }
  paint(leaf,pod);
- // Bury the ends in a broken wedge of moss or sand. No full-width crop at the root.
- const sand=name==='AmberRosette',cx=w/2;
+ // Bury the ends in a broken wedge of moss. No full-width crop at the root.
+ const cx=w/2;
  c.globalCompositeOperation='destination-in';
  const mask=c.createLinearGradient(0,h-24,0,h-3);
  mask.addColorStop(0,'white');mask.addColorStop(1,'transparent');
  c.fillStyle=mask;c.fillRect(0,0,w,h);
  c.globalCompositeOperation='source-over';
- const colors=sand?['#9b795a','#ce9e65','#ecc17d','#ffdc99']:['#234e49','#466743','#748736','#a1a64a'];
+ const colors=['#234e49','#466743','#748736','#a1a64a'];
  for(let i=0;i<360;i++){
    const off=(rnd()-.5)*96,z=rnd(),depth=(1-Math.abs(off)/48);
-   const py=h-9-depth*(4+z*(sand?9:18))+rnd()*3;
+   const py=h-9-depth*(4+z*18)+rnd()*3;
    c.globalAlpha=.15+.68*depth;
    dab(cx+off,py,2+rnd()*7,.6+rnd()*2.2,-rnd()*.45,colors[Math.min(3,Math.floor(z*3.1+off*.012+.5))]||colors[0]);
  }
@@ -99,12 +99,12 @@ function link(name,canvas){
  a.href=canvas.toDataURL();document.body.append(a);
 }
 const img=new Image();
-img.src='../../AquaHaven/Assets/AquaHaven/Content/Art/ForestPlants/EmeraldForestPlate.png';
+img.src='../../AquaHaven/Assets/AquaHaven/Content/Art/EmeraldForest.png';
 await img.decode();
 for(let i=0;i<=plants.length;i++){
  const canvas=document.createElement('canvas');canvas.width=848;canvas.height=477;
  const c=canvas.getContext('2d');c.scale(848/1672,477/941);c.drawImage(img,0,0);
- for(const {tile,x,y} of plants.slice(0,i))c.drawImage(tile,x,y);
+ const layout=[[1290,436,266,378],[890,610,226,207],[178,240,315,572]]; plants.slice(0,i).forEach(({tile},j)=>c.drawImage(tile,...layout[j]));
  document.body.append(canvas);link('ForestStage'+i,canvas);
 }
 for(const {name,tile} of plants)link(name,tile);
