@@ -105,6 +105,30 @@ namespace AquaHaven.Tests
             Assert.AreEqual(95,State.balance);
         }
 
+        // #198: each tank plays its own loop in step with Undertow, and leaves the others out of memory.
+        [UnityTest] public IEnumerator EveryTankPlaysItsOwnMusic()
+        {
+            var tracks = new[] { (GameMode.Forest, "Canopy"), (GameMode.Kingdom, "Terrace"), (GameMode.Adventure, "Afterglow"), (GameMode.Cove, "Afterglow") };
+            foreach (var (mode, track) in tracks)
+            {
+                CoveGame.Mode = mode;
+                yield return SceneManager.LoadSceneAsync("SunlitCove");
+                yield return null;
+                game = Object.FindFirstObjectByType<CoveGame>();
+                var music = game.Sound.transform.Find("Music").GetComponent<AudioSource>();
+                var undertow = game.Sound.transform.Find("Undertow").GetComponent<AudioSource>();
+                Assert.AreEqual(track, music.clip.name, mode.ToString());
+                Assert.AreEqual(AudioDataLoadState.Loaded, music.clip.loadState, track);
+                yield return new WaitForSecondsRealtime(.35f);
+                Assert.True(music.isPlaying && undertow.isPlaying, track);
+                Assert.Zero(undertow.volume);
+                AssertMusicAligned(music, undertow);
+                foreach (var clip in Resources.FindObjectsOfTypeAll<AudioClip>())
+                    if (clip != music.clip && clip.name is "Afterglow" or "Canopy" or "Terrace" && clip.name != track)
+                        Assert.AreNotEqual(AudioDataLoadState.Loaded, clip.loadState, $"{clip.name} is loaded in {mode}");
+            }
+        }
+
         [UnityTest] public IEnumerator UndertowFollowsChomperWithoutRestartingMusic()
         {
             var audio = game.Sound;
@@ -1038,6 +1062,74 @@ namespace AquaHaven.Tests
             finally
             {
                 InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        // #85: Koro waddles to a coin, stretches for it, breathes and ducks while idle, and keeps still in Reduced motion.
+        [UnityTest] public IEnumerator KoroWalksGrabsAndRests()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            sim.EncountersEnabled = false;
+            State.koro = true;
+            State.koroX = -5;
+            yield return null;
+            var koro = view.transform.Find("Koro");
+            void Coin(float x) => State.coins[0] = new Drop
+                { active = true, pickupId = ++State.lastPickup, pos = new Vector2(x, -3), floor = .1f, age = 5 };
+            // Coins of the starting Goldie would call Koro away.
+            void Calm() { foreach (var f in State.fish) { f.production = 0; f.fullness = 1; } }
+
+            foreach (bool still in new[] { false, true })
+            {
+                State.reducedMotion = still;
+                for (int i = 0; i < State.coins.Length; i++) State.coins[i].active = false;
+                int picked = State.koroPickups;
+                Coin(State.koroX < 0 ? 3 : -5);
+                float low = 0, high = 0, tallest = 1, flattest = 1;
+                bool shot = false;
+                for (float t = 0; t < 9 && State.koroPickups == picked; t += Time.unscaledDeltaTime)
+                {
+                    Calm();
+                    yield return null;
+                    float z = Mathf.DeltaAngle(0, koro.localEulerAngles.z);
+                    low = Mathf.Min(low, z);
+                    high = Mathf.Max(high, z);
+                    Assert.AreEqual(view.ToScreen(new Vector2(State.koroX, -3)).x,
+                        Object.FindFirstObjectByType<Canvas>().worldCamera.WorldToScreenPoint(koro.position).x, 1, "drawn where the rules say");
+                    if (still || shot || t < 1) continue;
+                    shot = true;
+                    Assert.Greater(view.KoroWalking, .9f);
+                    yield return Capture("KoroWalkPhone",848,477);
+                }
+                Assert.AreEqual(picked + 1, State.koroPickups);
+                for (float t = 0; t < .5f; t += Time.unscaledDeltaTime)
+                {
+                    Calm();
+                    yield return null;
+                    tallest = Mathf.Max(tallest, koro.localScale.y);
+                    flattest = Mathf.Min(flattest, koro.localScale.y);
+                }
+                if (still)
+                {
+                    Assert.AreEqual(0, high - low, 1e-3f);
+                    Assert.AreEqual(1, tallest, 1e-3f);
+                    Assert.AreEqual(1, flattest, 1e-3f);
+                    continue;
+                }
+                Assert.Greater(high - low, 8, "a visible waddle");
+                Assert.Greater(tallest, 1.1f);
+                Assert.Less(flattest, .9f);
+                flattest = 1;
+                for (float t = 0; t < 7.5f; t += Time.unscaledDeltaTime)
+                {
+                    Calm();
+                    yield return null;
+                    if (koro.localScale.y < .84f && flattest >= .84f) yield return Capture("KoroDuckPhone",848,477);
+                    flattest = Mathf.Min(flattest, koro.localScale.y);
+                }
+                Assert.Less(flattest, .84f, "now and then a duck under the shell");
+                Assert.Less(view.KoroWalking, .01f);
             }
         }
 

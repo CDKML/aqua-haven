@@ -480,6 +480,8 @@ MonoBehaviour:
   eelRelease: {fileID: 8300000, guid: 0986118fcd0848ceaf278878712b9f0a, type: 3}
   crabGrip: {fileID: 8300000, guid: 96b134ebc7cd445ea528ddcb6061efad, type: 3}
   crabRelease: {fileID: 8300000, guid: fe56521c92354072a17d81ed74737eba, type: 3}
+  forestMusic: {fileID: 8300000, guid: 1094bf8b1ebd40899073439e143ce73e, type: 3}
+  kingdomMusic: {fileID: 8300000, guid: fdae4c6d683b40e49729961565ecb1e6, type: 3}
   coinGain: 0.34
   chainWindow: 0.7
   chainCap: 5
