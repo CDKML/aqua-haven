@@ -37,13 +37,13 @@ Use the Spanish field names to find each declaration. Compare the changes with e
 
 Found on 22 December 2026 (#222). These need the owner.
 
-1. **Data safety and the Unity Cloud link.** From 0.1.85 (#216) the project is linked to Unity Cloud and has opt-in play data. Before that build reaches testers, publish both policy languages and confirm on a phone that nothing is sent before a yes. Update Data safety before a closed, open or production release ([drafts](PLAY_DATA_RELEASE.md)).
+1. **Data safety and the Unity Cloud link.** From 0.1.85 (#216) the project is linked to Unity Cloud and has opt-in play data. Before that build reaches testers, publish both policy languages. Update Data safety before a closed, open or production release ([drafts](PLAY_DATA_RELEASE.md)).
 2. **Content rating.** Answer the IARC questions for the game as it is now: Reefcrab can kill a fish, without blood, and fish can starve in Adventure.
 3. **Audience.** Decided: 13 and over. Play data is offered only from 16. Select it in Play Console ([answers to copy](PLAY_CONSOLE_ANSWERS.md), also for steps 2 and 4).
 4. **AI labels.** Decide on the feature graphic and the 48 new screenshots. The forest shot also has an OpenAI-generated background.
 5. **Privacy policy.** The public page names 0.1.43. Update it or remove the version in both languages.
 6. **Testing track.** Personal developer accounts created after 13 November 2023 need [12 testers opted in to a closed test for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before applying for production. Play Console showed on 22 December 2026 that this applies, with no testers opted in yet. Internal testing does not count.
-7. **Traffic check.** Not done yet. It needs a release build on a connected phone.
+7. **Traffic check.** Passed on a phone with a development build on 22 December 2026 (#216). Repeat the launch check with the signed release build.
 
 ## Evidence
 
@@ -72,6 +72,6 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-17 | 0.1.45 (145), PR #119 | [Unity tests](TEST_RESULTS.md) and public URL checked. No new player data sent by the link. | Android browser round trip and policy version review pending. |
 | 2026-12-21 | 0.1.48 (148), store listing only, #127 | No build, SDK, permission or data-flow change. New title phrases, descriptions and captioned screenshots in eight languages. No Data Safety, ads, purchases, account or access answer changes expected. | Not submitted. The owner should pick AI labels for the new screenshots in each locale, have native speakers review the six new translations, and choose the titles. |
 | 2026-12-22 | 0.1.82 (182), listing and build settings, #222 | New captures, descriptions that mention the unlockable tanks, and a pinned target API. No SDK, permission or data-flow change. | Not submitted. See “Before the next rollout”. Replace the texts and all 48 images only with a build of 0.1.82 or later. |
-| 2026-12-22 | 0.1.85 (185), #216, not released | Adds optional play data through Unity Analytics, offered only to players who say they are 16 or over. The age answer stays on the device. Data Safety, the privacy policy and the audience decision are affected. No change to ads, purchases, accounts or app access. The permissions of a test APK are unchanged: INTERNET, VIBRATE and the receiver permission, with no advertising ID. Traffic from the real game is still to be checked on a phone; a small test app showed none before consent (#216). | Nothing submitted or published. The owner chose 13 and over, decides the sharing answer, publishes the policy, then updates Data Safety before a closed, open or production release. |
+| 2026-12-22 | 0.1.85 (185), #216, not released | Adds optional play data through Unity Analytics, offered only to players who say they are 16 or over. The age answer stays on the device. Data Safety, the privacy policy and the audience decision are affected. No change to ads, purchases, accounts or app access. The permissions of a test APK are unchanged: INTERNET, VIBRATE and the receiver permission, with no advertising ID. Phone traffic of a development build, 22 December 2026: none before an answer, after Under 16 or after No thanks; only Unity Analytics after a yes; none on the launch after a confirmed erasure (#216). | Nothing submitted or published. The owner chose 13 and over, decides the sharing answer, publishes the policy, then updates Data Safety before a closed, open or production release. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.

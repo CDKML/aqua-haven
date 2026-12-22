@@ -14,7 +14,7 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 
 **Why.** You asked to see how beta testers play before handing out the build, and to offer it only from 16.
 
-**Checks.** Twenty-one new EditMode test cases and six PlayMode tests pass, covering when Unity starts, both questions, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
+**Checks.** Twenty-one new EditMode test cases and six PlayMode tests pass, covering when Unity starts, both questions, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. On a phone, a development build contacted nothing before an answer, after Under 16 or after No thanks. After a yes it contacted only Unity Analytics. Turning sharing off sent the erasure request, and the next launch contacted nothing. The signed release build still needs the same quick check. The full suites were not run.
 
 **Needs you, before testers get this build.**
 - Select 13 and over in Play Console, as you chose. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
