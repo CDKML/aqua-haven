@@ -137,13 +137,12 @@ Save-Drawing Ripple 256 {
 # 512 canvas and scale, so switching sprites reads as the body inflating.
 function F($v) { [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.#}', [double]$v) }
 function Paint-Bloo([bool]$puff) {
-    $line = '25284A'
-    if ($puff) { $cx=262; $cy=266; $rx=166; $ry=158; $angles=38,82,124,162,212,322; $h=46; $w=23 }
-    else { $cx=272; $cy=266; $rx=152; $ry=116; $angles=96,122,148; $h=30; $w=19 }
-    # Forked tail behind the body.
+    $line = '28385D'
+    if ($puff) { $cx=262; $cy=266; $rx=166; $ry=158; $angles=38,82,124,162,212,322; $h=46; $w=25 }
+    else { $cx=272; $cy=266; $rx=152; $ry=116; $angles=96,122,148; $h=28; $w=21 }
     $dc.PushTransform([TranslateTransform]::new($cx-$rx+18-150, $cy-262))
-    Paint-Shape 5E86D8 'M168 262 Q122 234 86 204 Q64 212 70 240 L96 262 L70 284 Q64 312 86 320 Q122 290 168 262 Z' $line 9
-    Paint-Shape 4C72C4 'M150 262 L102 236 Q96 250 110 262 Q96 274 102 288 Z'
+    Paint-Shape 88B7ED 'M168 262 C114 250 83 178 69 217 Q61 238 85 262 C48 306 78 342 113 302 Q135 277 168 262 Z' $line 9
+    Paint-Shape 507AC3 'M157 262 Q115 256 87 225 Q91 249 111 262 Q88 279 84 302 Q123 271 157 262'
     $dc.Pop()
     # Spikes: tucked in swim, raised all round when puffed.
     foreach ($a in $angles) {
@@ -152,38 +151,62 @@ function Paint-Bloo([bool]$puff) {
         $nx = [Math]::Cos($t) * $ry; $ny = -[Math]::Sin($t) * $rx
         $len = [Math]::Sqrt($nx*$nx + $ny*$ny); $nx /= $len; $ny /= $len
         $reach = $h + $rx * .1
-        Paint-Shape E7B647 ("M$(F ($px-$ny*$w)) $(F ($py+$nx*$w)) L$(F ($px+$nx*$reach)) $(F ($py+$ny*$reach)) L$(F ($px+$ny*$w)) $(F ($py-$nx*$w)) Z") $line 8
+        $dc.PushTransform([MatrixTransform]::new([Matrix]::new($nx,$ny,-$ny,$nx,$px,$py)))
+        $dc.PushTransform([ScaleTransform]::new($reach/60,$w/25))
+        Paint-Shape E7A24F 'M0 -25 Q24 -25 55 -7 Q66 0 55 7 Q26 25 0 25 Z' $line 9
+        Paint-Shape FFDC83 'M10 0 L49 -5 Q49 3 10 16 Z'
+        $dc.Pop()
+        $dc.Pop()
     }
     # Body with an ivory belly and one lower shade, clipped to the body; outline on top.
     $center = [Point]::new($cx,$cy)
-    $dc.DrawEllipse([Brush]'#6F93E0', $null, $center, $rx, $ry)
     $dc.PushClip([EllipseGeometry]::new($center, $rx, $ry))
-    Paint-Oval 5E82D4 ($cx-$rx*.55) ($cy+$ry*.1) ($rx*.7) ($ry*.9)
-    Paint-Oval F6E7CC ($cx+$rx*.3) ($cy+$ry*.82) ($rx*1.05) ($ry*.72)
-    Paint-Oval EAD3AE ($cx+$rx*.25) ($cy+$ry*1.25) ($rx*.95) ($ry*.42)
+    $dc.PushTransform([MatrixTransform]::new([Matrix]::new($rx/150,0,0,$ry/120,$cx,$cy)))
+    Paint-Oval 496BB2 0 0 152 122
+    Paint-Oval 648EDF 20 -31 151 126
+    Paint-Shape 84B6EE 'M-141 -45 Q-60 -143 82 -82 L120 -52 L144 -126 L-20 -144 Z'
+    Paint-Oval EBBE92 38 121 166 100
+    Paint-Oval FFF0CE 57 99 161 78
+    Paint-Shape '' 'M-85 -75 Q-54 -99 -18 -99' C4E5FA 10
+    Paint-Oval B7DDF8 -100 -53 7 6
+    Paint-Oval 436BB0 -96 -14 12 11
+    Paint-Oval 456DB4 -65 -32 9 8
+    Paint-Oval 4871BE -64 -4 6 6
+    $dc.Pop()
     $dc.Pop()
     $dc.DrawEllipse($null, [Pen]::new([Brush]"#$line", 10), $center, $rx, $ry)
-    Paint-Shape '' "M$(F ($cx-$rx*.5)) $(F ($cy-$ry*.5)) Q$(F ($cx-$rx*.15)) $(F ($cy-$ry*.86)) $(F ($cx+$rx*.22)) $(F ($cy-$ry*.8))" B4CBF7 15
-    # Face: big cream eye, worried brow, blush; a small smile in swim, a braced "o" and puffed cheek when inflated.
-    $er = if ($puff) { 40 } else { 36 }
-    $ex = $cx + $rx * .56; $ey = $cy - $ry * .2
-    Paint-Oval FBF1DC $ex $ey $er $er $line 8
-    Paint-Oval 1F2240 ($ex+$er*.3) ($ey+$er*.08) ($er*.5) ($er*.56)
-    Paint-Oval FFFFFF ($ex+$er*.45) ($ey-$er*.2) ($er*.16) ($er*.16)
-    Paint-Shape '' "M$(F ($ex-$er*.95)) $(F ($ey-$er*1.5)) Q$(F ($ex-$er*.1)) $(F ($ey-$er*1.85)) $(F ($ex+$er*.75)) $(F ($ey-$er*1.2))" $line 9
-    Paint-Oval F3A6A0 ($ex-$er*.6) ($ey+$er*1.5) 21 12
+    # A softer oval eye, amber iris and a worried brow.
+    $ex = $cx + $rx * .49; $ey = $cy - $ry * .21
+    $dc.PushTransform([TranslateTransform]::new($ex,$ey))
+    Paint-Oval FFF2D7 0 0 30 35 $line 7
+    Paint-Oval 975635 7 1 19 26
+    Paint-Oval 32253B 9 -3 17 21
+    Paint-Oval FFFFF1 14 -14 7 8
+    Paint-Shape '' 'M-29 -42 Q-8 -60 15 -52' $line 8
+    Paint-Oval F39A83 -24 47 20 12
+    Paint-Shape '' 'M-31 43 l3 6 M-21 43 l3 6' D67165 3
+    $dc.Pop()
     $mx = $cx + $rx * $(if ($puff) { .85 } else { .9 }); $my = $cy + $ry * .14
     if ($puff) {
         Paint-Oval D9716E $mx $my 9 11 $line 5
-        Paint-Shape '' "M$(F ($mx-34)) $(F ($my+14)) Q$(F ($mx-18)) $(F ($my+34)) $(F ($mx-36)) $(F ($my+52))" $line 6
+        Paint-Shape '' "M$(F ($mx-38)) $(F ($my-2)) Q$(F ($mx-22)) $(F ($my+14)) $(F ($mx-38)) $(F ($my+32))" $line 6
     } else {
-        Paint-Shape '' "M$(F ($mx-14)) $(F $my) Q$(F ($mx-4)) $(F ($my+11)) $(F ($mx+6)) $(F ($my-2))" $line 6
+        Paint-Shape '' "M$(F ($mx-22)) $(F ($my+2)) Q$(F ($mx-13)) $(F ($my+16)) $(F ($mx+1)) $(F ($my+2))" $line 6
     }
     # Paddle fin over the belly.
     $fs = if ($puff) { 1.25 } else { 1 }
     $dc.PushTransform([MatrixTransform]::new([Matrix]::new($fs,0,0,$fs,$cx+$rx*.02,$cy+$ry*.42)))
-    Paint-Shape 82A5EE 'M0 0 Q-8 52 40 58 Q66 42 38 4 Q18 -6 0 0 Z' $line 8
+    Paint-Shape 86B9F0 'M-13 0 Q-38 15 -56 6 C-65 -43 -31 -57 0 -32 Q12 -13 -13 0 Z' $line 7
+    Paint-Shape '' 'M-11 -22 Q-28 -21 -39 -9' 537AC2 6
     $dc.Pop()
+}
+# Sunken treasure (#86). Scalloped shell with the star from the currency.
+Save-Drawing Treasure 128 {
+    Paint-Shape D9744C 'M38 100 L7 79 Q-1 67 13 54 Q9 34 31 32 Q38 17 49 21 Q64 5 79 21 Q93 17 98 32 Q118 34 115 54 Q129 67 121 79 L90 100 L92 110 Q64 117 36 110 Z' 653537 6
+    Paint-Shape FFAA72 'M64 99 L9 71 Q8 64 18 55 Q14 39 35 37 Q41 22 51 27 Q64 11 77 27 Q88 22 94 37 Q113 40 110 55 Q120 64 119 71 Z'
+    Paint-Shape FFE5AC 'M64 83 L53 30 Q64 16 75 30 Z M59 82 L24 50 Q21 42 35 41 Z M69 82 L93 41 Q108 42 104 50 Z M50 85 L14 71 Q14 64 20 62 Z M78 85 L108 62 Q114 64 114 71 Z'
+    Paint-Oval FFB330 64 76 27 27 853C24 5
+    Paint-Shape FFF4B2 'M64 55 L71 68 L86 70 L75 81 L78 96 L64 89 L50 96 L53 81 L42 70 L57 68 Z' B9661B 3
 }
 # Bloo upgrade badges (#167). Keep the original poses and draw the cues at icon scale.
 function Paint-BadgeBloo($puff,$x,$y,$scale) {

@@ -1,5 +1,9 @@
 # Validation · 2026-12-13
 
+## Bloo and treasure · #86
+
+Repeated ArtSource/Draw.ps1 -HelpersOnly renders matched by SHA-256 for both poses, all three badges and the shell. All six retain their original dimensions and transparent borders. Compared static 848 × 477 compositions using the same placements. Unity import, moving repel, shop and expiry pulse on a phone remain unchecked.
+
 ## 2026-12-17 · Privacy link
 
 Unity 6000.3.15f1 in an isolated local copy with Tools/Validate.ps1 passed 210/210 EditMode and 22/22 PlayMode tests. The pause test checks the Privacy Policy label, interactability and position beside Back. The 848 × 477 development capture showed both labels in full. The HTTPS page returned 200 with the app name and support address. Browser launch and return on Android remain untested. See the [release review](GOOGLE_PLAY_DATA_SAFETY.md).
