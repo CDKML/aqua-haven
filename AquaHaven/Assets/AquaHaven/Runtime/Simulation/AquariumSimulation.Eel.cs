@@ -4,8 +4,9 @@ using UnityEngine;
 namespace AquaHaven
 {
     // Eelshade, Emerald Forest's own visitor (#179, HABITATS). It swims in, coils around Lumi and pauses only her
-    // bonus: ordinary coins keep coming and no fish is ever hurt. A marker then circles the coil, and only a tap while
-    // it crosses the bright arc loosens its grip (#200). Each hit shortens the arc, a mistimed tap starts over, and it
+    // bonus: ordinary coins keep coming and no fish is ever hurt. A marker then swings to and fro over the coil, along the
+    // upper half of a ring so a finger never hides it (#217), and only a tap while it crosses the bright arc loosens its
+    // grip (#200). Each hit shortens the arc, a mistimed tap starts over, and it
     // stays until it is beaten. Pure rules on the fixed clock.
     public sealed partial class AquariumSimulation
     {
@@ -56,7 +57,18 @@ namespace AquaHaven
                 case EelPhase.Coiled:
                     e.pos = State.lumiPos;
                     e.timer = Mathf.Min(e.timer + Step, 1e6f);
-                    e.angle = Mathf.Repeat(e.angle + (e.reversed ? -1 : 1) * rules.EelSpin(EelHitsLanded) * Step, 360);
+                    // A visit saved while the ring was still a full circle moves to the upper half.
+                    if (e.angle > HalfTurn || !ArcFits(e.arcAt))
+                    {
+                        e.angle = Mathf.PingPong(e.angle, HalfTurn);
+                        PlaceArc(e);
+                    }
+                    e.angle += (e.reversed ? -1 : 1) * rules.EelSpin(EelHitsLanded) * Step;
+                    if (e.angle >= HalfTurn || e.angle <= 0)
+                    {
+                        e.reversed = e.angle >= HalfTurn;
+                        e.angle = Mathf.Clamp(e.reversed ? 2 * HalfTurn - e.angle : -e.angle, 0, HalfTurn);
+                    }
                     return;
                 case EelPhase.Leaving:
                     e.timer += Step;
@@ -121,9 +133,20 @@ namespace AquaHaven
         const float EelForgiveness = 6;
         public bool EelInArc => Mathf.Abs(Mathf.DeltaAngle(State.eel.angle, State.eel.arcAt)) <= EelArc * .5f + EelForgiveness;
 
-        // The next arc lies well ahead of the marker, so there is always time to see it.
-        void PlaceArc(EelVisit e) =>
-            e.arcAt = Mathf.Repeat(e.angle + (e.reversed ? -1 : 1) * Mathf.Lerp(130, 240, RandomUnit()), 360);
+        // The marker's path, from the right end (0) over the top to the left end.
+        const float HalfTurn = 180, ArcGap = 10;
+        bool ArcFits(float at) => at >= EelArc * .5f - .1f && at <= HalfTurn - EelArc * .5f + .1f;
+
+        // The next arc lies on the side with more room, clear of the marker, which first swings away from it: there is
+        // always time to see it.
+        void PlaceArc(EelVisit e)
+        {
+            float half = EelArc * .5f, clear = half + EelForgiveness + ArcGap;
+            bool left = e.angle < HalfTurn * .5f || (e.angle == HalfTurn * .5f && RandomUnit() < .5f);
+            float near = left ? e.angle + clear : e.angle - clear, end = left ? HalfTurn - half : half;
+            e.arcAt = Mathf.Lerp(left ? Mathf.Min(near, end) : Mathf.Max(near, end), end, RandomUnit());
+            e.reversed = left;
+        }
 
         // An extra tap just after the last one lands here too, so it never buys food by accident.
         const float EelAfterTap = .5f;
@@ -152,7 +175,6 @@ namespace AquaHaven
                 return true;
             }
             e.health = Mathf.Min(e.health, rules.EelHits) - 1;
-            e.reversed = !e.reversed;
             if (e.health > 0) PlaceArc(e);
             EelHit?.Invoke();
             if (e.health <= 0) EnterEel(e, EelPhase.Leaving);
@@ -171,7 +193,7 @@ namespace AquaHaven
         // Seconds in the current phase, and how long the current wait between visits is.
         public float timer, nextIn;
         public Vector2 pos;
-        // The marker on the ring and the middle of the arc, in degrees counterclockwise from the right; which way the
+        // The marker on the ring and the middle of the arc, in degrees counterclockwise from the right end; which way the
         // marker goes; the wait until the next tap counts; and how far Lumi has been dragged down, 0 to 1.
         public float angle, arcAt, cooldown, pull;
         public bool reversed;

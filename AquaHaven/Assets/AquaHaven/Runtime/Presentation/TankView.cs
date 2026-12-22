@@ -109,6 +109,7 @@ namespace AquaHaven
 
         public void Layout()
         {
+            SteadyLens();
             Vector2 screen = new Vector2(lens.pixelWidth, lens.pixelHeight);
             Rect r = SafeAreaOverride.HasValue
                 ? new Rect(Vector2.Scale(SafeAreaOverride.Value.position, screen), Vector2.Scale(SafeAreaOverride.Value.size, screen))

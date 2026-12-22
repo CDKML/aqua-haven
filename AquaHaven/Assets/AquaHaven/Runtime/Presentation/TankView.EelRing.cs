@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace AquaHaven
 {
-    // The timing ring around Eelshade's coil (#200): a dark track, the bright arc to hit and a marker going round. It
+    // The timing ring over Eelshade's coil (#200): a dark track, the bright arc to hit and a marker swinging along it.
+    // Only the upper half is used, so the finger that taps never covers it (#217). It
     // turns green on a hit and red on a miss. The marker moves under Reduced motion too, because it is the game itself;
     // only the flash and the shake go.
     public sealed partial class TankView
@@ -29,7 +30,7 @@ namespace AquaHaven
             {
                 if (!show) return;
                 timingTrack = TimingLine("Timing track", TrackPoints, TimingWidth + .1f, 2);
-                timingTrack.loop = true;
+                timingTrack.numCapVertices = 8;
                 timingArc = TimingLine("Timing arc", ArcPoints, TimingWidth, 3);
                 pipSprite ??= Dot(32);
                 timingMarkerEdge = TimingDot("Timing marker edge", 4);
@@ -42,7 +43,7 @@ namespace AquaHaven
             bool calm = sim.State.reducedMotion;
             var center = World(e.pos) + Vector3.back * .4f;
             if (!calm) center.x += .12f * timingBad * Mathf.Sin(clock * 60);
-            for (int i = 0; i < TrackPoints; i++) trackLine[i] = center + OnRing(i * 360f / TrackPoints);
+            for (int i = 0; i < TrackPoints; i++) trackLine[i] = center + OnRing(i * 180f / (TrackPoints - 1));
             timingTrack.SetPositions(trackLine);
             float arc = sim.EelArc;
             for (int i = 0; i < ArcPoints; i++)

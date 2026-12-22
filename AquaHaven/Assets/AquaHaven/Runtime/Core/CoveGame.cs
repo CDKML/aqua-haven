@@ -24,9 +24,10 @@ namespace AquaHaven
         bool dirty;
         // Which tanks have a save, by GameMode, for the start screen.
         readonly bool[] tankSaved = new bool[GameModes.Count];
-        const string LastMode = "AquaHaven.Mode", ForestKey = "AquaHaven.Forest", KingdomKey = "AquaHaven.Kingdom";
-        // Emerald Forest opens once the Sunlit Cove Adventure is restored (#166), and stays open. Always open in a
-        // development build on a device, so it can be tried without finishing the Cove first.
+        const string LastMode = "AquaHaven.Mode", ForestKey = "AquaHaven.Forest", KingdomKey = "AquaHaven.Kingdom",
+            TestKey = "AquaHaven.TestAllTanks";
+        // Emerald Forest opens once the Sunlit Cove Adventure is restored (#166), and stays open. Test builds keep the
+        // locks too, and have a switch on the start screen that opens every tank (#217).
         public static bool ForestOpen { get; set; }
         // The Forgotten Kingdom opens in the same way once Emerald Forest is restored (#194).
         public static bool KingdomOpen { get; set; }
@@ -339,14 +340,40 @@ namespace AquaHaven
         // Opens a tank for good once the one before it is restored, also when that happened before this version.
         void CheckTanks()
         {
+            if (store != null) allTanks = Debug.isDebugBuild && PlayerPrefs.GetInt(TestKey) == 1;
+            if (allTanks)
+            {
+                // Only on show: nothing is recorded as earned.
+                ForestOpen = KingdomOpen = true;
+                return;
+            }
             if (store == null) return;
-            if (!ForestOpen && IsOpen(ForestKey, GameMode.Forest, GameMode.Adventure)) OpenNext(GameMode.Adventure);
-            if (!KingdomOpen && IsOpen(KingdomKey, GameMode.Kingdom, GameMode.Forest)) OpenNext(GameMode.Forest);
+            if (!ForestOpen && IsOpen(ForestKey, GameMode.Adventure)) OpenNext(GameMode.Adventure);
+            if (!KingdomOpen && IsOpen(KingdomKey, GameMode.Forest)) OpenNext(GameMode.Forest);
         }
 
-        bool IsOpen(string key, GameMode tank, GameMode before)
+        static bool allTanks;
+        public bool AllTanksOpen => allTanks;
+
+        // Test builds only: opens every tank to try it out, and puts the locks back.
+        public void ToggleAllTanks()
         {
-            if (PlayerPrefs.GetInt(key) == 1 || tankSaved[(int)tank] || (Debug.isDebugBuild && !Application.isEditor)) return true;
+            if (!Debug.isDebugBuild) return;
+            sound.Click();
+            allTanks = !allTanks;
+            if (store != null)
+            {
+                PlayerPrefs.SetInt(TestKey, allTanks ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+            ForestOpen = KingdomOpen = false;
+            CheckTanks();
+            hud.ShowStart(true, tankSaved, ForestOpen, KingdomOpen);
+        }
+
+        bool IsOpen(string key, GameMode before)
+        {
+            if (PlayerPrefs.GetInt(key) == 1) return true;
             var state = Mode == before ? Simulation.State
                 : new TankStore(Application.persistentDataPath, rules.Variant, before).Load();
             if (state == null) return false;
@@ -371,8 +398,7 @@ namespace AquaHaven
             if (next == null) return;
             if (next == GameMode.Forest) ForestOpen = true;
             else KingdomOpen = true;
-            // A test build opens every tank, but only on this run: nothing is recorded as earned.
-            if (store == null || (Debug.isDebugBuild && !Application.isEditor)) return;
+            if (store == null) return;
             PlayerPrefs.SetInt(next == GameMode.Forest ? ForestKey : KingdomKey, 1);
             PlayerPrefs.Save();
         }
@@ -546,6 +572,7 @@ namespace AquaHaven
             int left = Simulation.Eel.health;
             bool last = left <= 0;
             if (!last) hud.Notify($"Got him! {left} more", 1.5f);
+            Shake(last);
             Haptics.Pulse(last ? 50 : 28, last ? 220 : 140);
         }
 
@@ -574,6 +601,7 @@ namespace AquaHaven
         void OnCrabHit()
         {
             view.CrabHit();
+            Shake(false);
             Haptics.Pulse(28, 140);
         }
 
@@ -582,6 +610,7 @@ namespace AquaHaven
 
         void OnCrabBroke()
         {
+            Shake(true);
             Haptics.Pulse(50, 220);
             if (!Simulation.Crab.beaten) hud.Notify("He's slipping! Both claws again", 1.5f);
         }
@@ -612,10 +641,14 @@ namespace AquaHaven
         }
 
         // Every hit bends him from the tap point and buzzes the phone; the hit that drives him off buzzes harder.
+        // A tap that lands on an enemy shakes the camera, harder when it beats him (#217).
+        void Shake(bool hard) => view.Shake(hard ? TankView.BigShake : TankView.SmallShake, Simulation.State.reducedMotion);
+
         void OnChomperHit()
         {
             view.ChomperHit(Simulation.ChomperHitAt, Simulation.State.reducedMotion);
             bool last = Simulation.Chomper.health <= 0;
+            Shake(last);
             Haptics.Pulse(last ? 70 : 28, last ? 255 : 140);
         }
 

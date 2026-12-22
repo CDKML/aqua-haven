@@ -901,7 +901,9 @@ namespace AquaHaven.Tests
             // #166: Emerald Forest is on show but closed until the Sunlit Cove is restored.
             var forestCard = GameObject.Find("Forest mode");
             Assert.False(forestCard.GetComponent<Button>().interactable);
-            CollectionAssert.Contains(System.Array.ConvertAll(forestCard.GetComponentsInChildren<Text>(), t => t.text), "Restore the Sunlit Cove first");
+            CollectionAssert.Contains(System.Array.ConvertAll(forestCard.GetComponentsInChildren<Text>(), t => t.text), "Complete Sunlit Cove to unlock");
+            Assert.True(forestCard.transform.Find("Face/Lock").gameObject.activeSelf, "a padlock (#217)");
+            Assert.False(adventureCard.transform.Find("Face/Lock").gameObject.activeSelf);
             // #164: leaving the game from the mode choice; pressing it would end the test run, so only its place is checked.
             var exit = GameObject.Find("Exit");
             Assert.NotNull(exit, "the start screen has an exit button");
@@ -910,6 +912,15 @@ namespace AquaHaven.Tests
             Assert.Less(exit.transform.position.y, coveCard.transform.position.y, "below the mode cards");
             yield return Capture("Start",1600,900);
             yield return Capture("StartPhone",848,477);
+            // #217: a test build can open every tank, and lock them again.
+            var hudNow = Object.FindFirstObjectByType<CoveHud>();
+            game.ToggleAllTanks();
+            Assert.True(forestCard.GetComponent<Button>().interactable && CoveGame.KingdomOpen);
+            Assert.False(forestCard.transform.Find("Face/Lock").gameObject.activeSelf);
+            yield return Capture("StartOpenPhone",1040,480);
+            game.ToggleAllTanks();
+            Assert.False(forestCard.GetComponent<Button>().interactable || CoveGame.KingdomOpen);
+            Assert.True(hudNow.AtStart);
             // The cards fit themselves to the restored screen size first (#214).
             yield return null;
             yield return null;
@@ -1034,23 +1045,25 @@ namespace AquaHaven.Tests
             try
             {
                 int balance = State.balance;
-                // Puts the marker in the arc, or opposite it, and taps the eel.
+                // Puts the marker in the arc, or at the far end of the half ring, and taps the eel.
                 IEnumerator Tap(bool inside)
                 {
                     e.cooldown = 0;
-                    e.angle = Mathf.Repeat(e.arcAt + (inside ? 0 : 180), 360);
+                    e.angle = inside ? e.arcAt : e.arcAt > 90 ? 0 : 180;
                     yield return Click(mouse,view.ToScreen(e.pos));
                 }
                 yield return Tap(true);
                 Assert.AreEqual(needed - 1, e.health);
-                e.angle = Mathf.Repeat(e.arcAt + 90, 360);
+                // #217: a hit shakes the camera, which is home again before the tank is drawn.
+                Assert.True(view.Shaking, "the camera shakes");
+                e.angle = e.arcAt > 90 ? 20 : 160;
                 yield return Capture("EelRing2Phone",848,477);
                 yield return Tap(false);
                 Assert.AreEqual(needed, e.health, "a mistimed tap starts over");
                 yield return Capture("EelMissPhone",848,477);
                 for (int i = 0; i < needed - 1; i++) yield return Tap(true);
                 Assert.AreEqual(EelPhase.Coiled, e.Phase);
-                e.angle = Mathf.Repeat(e.arcAt + 90, 360);
+                e.angle = e.arcAt > 90 ? 20 : 160;
                 yield return Capture("EelRing3Phone",848,477);
                 yield return Tap(true);
                 Assert.AreEqual(EelPhase.Leaving, e.Phase);
@@ -1066,6 +1079,29 @@ namespace AquaHaven.Tests
             {
                 InputSystem.RemoveDevice(mouse);
             }
+        }
+
+        // #217: the shake moves only the picture, dies out by itself, and Reduced motion turns it off.
+        [UnityTest] public IEnumerator AHitShakesTheCameraBriefly()
+        {
+            var lens = Camera.main;
+            var home = lens.transform.localPosition;
+            float size = lens.orthographicSize, far = 0;
+            Vector2 at = view.ToScreen(new Vector2(3, 1));
+            view.Shake(TankView.BigShake, true);
+            Assert.False(view.Shaking, "reduced motion");
+            view.Shake(TankView.BigShake, false);
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+                far = Mathf.Max(far, view.ShakeOffset);
+                Assert.AreEqual(0, (view.ToScreen(new Vector2(3, 1)) - at).magnitude, .01f, "taps stay put");
+            }
+            Assert.False(view.Shaking);
+            Assert.Greater(far + view.LargestShake, .02f, "it moved");
+            Assert.Less(view.LargestShake, .25f);
+            Assert.AreEqual(home, lens.transform.localPosition);
+            Assert.AreEqual(size, lens.orthographicSize);
         }
 
         // #214: with a camera hole on either side, everything to tap or read stays clear of it, on every screen.

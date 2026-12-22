@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.79 · Organised start screen, locked tanks, easier eel ring, camera shake (#217)
+
+**What changed.**
+- **Start screen:** the three Adventure tanks stand in a row in the order they open, each with its painting. The relaxed Cove has its own line below, then Exit.
+- **Locks:** Emerald Forest opens when Sunlit Cove is completed, and the Forgotten Kingdom when Emerald Forest is. A closed tank is dark, has a padlock and says what opens it. Completed means the reef is restored and the tank is full of grown Goldies.
+- **Eelshade:** the timing ring is now only the upper half. The marker swings from end to end, and each new arc appears where the marker is not.
+- **Camera shake:** a tap that lands on Chomper, Eelshade or Reefcrab's claws shakes the picture, harder when it beats the enemy or breaks Reefcrab's grip. Reduced motion turns it off.
+
+**Why.** You asked for all four. Test builds used to open every tank, so you never saw a lock.
+
+**Good to know.**
+- Test builds now lock too. The "Test: open all" button on the start screen opens every tank, and the same button locks them again. Store builds do not have it.
+- Progress in a tank that is now locked is kept, and is there when the tank opens.
+- The eel's three arcs went from 110, 75 and 50 degrees to 72, 56 and 44, because the path is half as long.
+
+**Checks.** 15 eel rule tests and 14 different play tests pass, covering the start screen, safe areas, the enemies, unlocking and the shake. The full suites were not run. Not tried on a phone.
+
 ## 0.1.78 · Start screen clear of camera holes (#214)
 
 **What changed.** The four tank cards on the start screen shrink a little so none of them sits beside or under a camera hole. They fit themselves again when the phone is turned.
