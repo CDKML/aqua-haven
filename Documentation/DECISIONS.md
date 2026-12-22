@@ -111,6 +111,10 @@ Timing games keep what the player must watch above the finger: Eelshade's ring u
 
 Creatures drawn as one picture move their loose parts with the `CreatureSway` shader: it bends the picture past a chosen line and leaves the face and body alone. Use it before asking for extra poses. Ask for poses when limbs have to change shape, as Koro's legs and claws do.
 
+## A Goldie lost to an enemy (#98)
+
+Reefcrab's catch follows Codex's [study](GOLDIE_LOSS.md): a recoil away from him over 105 ms, a fade from 140 to 630 ms, and three clusters of bubbles at 92, 235 and 422 ms, gone within a second. EnemyLoss.wav plays once in place of FishLost, never with it. The bubbles are larger than the first try, which was too small to read on a phone. They use a fixed pattern, so the effect is the same every time. With reduced motion there is only the 340 ms fade and the cue. Nothing is saved, so a reload never replays it. Chomper stays nonlethal.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

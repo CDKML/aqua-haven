@@ -714,6 +714,17 @@ namespace AquaHaven.Editor
             Debug.Log("Forgotten Kingdom installed");
         }
 
+        // The cue of a Goldie lost to an enemy (#98).
+        [MenuItem("AquaHaven/Install Enemy Loss")]
+        public static void InstallEnemyLoss()
+        {
+            var cue = AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/EnemyLoss.wav");
+            if (!cue) throw new System.InvalidOperationException("EnemyLoss");
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),"enemyLoss",cue));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Enemy loss installed");
+        }
+
         // Eelshade's poses and its two cues (#179).
         [MenuItem("AquaHaven/Install Eelshade")]
         public static void InstallEelshade()

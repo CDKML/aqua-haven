@@ -177,6 +177,7 @@ namespace AquaHaven
         // Plays deaths on real time, so a death still finishes while the tank is paused behind the No fish left panel.
         public void DrawDying(float dt)
         {
+            DrawLossBubbles(dt);
             for (int i = dying.Count - 1; i >= 0; i--)
             {
                 if (!dying[i].Fade(dt)) continue;

@@ -436,19 +436,24 @@ namespace AquaHaven
             dirty = true;
         }
 
-        void OnStarved(Goldie f) => Lose(f, "A Goldie starved");
-
-        void OnCrushed(Goldie f)
-        {
-            Haptics.Pulse(90, 255);
-            Lose(f, "Reefcrab got a Goldie");
-        }
-
-        void Lose(Goldie f, string message)
+        void OnStarved(Goldie f)
         {
             // The death plays out on the lost fish (#93), starting on the same frame as its sound.
             view.Remove(f, Simulation.State.reducedMotion);
             sound.FishLost();
+            Lost("A Goldie starved");
+        }
+
+        void OnCrushed(Goldie f)
+        {
+            Haptics.Pulse(90, 255);
+            view.Crush(f, Simulation.CrabPos, Simulation.State.reducedMotion);
+            sound.EnemyLoss();
+            Lost("Reefcrab got a Goldie");
+        }
+
+        void Lost(string message)
+        {
             hud.Notify(message, 2.5f);
             Save();
         }

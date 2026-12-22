@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.81 · Reefcrab's catch has its own death; new Bloo and shell art (#98, #86)
+
+**What changed.**
+- A Goldie crushed by Reefcrab is knocked away and breaks up into bubbles in under a second, with its own sound. It used to turn belly-up like a starved one. Starvation is unchanged, and Chomper still never kills.
+- Codex's art (PR 220, reviewed and merged): a friendlier Bloo, a clearer treasure shell without a coin, and Chomper's teeth now sit in his jaw.
+
+**Why.** How a Goldie was lost should be clear at a glance. You asked for the teeth and the shell on PR 220.
+
+**Checks.** Six play tests pass (both Reefcrab tests, starvation and retry, Bloo, Lumi and Bloo's motion, treasure), plus the eight audio tests. The bubbles were then made bigger and the Reefcrab catch test passed again. Captures reviewed. Reduced motion has only a short fade with the same sound. The full suites were not run, no APK was built, and it has not been tried on a phone.
+
 ## 0.1.80 · Livelier Lumi, Bloo and Koro (#85, #212)
 
 **What changed.**

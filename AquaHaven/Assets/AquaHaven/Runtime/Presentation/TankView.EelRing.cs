@@ -83,11 +83,11 @@ namespace AquaHaven
             return line;
         }
 
-        SpriteRenderer TimingDot(string name, int above)
+        SpriteRenderer TimingDot(string name, int above, Sprite skin = null)
         {
             var dot = new GameObject(name).AddComponent<SpriteRenderer>();
             dot.transform.SetParent(transform, false);
-            dot.sprite = pipSprite;
+            dot.sprite = skin ? skin : pipSprite;
             dot.sortingLayerID = lumi.sortingLayerID;
             dot.sortingOrder = lumi.sortingOrder + above;
             return dot;
