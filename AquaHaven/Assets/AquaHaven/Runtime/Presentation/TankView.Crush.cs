@@ -50,10 +50,10 @@ namespace AquaHaven
                 lossBubbles[i].enabled = show;
                 if (!show) continue;
                 // Spread by the golden angle: even, and the same every time.
-                float angle = i * 2.4f, reach = lossSize * (.12f + .3f * Mathf.Sqrt(k)) * (.6f + .1f * (i % 5));
+                float angle = i * 2.4f, reach = lossSize * (.3f + .55f * Mathf.Sqrt(k)) * (.6f + .1f * (i % 5));
                 var at = new Vector3(Mathf.Cos(angle) * reach, Mathf.Sin(angle) * reach * .6f + lossSize * 1.1f * k);
                 lossBubbles[i].transform.position = lossFrom + at;
-                lossBubbles[i].transform.localScale = Vector3.one * (lossSize * (.13f + .05f * (i % 3)) * (.7f + .5f * k));
+                lossBubbles[i].transform.localScale = Vector3.one * (lossSize * (.24f + .08f * (i % 3)) * (.7f + .5f * k));
                 lossBubbles[i].color = new Color(.92f, 1, 1, .95f * (1 - k * k));
                 LossBubblesShown++;
             }
