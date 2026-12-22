@@ -1,4 +1,4 @@
 {
     "name": "AquaHaven",
-    "references": ["Unity.InputSystem", "UnityEngine.UI"]
+    "references": ["Unity.InputSystem", "UnityEngine.UI", "Unity.Services.Core", "Unity.Services.Analytics"]
 }

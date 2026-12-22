@@ -2,6 +2,25 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.81 · Optional play data (#216)
+
+**What changed.**
+- **Question:** a new player is asked once, on the start screen, whether to share how they play. Both answers look the same.
+- **Settings:** Pause, then Settings, has a "Share play data" row. Turning it off takes one tap and asks Unity to erase what was sent. Turning it on shows the question again.
+- **What is sent, only after a yes:** seven events covering tanks, goals, purchases, enemies and lost Goldies, plus the technical details Unity's SDK adds. The list is in `TELEMETRY.md`.
+- Unity's engine diagnostics are off, because they ignore the player's answer.
+- The English, German and French store texts now say progress "is saved on" the device instead of "stays on" it.
+
+**Why.** You asked to see how beta testers play before handing out the build.
+
+**Checks.** Eight new EditMode tests and four PlayMode tests pass, covering the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
+
+**Needs you, before testers get this build.**
+- Decide the age groups. The game has no age or parent check.
+- Publish the updated privacy policy, and later update Data Safety. Drafts are in `PLAY_DATA_RELEASE.md`.
+- Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
+- Upload the three changed store texts.
+
 ## 0.1.80 · Livelier Lumi, Bloo and Koro (#85, #212)
 
 **What changed.**
