@@ -1,5 +1,5 @@
 # Offline check for an IL2CPP Android App Bundle and its native symbols.
-# Reads the two archives in place. Does not launch Unity or require signing credentials.
+# Archives stay read-only. Only one library is staged at a time.
 param(
     [string]$Bundle,
     [string]$Symbols,
@@ -23,23 +23,21 @@ if (!$ReadElf) {
 if (!(Test-Path -LiteralPath $ReadElf -PathType Leaf)) { throw "Set -ReadElf to the Android NDK llvm-readelf executable. Missing $ReadElf" }
 
 function Get-ElfId($Entry, [switch]$RequireTable) {
-    # Pipe just the selected library. Never extract paths supplied by an archive.
+    # Unity's Windows llvm-readelf needs a seekable file. Ignore archive paths.
     $process = [Diagnostics.Process]::new()
     $process.StartInfo.FileName = (Resolve-Path -LiteralPath $ReadElf).Path
-    $process.StartInfo.Arguments = '--wide --sections --notes -'
     $process.StartInfo.UseShellExecute = $false
     $process.StartInfo.CreateNoWindow = $true
-    $process.StartInfo.RedirectStandardInput = $true
     $process.StartInfo.RedirectStandardOutput = $true
     $process.StartInfo.RedirectStandardError = $true
+    $temp = [IO.Path]::GetTempFileName()
     try {
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($Entry, $temp, $true)
+        $process.StartInfo.Arguments = '--wide --sections --notes "' + $temp + '"'
         $null = $process.Start()
         $output = $process.StandardOutput.ReadToEndAsync()
         # Symbol-only ELF files may warn about a missing dynamic table.
         $errors = $process.StandardError.ReadToEndAsync()
-        $source = $Entry.Open()
-        try { $source.CopyTo($process.StandardInput.BaseStream) }
-        finally { $source.Dispose(); $process.StandardInput.Close() }
         $process.WaitForExit()
         if ($process.ExitCode) { throw "Cannot inspect $($Entry.FullName). $($errors.Result)" }
         if ($RequireTable -and $output.Result -cnotmatch '\.symtab\s+SYMTAB\s') {
@@ -49,7 +47,10 @@ function Get-ElfId($Entry, [switch]$RequireTable) {
             throw "Missing ELF build ID in $($Entry.FullName)"
         }
         return $Matches[1]
-    } finally { $process.Dispose() }
+    } finally {
+        $process.Dispose()
+        [IO.File]::Delete($temp)
+    }
 }
 
 function Get-Libraries($Archive, $Pattern) {
@@ -69,7 +70,7 @@ try {
     $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Symbols).Path)
     try {
         $libs = Get-Libraries $aab '^base/lib/([^/]+)/([^/]+)\.so$'
-        $tables = Get-Libraries $zip '^([^/]+)/([^/]+?)(?:\.sym|\.dbg)?\.so$'
+        $tables = Get-Libraries $zip '^([^/]+)/([^/]+?)(?:\.(?:sym|dbg)\.so|\.so(?:\.(?:sym|dbg))?)$'
         foreach ($abi in ($libs.Keys | ForEach-Object { $_.Split('/')[0] } | Sort-Object -Unique)) {
             foreach ($core in 'libunity.so', 'libil2cpp.so') {
                 if (!$tables.ContainsKey("$abi/$core")) { throw "Missing core symbols for $abi/$core" }
