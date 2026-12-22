@@ -575,3 +575,7 @@ Original vector sprout drawn by Codex with the project’s WPF drawing helpers. 
 Lumi travels 3.2 units horizontally with a starting radius of 2.5. The stationary test Goldie lost coverage for part of the lap. The fixture now tracks Lumi each tick for 40 seconds. Expected bonus, tolerance and helper limits unchanged.
 
 Unity 6000.3.15f1 on 2979ea6 with the test fix passed 218/218 EditMode and 27/27 PlayMode tests via Tools/Validate.ps1.
+
+## Sunlit Cove · #223
+
+Compared all three 1672 × 941 backgrounds with their originals. All pixels outside the eight water patches and all alpha values matched. Source and runtime plant plates have identical hashes. Reviewed [the 848 × 477 comparison frame](Aquariums/CoveClearWater.png). Unity and device checks pending.
