@@ -115,6 +115,10 @@ Creatures drawn as one picture move their loose parts with the `CreatureSway` sh
 
 Reefcrab's catch follows Codex's [study](GOLDIE_LOSS.md): a recoil away from him over 105 ms, a fade from 140 to 630 ms, and three clusters of bubbles at 92, 235 and 422 ms, gone within a second. EnemyLoss.wav plays once in place of FishLost, never with it. The bubbles are larger than the first try, which was too small to read on a phone. They use a fixed pattern, so the effect is the same every time. With reduced motion there is only the 340 ms fade and the cue. Nothing is saved, so a reload never replays it. Chomper stays nonlethal.
 
+## Store captures come from a script (#222)
+
+The Google Play captures are staged by `StoreShots`, a PlayMode fixture that is skipped unless `AQUAHAVEN_STORE_SHOTS` is 1. Every shot is the real game with its own HUD at 1920 × 1080. The Adventure shot shows Emerald Forest in play instead of a goal card, because the card hid the game. The release target is fixed at API 36 in `AndroidBuild`, so installing a newer SDK cannot change it unnoticed.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

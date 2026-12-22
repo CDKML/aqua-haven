@@ -5,4 +5,4 @@ feature.png — AquaHavenのタイトルの下で、ゴールディ、ルミ、�
 3-teamwork.jpg — ゴールディがルミの輪の中を泳ぎ、コロが砂の上でコインを拾う。
 4-bloo.jpg — ブルーがふくらんで、チョンパーをゴールディから押し返す。
 5-growth.jpg — ゴールディが成長し、拾ったコインで残高が15増える。
-6-adventure.jpg — 成長ミッションをクリアすると、Adventureのショップでルミが解放される。
+6-adventure.jpg — Emerald Forestでゴールディたちとルミが泳ぎ、横にゴールディを6匹育てるミッションが表示されている。
