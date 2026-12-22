@@ -2,7 +2,7 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.1.83 · Optional play data (#216)
+## 0.1.84 · Optional play data (#216)
 
 **What changed.**
 - **Question:** a new player is asked once, on the start screen, whether to share how they play. Both answers look the same.
@@ -16,10 +16,19 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 **Checks.** Nine new EditMode tests and four PlayMode tests pass, covering the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
 
 **Needs you, before testers get this build.**
-- Decide the age groups. The game has no age or parent check.
+- Select 13 and over in Play Console, as you chose. The game has no age check. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
 - Publish the updated privacy policy, and later update Data Safety. Drafts are in `PLAY_DATA_RELEASE.md`.
 - Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
 - Upload the three changed store texts.
+
+## 0.1.83 · Sound sliders respond across the whole row (#228)
+
+**What changed.** Touch anywhere on a slider's row, above or below the bar or just past its ends, and the knob jumps to your finger and follows it. The rows moved up a little so a low touch on Ambience cannot hit Done.
+
+**Why.** You said they were hard to move without grabbing the knob. Only the thin bar and the knob took touches.
+
+**Checks.** The sound settings and pause menu play tests pass. The first now presses above and below all three bars, slides from there and presses past the end. Capture reviewed. Not tried on a phone, and no APK was built.
+
 ## 0.1.82 · Google Play listing matches the game again (#222)
 
 **What changed.**

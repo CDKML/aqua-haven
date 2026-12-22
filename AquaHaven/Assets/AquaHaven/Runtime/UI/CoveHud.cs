@@ -209,10 +209,29 @@ namespace AquaHaven
                     audio.SetVolume(channel, level);
                     audio.Preview(channel);
                 });
+                WidenTouch(volumes[i]);
                 Explain(volumes[i], channel);
             }
             sound.onClick.AddListener(() => ShowSound(true));
             soundDone.onClick.AddListener(() => ShowSound(false));
+        }
+
+        // Raises the rows off the Done button, so a low touch on the last one cannot close the panel.
+        const float SoundRowLift = 22;
+
+        // The bar is thin, so an unseen area takes touches for the whole row and a little past both ends. The rows are 112
+        // apart, so the areas never overlap.
+        static void WidenTouch(Slider slider)
+        {
+            ((RectTransform)slider.transform).anchoredPosition += Vector2.up * SoundRowLift;
+            var area = new GameObject("Touch area", typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)area.transform;
+            rect.SetParent(slider.transform, false);
+            rect.SetAsFirstSibling();
+            rect.anchorMin = new Vector2(0, .5f);
+            rect.anchorMax = new Vector2(1, .5f);
+            rect.sizeDelta = new Vector2(88, 104);
+            area.GetComponent<Image>().color = Color.clear;
         }
 
         // A line under each slider's name says what it changes (#200).
@@ -222,6 +241,7 @@ namespace AquaHaven
             {
                 var name = child.GetComponent<Text>();
                 if (!name || name.text != channel.ToString()) continue;
+                name.rectTransform.anchoredPosition += Vector2.up * SoundRowLift;
                 var hint = Instantiate(name, name.transform.parent);
                 hint.name = channel + " hint";
                 hint.text = channel switch
