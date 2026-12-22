@@ -36,6 +36,10 @@ namespace AquaHaven
         public static GameMode Mode { get; set; }
         // True once the start screen has been answered in this run, so reloads skip it. Tests set it to skip the screen.
         public static bool Launched { get; set; }
+        // Play data (#216). Kept across tank reloads because Unity's services start once per run. Null in tests and
+        // batch runs unless a test sets its own.
+        public static ITelemetry Telemetry { get; set; }
+        PlayMetrics metrics;
         public float Speed => Debug.isDebugBuild ? debugSpeed : 1;
         public CoveAudio Sound => sound;
 
@@ -68,6 +72,8 @@ namespace AquaHaven
             Simulation = new AquariumSimulation(rules, saved, null, Mode);
             Simulation.Missions = MissionsOf(Mode);
             Simulation.MissionCompleted += OnMissionCompleted;
+            if (store != null && Telemetry == null) Telemetry = new UnityTelemetry();
+            if (Telemetry != null) metrics = new PlayMetrics(Telemetry, Simulation);
             Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
             view.Configure(Simulation.Ecosystem, rules);
             view.Forest = Mode == GameMode.Forest;
@@ -126,6 +132,46 @@ namespace AquaHaven
             CheckTanks();
             Simulation.Paused = true;
             hud.ShowStart(true, tankSaved, ForestOpen, KingdomOpen);
+            // Asked once, before the first tank (#216).
+            if (Telemetry != null && Telemetry.Choice == ShareChoice.Unasked) AskToShare();
+        }
+
+        public bool SharesData => Telemetry != null && Telemetry.Choice == ShareChoice.Yes;
+
+        // Play data is offered only to players who say they are 16 or over, so the age question comes first.
+        public bool OffersSharing => Telemetry == null || Telemetry.Age != AgeAnswer.Under16;
+
+        void AskToShare()
+        {
+            if (Telemetry != null && Telemetry.Age == AgeAnswer.Unasked) hud.ShowAge(true);
+            else hud.ShowShare(true);
+        }
+
+        public void AnswerAge(bool sixteenOrOver)
+        {
+            sound.Click();
+            Telemetry?.AnswerAge(sixteenOrOver);
+            hud.ShowAge(false);
+            if (sixteenOrOver) hud.ShowShare(true);
+        }
+
+        // The player's answer to the play data question (#216).
+        public void ShareData(bool share)
+        {
+            sound.Click();
+            Telemetry?.Choose(share);
+            hud.ShowShare(false);
+        }
+
+        // Settings: stopping takes one tap; starting shows the question first, with what is sent. Under 16 has no such row.
+        public void ToggleShareData()
+        {
+            if (SharesData) ShareData(false);
+            else if (OffersSharing)
+            {
+                sound.Click();
+                AskToShare();
+            }
         }
 
         void Start()
@@ -147,6 +193,7 @@ namespace AquaHaven
                 else Pause(!Simulation.Paused);
             }
             float dt = Simulation.Paused || Shopping ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
+            if (!Simulation.Paused) metrics?.Playing();
             remainder += dt * Speed;
             while (remainder >= AquariumSimulation.Step)
             {
@@ -204,6 +251,7 @@ namespace AquaHaven
                 return;
             }
             // Another mode loads its own tank: save this one and reload the scene.
+            metrics?.Leave("switched");
             Save();
             Mode = mode;
             store = null;
@@ -213,6 +261,7 @@ namespace AquaHaven
         // Back to the start screen from the pause menu; the tank stays paused behind it.
         public void Home()
         {
+            metrics?.Leave("home");
             water.Cancel();
             Simulation.Paused = true;
             Save();
@@ -232,6 +281,7 @@ namespace AquaHaven
             sound.Purchase(bought);
             if (bought)
             {
+                metrics?.BoughtGoldie();
                 hud.Notify("Welcome, Goldie!");
                 dirty = true;
             }
@@ -266,6 +316,7 @@ namespace AquaHaven
             if (bought)
             {
                 dirty = true;
+                metrics?.Bought(lumi ? "Lumi" : "Koro", 1);
                 if (lumi) view.LumiArrived();
                 hud.Notify(lumi ? "Lumi joined!" : "Koro joined!");
             }
@@ -285,6 +336,7 @@ namespace AquaHaven
             if (bought)
             {
                 dirty = true;
+                metrics?.Bought("Bloo", 1);
                 hud.Notify("Bloo joined! It guards your fish from Chomper", 2.5f);
             }
             else hud.Notify("Collect more coins");
@@ -555,6 +607,7 @@ namespace AquaHaven
             sound.Purchase(bought);
             if (!bought) return;
             dirty = true;
+            metrics?.Bought(upgrade.ToString(), Simulation.Level(upgrade));
             // Lumi's ring flashes at its new size or strength once the shop closes.
             if (upgrade == Upgrade.LumiRadius || upgrade == Upgrade.LumiBoost) view.LumiArrived();
             reefBought |= upgrade == Upgrade.Reef;
@@ -714,6 +767,7 @@ namespace AquaHaven
                 hud.Notify("Could not reset save");
                 return;
             }
+            metrics?.Leave("restarted");
             store = null;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -728,10 +782,15 @@ namespace AquaHaven
         void OnApplicationPause(bool suspended)
         {
             if (!suspended || Simulation == null) return;
+            metrics?.Leave("hidden");
             if (hud.AtStart || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
             else Pause(true);
         }
 
-        void OnApplicationQuit() => Save();
+        void OnApplicationQuit()
+        {
+            metrics?.Leave("closed");
+            Save();
+        }
     }
 }

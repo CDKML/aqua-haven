@@ -193,6 +193,13 @@ namespace AquaHaven
             motionNote.text = state.reducedMotion
                 ? "Reduced motion: no wobble, spins or pulses. Tap Motion to restore."
                 : "Full motion: fish wobble, coins spin. Tap Motion to calm animations.";
+            // Without the play data row, for players under 16, the rows around it close up.
+            bool offered = game.OffersSharing;
+            share.gameObject.SetActive(offered);
+            Shape(sound, Wide, 92, 0, offered ? 178 : 136);
+            Shape(motion, Wide, 92, 0, offered ? -18 : 26);
+            Place(motionNote, 0, offered ? -84 : -40);
+            share.GetComponentInChildren<Text>(true).text = game.SharesData ? "Share play data: On" : "Share play data: Off";
         }
 
         // Sound opens a panel over the pause menu; Done returns to it (#9).
@@ -276,6 +283,8 @@ namespace AquaHaven
                 game.Sound.SaveVolumes();
             }
             menu.SetActive(active);
+            sharePanel.SetActive(false);
+            agePanel.SetActive(false);
             if (!active) return;
             // Every pause opens on the main panel (#89).
             if (mainPlate)

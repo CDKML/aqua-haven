@@ -5,7 +5,7 @@ namespace AquaHaven
 {
     // Pause menu redesign (#89). The main panel holds the three primary actions, stacked and large: Resume,
     // Save & exit and Main menu. Below a gap sit Settings and a separated, muted-red Restart that asks for a
-    // second tap. Settings is a second panel in the same place: Sound, Motion, Privacy Policy and a Developer row
+    // second tap. Settings is a second panel in the same place: Sound, Share play data, Motion, Privacy Policy and a Developer row
     // (Speed, Goldie 2D/3D) in development builds only. Every action is at most two taps from pausing.
     // Built at runtime from the prefab's existing buttons, like the exit button before it, so the HUD prefab
     // needs no rebuild.
@@ -71,9 +71,14 @@ namespace AquaHaven
 
             foreach (var moved in new Component[] { sound, motion, motionNote, speed, model })
                 moved.transform.SetParent(settingsPlate, false);
-            Shape(sound, Wide, 100, 0, 150);
-            Shape(motion, Wide, 100, 0, 40);
-            Place(motionNote, 0, -32);
+            Shape(sound, Wide, 92, 0, 178);
+            share = Instantiate(sound, settingsPlate);
+            share.name = "Share play data";
+            share.onClick = new Button.ButtonClickedEvent();
+            share.onClick.AddListener(game.ToggleShareData);
+            Shape(share, Wide, 92, 0, 80);
+            Shape(motion, Wide, 92, 0, -18);
+            Place(motionNote, 0, -84);
 
             bool debug = speed.gameObject.activeSelf || model.gameObject.activeSelf;
             if (debug)
@@ -83,20 +88,16 @@ namespace AquaHaven
                 developer.text = "DEVELOPER";
                 developer.fontStyle = FontStyle.Bold;
                 developer.color = new Color(.96f, .78f, .3f, 1);
-                Place(developer, 0, -100);
-                Shape(speed, Small, 88, -Column, -162);
-                Shape(model, Small, 88, Column, -162);
+                Place(developer, 0, -122);
+                Shape(speed, Small, 80, -Column, -178);
+                Shape(model, Small, 80, Column, -178);
             }
-            float footerY = debug ? -268 : -150;
+            float footerY = debug ? -276 : -186;
             var privacy = Instantiate(sound, settingsPlate);
             privacy.name = "Privacy Policy";
             privacy.onClick = new Button.ButtonClickedEvent();
             privacy.GetComponentInChildren<Text>().text = "Privacy Policy";
-            privacy.onClick.AddListener(() =>
-            {
-                game.Sound.Click();
-                Application.OpenURL("https://cdkml.github.io/aquahaven-privacy/");
-            });
+            privacy.onClick.AddListener(OpenPrivacyPolicy);
             Shape(privacy, 340, 96, -110, footerY);
 
             back = Instantiate(resume, settingsPlate);
@@ -106,6 +107,7 @@ namespace AquaHaven
             back.onClick.AddListener(() => ShowSettings(false));
             Shape(back, 200, 96, 180, footerY);
             settingsPlate.gameObject.SetActive(false);
+            BuildShare(title);
         }
 
         void ShowSettings(bool active)
