@@ -284,6 +284,7 @@ namespace AquaHaven
             }
             menu.SetActive(active);
             sharePanel.SetActive(false);
+            agePanel.SetActive(false);
             if (!active) return;
             // Every pause opens on the main panel (#89).
             if (mainPlate)

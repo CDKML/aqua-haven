@@ -601,6 +601,9 @@ namespace AquaHaven.Tests
             game.ToggleShareData();
             Assert.True(hud.AgeShowing);
             Assert.False(hud.ShareShowing);
+            hud.ShowPause(false);
+            Assert.False(hud.AgeShowing, "resuming with Back closes the question");
+            game.ToggleShareData();
             game.AnswerAge(true);
             Assert.True(hud.ShareShowing);
             Assert.AreEqual(ShareChoice.No, telemetry.Choice);
