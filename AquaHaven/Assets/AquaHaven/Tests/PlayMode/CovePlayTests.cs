@@ -2222,7 +2222,7 @@ namespace AquaHaven.Tests
             }
         }
 
-        static IEnumerator Capture(string name,int w,int h,System.Action check = null)
+        internal static IEnumerator Capture(string name,int w,int h,System.Action check = null)
         {
             var cam = Camera.main;
             var target = RenderTexture.GetTemporary(w,h,24);

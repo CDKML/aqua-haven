@@ -38,13 +38,14 @@ Every full description ends by saying the game interface is in English. Keep tha
 3. For every language, upload `graphics/icon.png` (512 × 512) and `graphics/feature.png` (1024 × 500).
 4. Upload the six JPEGs in `graphics/listing/<locale>` in numerical order. Use that language’s `alt-text.txt` for the image descriptions. The first two screenshots carry the hook (a cozy tank, then Chomper), so keep that order.
 5. **Video:** the 30 second Adventure trailer is already listing-ready. Gameplay starts at the first frame, beats are captioned, and it ends on the logo card. Upload it to YouTube as public or unlisted, with ads off, and paste the link into **Vídeo de YouTube**. The trailer source is kept outside Git, alongside the local Documentation folder.
-6. Check the draft preview against the release build before publishing. Replace images if the HUD or gameplay changes, then rerun `powershell -Sta -File ArtSource/DrawListingShots.ps1`.
+6. Check the draft preview against the release build before publishing. If the HUD, art or gameplay changed, close Unity, run `powershell -Sta -File Tools/StoreShots.ps1` and look at every image. It stages the six captures again and redraws all 48.
+7. The texts and images describe 0.1.82, including Emerald Forest and the Forgotten Kingdom. Publish them together with a build of 0.1.82 or later, not before.
 
 Store policy reminders for any future edits: no rank or price claims in screenshots or titles (“#1”, “best”, “free”), no calls to action such as “Download now”, and the screenshots must show the real game.
 
 ## Source and scope
 
-`graphics/phone` holds the raw Unity 6000.3.15f1 PlayMode captures from AquaHaven 0.1.43, commit 8b2a216. `03-teamwork.png` was recaptured from 0.1.46, commit 5067af3, to show the Upgrades button (#121). All are rendered at 1920 × 1080 with the game’s camera, UI and sprites. The scenes use staged gameplay states.
+`graphics/phone` holds the raw Unity 6000.3.15f1 PlayMode captures from AquaHaven 0.1.82 (#222), staged by `Tests/PlayMode/StoreShots.cs`. `06-adventure.png` shows Emerald Forest, which opens once Sunlit Cove is completed in Adventure. All are rendered at 1920 × 1080 with the game’s camera, UI and sprites. The scenes use staged gameplay states.
 
 `graphics/listing` holds the store screenshots (#127). `ArtSource/DrawListingShots.ps1` draws them from those captures. Each capture is scaled to 78 %, given rounded corners on the icon’s water gradient, and topped with a caption from the locale’s `captions.txt`. Nothing inside the capture is changed. Captions use Arial Rounded MT Bold, with Yu Gothic UI and Malgun Gothic covering Japanese and Korean.
 

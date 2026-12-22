@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.82 · Google Play listing matches the game again (#222)
+
+**What changed.**
+- **Screenshots:** all six store shots are retaken from the current game, with the new Bloo, Chomper's fixed teeth and Emerald Forest, and redrawn with captions in eight languages (48 images). The old ones were mostly from 0.1.43. `Tools/StoreShots.ps1` now does all of this in one step.
+- **Descriptions:** each language mentions the tanks you unlock in Adventure.
+- **Builds:** the target Android level is fixed at API 36, which Google Play requires. Before, Unity took the newest one installed.
+- **Checklist:** a list of what still needs you before the next rollout.
+
+**Why.** You asked to focus on publishing.
+
+**Checks.** The listing check passes for all eight languages. Captures and a sample of the finished images were reviewed.
+
+**Needs your attention.** Nothing was uploaded. Publish these texts and images only with a build of 0.1.82 or later. The new sentences were not written by native speakers. See "Before the next rollout" in `GOOGLE_PLAY_DATA_SAFETY.md`.
+
 ## 0.1.81 · Reefcrab's catch has its own death; new Bloo and shell art (#98, #86)
 
 **What changed.**
