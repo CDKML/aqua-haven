@@ -85,6 +85,10 @@ A goal's picture, its few words and the way its steps are counted come from its 
 
 Controls hide after 8 seconds without a touch, unless the player is needed. In the Cove a hungry tank does not count as needing the player, because nothing can be lost there; in Adventure a starvation countdown does. The tap that brings the controls back never feeds, so watching costs nothing. The shop row shows only what is for sale, and hints fade once read.
 
+## Reefcrab is dangerous (#209)
+
+This replaces two choices from #196: that a miss never costs more than time, and that he leaves by himself. The owner found him harmless. He now stays until beaten and kills a grabbed Goldie unless its claw is hit three times within 4 seconds. Persistent favourites are never grabbed, as they never starve. He holds one fish at a time and pauses between grabs, so a loss can always be prevented.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

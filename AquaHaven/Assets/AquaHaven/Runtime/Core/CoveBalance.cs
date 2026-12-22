@@ -132,8 +132,14 @@ namespace AquaHaven
         [SerializeField, Min(0)] float crabFirst = 20;
         [Tooltip("Seconds from his arrival until he grips the gate, and the last part of it spent winding up")]
         [SerializeField, Min(.1f)] float crabApproach = 5, crabWindup = 1.2f;
-        [Tooltip("Seconds he keeps the passage shut when nobody drives him off")]
-        [SerializeField, Min(0)] float crabHold = 14;
+        [Tooltip("How close to his middle a Goldie has to swim to be grabbed (#209)")]
+        [SerializeField, Min(.1f)] float crabReach = 2.6f;
+        [Tooltip("Seconds to free a grabbed Goldie before it is lost")]
+        [SerializeField, Min(.1f)] float crabCrush = 4;
+        [Tooltip("Hits on the claw that holds a Goldie before it opens")]
+        [SerializeField, Min(1)] int crabPry = 3;
+        [Tooltip("Seconds after gripping the gate, or after a grab ends, before he reaches for a Goldie")]
+        [SerializeField, Min(0)] float crabGrabRest = 3;
         [Tooltip("How often both claws must be loose at once to drive him off")]
         [SerializeField, Min(1)] int crabGrips = 3;
         [Tooltip("Seconds until a claw that was hit grabs again, how much sooner after each broken grip, and the shortest")]
@@ -299,7 +305,10 @@ namespace AquaHaven
         public float CrabFirst => crabFirst;
         public float CrabApproach => crabApproach;
         public float CrabWindup => Mathf.Min(crabWindup, crabApproach);
-        public float CrabHold => crabHold;
+        public float CrabReach => crabReach;
+        public float CrabCrush => crabCrush;
+        public int CrabPry => crabPry;
+        public float CrabGrabRest => crabGrabRest;
         public int CrabGrips => crabGrips;
         public float CrabRegrab(int broken) => Mathf.Max(crabRegrabShortest, crabRegrab - crabRegrabFaster * broken);
         public float CrabStagger => crabStagger;

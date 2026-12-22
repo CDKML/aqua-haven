@@ -278,6 +278,8 @@ namespace AquaHaven
             f.empty = f.fullness <= 0 ? Mathf.Min(f.empty + Step, 1e6f) : 0;
             f.chew = Mathf.Max(0, f.chew - Step);
             f.scared = Mathf.Max(0, f.scared - Step);
+            // In Reefcrab's claw it goes nowhere, eats nothing and makes no coins (#209).
+            if (CrabHolds(f)) return;
             int slot = f.scared > 0 ? -1 : Target(f.id);
             if (slot >= 0)
             {

@@ -36,11 +36,14 @@ namespace AquaHaven
             lossHome = fishLoss.rectTransform.anchoredPosition;
             fishLoss.enabled = false;
             game.Simulation.Starved += OnFishLost;
+            game.Simulation.Crushed += OnFishLost;
         }
 
         void OnDestroy()
         {
-            if (fishCounter && game && game.Simulation != null) game.Simulation.Starved -= OnFishLost;
+            if (!fishCounter || !game || game.Simulation == null) return;
+            game.Simulation.Starved -= OnFishLost;
+            game.Simulation.Crushed -= OnFishLost;
         }
 
         void OnFishLost(Goldie dead)

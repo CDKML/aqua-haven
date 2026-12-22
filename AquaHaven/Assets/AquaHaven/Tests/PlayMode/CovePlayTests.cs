@@ -1077,6 +1077,75 @@ namespace AquaHaven.Tests
         }
 
         // #196: Reefcrab shuts Koro's shortcut. His claws come loose one by one and grab again; breaking his grip drives him off.
+        // #209: he grabs a passing Goldie. A ring and hit marks show it, three taps free it, and too slow loses it.
+        [UnityTest] public IEnumerator ReefcrabGrabsAPassingGoldie()
+        {
+            CoveGame.Mode = GameMode.Kingdom;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var sim = game.Simulation;
+            State.goals |= 3;
+            State.chomper.count = 1;
+            State.chomper.nextIn = 1e6f;
+            State.koro = true;
+            State.reefLevel = 3;
+            State.koroPassages = 1;
+            State.balance = 1000;
+            while (State.fish.Count < 3) Assert.True(sim.Buy());
+            var c = sim.Crab;
+            c.phase = (int)CrabPhase.Gripping;
+            c.grabIn = 100;
+            yield return null;
+            var fish = State.fish[1];
+            foreach (var f in State.fish) { f.fullness = 1; f.stage = 1; f.pos = f.goal = new Vector2(-5 + f.id, 1); }
+            fish.pos = sim.GateAt + Vector2.left * 1.5f;
+            c.grabIn = 0;
+            for (int i = 0; i < 60 && c.held == 0; i++) yield return null;
+            Assert.AreEqual(2, c.held);
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.True(view.CatchShown);
+            Assert.AreEqual("He's got a Goldie! Hit that claw 3 times", GameObject.Find("Hint").GetComponentInChildren<Text>().text);
+            yield return Capture("CrabGrabPhone",848,477);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return null;
+                yield return null;
+                c.crushIn = 3;
+                yield return Click(mouse,view.ToScreen(sim.CrabClaw(c.heldBy)));
+                Assert.AreEqual(1, c.pried);
+                c.crushIn = 1.5f;
+                yield return Capture("CrabGrabHitPhone",848,477);
+                yield return null;
+                yield return null;
+                c.crushIn = 3;
+                yield return Click(mouse,view.ToScreen(sim.CrabClaw(c.heldBy)));
+                yield return Click(mouse,view.ToScreen(sim.CrabClaw(c.heldBy)));
+                Assert.AreEqual(0, c.held);
+                Assert.AreEqual(3, State.fish.Count, "rescued");
+                yield return null;
+                Assert.False(view.CatchShown);
+                foreach (var pellet in State.food) Assert.False(pellet.active, "a tap on him never drops food");
+
+                fish.scared = 0;
+                fish.pos = sim.GateAt + Vector2.left * 1.5f;
+                c.left = c.grabIn = 0;
+                for (int i = 0; i < 60 && c.held == 0; i++) yield return null;
+                Assert.AreEqual(2, c.held);
+                c.crushIn = .05f;
+                for (int i = 0; i < 60 && State.fish.Count == 3; i++) yield return null;
+                Assert.AreEqual(2, State.fish.Count);
+                yield return null;
+                Assert.AreEqual(1, view.Dying);
+                Assert.True(Object.FindFirstObjectByType<CoveHud>().FishLossShowing);
+                Assert.AreEqual("Reefcrab got a Goldie", GameObject.Find("Hint").GetComponentInChildren<Text>().text);
+                Assert.AreEqual(CrabPhase.Gripping, c.Phase, "and he stays");
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
         [UnityTest] public IEnumerator ReefcrabGripsTheGateUntilBothClawsLetGo()
         {
             CoveGame.Mode = GameMode.Kingdom;
@@ -1110,6 +1179,7 @@ namespace AquaHaven.Tests
             for (float t = 0; t < 4 && c.Phase != CrabPhase.Gripping; t += Time.unscaledDeltaTime) yield return null;
             yield return null;
             Assert.AreEqual("ReefcrabBoth", view.CrabPose);
+            c.grabIn = 100; // his grab has its own test
             Assert.False(sim.ShortcutOpen);
             int cues = game.Sound.CrabCues;
             Assert.Greater(cues, 0, "the grip has a cue");

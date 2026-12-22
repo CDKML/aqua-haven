@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.76 · Reefcrab grabs fish (#209)
+
+**What changed.**
+- **He stays until you beat him.** Reefcrab no longer lets go of the gate after 14 seconds. Breaking his grip three times is the only way to drive him off.
+- **He grabs Goldies.** Starting 3 seconds after he takes the gate, any Goldie that swims close is caught by the nearer claw.
+- **Three hits on that claw save it**, within 4 seconds. A ring closes on the claw as time runs out, and three marks above it fill with your hits. Freeing the fish also knocks that claw loose, so you can go straight for the other one.
+- **Too slow and the Goldie is dead.** He waits 3 seconds, then reaches for the next.
+- The controls stay on screen while he holds a fish.
+
+**Why.** You said he was lame: ignoring him cost nothing.
+
+**Checks.** 70 EditMode and 8 PlayMode tests passed, covering Reefcrab, the Kingdom, starvation, Chomper, Eelshade and the fading controls. In a simulated tank of eight with nobody playing, his first grab came after about 5 seconds and three fish died in a minute. Captures reviewed at phone size. Not tried on a phone.
+
+**Worth a look.** Whether 4 seconds is fair, and how often he catches something. Both are in `CoveBalance` (`crabCrush`, `crabReach`, `crabGrabRest`).
+
 ## 0.1.75 · A calmer screen for watching (#204)
 
 **What changed.**

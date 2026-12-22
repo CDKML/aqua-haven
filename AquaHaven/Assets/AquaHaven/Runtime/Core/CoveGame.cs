@@ -90,6 +90,9 @@ namespace AquaHaven
             Simulation.CrabGlanced += OnCrabGlanced;
             Simulation.CrabBroke += OnCrabBroke;
             Simulation.CrabChanged += OnCrab;
+            Simulation.CrabGrabbed += OnCrabGrabbed;
+            Simulation.CrabFreed += OnCrabFreed;
+            Simulation.Crushed += OnCrushed;
             Simulation.BlooRepelled += OnBlooRepelled;
             Simulation.CoinStolen += view.CoinStolen;
             Simulation.LootSettled += OnLootSettled;
@@ -407,12 +410,20 @@ namespace AquaHaven
             dirty = true;
         }
 
-        void OnStarved(Goldie f)
+        void OnStarved(Goldie f) => Lose(f, "A Goldie starved");
+
+        void OnCrushed(Goldie f)
+        {
+            Haptics.Pulse(90, 255);
+            Lose(f, "Reefcrab got a Goldie");
+        }
+
+        void Lose(Goldie f, string message)
         {
             // The death plays out on the lost fish (#93), starting on the same frame as its sound.
             view.Remove(f, Simulation.State.reducedMotion);
             sound.FishLost();
-            hud.Notify("A Goldie starved", 2.5f);
+            hud.Notify(message, 2.5f);
             Save();
         }
 
@@ -575,12 +586,27 @@ namespace AquaHaven
             if (!Simulation.Crab.beaten) hud.Notify("He's slipping! Both claws again", 1.5f);
         }
 
+        // The catch (#209): the claw to hit, until it opens or the Goldie is lost.
+        void OnCrabGrabbed(Goldie f)
+        {
+            dirty = true;
+            sound.StarveWarning();
+            Haptics.Pulse(60, 220);
+            hud.Notify($"He's got a Goldie! Hit that claw {Simulation.PryHits} times", 4);
+        }
+
+        void OnCrabFreed(Goldie f)
+        {
+            dirty = true;
+            hud.Notify("Goldie is free!", 1.5f);
+        }
+
         // Words back up the poses: what is shut, what to do and when it is over (#196).
         void OnCrab(CrabPhase from, CrabPhase to)
         {
             dirty = true;
             if (to == CrabPhase.Approaching) hud.Notify("Reefcrab is after the shell gate!", 3);
-            else if (to == CrabPhase.Gripping) hud.Notify("Koro's shortcut is shut. Knock both claws loose!", 3);
+            else if (to == CrabPhase.Gripping) hud.Notify("He grabs fish! Knock both claws loose", 4);
             else if (to == CrabPhase.Leaving) hud.Notify(Simulation.Crab.beaten
                 ? "The gate is free! Koro's shortcut is back" : "Reefcrab let go. Koro's shortcut is back", 2.5f);
         }

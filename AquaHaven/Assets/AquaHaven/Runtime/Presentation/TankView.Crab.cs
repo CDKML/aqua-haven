@@ -53,6 +53,50 @@ namespace AquaHaven
             koro.transform.localScale = new Vector3(size, size, 1);
         }
 
+        const int MaxHitMarks = 6;
+        readonly SpriteRenderer[] hitMarks = new SpriteRenderer[MaxHitMarks], hitEdges = new SpriteRenderer[MaxHitMarks];
+        static readonly Color HitMarkEmpty = new Color(.16f, .3f, .36f), HitMarkEdge = new Color(.03f, .12f, .16f);
+        // Whether the ring and hit marks around a caught Goldie show (test hook).
+        public bool CatchShown => hitMarks[0] && hitMarks[0].enabled && CrabRingShown;
+
+        void HideHitMarks()
+        {
+            for (int i = 0; i < MaxHitMarks; i++) if (hitMarks[i]) hitMarks[i].enabled = hitEdges[i].enabled = false;
+        }
+
+        // A Goldie in his claw (#209): a ring closes on it as time runs out, and one mark above it fills with every hit.
+        void DrawCatch(AquariumSimulation sim)
+        {
+            HideHitMarks();
+            var c = sim.Crab;
+            if (c.held == 0) return;
+            float left = sim.CrushLeft;
+            var claw = World(sim.CrabClaw(c.heldBy));
+            crabRing.enabled = true;
+            crabRing.transform.position = claw + Vector3.back * .4f;
+            float ring = Mathf.Lerp(1.7f, 4.2f, left) / crabRing.sprite.bounds.size.x;
+            crabRing.transform.localScale = new Vector3(ring, ring, 1);
+            crabRing.color = Color.Lerp(BadColor, ThreatRing, left);
+            pipSprite ??= Dot(32);
+            int n = Mathf.Min(sim.PryHits, MaxHitMarks);
+            for (int i = 0; i < n; i++)
+            {
+                if (!hitMarks[i])
+                {
+                    hitEdges[i] = TimingDot("Hit mark edge", 4);
+                    hitMarks[i] = TimingDot("Hit mark", 5);
+                }
+                var at = claw + new Vector3((i - (n - 1) * .5f) * .5f, 1.35f, -.5f);
+                hitEdges[i].enabled = hitMarks[i].enabled = true;
+                hitEdges[i].transform.position = at;
+                hitMarks[i].transform.position = at + Vector3.back * .01f;
+                hitEdges[i].transform.localScale = Vector3.one * (.44f / DotSize);
+                hitMarks[i].transform.localScale = Vector3.one * (.3f / DotSize);
+                hitEdges[i].color = HitMarkEdge;
+                hitMarks[i].color = i < c.pried ? Color.white : HitMarkEmpty;
+            }
+        }
+
         public void DrawCrab(AquariumSimulation sim, float dt)
         {
             var c = sim.Crab;
@@ -76,7 +120,11 @@ namespace AquaHaven
             float windup = sim.CrabWindup;
             // A warm ring closes on the gate before he grabs it, as it does on Lumi for Eelshade.
             crabRing.enabled = show && windup > 0;
-            if (!show) return;
+            if (!show)
+            {
+                HideHitMarks();
+                return;
+            }
             var at = World(sim.CrabPos);
             if (crabRing.enabled)
             {
@@ -87,6 +135,7 @@ namespace AquaHaven
                 tint.a = calm ? .35f + .65f * windup : Mathf.Clamp01(windup * 5);
                 crabRing.color = tint;
             }
+            DrawCatch(sim);
             bool gripping = c.Phase == CrabPhase.Gripping, reeling = gripping && c.stagger > 0;
             crab.sprite = reeling || (c.Phase == CrabPhase.Leaving && c.beaten) ? crabStartled
                 : !gripping ? crabWalk
