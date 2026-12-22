@@ -1,5 +1,9 @@
 # Prototype decisions · 2026-12-13
 
+## Bloo and treasure · #86
+
+At 848 × 477 the original round eye and pencil-thin spikes made Bloo look startled even at rest. The revised swim and inflated poses use Goldie's warm iris, a swept fin and curved gold tips. The treasure has an uninterrupted fan of pale ribs and a darker scalloped rim for contrast against sand. Chomper’s lower jaw now covers the roots of all three teeth. The ordinary coin, pearl and repel crescent stay unchanged. Compare [before](BlooComparison/Before.png) and [after](BlooComparison/After.png).
+
 ## 2026-12-17 · Privacy policy
 
 Open the bilingual policy in the system browser only when the player taps Privacy Policy in Settings. Use a fixed HTTPS address without game state or player identifiers. Keep the existing pause behavior when switching apps.
@@ -106,6 +110,10 @@ Timing games keep what the player must watch above the finger: Eelshade's ring u
 ## Bending part of a picture (#85)
 
 Creatures drawn as one picture move their loose parts with the `CreatureSway` shader: it bends the picture past a chosen line and leaves the face and body alone. Use it before asking for extra poses. Ask for poses when limbs have to change shape, as Koro's legs and claws do.
+
+## A Goldie lost to an enemy (#98)
+
+Reefcrab's catch follows Codex's [study](GOLDIE_LOSS.md): a recoil away from him over 105 ms, a fade from 140 to 630 ms, and three clusters of bubbles at 92, 235 and 422 ms, gone within a second. EnemyLoss.wav plays once in place of FishLost, never with it. The bubbles are larger than the first try, which was too small to read on a phone. They use a fixed pattern, so the effect is the same every time. With reduced motion there is only the 340 ms fade and the cue. Nothing is saved, so a reload never replays it. Chomper stays nonlethal.
 
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 

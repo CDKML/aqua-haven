@@ -1,6 +1,6 @@
 # Play data
 
-Since 0.1.81 (#216) the game can send play data through Unity Analytics, only for players who say yes. The aim is to see where testers stop, which goals take too long and what they buy.
+Since 0.1.82 (#216) the game can send play data through Unity Analytics, only for players who say yes. The aim is to see where testers stop, which goals take too long and what they buy.
 
 ## Consent
 
@@ -9,6 +9,7 @@ Since 0.1.81 (#216) the game can send play data through Unity Analytics, only fo
 - Pause → Settings → **Share play data** stops it with one tap. Turning it on shows the question again.
 - Stopping sends the events already recorded while sharing was on, then asks Unity to erase that player's data. If the phone is offline, Unity's SDK tries again at the next launch.
 - Engine diagnostics stay off in `UnityConnectSettings.asset`. They ignore the player's answer. A test checks this.
+- Unity's old built-in module, `com.unity.modules.unityanalytics`, stays out of `Packages/manifest.json`. On a linked project it sent phone details and a player ID at launch, before any answer. A test checks this too.
 - The Editor never sends anything.
 
 ## Events to define in the Unity Dashboard

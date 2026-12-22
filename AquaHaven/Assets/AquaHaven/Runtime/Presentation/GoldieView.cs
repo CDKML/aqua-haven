@@ -44,6 +44,13 @@ namespace AquaHaven
         Vector3 deathFrom;
         Color deathTint;
         bool deathCalm;
+        // Lost to an enemy (#98): knocked back about a third of its length, then gone much sooner, while TankView lets
+        // bubbles rise from it.
+        public const float CrushTime = .63f;
+        const float RecoilEnd = .105f, CrushFade = .14f, Recoil = .3f;
+        Vector3 deathPush;
+        bool crushed;
+        public bool Crushed => Dying && crushed;
 
         public bool Dying => dyingFor >= 0;
         // 0 at the loss, 1 when the fish is gone (test hook).
@@ -51,8 +58,18 @@ namespace AquaHaven
         public float Alpha => body.color.a;
         public bool BellyUp => portrait.localScale.y < 0;
 
+        // away: the direction from the enemy, one body length long.
+        public void Crush(Vector3 away, bool simple)
+        {
+            Die(0, simple);
+            crushed = true;
+            deathPush = simple ? Vector3.zero : away * Recoil;
+            if (!simple) deathSpan = CrushTime;
+        }
+
         public void Die(float rise, bool simple)
         {
+            crushed = false;
             dyingFor = 0;
             deathCalm = simple;
             deathSpan = simple ? CalmDeathTime : DeathTime;
@@ -71,6 +88,17 @@ namespace AquaHaven
         {
             dyingFor += dt;
             float t = dyingFor;
+            if (crushed && !deathCalm)
+            {
+                float hit = Mathf.Clamp01(t / RecoilEnd), left = 1 - Mathf.Clamp01((t - CrushFade) / (deathSpan - CrushFade));
+                transform.position = deathFrom + deathPush * (1 - (1 - hit) * (1 - hit));
+                var pale = Color.Lerp(deathTint, DeathGrey, Mathf.Clamp01(t / CrushFade));
+                pale.a = left;
+                body.color = tail.color = wing.color = pale;
+                if (t < deathSpan) return false;
+                dyingFor = -1;
+                return true;
+            }
             float flip = deathCalm ? 0 : Mathf.SmoothStep(0, 1, t / FlipEnd);
             var scale = portrait.localScale;
             portrait.localScale = new Vector3(scale.x, deathHeight * Mathf.Cos(flip * Mathf.PI), 1);

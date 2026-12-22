@@ -160,6 +160,10 @@ namespace AquaHaven.Tests
             StringAssert.Contains("`enemyVisit`", documented);
         }
 
+        // On a linked project this old module sent phone details at launch, before the player had answered.
+        [Test] public void TheOldAnalyticsModuleStaysOut() => StringAssert.DoesNotContain(
+            "com.unity.modules.unityanalytics", File.ReadAllText(Path.GetFullPath("Packages/manifest.json")));
+
         // Engine diagnostics are sent from launch whatever the player answers, so they stay off (#216).
         [Test] public void EngineDiagnosticsStayOff()
         {

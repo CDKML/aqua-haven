@@ -15,7 +15,7 @@ namespace AquaHaven
         [SerializeField] AudioClip chomperEntrance, chomperTap, chomperLunge, encounterClear;
         [Tooltip("Bloo (#49): inflating as Chomper closes in, and the shove; the shove wins over a tap at the same moment")]
         [SerializeField] AudioClip blooInflate, blooRepel;
-        [SerializeField] AudioClip starveWarning, fishLost, adventureRetry;
+        [SerializeField] AudioClip starveWarning, fishLost, enemyLoss, adventureRetry;
         [Tooltip("Eelshade (#179): two falling notes as it coils, the same two rising as Lumi is free")]
         [SerializeField] AudioClip eelCoil, eelRelease;
         [Tooltip("Reefcrab (#196): both claws on the gate, and the last one coming loose")]
@@ -245,6 +245,16 @@ namespace AquaHaven
         public void FishLost()
         {
             effects.PlayOneShot(fishLost, .7f);
+            Duck();
+        }
+
+        // A Goldie lost to an enemy (#98): a thump and falling bubbles, in place of the starvation cue.
+        public int EnemyLossCues { get; private set; }
+
+        public void EnemyLoss()
+        {
+            EnemyLossCues++;
+            effects.PlayOneShot(enemyLoss, .7f);
             Duck();
         }
 

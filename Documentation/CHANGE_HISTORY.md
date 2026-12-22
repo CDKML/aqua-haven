@@ -2,24 +2,33 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.1.81 · Optional play data (#216)
+## 0.1.82 · Optional play data (#216)
 
 **What changed.**
 - **Question:** a new player is asked once, on the start screen, whether to share how they play. Both answers look the same.
 - **Settings:** Pause, then Settings, has a "Share play data" row. Turning it off takes one tap and asks Unity to erase what was sent. Turning it on shows the question again.
 - **What is sent, only after a yes:** seven events covering tanks, goals, purchases, enemies and lost Goldies, plus the technical details Unity's SDK adds. The list is in `TELEMETRY.md`.
-- Unity's engine diagnostics are off, because they ignore the player's answer.
+- Unity's engine diagnostics are off and its old built-in analytics module is removed. Both sent data at launch whatever the player answered. The phone check caught the module.
 - The English, German and French store texts now say progress "is saved on" the device instead of "stays on" it.
 
 **Why.** You asked to see how beta testers play before handing out the build.
 
-**Checks.** Eight new EditMode tests and four PlayMode tests pass, covering the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
+**Checks.** Nine new EditMode tests and four PlayMode tests pass, covering the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
 
 **Needs you, before testers get this build.**
 - Decide the age groups. The game has no age or parent check.
 - Publish the updated privacy policy, and later update Data Safety. Drafts are in `PLAY_DATA_RELEASE.md`.
 - Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
 - Upload the three changed store texts.
+## 0.1.81 · Reefcrab's catch has its own death; new Bloo and shell art (#98, #86)
+
+**What changed.**
+- A Goldie crushed by Reefcrab is knocked away and breaks up into bubbles in under a second, with its own sound. It used to turn belly-up like a starved one. Starvation is unchanged, and Chomper still never kills.
+- Codex's art (PR 220, reviewed and merged): a friendlier Bloo, a clearer treasure shell without a coin, and Chomper's teeth now sit in his jaw.
+
+**Why.** How a Goldie was lost should be clear at a glance. You asked for the teeth and the shell on PR 220.
+
+**Checks.** Six play tests pass (both Reefcrab tests, starvation and retry, Bloo, Lumi and Bloo's motion, treasure), plus the eight audio tests. The bubbles were then made bigger and the Reefcrab catch test passed again. Captures reviewed. Reduced motion has only a short fade with the same sound. The full suites were not run, no APK was built, and it has not been tried on a phone.
 
 ## 0.1.80 · Livelier Lumi, Bloo and Koro (#85, #212)
 
