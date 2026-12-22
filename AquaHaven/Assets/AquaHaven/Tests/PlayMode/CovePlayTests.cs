@@ -910,6 +910,9 @@ namespace AquaHaven.Tests
             Assert.Less(exit.transform.position.y, coveCard.transform.position.y, "below the mode cards");
             yield return Capture("Start",1600,900);
             yield return Capture("StartPhone",848,477);
+            // The cards fit themselves to the restored screen size first (#214).
+            yield return null;
+            yield return null;
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
@@ -1063,6 +1066,84 @@ namespace AquaHaven.Tests
             {
                 InputSystem.RemoveDevice(mouse);
             }
+        }
+
+        // #214: with a camera hole on either side, everything to tap or read stays clear of it, on every screen.
+        [UnityTest] public IEnumerator EverythingStaysInTheSafeArea()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            CoveGame.Launched = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            CoveGame.Launched = true;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var problems = new System.Collections.Generic.List<string>();
+            const int w = 1040, h = 480;
+            // A 2340 x 1080 phone with a 136 pixel cut-out, turned either way.
+            var areas = new[] { new Rect(.058f, 0, .942f, 1), new Rect(0, 0, .942f, 1) };
+            var corners = new Vector3[4];
+
+            IEnumerator Look(string screen)
+            {
+                foreach (var area in areas)
+                {
+                    string side = area.x > 0 ? "left" : "right";
+                    view.SafeAreaOverride = area;
+                    yield return Capture($"Safe{screen}{side}", w, h, () =>
+                    {
+                        var canvas = Object.FindFirstObjectByType<Canvas>();
+                        // The cards take their size when the screen opens: open it again at this one.
+                        if (hud.AtStart) hud.ShowStart(true, new bool[GameModes.Count], true, true);
+                        Canvas.ForceUpdateCanvases();
+                        int seen = 0;
+                        foreach (var part in canvas.GetComponentsInChildren<Component>())
+                        {
+                            if (part is not Selectable && part is not Text || part.name == "Water") continue;
+                            if (part is Text text && (!text.enabled || string.IsNullOrEmpty(text.text))) continue;
+                            bool hidden = false;
+                            foreach (var group in part.GetComponentsInParent<CanvasGroup>())
+                            {
+                                hidden |= group.alpha == 0;
+                                if (group.ignoreParentGroups) break;
+                            }
+                            if (hidden) continue;
+                            seen++;
+                            ((RectTransform)part.transform).GetWorldCorners(corners);
+                            float left = canvas.worldCamera.WorldToViewportPoint(corners[0]).x, right = canvas.worldCamera.WorldToViewportPoint(corners[2]).x;
+                            if (left < area.xMin - .001f || right > area.xMax + .001f)
+                                problems.Add($"{screen}, hole {side}: {part.transform.parent.name}/{part.name} spans {left:0.000} to {right:0.000}");
+                        }
+                        Assert.Greater(seen, 2, screen);
+                    });
+                }
+                view.SafeAreaOverride = null;
+            }
+
+            Assert.True(hud.AtStart);
+            yield return Look("Start");
+            game.Choose(GameMode.Adventure);
+            yield return null;
+            State.goals |= 7;
+            State.balance = 5000;
+            yield return null;
+            yield return Look("Tank");
+            game.ShowUpgrades(true);
+            yield return null;
+            yield return Look("Shop");
+            game.ShowUpgrades(false);
+            hud.ShowMissionList(true);
+            yield return null;
+            yield return Look("Goals");
+            hud.ShowMissionList(false);
+            game.Pause(true);
+            yield return null;
+            yield return Look("Pause");
+            GameObject.Find("Settings").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            yield return Look("Settings");
+            Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
         // #85: Koro waddles to a coin, stretches for it, breathes and ducks while idle, and keeps still in Reduced motion.
@@ -2038,7 +2119,7 @@ namespace AquaHaven.Tests
             }
         }
 
-        static IEnumerator Capture(string name,int w,int h)
+        static IEnumerator Capture(string name,int w,int h,System.Action check = null)
         {
             var cam = Camera.main;
             var target = RenderTexture.GetTemporary(w,h,24);
@@ -2052,8 +2133,11 @@ namespace AquaHaven.Tests
             yield return null;
             Canvas.ForceUpdateCanvases();
             var tank = Object.FindFirstObjectByType<TankView>();
-            Assert.AreEqual(w/2f, tank.ToScreen(Vector2.zero).x, 1);
-            Assert.AreEqual(h*.517f, tank.ToScreen(Vector2.zero).y, 1);
+            if (!tank.SafeAreaOverride.HasValue)
+            {
+                Assert.AreEqual(w/2f, tank.ToScreen(Vector2.zero).x, 1);
+                Assert.AreEqual(h*.517f, tank.ToScreen(Vector2.zero).y, 1);
+            }
             cam.Render();
             var active = RenderTexture.active;
             RenderTexture.active = target;
@@ -2065,9 +2149,18 @@ namespace AquaHaven.Tests
             File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
             RenderTexture.active = active;
             cam.targetTexture = null;
+            // Checked while the capture's screen size still applies, reported after everything is put back.
+            System.Exception failed = null;
+            if (check != null)
+            {
+                cam.targetTexture = target;
+                try { check(); } catch (System.Exception x) { failed = x; }
+                cam.targetTexture = null;
+            }
             RenderTexture.ReleaseTemporary(target);
             Object.Destroy(frame);
             scaler.enabled = true;
+            if (failed != null) throw failed;
         }
     }
 }

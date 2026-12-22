@@ -93,6 +93,10 @@ This replaces two choices from #196: that a miss never costs more than time, and
 
 The calm loops stay uncompressed, so their loop points remain exact and in step with Undertow. They do not preload: `CoveAudio` loads the open tank's loop and releases the others. The 8 MB limit in `AudioTests` now counts what one tank holds in memory. Vorbis remains the option if the download size becomes a problem.
 
+## Centred screens and camera holes (#214)
+
+Tank controls live inside the safe area, which follows the phone as it turns. Full-screen menus stay centred on the whole screen, because their backgrounds should reach the edges; anything wide on them, such as the start screen cards, must fit between the wider side strip on both sides. `EverythingStaysInTheSafeArea` checks this.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

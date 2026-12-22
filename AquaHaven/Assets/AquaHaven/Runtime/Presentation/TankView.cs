@@ -102,11 +102,17 @@ namespace AquaHaven
         float clock;
         public bool MeshMode { get; set; }
         public Rect PlayArea => play;
+        // The wider of the two side strips a notch, camera hole or rounded corner takes, as a share of the screen.
+        public float SideInset => viewport.x > 0 ? Mathf.Max(safe.xMin, viewport.x - safe.xMax) / viewport.x : 0;
+        // Stands in for the device's safe area, as shares of the screen, to test notches and camera holes (test hook).
+        public Rect? SafeAreaOverride { get; set; }
 
         public void Layout()
         {
             Vector2 screen = new Vector2(lens.pixelWidth, lens.pixelHeight);
-            Rect r = lens.targetTexture ? new Rect(Vector2.zero,screen) : Screen.safeArea;
+            Rect r = SafeAreaOverride.HasValue
+                ? new Rect(Vector2.Scale(SafeAreaOverride.Value.position, screen), Vector2.Scale(SafeAreaOverride.Value.size, screen))
+                : lens.targetTexture ? new Rect(Vector2.zero,screen) : Screen.safeArea;
             if (screen.x <= 0 || screen.y <= 0 || r.width <= 0 || r.height <= 0 || (r == safe && screen == viewport)) return;
             viewport = screen;
             safe = r;

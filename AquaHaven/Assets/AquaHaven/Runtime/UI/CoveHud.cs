@@ -129,10 +129,23 @@ namespace AquaHaven
             kingdom.interactable = kingdomOpen;
             kingdomAction.text = !kingdomOpen ? "Restore Emerald Forest first"
                 : saved[(int)GameMode.Kingdom] ? "Continue" : "New adventure";
-            // Four cards fit a wide phone; narrower screens shrink them together.
+            fittedTo = -1;
+            FitCards();
+        }
+
+        float fittedTo;
+
+        // Four cards fit a wide phone; narrower screens, and those with a notch or camera hole, shrink them together.
+        // They stay centred, clear of the wider side. Fits again when the phone turns.
+        void FitCards()
+        {
+            float screen = ((RectTransform)start.transform).rect.width;
+            float width = screen - 2 * Mathf.Max(CardMargin, screen * view.SideInset + CardGap);
+            if (width == fittedTo) return;
+            fittedTo = width;
             var cards = new[] { cove, adventure, forest, kingdom };
-            float width = ((RectTransform)start.transform).rect.width - CardMargin;
-            float fit = width > 0 ? Mathf.Min(1, width / (cards.Length * CardStep)) : 1;
+            float row = (cards.Length - 1) * CardStep + CardWidth;
+            float fit = width > 0 ? Mathf.Min(1, width / row) : 1;
             for (int i = 0; i < cards.Length; i++)
             {
                 var box = (RectTransform)cards[i].transform;
@@ -173,8 +186,8 @@ namespace AquaHaven
 
         // The later tanks' cards (#166, #194), beside the Cove and Adventure cards, which narrow to make room.
         const float CardStep = 490, CardWidth = 470;
-        // Kept free beside the outer cards, for rounded corners and notches.
-        const float CardMargin = 120;
+        // Kept free on each side of the row, and at least this far from a notch or camera hole.
+        const float CardMargin = 60, CardGap = 16;
         Button forest, kingdom;
         Text forestAction, kingdomAction;
 
@@ -340,6 +353,7 @@ namespace AquaHaven
 
         public void Refresh()
         {
+            if (AtStart) FitCards();
             // Each helper joins the shop when it unlocks; in Adventure that follows the missions (#107). The row holds
             // only what is still for sale, so it empties as the tank fills up (#204).
             var sim = game.Simulation;
