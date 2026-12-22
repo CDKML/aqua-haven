@@ -42,7 +42,7 @@ Found on 22 December 2026 (#222). These need the owner.
 3. **Audience.** Pick the age groups. The cute art may appeal to children, so read the Families rules before including anyone under 13.
 4. **AI labels.** Decide on the feature graphic and the 48 new screenshots. The forest shot also has an OpenAI-generated background.
 5. **Privacy policy.** The public page names 0.1.43. Update it or remove the version in both languages.
-6. **Testing track.** Personal developer accounts created after 13 November 2023 need [12 testers opted in to a closed test for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before applying for production. Check whether this applies to the account.
+6. **Testing track.** Personal developer accounts created after 13 November 2023 need [12 testers opted in to a closed test for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before applying for production. Play Console showed on 22 December 2026 that this applies, with no testers opted in yet. Internal testing does not count.
 7. **Traffic check.** Not done yet. It needs a release build on a connected phone.
 
 ## Evidence
