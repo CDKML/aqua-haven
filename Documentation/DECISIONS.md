@@ -2,7 +2,7 @@
 
 ## Bloo and treasure · #86
 
-At 848 × 477 the original round eye and pencil-thin spikes made Bloo look startled even at rest. The revised swim and inflated poses use Goldie's warm iris, a swept fin and curved gold tips. The treasure keeps its scallop silhouette and carries the coin star so it reads as a reward against sand. The ordinary coin, pearl and repel crescent stay unchanged. Compare [before](BlooComparison/Before.png) and [after](BlooComparison/After.png).
+At 848 × 477 the original round eye and pencil-thin spikes made Bloo look startled even at rest. The revised swim and inflated poses use Goldie's warm iris, a swept fin and curved gold tips. The treasure has an uninterrupted fan of pale ribs and a darker scalloped rim for contrast against sand. Chomper’s lower jaw now covers the roots of all three teeth. The ordinary coin, pearl and repel crescent stay unchanged. Compare [before](BlooComparison/Before.png) and [after](BlooComparison/After.png).
 
 ## 2026-12-17 · Privacy policy
 

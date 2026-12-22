@@ -200,13 +200,12 @@ function Paint-Bloo([bool]$puff) {
     Paint-Shape '' 'M-11 -22 Q-28 -21 -39 -9' 537AC2 6
     $dc.Pop()
 }
-# Sunken treasure (#86). Scalloped shell with the star from the currency.
+# Sunken treasure (#86). The fan ribs converge just above the hinge.
 Save-Drawing Treasure 128 {
     Paint-Shape D9744C 'M38 100 L7 79 Q-1 67 13 54 Q9 34 31 32 Q38 17 49 21 Q64 5 79 21 Q93 17 98 32 Q118 34 115 54 Q129 67 121 79 L90 100 L92 110 Q64 117 36 110 Z' 653537 6
     Paint-Shape FFAA72 'M64 99 L9 71 Q8 64 18 55 Q14 39 35 37 Q41 22 51 27 Q64 11 77 27 Q88 22 94 37 Q113 40 110 55 Q120 64 119 71 Z'
     Paint-Shape FFE5AC 'M64 83 L53 30 Q64 16 75 30 Z M59 82 L24 50 Q21 42 35 41 Z M69 82 L93 41 Q108 42 104 50 Z M50 85 L14 71 Q14 64 20 62 Z M78 85 L108 62 Q114 64 114 71 Z'
-    Paint-Oval FFB330 64 76 27 27 853C24 5
-    Paint-Shape FFF4B2 'M64 55 L71 68 L86 70 L75 81 L78 96 L64 89 L50 96 L53 81 L42 70 L57 68 Z' B9661B 3
+    Paint-Shape FFA472 'M42 106 Q64 95 86 106 Q64 111 42 106 Z'
 }
 # Bloo upgrade badges (#167). Keep the original poses and draw the cues at icon scale.
 function Paint-BadgeBloo($puff,$x,$y,$scale) {
