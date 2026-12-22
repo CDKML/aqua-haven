@@ -89,6 +89,10 @@ Controls hide after 8 seconds without a touch, unless the player is needed. In t
 
 This replaces two choices from #196: that a miss never costs more than time, and that he leaves by himself. The owner found him harmless. He now stays until beaten and kills a grabbed Goldie unless its claw is hit three times within 4 seconds. Persistent favourites are never grabbed, as they never starve. He holds one fish at a time and pauses between grabs, so a loss can always be prevented.
 
+## One calm loop per tank, loaded on demand (#198)
+
+The calm loops stay uncompressed, so their loop points remain exact and in step with Undertow. They do not preload: `CoveAudio` loads the open tank's loop and releases the others. The 8 MB limit in `AudioTests` now counts what one tank holds in memory. Vorbis remains the option if the download size becomes a problem.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

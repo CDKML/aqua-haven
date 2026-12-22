@@ -13,7 +13,11 @@ namespace AquaHaven.Tests
         const string Cove = "Assets/AquaHaven/Content/Prefabs/Sunlit Cove.prefab";
 
         static bool IsLoop(string path) =>
-            Path.GetFileNameWithoutExtension(path) is "Afterglow" or "Undertow" or "Shallows";
+            Path.GetFileNameWithoutExtension(path) is "Undertow" or "Shallows" || IsTankLoop(path);
+
+        // The calm loops, one per tank (#198).
+        static bool IsTankLoop(string path) =>
+            Path.GetFileNameWithoutExtension(path) is "Afterglow" or "Canopy" or "Terrace";
 
         // PCM decompressed on load: no decoding while playing, clean chimes, exact loop seam.
         // Effects mono, loops stereo.
@@ -29,18 +33,23 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, settings.loadType, path);
                 Assert.AreEqual(AudioCompressionFormat.PCM, settings.compressionFormat, path);
                 Assert.AreEqual(!IsLoop(path), importer.forceToMono, path);
+                Assert.AreEqual(!IsTankLoop(path), settings.preloadAudioData, path);
             }
         }
 
-        // Every clip the Cove references, summed at its source size: a small share of the 100 MB budget.
-        [Test] public void CoveAudioStaysSmall()
+        // What one tank holds in memory, at source size: every clip the prefab references, but only one calm loop.
+        [Test] public void AudioOfOneTankStaysSmall()
         {
-            long bytes = 0;
+            long bytes = 0, loop = 0;
             foreach (var dependency in AssetDatabase.GetDependencies(Cove, true))
                 if (AssetImporter.GetAtPath(dependency) is AudioImporter)
-                    bytes += new FileInfo(dependency).Length;
-            Assert.Greater(bytes, 0);
-            Assert.Less(bytes, 8 * 1048576L, "Cove audio should stay under 8 MB; move loops to Vorbis if it grows");
+                {
+                    long size = new FileInfo(dependency).Length;
+                    if (IsTankLoop(dependency)) loop = System.Math.Max(loop, size);
+                    else bytes += size;
+                }
+            Assert.Greater(loop, 0);
+            Assert.Less(bytes + loop, 8 * 1048576L, "a tank's audio should stay under 8 MB; move loops to Vorbis if it grows");
         }
 
         [Test] public void CoveUsesTheNewCuesAndAfterglowMusic()
@@ -91,11 +100,17 @@ namespace AquaHaven.Tests
             Assert.AreEqual(music.clip.channels, undertow.clip.channels);
             Assert.AreEqual(music.clip.samples, undertow.clip.samples);
             Assert.AreEqual(music.clip.frequency, undertow.clip.frequency);
-            foreach (var source in new[] { music, undertow })
+            Expect("forestMusic", "Canopy");
+            Expect("kingdomMusic", "Terrace");
+            // Every calm loop lines up with Undertow and is loaded in one go, ready for the shared start (#198).
+            foreach (var clip in new[] { music.clip, undertow.clip, (AudioClip)data.FindProperty("forestMusic").objectReferenceValue,
+                (AudioClip)data.FindProperty("kingdomMusic").objectReferenceValue })
             {
-                var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(source.clip));
-                Assert.False(importer.loadInBackground, source.name);
-                Assert.True(importer.defaultSampleSettings.preloadAudioData, source.name);
+                var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip));
+                Assert.False(importer.loadInBackground, clip.name);
+                Assert.AreEqual(undertow.clip.samples, clip.samples, clip.name);
+                Assert.AreEqual(undertow.clip.frequency, clip.frequency, clip.name);
+                Assert.AreEqual(undertow.clip.channels, clip.channels, clip.name);
             }
             var voices = data.FindProperty("voices");
             Assert.AreEqual(3, voices.arraySize);

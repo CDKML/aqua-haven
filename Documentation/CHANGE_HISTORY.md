@@ -2,6 +2,19 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.77 · Music for every tank, and a livelier Koro (#198, #85)
+
+**What changed.**
+- **Emerald Forest and the Forgotten Kingdom have their own calm music**, composed by Codex: soft wooden plucks for the forest (Canopy), harp and distant bells for the kingdom (Terrace). Chomper's tense layer still fades in over both, in step.
+- **Koro moves like a crab.** A waddle that matches the walking speed, a lean into the run, a stretch and squash when grabbing a coin, and slow breaths when idle, with a quick duck under the shell every few seconds. Reduced motion shows the plain picture.
+- Codex's Android playtest guide has a return session for the three Adventure tanks, updated for the new Reefcrab.
+
+**Behind the scenes.** Only the open tank's loop is loaded, so more music costs no extra memory. The download grows by up to 6 MB.
+
+**Checks.** 8 EditMode audio tests and 10 PlayMode tests passed for the music, Koro, Reefcrab and the Kingdom. A test caught the previous tank's music staying in memory after a switch; that is fixed. The loops' length, loudness and loop points were measured. Koro's captures reviewed at phone size. Nothing was heard or seen on a phone.
+
+**Worth a look.** Whether both tracks carry on your phone's speaker: they have less high sound than Afterglow, the Cove's music.
+
 ## 0.1.76 · Reefcrab grabs fish (#209)
 
 **What changed.**

@@ -2,6 +2,8 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const dir=new URL('../Documentation/HabitatMusic/',import.meta.url);
+// The calm masters ship with the game; only the attack previews stay with the documentation.
+const masters=new URL('../AquaHaven/Assets/AquaHaven/Content/Audio/',import.meta.url);
 mkdirSync(dir,{recursive:true});
 const rate=24000,N=32*rate,tau=2*Math.PI;
 function original(name){
@@ -81,7 +83,7 @@ function render(forest){
     const scale=target/rms(wet);
     return wet.map(v=>v*scale);
 }
-function save(name,a){
+function save(name,a,to){
     const peak=a.reduce((m,x)=>Math.max(m,Math.abs(x)),0);
     assert(peak<.95);
     const wav=Buffer.alloc(44+a.length*2);
@@ -89,16 +91,16 @@ function save(name,a){
     for(const [p,v] of [[4,wav.length-8],[16,16],[24,rate],[28,rate*4],[40,wav.length-44]])wav.writeUInt32LE(v,p);
     for(const [p,v] of [[20,1],[22,2],[32,4],[34,16]])wav.writeUInt16LE(v,p);
     a.forEach((v,i)=>wav.writeInt16LE(Math.round(32767*v),44+i*2));
-    writeFileSync(new URL(name+'.wav',dir),wav);
+    writeFileSync(new URL(name+'.wav',to),wav);
     console.log(name,db(rms(a)),'RMS',db(peak),'peak');
 }
 console.log('Reference RMS',db(target));
 for(const name of ['Canopy','Terrace']){
     const calm=render(name==='Canopy');
-    save(name,calm);
+    save(name,calm,masters);
     save(name+'-Undertow',calm.map((v,i)=>{
         const t=Math.floor(i/2)/rate;
         const f=smooth(Math.max(0,Math.min(1,(t-4)/3,(24-t)/4)));
         return v*(1-.32*f)+attack[i]*f;
-    }));
+    }),dir);
 }

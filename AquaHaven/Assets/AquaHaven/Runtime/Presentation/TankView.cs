@@ -50,7 +50,7 @@ namespace AquaHaven
         // How much further the regrown kelp carries Lumi's glow (#166); the game sets it each frame.
         public float KelpReach { get; set; }
         public void LumiArrived() => flash = 1.2f;
-        public void Snap() => snap = .4f;
+        public void Snap() => snap = HopTime;
 
         void DrawHelpers(TankState state, float dt)
         {
@@ -94,14 +94,7 @@ namespace AquaHaven
                 lumi.transform.localRotation = Quaternion.Euler(0, 0, lumiTilt);
                 lumiLast = at;
             }
-            if (koro.enabled)
-            {
-                snap = Mathf.Max(0,snap-dt);
-                float hop = state.reducedMotion ? 0 : .32f * Mathf.Sin(snap * Mathf.PI / .4f);
-                koro.transform.position = World(new Vector2(state.koroX, -3)) + Vector3.up * hop;
-                koro.transform.localRotation = Quaternion.Euler(0,0,hop * 35);
-                DrawPassage(state);
-            }
+            if (koro.enabled) DrawKoro(state, dt);
         }
 
         Rect safe, play;

@@ -20,6 +20,8 @@ namespace AquaHaven
         [SerializeField] AudioClip eelCoil, eelRelease;
         [Tooltip("Reefcrab (#196): both claws on the gate, and the last one coming loose")]
         [SerializeField] AudioClip crabGrip, crabRelease;
+        [Tooltip("Calm loops of the other tanks (#198); the Cove and Sunlit Cove play the music source's own clip. Same length and tempo as Undertow")]
+        [SerializeField] AudioClip forestMusic, kingdomMusic;
 
         [Header("Coin chime (#20)")]
         [SerializeField, Range(0, 1)] float coinGain = .34f;
@@ -162,6 +164,15 @@ namespace AquaHaven
             simulation.CrabLatched += OnCrabLatched;
             simulation.CrabBroke += OnCrabBroke;
             simulation.CrabHit += OnEelHit;
+            // Each tank has its own calm loop (#198). They do not preload: this one is loaded before the scheduled start
+            // below, and the others, one of which may have played in the last tank, give their memory back.
+            var shared = music.clip;
+            var own = simulation.Mode == GameMode.Forest ? forestMusic : simulation.Mode == GameMode.Kingdom ? kingdomMusic : shared;
+            if (own) music.clip = own;
+            Release(shared);
+            Release(forestMusic);
+            Release(kingdomMusic);
+            if (music.clip) music.clip.LoadAudioData();
             musicPhase = simulation.Chomper.Phase;
             musicLevel = music.volume;
             hasUndertow = music.clip && undertow && undertow.clip;
@@ -175,6 +186,11 @@ namespace AquaHaven
             enabled = musicPhase == ChomperPhase.Warning;
             ambient.Play();
             StartMusic();
+        }
+
+        void Release(AudioClip loop)
+        {
+            if (loop && loop != music.clip) loop.UnloadAudioData();
         }
 
         void StartMusic()

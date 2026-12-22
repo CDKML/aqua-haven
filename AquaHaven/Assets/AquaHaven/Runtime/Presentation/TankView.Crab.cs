@@ -50,7 +50,8 @@ namespace AquaHaven
                 if (emerging) koro.transform.position = World(new Vector2(state.koroExit, -3));
             }
             koro.enabled = size > 0;
-            koro.transform.localScale = new Vector3(size, size, 1);
+            var scale = koro.transform.localScale;
+            koro.transform.localScale = new Vector3(scale.x * size, scale.y * size, 1);
         }
 
         const int MaxHitMarks = 6;
