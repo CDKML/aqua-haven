@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.78 · Start screen clear of camera holes (#214)
+
+**What changed.** The four tank cards on the start screen shrink a little so none of them sits beside or under a camera hole. They fit themselves again when the phone is turned.
+
+**Why.** You asked whether safe areas were kept in mind. The tank's controls and the menus already stayed clear, but the outer start screen card reached into the strip a camera hole takes.
+
+**Checks.** A new test simulates a 2340 × 1080 phone with the hole on either side and checks every button and text on the start screen, tank, shop, goals, pause menu and settings. It failed on the outer cards before the fix and passes now. The start screen, Emerald Forest and Forgotten Kingdom tests pass too. The win, lost and goal-complete panels were only measured from their layout. Not tried on a phone.
+
+**Good to know.** Before pressing Play, the Unity editor shows the controls across the whole screen, with placeholder boxes and numbers. The safe area is applied once the game runs.
+
 ## 0.1.77 · Music for every tank, and a livelier Koro (#198, #85)
 
 **What changed.**
