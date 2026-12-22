@@ -5,4 +5,4 @@ feature.png — AquaHaven 타이틀 아래에서 골디, 루미, 코로가 동�
 3-teamwork.jpg — 골디가 루미의 고리 안에서 헤엄치고 코로가 모래 위에서 동전을 줍는다.
 4-bloo.jpg — 블루가 몸을 부풀려 촘퍼를 골디에게서 밀어낸다.
 5-growth.jpg — 골디가 자라고, 주운 동전으로 잔액이 15 늘어난다.
-6-adventure.jpg — 성장 미션을 완료하면 Adventure 상점에서 루미가 잠금 해제된다.
+6-adventure.jpg — Emerald Forest에서 골디들과 루미가 헤엄치고, 옆에 골디 여섯 마리를 키우는 미션이 보인다.

@@ -96,6 +96,9 @@ namespace AquaHaven.Editor
             Debug.Log($"Built release bundle and APK {version} (code {code})");
         }
 
+        // Google Play has asked for API 36 since 31 August 2026. Fixed here, or Unity takes the newest SDK installed.
+        const int TargetApi = 36;
+
         static string Prepare(out int code)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
@@ -103,6 +106,7 @@ namespace AquaHaven.Editor
             string version = ReadVersion(VersionFile, out code);
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = code;
+            PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)TargetApi;
             ApplyIcons();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Builds");

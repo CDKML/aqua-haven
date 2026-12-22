@@ -1,6 +1,6 @@
 # Play data
 
-Since 0.1.82 (#216) the game can send play data through Unity Analytics, only for players who say yes. The aim is to see where testers stop, which goals take too long and what they buy.
+Since 0.1.83 (#216) the game can send play data through Unity Analytics, only for players who say yes. The aim is to see where testers stop, which goals take too long and what they buy.
 
 ## Consent
 
