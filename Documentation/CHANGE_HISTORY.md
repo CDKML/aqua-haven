@@ -2,6 +2,14 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.83 · Sound sliders respond across the whole row (#228)
+
+**What changed.** Touch anywhere on a slider's row, above or below the bar or just past its ends, and the knob jumps to your finger and follows it. The rows moved up a little so a low touch on Ambience cannot hit Done.
+
+**Why.** You said they were hard to move without grabbing the knob. Only the thin bar and the knob took touches.
+
+**Checks.** The sound settings and pause menu play tests pass. The first now presses above and below all three bars, slides from there and presses past the end. Capture reviewed. Not tried on a phone, and no APK was built.
+
 ## 0.1.82 · Google Play listing matches the game again (#222)
 
 **What changed.**
