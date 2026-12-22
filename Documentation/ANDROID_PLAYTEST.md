@@ -54,7 +54,7 @@ After collecting the unaided answer, ask about any encounters the player actuall
 | Pause and return | In both modes, check Pause → Settings → Privacy Policy. Confirm that returning from the browser leaves play paused. Check that the selected sound settings persist after relaunch. |
 | Update in place | On an existing test install, record both modes’ progress and version. Pause and exit, update through Play without uninstalling, verify the new version, and reopen each save. Report loss, duplication or a blocked resume immediately. |
 
-## Optional return session · Adventure 0.1.75
+## Optional return session · Adventure
 
 Finish the first-session notes before offering this round. Use an existing save at normal speed. Pick one tank the player has reached and repeat on another visit if useful. Keep the moderator table private until the player answers.
 
@@ -74,7 +74,14 @@ After the unaided attempt, check only the situations available on that save. Mar
 |---|---|
 | Sunlit Cove · wake | After the first meal, close menus and wait for the controls to fade fully (8 seconds idle plus 1.5 seconds of fading). Tap empty water once. Controls should return without dropping food. On separate fades, try a coin and a hittable Chomper if available. The first tap should still collect or hit. Record any second tap needed. |
 | Emerald Forest · Eelshade | Once he coils around Lumi, look for ordinary coins while her bonus pauses. Ask the player to show when a tap counts. Watch for three hits inside the bright arc, a direction change between hits and Lumi’s return. If a miss occurs, note whether the player understands the streak reset. |
-| Forgotten Kingdom · Reefcrab | With the shell gate restored, watch for the grip. Check whether the player spots both claws and frees both before either regrips, three times. Distinguish winning from automatic release after 14 seconds of gripping. Koro can use the passage again when it saves time. A direct trip alone proves nothing about the gate. |
+| Forgotten Kingdom · Reefcrab | With the shell gate restored, watch for the grip. Check whether the player spots both claws and frees both before either regrips, three times. Record how the encounter ended using the build rules below. Koro can use the passage again when it saves time. |
+
+**Check the build before scoring Reefcrab.** In 0.1.75, a 14-second timeout opens the gate. Count it separately from a player victory.
+
+**Proposed checks for builds containing [#209](https://github.com/CDKML/aqua-haven/issues/209).** Skip these until the change ships in the test build. Reefcrab should stay until the player breaks three grips. If a Goldie is caught naturally, prioritize rescue immediately. Never wait for a timeout or deliberately sacrifice a fish.
+
+- With sound off, check whether the closing ring, hit marks and hint identify the holding claw. Controls should remain visible.
+- Record whether three timely taps on that same claw free the Goldie. Score rescue separately from driving Reefcrab away. If no fish was caught, mark rescue as unobserved.
 
 Use one row per attempt in the private sheet below. Count only observed attempts when comparing outcomes. Keep "tank locked" and "event not seen" separate from failed taps.
 
