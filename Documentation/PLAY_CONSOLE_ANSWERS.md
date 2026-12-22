@@ -1,6 +1,6 @@
 # Play Console answers to copy
 
-Prepared on 22 December 2026 for 0.1.84 (#216). **Nothing here has been submitted.** Read each question in Play Console before answering, because its wording can differ from these notes. Answer what the game does, not what gives the lowest rating. Data Safety is in [PLAY_DATA_RELEASE.md](PLAY_DATA_RELEASE.md).
+Prepared on 22 December 2026 for 0.1.85 (#216). **Nothing here has been submitted.** Read each question in Play Console before answering, because its wording can differ from these notes. Answer what the game does, not what gives the lowest rating. Data Safety is in [PLAY_DATA_RELEASE.md](PLAY_DATA_RELEASE.md).
 
 ## Contenido y audiencia objetivo
 

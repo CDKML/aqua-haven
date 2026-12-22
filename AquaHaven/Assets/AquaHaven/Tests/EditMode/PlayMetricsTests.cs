@@ -58,6 +58,16 @@ namespace AquaHaven.Tests
             metrics.BoughtGoldie();
         }
 
+        // The answer, what the game remembers about erasure, and what Unity's SDK does.
+        [TestCase(ShareChoice.Unasked, 0, 0, false)]
+        [TestCase(ShareChoice.No, 0, 0, false)]
+        [TestCase(ShareChoice.Yes, 1, 0, true)]
+        [TestCase(ShareChoice.No, 1, 0, true)]
+        [TestCase(ShareChoice.No, 2, 1, true)]
+        [TestCase(ShareChoice.No, 2, 2, false)]
+        public void UnityStartsOnlyWhenSharingOrErasing(ShareChoice choice, int erasure, int unityStatus, bool starts) =>
+            Assert.AreEqual(starts, UnityTelemetry.NeedsServices(choice, erasure, unityStatus));
+
         [TestCase(ShareChoice.Unasked)]
         [TestCase(ShareChoice.No)]
         public void NothingIsRecordedWithoutAYes(ShareChoice choice)

@@ -15,6 +15,9 @@ namespace AquaHaven
         const string ChoiceKey = "AquaHaven.ShareData", ErasureKey = "AquaHaven.ShareErasure";
         // Whether earlier data has to be erased: nothing was ever shared, some was, or the request has been made.
         const int NothingShared = 0, Shared = 1, Requested = 2;
+        // Where Unity's SDK keeps its own progress. If a later SDK renames it, the services just start as before.
+        const string UnityErasureKey = "unity.services.analytics.data_deletion_status";
+        const int ErasureConfirmed = 2;
         const int MaxWaiting = 32;
         readonly List<CustomEvent> waiting = new List<CustomEvent>();
         bool starting, ready;
@@ -24,10 +27,13 @@ namespace AquaHaven
         public UnityTelemetry()
         {
             Choice = Saved();
-            // Someone who shared before and then stopped still needs the services: Unity retries an erasure request
-            // that could not be delivered, for example offline.
-            if (Choice == ShareChoice.Yes || PlayerPrefs.GetInt(ErasureKey) != NothingShared) StartServices();
+            if (NeedsServices(Choice, PlayerPrefs.GetInt(ErasureKey), PlayerPrefs.GetInt(UnityErasureKey))) StartServices();
         }
+
+        // Someone who shared and then stopped needs the services only until Unity has confirmed the erasure request, which
+        // may have failed, for example offline.
+        public static bool NeedsServices(ShareChoice choice, int erasure, int unityStatus) => choice == ShareChoice.Yes ||
+            erasure == Shared || erasure == Requested && unityStatus != ErasureConfirmed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void SetConsentAtLaunch()

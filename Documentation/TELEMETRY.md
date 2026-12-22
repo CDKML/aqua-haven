@@ -1,13 +1,13 @@
 # Play data
 
-Since 0.1.84 (#216) the game can send play data through Unity Analytics, only for players who say yes. The aim is to see where testers stop, which goals take too long and what they buy.
+Since 0.1.85 (#216) the game can send play data through Unity Analytics, only for players who say yes. The aim is to see where testers stop, which goals take too long and what they buy.
 
 ## Consent
 
 - The question appears once, on the start screen, before the first tank. Both answers look the same.
 - Before a yes, nothing is recorded and Unity's services are not started. Consent is set to denied before the first scene loads, because Unity treats a missing answer as permission.
 - Pause → Settings → **Share play data** stops it with one tap. Turning it on shows the question again.
-- Stopping sends the events already recorded while sharing was on, then asks Unity to erase that player's data. If the phone is offline, Unity's SDK tries again at the next launch.
+- Stopping sends the events already recorded while sharing was on, then asks Unity to erase that player's data. If the phone is offline, the game asks again at the next launch. Once Unity confirms the request, later launches don't start Unity's services at all.
 - Engine diagnostics stay off in `UnityConnectSettings.asset`. They ignore the player's answer. A test checks this.
 - Unity's old built-in module, `com.unity.modules.unityanalytics`, stays out of `Packages/manifest.json`. On a linked project it sent phone details and a player ID at launch, before any answer. A test checks this too.
 - The Editor never sends anything.

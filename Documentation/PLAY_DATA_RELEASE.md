@@ -1,6 +1,6 @@
 # Releasing play data: Play answers and policy drafts
 
-For the first build with play data, 0.1.84 (#216). **Nothing here has been submitted or published.** The owner reviews both parts, and the policy goes live before the build does. This is not legal advice.
+For the first build with play data, 0.1.85 (#216). **Nothing here has been submitted or published.** The owner reviews both parts, and the policy goes live before the build does. This is not legal advice.
 
 ## Before testers get the build
 
@@ -35,7 +35,7 @@ Based on [Unity's Data Safety page](https://docs.unity.com/en-us/analytics/priva
 
 ## Policy text, English
 
-Change the version line to 0.1.84. Replace the paragraph starting "AquaHaven uses vibration" and the one after it:
+Change the version line to 0.1.85. Replace the paragraph starting "AquaHaven uses vibration" and the one after it:
 
 > AquaHaven uses vibration for gameplay feedback. It does not ask for access to your location, contacts, camera or microphone. It has no advertising. CDK Games does not sell player data or share it for advertising.
 >
@@ -60,7 +60,7 @@ Add to "Retention and deletion":
 
 ## Texto de la política, español
 
-Cambiar la línea de versión a 0.1.84. Sustituir el párrafo que empieza por «AquaHaven utiliza la vibración» y el siguiente:
+Cambiar la línea de versión a 0.1.85. Sustituir el párrafo que empieza por «AquaHaven utiliza la vibración» y el siguiente:
 
 > AquaHaven utiliza la vibración durante la partida. No solicita acceso a tu ubicación, contactos, cámara ni micrófono. No incluye anuncios. CDK Games no vende datos de los jugadores ni los comparte con fines publicitarios.
 >

@@ -2,7 +2,7 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.1.84 · Optional play data (#216)
+## 0.1.85 · Optional play data (#216)
 
 **What changed.**
 - **Question:** a new player is asked once, on the start screen, whether to share how they play. Both answers look the same.
@@ -13,13 +13,21 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 
 **Why.** You asked to see how beta testers play before handing out the build.
 
-**Checks.** Nine new EditMode tests and four PlayMode tests pass, covering the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
+**Checks.** Fifteen new EditMode test cases and four PlayMode tests pass, covering when Unity starts, the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
 
 **Needs you, before testers get this build.**
 - Select 13 and over in Play Console, as you chose. The game has no age check. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
 - Publish the updated privacy policy, and later update Data Safety. Drafts are in `PLAY_DATA_RELEASE.md`.
 - Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
 - Upload the three changed store texts.
+
+## 0.1.84 · Clear water in Sunlit Cove (#223)
+
+**What changed.** Codex removed the eight painted bubbles that never moved from the Sunlit Cove background (PR 225, reviewed and merged). The rising bubbles stay. The six store shots and 48 listing images were retaken to match.
+
+**Why.** You asked for the static bubbles to go.
+
+**Checks.** Six play tests pass, covering plants, rising bubbles in every tank, the reef and the drifting background. Before and after compared, listing check passes. No APK was built.
 
 ## 0.1.83 · Sound sliders respond across the whole row (#228)
 
