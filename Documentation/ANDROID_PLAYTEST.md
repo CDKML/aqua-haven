@@ -76,12 +76,12 @@ After the unaided attempt, check only the situations available on that save. Mar
 | Emerald Forest · Eelshade | Once he coils around Lumi, look for ordinary coins while her bonus pauses. Ask the player to show when a tap counts. Watch for three hits inside the bright arc, a direction change between hits and Lumi’s return. If a miss occurs, note whether the player understands the streak reset. |
 | Forgotten Kingdom · Reefcrab | With the shell gate restored, watch for the grip. Check whether the player spots both claws and frees both before either regrips, three times. Record how the encounter ended using the build rules below. Koro can use the passage again when it saves time. |
 
-**Check the build before scoring Reefcrab.** In 0.1.75, a 14-second timeout opens the gate. Count it separately from a player victory.
+**Reefcrab from [0.1.76](https://github.com/CDKML/aqua-haven/pull/210) onward.** There is no automatic release. After three seconds at the gate, Reefcrab can catch a passing Goldie. If this happens, help the player rescue it immediately and mark any assistance. Never wait for a loss.
 
-**Proposed checks for builds containing [#209](https://github.com/CDKML/aqua-haven/issues/209).** Skip these until the change ships in the test build. Reefcrab should stay until the player breaks three grips. If a Goldie is caught naturally, prioritize rescue immediately. Never wait for a timeout or deliberately sacrifice a fish.
+- **Rescue.** Tap the claw holding the fish three times within four seconds. Check whether each hit fills a mark before the ring closes. With sound off, note if the player can identify the claw. Controls should stay visible.
+- **Gate.** A rescue loosens that claw. Tap the other before the first regrips to break one grip. Three broken grips drive Reefcrab away. Score this separately from rescue. If no fish was caught, mark rescue as unobserved.
 
-- With sound off, check whether the closing ring, hit marks and hint identify the holding claw. Controls should remain visible.
-- Record whether three timely taps on that same claw free the Goldie. Score rescue separately from driving Reefcrab away. If no fish was caught, mark rescue as unobserved.
+For **0.1.75 only**, skip rescue checks and record a 14-second automatic release separately from a player victory.
 
 Use one row per attempt in the private sheet below. Count only observed attempts when comparing outcomes. Keep "tank locked" and "event not seen" separate from failed taps.
 
