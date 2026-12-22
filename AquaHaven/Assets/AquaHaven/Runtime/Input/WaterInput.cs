@@ -9,7 +9,7 @@ namespace AquaHaven
         [SerializeField] CoveGame game;
         int? pointer;
         Vector2 start, previous;
-        bool consumed;
+        bool consumed, waking;
 
         public void OnPointerDown(PointerEventData e)
         {
@@ -17,6 +17,8 @@ namespace AquaHaven
                 game.Shopping) return;
             pointer = e.pointerId;
             start = previous = e.position;
+            // A tap that only brings the controls back never feeds, but still hits a visitor or takes a coin (#204).
+            waking = game.Touch();
             // Touch priority (GAME_DESIGN): UI, handled by the HUD above, then Chomper, then coins, then empty water.
             // A press on Chomper is used up: no coin, and no food on release. Drags only ever collect (#44).
             consumed = game.Strike(previous) || game.Collect(previous, previous);
@@ -25,6 +27,7 @@ namespace AquaHaven
         public void OnDrag(PointerEventData e)
         {
             if (pointer != e.pointerId) return;
+            game.Touch();
             consumed |= game.Collect(previous, e.position);
             previous = e.position;
         }
@@ -34,7 +37,7 @@ namespace AquaHaven
             if (pointer != e.pointerId) return;
             OnDrag(e);
             pointer = null;
-            if (!consumed && !e.dragging && (e.position - start).magnitude < Screen.height * .025f)
+            if (!consumed && !waking && !e.dragging && (e.position - start).magnitude < Screen.height * .025f)
                 game.Drop(e.position);
         }
 

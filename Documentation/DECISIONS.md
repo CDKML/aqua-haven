@@ -81,6 +81,10 @@ Whole shop: 71,015 coins over 32 levels, from 7,615 over 26. `CurveTests` keeps 
 
 A goal's picture, its few words and the way its steps are counted come from its kind in `CoveHud.Missions`, so a new goal needs no new text. `Mission.goal` keeps the full sentence, shown only when a card is tapped. `Mission.unlocks` is gone: the window shows portraits of whoever `grants` brings.
 
+## The interface steps back for the aquarium (#204)
+
+Controls hide after 8 seconds without a touch, unless the player is needed. In the Cove a hungry tank does not count as needing the player, because nothing can be lost there; in Adventure a starvation countdown does. The tap that brings the controls back never feeds, so watching costs nothing. The shop row shows only what is for sale, and hints fade once read.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

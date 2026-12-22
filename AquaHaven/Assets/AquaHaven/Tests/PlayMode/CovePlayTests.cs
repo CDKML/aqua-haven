@@ -1656,10 +1656,11 @@ namespace AquaHaven.Tests
                 var slot = GameObject.Find("Buy Bloo");
                 Assert.True(slot, "the shop offers Bloo once Chomper appears");
                 var corners = new Vector3[4];
-                ((RectTransform)GameObject.Find("Buy Koro").transform).GetWorldCorners(corners);
-                float koroRight = corners[2].x;
+                Assert.IsNull(GameObject.Find("Buy Koro"), "owned, so his slot is gone (#204)");
+                ((RectTransform)GameObject.Find("Buy Lumi").transform).GetWorldCorners(corners);
+                float lumiRight = corners[2].x;
                 ((RectTransform)slot.transform).GetWorldCorners(corners);
-                Assert.Greater(corners[0].x, koroRight, "Bloo's slot sits clear of Koro's");
+                Assert.Greater(corners[0].x, lumiRight, "Bloo's slot sits clear of Lumi's");
                 Assert.False(sim.BlooOwned);
                 yield return Click(mouse, ScreenPoint("Buy Bloo"));
                 Assert.True(State.bloo);
@@ -1723,7 +1724,60 @@ namespace AquaHaven.Tests
                 Assert.AreNotEqual(ChomperPhase.Active, c.Phase);
                 Assert.False(view.BlooRingVisible, "no ring without danger");
                 Assert.False(view.BlooPuffed);
-                Assert.True(GameObject.Find("Buy Bloo").GetComponentInChildren<Text>().text.StartsWith("Bloo  2 shoves"));
+                Assert.AreEqual(2, State.blooRepels);
+                Assert.IsNull(GameObject.Find("Buy Bloo"), "nothing left to sell in his slot (#204)");
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        // #204: left alone, the controls and then the hint fade so only the tank is left. The tap that brings them back
+        // never feeds, and visitors are still announced.
+        [UnityTest] public IEnumerator ControlsStepBackWhileWatching()
+        {
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var sim = game.Simulation;
+            sim.EncountersEnabled = false;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                Assert.False(hud.Watching);
+                yield return new WaitForSecondsRealtime(9.8f);
+                Assert.False(hud.Watching, "the first meal still needs the player");
+                State.firstMeal = true;
+                State.lumi = State.koro = State.bloo = State.linkSeen = true;
+                State.balance = 1000;
+                while (State.fish.Count < 4) Assert.True(sim.Buy());
+                foreach (var f in State.fish) { f.fullness = 1; f.stage = 1; }
+                yield return null;
+                Assert.IsNull(GameObject.Find("Buy Lumi"), "owned helpers leave the row");
+                Assert.NotNull(GameObject.Find("Buy Goldie"));
+                yield return Capture("QuietRowPhone",848,477);
+                for (float t = 0; t < 14 && !hud.Watching; t += Time.unscaledDeltaTime) yield return null;
+                Assert.True(hud.Watching);
+                yield return new WaitForSecondsRealtime(1.5f);
+                Assert.AreEqual(0, hud.HintAlpha, "routine tips fade too");
+                yield return Capture("QuietWatchPhone",848,477);
+                hud.Notify("Chomper is coming!", 1);
+                yield return new WaitForSecondsRealtime(.5f);
+                Assert.Greater(hud.HintAlpha, .9f, "a visitor is still announced");
+                Assert.True(hud.Watching, "without bringing everything back");
+                yield return Capture("QuietNoticePhone",848,477);
+                Assert.True(hud.Watching);
+
+                foreach (var f in State.fish) { f.fullness = .5f; f.production = 0; }
+                for (int i = 0; i < State.coins.Length; i++) State.coins[i].active = false;
+                int balance = State.balance;
+                // The capture resized the screen; let the tank settle back first.
+                yield return null;
+                yield return null;
+                var water = view.ToScreen(new Vector2(0,2.2f));
+                yield return Click(mouse,water);
+                Assert.AreEqual(0, sim.FoodInWater, "the waking tap never feeds");
+                yield return new WaitForSecondsRealtime(.5f);
+                Assert.False(hud.Watching);
+                Assert.GreaterOrEqual(State.balance, balance);
+                yield return Click(mouse,water);
+                Assert.AreEqual(1, sim.FoodInWater, "the next one does");
             }
             finally { InputSystem.RemoveDevice(mouse); }
         }

@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.75 · A calmer screen for watching (#204)
+
+**What changed.**
+- **The controls fade out** after 8 seconds without a touch, so only the tank is left. Any tap brings them back. That tap never drops food, but it still hits a visitor or collects a coin.
+- **They stay when you are needed:** until the first meal, when the tank is empty, while an Adventure fish is about to starve, and in menus and the shop. A lost fish or a finished goal brings them back too.
+- **The top row holds only what is still for sale.** Lumi, Koro and Bloo leave it once bought, and Goldie leaves while the tank is full. Their small counters ("+30 coins", "Koro 12 caught", "Bloo 2 shoves") went with them.
+- **The hint bar fades** 5 seconds after a routine tip. Notices, such as a visitor arriving, still show while everything else is hidden.
+- **Lumi's ring is much fainter.** It is a little brighter while a Goldie is inside and lights up in full only when she arrives or is upgraded.
+
+**Why.** You asked for ways to ease the in-game UI so people can enjoy watching the aquarium, and for a more subtle ring.
+
+**Checks.** All 39 PlayMode tests ran: 37 passed and 2 failed. One failure was a mistake in the test. The other led to a real bug, where hidden controls could not be brought back by a tap. After the fixes, those two and the related touch, helper, eel and start screen tests passed; the full set was not run again. Captures reviewed at phone size.
+
+**Worth a look.** Whether 8 seconds feels right, and whether you miss the helpers' counters. The time is `WatchAfter` in `CoveHud.Quiet.cs`.
+
 ## 0.1.74 · Goals told with pictures (#201)
 
 **What changed.**

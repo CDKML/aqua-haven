@@ -27,7 +27,7 @@ namespace AquaHaven
         [SerializeField] GameObject soundPanel;
         [Tooltip("Music, Effects and Ambience, in SoundChannel order")]
         [SerializeField] Slider[] volumes;
-        int previousPickups = -1, previousBonus = -1, previousRepels = -1, shopSlots;
+        int shopSlots = -1;
         float shopWidth = -1;
         const float ShopStep = 296, SlotWidth = 283;
         readonly Button[] shopOrder = new Button[4];
@@ -90,6 +90,7 @@ namespace AquaHaven
             BindFood();
             BindUpgrades();
             BindMissions();
+            BindQuiet();
             cove.onClick.AddListener(() => game.Choose(GameMode.Cove));
             // Adventure is playable (#90): the Chomper encounter and starvation are in (#42, #7).
             adventure.interactable = true;
@@ -115,12 +116,7 @@ namespace AquaHaven
         public void ShowStart(bool active, bool[] saved, bool forestOpen, bool kingdomOpen)
         {
             start.SetActive(active);
-            // The game controls hide behind the start screen, so nothing there looks tappable.
-            if (!controls)
-            {
-                controls = GetComponent<CanvasGroup>();
-                if (!controls) controls = gameObject.AddComponent<CanvasGroup>();
-            }
+            // The game controls hide behind the start screen, so nothing there looks tappable; DrawQuiet keeps it so.
             controls.alpha = active ? 0 : 1;
             controls.blocksRaycasts = !active;
             if (!active) return;
@@ -344,34 +340,20 @@ namespace AquaHaven
 
         public void Refresh()
         {
-            // Each helper joins the shop when it unlocks; in Adventure that follows the missions (#107).
+            // Each helper joins the shop when it unlocks; in Adventure that follows the missions (#107). The row holds
+            // only what is still for sale, so it empties as the tank fills up (#204).
             var sim = game.Simulation;
-            bool lumiOpen = sim.LumiUnlocked, koroOpen = sim.KoroUnlocked, defender = sim.BlooUnlocked;
+            bool shop = sim.LumiUnlocked || sim.KoroUnlocked || sim.BlooUnlocked;
+            bool lumiOpen = sim.LumiUnlocked && !state.lumi, koroOpen = sim.KoroUnlocked && !state.koro,
+                defender = sim.BlooUnlocked && !state.bloo, room = state.fish.Count < rules.Capacity;
+            if (buy.gameObject.activeSelf != room) buy.gameObject.SetActive(room);
             if (lumi.gameObject.activeSelf != lumiOpen) lumi.gameObject.SetActive(lumiOpen);
             if (koro.gameObject.activeSelf != koroOpen) koro.gameObject.SetActive(koroOpen);
             if (bloo.gameObject.activeSelf != defender) bloo.gameObject.SetActive(defender);
-            bool shop = lumiOpen || koroOpen || defender;
-            if (shop) ArrangeShop((lumiOpen ? 1 : 0) | (koroOpen ? 2 : 0) | (defender ? 4 : 0));
-            if (state.bloo && previousRepels != state.blooRepels)
-            {
-                previousRepels = state.blooRepels;
-                blooLabel.text = previousRepels == 0 ? "Bloo  guarding" : $"Bloo  {previousRepels} shove{(previousRepels == 1 ? "" : "s")}";
-            }
+            if (shop) ArrangeShop((lumiOpen ? 1 : 0) | (koroOpen ? 2 : 0) | (defender ? 4 : 0) | (room ? 8 : 0));
             // In Adventure the mission pill takes over from the goal chip (#84).
             bool showGoal = !shop && !HasMissions;
             if (goal.transform.parent.gameObject.activeSelf != showGoal) goal.transform.parent.gameObject.SetActive(showGoal);
-            // Owned helpers show their live effect: Lumi's rate and the whole coins it has added so far.
-            int bonus = Mathf.FloorToInt(state.lumiBonus);
-            if (state.lumi && previousBonus != bonus)
-            {
-                previousBonus = bonus;
-                lumiLabel.text = $"+{bonus} coins";
-            }
-            if (state.koro && previousPickups != state.koroPickups)
-            {
-                previousPickups = state.koroPickups;
-                koroLabel.text = $"Koro  {previousPickups} caught";
-            }
             LayoutHint();
             ShowCoach();
             if (previousBalance != state.balance)
@@ -385,7 +367,6 @@ namespace AquaHaven
                 full = previousCount >= rules.Capacity;
                 goal.text = previousCount < 3 ? $"Raise 3 Goldies    {previousCount} / 3"
                     : full ? $"Tank full    {previousCount} / {rules.Capacity}" : $"Cove thriving!    {previousCount} / {rules.Capacity}";
-                price.text = full ? "Goldie   Full" : $"Goldie   {rules.Price}";
             }
             // An Adventure tank can lose every fish (#7).
             var first = state.fish.Count > 0 ? state.fish[0] : null;
@@ -400,7 +381,7 @@ namespace AquaHaven
             bool free = game.Simulation.Recovery;
             if (free) foodCost.text = "Free";
             else if (foodCost.text == "Free" || foodCost.text == "") foodCost.text = rules.Food.ToString();
-            hint.text = Time.unscaledTime < noticeUntil ? notice : first == null ? EmptyTankHint() : Instruction(first);
+            DrawQuiet(first == null ? EmptyTankHint() : Instruction(first));
             DrawWarnings();
             DrawLoot();
             DrawFish();
@@ -415,18 +396,19 @@ namespace AquaHaven
 
         // The shop row (Goldie, Lumi, Koro, then Bloo) stays centred between the balance and the pause button,
         // shrinking only when the slots would touch them (#49). Runs when the slot count or safe width changes.
-        // Lays out the Goldie slot and the helpers whose bits are set in `open` (1 Lumi, 2 Koro, 4 Bloo).
+        // Lays out the slots whose bits are set in `open` (1 Lumi, 2 Koro, 4 Bloo, 8 Goldie).
         void ArrangeShop(int open)
         {
             float available = safe.rect.width;
             if (open == shopSlots && Mathf.Approximately(available, shopWidth)) return;
             shopSlots = open;
             int count = 0;
-            shopOrder[count++] = buy;
+            if ((open & 8) != 0) shopOrder[count++] = buy;
             if ((open & 1) != 0) shopOrder[count++] = lumi;
             if ((open & 2) != 0) shopOrder[count++] = koro;
             if ((open & 4) != 0) shopOrder[count++] = bloo;
             shopWidth = available;
+            if (count == 0) return;
             float leftEnd = HudLayout.Span(balance, available).y;
             float rightStart = HudLayout.Span((RectTransform)pause.transform, available).x;
             float scale = HudLayout.ShopScale(available, leftEnd, rightStart, SlotWidth, ShopStep, count);
