@@ -119,6 +119,10 @@ Reefcrab's catch follows Codex's [study](GOLDIE_LOSS.md): a recoil away from him
 
 The Google Play captures are staged by `StoreShots`, a PlayMode fixture that is skipped unless `AQUAHAVEN_STORE_SHOTS` is 1. Every shot is the real game with its own HUD at 1920 × 1080. The Adventure shot shows Emerald Forest in play instead of a goal card, because the card hid the game. The release target is fixed at API 36 in `AndroidBuild`, so installing a newer SDK cannot change it unnoticed.
 
+## Slider touch areas (#228)
+
+Each volume slider has an unseen touch area 104 units high in rows 112 apart, reaching 44 units past both ends. The bar keeps its thin look. The rows sit 22 units higher to stay clear of Done.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

@@ -335,6 +335,27 @@ namespace AquaHaven.Tests
                 var music = GameObject.Find("Music volume").GetComponent<Slider>();
                 var effects = GameObject.Find("Effects volume").GetComponent<Slider>();
                 Assert.AreEqual(1, music.value);
+                // A press well above or below the thin bar still moves the slider, and the finger can go on sliding.
+                foreach (var slider in new[] { music, effects, GameObject.Find("Ambience volume").GetComponent<Slider>() })
+                {
+                    yield return Click(mouse, OnSlider(slider, .25f, 42));
+                    Assert.AreEqual(.25f, slider.value, .03f, slider.name);
+                    var from = OnSlider(slider, .5f, -42);
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = from, buttons = 1 });
+                    InputSystem.Update();
+                    yield return null;
+                    yield return null;
+                    Assert.AreEqual(.5f, slider.value, .03f, "pressed below the bar");
+                    var to = OnSlider(slider, .75f, -42);
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = to, delta = to - from, buttons = 1 });
+                    InputSystem.Update();
+                    yield return null;
+                    yield return null;
+                    Assert.AreEqual(.75f, slider.value, .03f, "slides from there");
+                    // Just past the end is full volume, not a miss.
+                    yield return Click(mouse, OnSlider(slider, 1, 0) + Vector2.right * 40 * Screen.height / 900f);
+                    Assert.AreEqual(1, slider.value, 1e-4f);
+                }
                 music.value = 0;
                 effects.value = .5f;
                 Assert.True(mixer.GetFloat("MusicVolume", out float musicDb));
@@ -388,6 +409,15 @@ namespace AquaHaven.Tests
                 else PlayerPrefs.DeleteKey(key);
                 audio.LoadVolumes(false);
             }
+        }
+
+        // A screen point at `value` along the slider, `above` canvas units from the middle of its bar.
+        static Vector2 OnSlider(Slider slider, float value, float above)
+        {
+            var travel = (RectTransform)slider.handleRect.parent;
+            var at = new Vector3(Mathf.Lerp(travel.rect.xMin, travel.rect.xMax, value), travel.rect.center.y + above);
+            return RectTransformUtility.WorldToScreenPoint(slider.GetComponentInParent<Canvas>().rootCanvas.worldCamera,
+                travel.TransformPoint(at));
         }
 
         [UnityTest] public IEnumerator PauseMenuExplainsMotionAndOffersExit()
