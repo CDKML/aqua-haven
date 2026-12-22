@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace AquaHaven
 {
-    // Koro's movement (#85), drawn from one picture: a waddle that keeps pace with the ground covered, a lean into the
-    // run, a hop that stretches up for a coin and squashes on landing, and while there is nothing to fetch, slow breaths
-    // and now and then a duck under the shell. View only. Reduced motion shows the plain picture.
+    // Koro's movement (#85, #212): steps that keep pace with the ground covered, a lean into the run, a happy hop with
+    // both claws up for a coin, and while there is nothing to fetch, slow breaths and now and then a tuck into the
+    // shell. View only. Reduced motion shows the plain picture.
     public sealed partial class TankView
     {
         const float HopTime = .4f, HopHeight = .32f;
@@ -13,14 +13,19 @@ namespace AquaHaven
         const float DuckEvery = 6.5f, DuckTime = 1.1f;
         // Where the feet are, as a share of half the picture's height: squashing keeps them on the sand.
         const float KoroFeet = .82f;
+        [SerializeField] Sprite koroStepA, koroStepB, koroGrab, koroTuck;
+        Sprite koroPlain;
         float koroLast, koroWalk, koroStep, koroLean, koroIdle;
         bool koroSeen;
 
         // 0 standing to 1 walking (test hook).
         public float KoroWalking => koroWalk;
+        public string KoroPose => koro.sprite.name;
 
         void DrawKoro(TankState state, float dt)
         {
+            if (!koroPlain) koroPlain = koro.sprite;
+            var pose = koroPlain;
             snap = Mathf.Max(0, snap - dt);
             if (dt > 0)
             {
@@ -39,11 +44,13 @@ namespace AquaHaven
             float tilt = 0, tall = 1, lift = 0;
             if (!state.reducedMotion)
             {
-                float sway = Mathf.Sin(koroStep);
-                lift = .09f * koroWalk * Mathf.Abs(sway);
-                tilt = koroWalk * 7 * sway + koroLean;
+                float step = Mathf.Sin(koroStep);
+                lift = .09f * koroWalk * Mathf.Abs(step);
+                tilt = koroWalk * 5 * step + koroLean;
+                if (koroWalk > .5f) pose = step > 0 ? koroStepA : koroStepB;
                 if (snap > 0)
                 {
+                    pose = koroGrab;
                     float t = 1 - snap / HopTime;
                     lift += HopHeight * Mathf.Sin(t * Mathf.PI);
                     // Tall on the way up, flat on the way down.
@@ -54,10 +61,12 @@ namespace AquaHaven
                 if (beat > 0)
                 {
                     float duck = Mathf.Sin(beat / DuckTime * Mathf.PI);
-                    tall -= .2f * still * duck * duck;
+                    tall -= .08f * still * duck * duck;
+                    if (koroWalk < .5f && duck > .45f) pose = koroTuck;
                     tilt += 4 * still * duck * Mathf.Sin(beat / DuckTime * 4 * Mathf.PI);
                 }
             }
+            if (pose && koro.sprite != pose) koro.sprite = pose;
             lift -= koro.sprite.bounds.extents.y * KoroFeet * (1 - tall);
             koro.transform.position = at + Vector3.up * lift;
             koro.transform.localRotation = Quaternion.Euler(0, 0, tilt);

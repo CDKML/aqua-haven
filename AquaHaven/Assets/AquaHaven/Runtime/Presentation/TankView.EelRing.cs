@@ -73,7 +73,7 @@ namespace AquaHaven
         {
             var line = new GameObject(name).AddComponent<LineRenderer>();
             line.transform.SetParent(transform, false);
-            line.sharedMaterial = lumi.sharedMaterial;
+            line.sharedMaterial = koro.sharedMaterial;
             line.useWorldSpace = true;
             line.positionCount = points;
             line.startWidth = line.endWidth = width;

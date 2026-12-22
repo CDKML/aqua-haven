@@ -51,6 +51,7 @@ namespace AquaHaven
             // Face Chomper during an attack, otherwise the way Bloo swims; keep the facing while nearly still.
             float dx = phase == ChomperPhase.Active ? sim.Chomper.pos.x - at.x : at.x - blooLast.x;
             if (Mathf.Abs(dx) > (phase == ChomperPhase.Active ? .05f : .0005f)) blooFacing = Mathf.Sign(dx);
+            float speed = dt > 0 && (at - blooLast).sqrMagnitude < 1 ? (at - blooLast).magnitude / dt : 0;
             blooLast = at;
 
             bool shoving = shoveAge < ShoveTime;
@@ -71,6 +72,7 @@ namespace AquaHaven
             float lean = calm ? 0 : shoving ? -10 * (1 - shoveAge / ShoveTime) : 4 * Mathf.Sin(clock * 3.1f + .8f);
             blooTilt = Mathf.MoveTowards(blooTilt, lean, 60 * dt);
             bloo.transform.localRotation = Quaternion.Euler(0, 0, blooFacing * blooTilt);
+            SwayBloo(speed, calm || puffed, dt);
             // Recharging Bloo is slightly dimmed, the same cue as Chomper's tap cooldown.
             var tint = Color.Lerp(Color.white, new Color(.78f, .8f, .9f), .4f * sim.BlooRecharge);
             tint.a = 1;

@@ -1204,7 +1204,8 @@ namespace AquaHaven.Tests
                 int picked = State.koroPickups;
                 Coin(State.koroX < 0 ? 3 : -5);
                 float low = 0, high = 0, tallest = 1, flattest = 1;
-                bool shot = false;
+                var poses = new System.Collections.Generic.HashSet<string>();
+                bool shot = false, grabbed = false;
                 for (float t = 0; t < 9 && State.koroPickups == picked; t += Time.unscaledDeltaTime)
                 {
                     Calm();
@@ -1214,6 +1215,7 @@ namespace AquaHaven.Tests
                     high = Mathf.Max(high, z);
                     Assert.AreEqual(view.ToScreen(new Vector2(State.koroX, -3)).x,
                         Object.FindFirstObjectByType<Canvas>().worldCamera.WorldToScreenPoint(koro.position).x, 1, "drawn where the rules say");
+                    poses.Add(view.KoroPose);
                     if (still || shot || t < 1) continue;
                     shot = true;
                     Assert.Greater(view.KoroWalking, .9f);
@@ -1226,28 +1228,69 @@ namespace AquaHaven.Tests
                     yield return null;
                     tallest = Mathf.Max(tallest, koro.localScale.y);
                     flattest = Mathf.Min(flattest, koro.localScale.y);
+                    poses.Add(view.KoroPose);
+                    if (!still && !grabbed && t > .15f)
+                    {
+                        grabbed = true;
+                        yield return Capture("KoroGrabPhone",848,477);
+                    }
                 }
                 if (still)
                 {
+                    CollectionAssert.AreEquivalent(new[] { "Koro" }, poses, "the plain picture");
                     Assert.AreEqual(0, high - low, 1e-3f);
                     Assert.AreEqual(1, tallest, 1e-3f);
                     Assert.AreEqual(1, flattest, 1e-3f);
                     continue;
                 }
-                Assert.Greater(high - low, 8, "a visible waddle");
+                Assert.Greater(high - low, 6, "a visible waddle");
+                CollectionAssert.IsSubsetOf(new[] { "KoroStepA", "KoroStepB", "KoroGrab" }, poses);
+                CollectionAssert.DoesNotContain(poses, "KoroTuck");
                 Assert.Greater(tallest, 1.1f);
                 Assert.Less(flattest, .9f);
-                flattest = 1;
+                bool tucked = false;
                 for (float t = 0; t < 7.5f; t += Time.unscaledDeltaTime)
                 {
                     Calm();
                     yield return null;
-                    if (koro.localScale.y < .84f && flattest >= .84f) yield return Capture("KoroDuckPhone",848,477);
-                    flattest = Mathf.Min(flattest, koro.localScale.y);
+                    if (tucked || view.KoroPose != "KoroTuck") continue;
+                    tucked = true;
+                    yield return Capture("KoroDuckPhone",848,477);
                 }
-                Assert.Less(flattest, .84f, "now and then a duck under the shell");
+                Assert.True(tucked, "now and then a tuck into the shell");
                 Assert.Less(view.KoroWalking, .01f);
             }
+        }
+
+        // #85: Lumi's tentacles and Bloo's tail move on their own, and hold still under Reduced motion.
+        [UnityTest] public IEnumerator LumiAndBlooMoveTheirLooseParts()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            sim.EncountersEnabled = false;
+            State.lumi = State.bloo = true;
+            State.lumiPos = new Vector2(-1, 0);
+            State.blooPos = new Vector2(2, 0);
+            var lumi = view.transform.Find("Lumi").GetComponent<SpriteRenderer>();
+            for (int shot = 0; shot < 3; shot++)
+            {
+                // The Goldie, and Bloo who guards it, stay well below Lumi.
+                for (float t = 0; t < .5f; t += Time.unscaledDeltaTime)
+                {
+                    State.fish[0].pos = State.fish[0].goal = new Vector2(-5 + shot, -2);
+                    yield return null;
+                }
+                Assert.Greater(view.LumiSwing, .02f);
+                Assert.Greater(view.BlooSwing, .02f);
+                yield return Capture("Sway" + shot,1600,900);
+            }
+            Assert.AreEqual("AquaHaven/Creature sway", lumi.sharedMaterial.shader.name);
+            Assert.True(lumi.sharedMaterial.shader.isSupported);
+            State.reducedMotion = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, view.LumiSwing);
+            Assert.AreEqual(0, view.BlooSwing);
         }
 
         // #194: the Forgotten Kingdom shows its own painting, goals and pieces, and its shop row names what Koro gains.

@@ -2,6 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.80 · Livelier Lumi, Bloo and Koro (#85, #212)
+
+**What changed.**
+- **Lumi:** her tentacles curl and trail behind the way she drifts, while her bell keeps its shape. They move faster while her glow helps a fish, and thrash while Eelshade holds her.
+- **Bloo:** the tail beats, faster the faster Bloo swims, and rests while Bloo is puffed up.
+- **Koro:** real steps, both claws up and happy eyes when catching a coin, and a tuck into the shell while there is nothing to fetch. Codex drew the four poses (PR 213, reviewed and merged).
+
+**Why.** Each of them was one stiff picture. This finishes the creature animation issue.
+
+**Checks.** Seven play tests pass, covering the three helpers, Eelshade and Reefcrab. Close-ups reviewed: `Documentation/Screenshots/HelperMotion.png`. Reduced motion keeps all three still. The full suites were not run, no APK was built, and it has not been tried on a phone.
+
 ## 0.1.79 · Organised start screen, locked tanks, easier eel ring, camera shake (#217)
 
 **What changed.**
@@ -17,7 +28,7 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 - Progress in a tank that is now locked is kept, and is there when the tank opens.
 - The eel's three arcs went from 110, 75 and 50 degrees to 72, 56 and 44, because the path is half as long.
 
-**Checks.** 15 eel rule tests and 14 different play tests pass, covering the start screen, safe areas, the enemies, unlocking and the shake. The full suites were not run. Not tried on a phone.
+**Checks.** 15 eel rule tests and 14 different play tests pass, covering the start screen, safe areas, Chomper, Eelshade, unlocking and the shake. Correction: Reefcrab's two tests were missed then; they passed with 0.1.80. The full suites were not run. Not tried on a phone.
 
 ## 0.1.78 · Start screen clear of camera holes (#214)
 

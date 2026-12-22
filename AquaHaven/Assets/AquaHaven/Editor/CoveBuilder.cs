@@ -729,6 +729,24 @@ namespace AquaHaven.Editor
             Debug.Log("Eelshade installed");
         }
 
+        // Koro's poses (#212) and the material that bends Lumi's tentacles and Bloo's tail (#85).
+        [MenuItem("AquaHaven/Install Helper Motion")]
+        public static void InstallHelperMotion()
+        {
+            Object Pose(string name) => SpriteOf(name) ? SpriteOf(name) : throw new System.InvalidOperationException(name);
+            const string path = Art + "CreatureSway.mat";
+            var sway = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!sway)
+            {
+                sway = new Material(Shader.Find("AquaHaven/Creature sway"));
+                AssetDatabase.CreateAsset(sway, path);
+            }
+            Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(), "sway",sway,
+                "koroStepA",Pose("KoroStepA"),"koroStepB",Pose("KoroStepB"),"koroGrab",Pose("KoroGrab"),"koroTuck",Pose("KoroTuck")));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Helper motion installed");
+        }
+
         // Reefcrab's poses and his two cues (#196).
         [MenuItem("AquaHaven/Install Reefcrab")]
         public static void InstallReefcrab()
