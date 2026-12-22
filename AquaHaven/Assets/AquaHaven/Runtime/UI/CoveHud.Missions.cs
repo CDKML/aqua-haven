@@ -143,6 +143,7 @@ namespace AquaHaven
             celebrated = index;
             celebrateUntil = Time.unscaledTime + CelebrateSeconds;
             pillDrawnAt = -10;
+            Touch();
         }
 
         void DrawMissionPill()

@@ -470,6 +470,9 @@ namespace AquaHaven
             Drop(view.ToScreen(new Vector2(target.pos.x, Mathf.Min(3, target.pos.y + 1.65f))));
         }
 
+        // True when the touch only brought the hidden controls back (#204).
+        public bool Touch() => hud.Touch();
+
         public void Drop(Vector2 screen)
         {
             if (Simulation.Feed(view.ToTank(screen)))

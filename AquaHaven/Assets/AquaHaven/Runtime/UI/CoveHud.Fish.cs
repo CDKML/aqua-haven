@@ -48,6 +48,7 @@ namespace AquaHaven
             // Losses close together add up on one marker.
             lostRecently = Time.unscaledTime - lostAt < LossFlash ? lostRecently + 1 : 1;
             lostAt = Time.unscaledTime;
+            Touch();
             fishLoss.text = $"-{lostRecently}";
         }
 

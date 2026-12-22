@@ -33,8 +33,10 @@ namespace AquaHaven
             rules = balance;
         }
 
-        // The ring is drawn at the tank's radius level (#114) and shows strength with brightness. It flashes on
-        // arrival, on each upgrade and on each new link, and glows while linked.
+        // The ring is drawn at the tank's radius level (#114) and shows strength with brightness. It is faint
+        // most of the time, so it never competes with the fish (#204), a little brighter while it helps one, and lights
+        // up in full only on arrival and on each upgrade.
+        const float RingRest = .25f, RingLinked = .1f;
         float flash, ringGlow;
         Color ringBase;
         bool ringCached;
@@ -42,7 +44,7 @@ namespace AquaHaven
         public void Mark(Goldie f)
         {
             if (fish[f.id-1]) fish[f.id-1].Mark(f.boost > 0);
-            if (f.boost > 0) flash = Mathf.Max(flash, .45f);
+            if (f.boost > 0) flash = Mathf.Max(flash, .15f);
         }
 
         // How much further the regrown kelp carries Lumi's glow (#166); the game sets it each frame.
@@ -74,10 +76,10 @@ namespace AquaHaven
                 ringGlow = Mathf.MoveTowards(ringGlow, linked ? 1 : 0, 2 * dt);
                 float burst = Mathf.Clamp01(flash / 1.2f);
                 Color ring = ringBase;
-                ring.a = Mathf.Clamp01(ringBase.a * (1 + .6f * ringGlow + 1.6f * burst));
+                ring.a = Mathf.Clamp01(ringBase.a * (RingRest + RingLinked * ringGlow + 2 * burst));
                 // Caught by Eelshade, her glow stops working and the ring goes dim (#179).
                 bool caught = state.eel.Phase == EelPhase.Coiled;
-                if (caught) ring.a = ringBase.a * CaughtRing;
+                if (caught) ring.a = ringBase.a * RingRest * CaughtRing;
                 radius.color = ring;
                 lumi.color = Color.Lerp(Color.white, new Color(.85f, 1, .95f, 1), Mathf.Max(burst, .5f * ringGlow));
                 if (caught) lumi.color = new Color(.68f, .74f, .8f, 1);
