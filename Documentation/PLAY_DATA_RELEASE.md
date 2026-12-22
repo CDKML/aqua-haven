@@ -6,7 +6,7 @@ For the first build with play data, 0.1.85 (#216). The policy text is published.
 
 1. **Age groups: 13 and over**, chosen by the owner on 22 December 2026. Select it in Play Console ([answers to copy](PLAY_CONSOLE_ANSWERS.md)). Play data is offered only to players who say they are 16 or over, also the owner's choice, because the age for agreeing to data use is up to 16 in the EU. The game takes the player's word for it.
 2. **Done on 22 December 2026, approved by the owner:** the policy text below is live from the [policy repository](https://github.com/CDKML/aquahaven-privacy).
-3. Add the event definitions from [TELEMETRY.md](TELEMETRY.md) in the Unity Dashboard.
+3. **Done on 22 December 2026:** the events in [TELEMETRY.md](TELEMETRY.md) are defined in the Unity Dashboard. Use 0.1.86 or later: 0.1.85 sends purchases under a name Unity rejects.
 4. Update the Data Safety form before any closed, open or production release. Google exempts internal testing. APKs sent directly don't use the form, but testers still need the updated policy.
 
 ## Seguridad de los datos

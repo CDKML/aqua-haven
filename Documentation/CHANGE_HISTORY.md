@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.86 · Richer play data (#236)
+
+**What changed.** Nothing players can see. For players who share, the game now also records coins held, earned, missed and stolen, food wasted, treasure taken or missed, starving Goldies saved, how each enemy fight went, each Goldie bought, and what was going on when a Goldie died or the player left. `TELEMETRY.md` lists which question each one answers.
+
+**Why.** You asked for as much insight as possible to improve the game. Also, purchases of helpers and upgrades were sent under a name Unity reserves (`item`), so it would have rejected all of them. The new name is `boughtItem`.
+
+**Privacy.** These are more details of what the published policy already lists: goals, fish, coins, items bought, enemies and time played. The questions, the age limit, Data Safety answers and policy don't change.
+
+**Checks.** 59 EditMode tests (play data, Cove simulation, food limit, treasure, version) and the 3 PlayMode tests for the play data questions pass. The full suites were not run. All eight events in the Unity Dashboard were compared with what the game sends and match. Not tried yet: a real 0.1.86 build sending events that Unity accepts. Check that with the closed test build.
+
+**Needs you.** Give testers 0.1.86 or later, not 0.1.85.
+
 ## 0.1.85 · Optional play data (#216)
 
 **What changed.**
@@ -19,7 +31,7 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 **Needs you, before testers get this build.**
 - Select 13 and over in Play Console, as you chose. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
 - Update Data Safety with the answers in `PLAY_DATA_RELEASE.md`. The privacy policy went live in both languages on 22 December 2026, after you approved it.
-- Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
+- Done with 0.1.86: the events are defined in the Unity Dashboard.
 - Upload the three changed store texts.
 
 ## 0.1.84 · Clear water in Sunlit Cove (#223)
