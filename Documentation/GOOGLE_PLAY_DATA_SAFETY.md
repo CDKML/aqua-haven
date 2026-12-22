@@ -43,7 +43,7 @@ Found on 22 December 2026 (#222). These need the owner.
 4. **AI labels.** Decide on the feature graphic and the 48 new screenshots. The forest shot also has an OpenAI-generated background.
 5. **Privacy policy.** Done on 22 December 2026: the public page describes 0.1.85 in both languages. Update it again if data use changes.
 6. **Testing track.** Personal developer accounts created after 13 November 2023 need [12 testers opted in to a closed test for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before applying for production. Play Console showed on 22 December 2026 that this applies, with no testers opted in yet. Internal testing does not count.
-7. **Traffic check.** Passed on a phone with a development build on 22 December 2026 (#216). Repeat the launch check with the signed release build.
+7. **Traffic check.** Passed on a phone with a development build on 22 December 2026 (#216). Repeated on 22 December 2026 with the 0.1.86 release build, re-signed with a development key so it could update the installed game: nothing contacted before an answer or after the age answer alone, only Unity Analytics after a yes, and nothing on the launch after sharing was turned off. Unity accepted `itemBought`, `goldieBought` and `tankLeft`. The signed bundle is 0.1.86 (186), target 36, 61.5 MB, with INTERNET, VIBRATE and the receiver permission, no advertising ID, 16 KB aligned libraries and matching symbols.
 
 ## Evidence
 
