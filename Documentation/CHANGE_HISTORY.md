@@ -2,6 +2,14 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.84 · Clear water in Sunlit Cove (#223)
+
+**What changed.** Codex removed the eight painted bubbles that never moved from the Sunlit Cove background (PR 225, reviewed and merged). The rising bubbles stay. The six store shots and 48 listing images were retaken to match.
+
+**Why.** You asked for the static bubbles to go.
+
+**Checks.** Six play tests pass, covering plants, rising bubbles in every tank, the reef and the drifting background. Before and after compared, listing check passes. No APK was built.
+
 ## 0.1.83 · Sound sliders respond across the whole row (#228)
 
 **What changed.** Touch anywhere on a slider's row, above or below the bar or just past its ends, and the knob jumps to your finger and follows it. The rows moved up a little so a low touch on Ambience cannot hit Done.
