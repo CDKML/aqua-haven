@@ -92,6 +92,7 @@ namespace AquaHaven
                 float lean = state.reducedMotion || dt <= 0 ? 0 : Mathf.Clamp((at.x - lumiLast.x) / dt * -9, -12, 12);
                 lumiTilt = Mathf.MoveTowards(lumiTilt, lean, 30 * dt);
                 lumi.transform.localRotation = Quaternion.Euler(0, 0, lumiTilt);
+                SwayLumi(state, caught, dt > 0 && Mathf.Abs(at.x - lumiLast.x) < 1 ? (at.x - lumiLast.x) / dt : 0, dt);
                 lumiLast = at;
             }
             if (koro.enabled) DrawKoro(state, dt);

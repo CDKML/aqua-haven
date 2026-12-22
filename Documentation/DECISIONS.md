@@ -103,6 +103,10 @@ Each Adventure tank opens when the one before it is completed. Having a save in 
 
 Timing games keep what the player must watch above the finger: Eelshade's ring uses only its upper half. Camera shake moves only the picture, never the controls or where taps land, and Reduced motion turns it off.
 
+## Bending part of a picture (#85)
+
+Creatures drawn as one picture move their loose parts with the `CreatureSway` shader: it bends the picture past a chosen line and leaves the face and body alone. Use it before asking for extra poses. Ask for poses when limbs have to change shape, as Koro's legs and claws do.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:
