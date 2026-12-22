@@ -156,9 +156,34 @@ namespace AquaHaven.Tests
             for (int i = 0; i < 20; i++)
             {
                 Assert.False(sim.EelInArc, "a second tap at once never counts by luck");
+                Assert.That(sim.Eel.arcAt, Is.InRange(sim.EelArc * .5f - .1f, 180 - sim.EelArc * .5f + .1f), "all of it on the upper half");
                 Tap(sim, i % 3 != 2);
                 if (sim.Eel.Phase == EelPhase.Leaving) RunTo(sim, EelPhase.Coiled);
             }
+        }
+
+        // #217: the marker swings along the upper half, end to end, where a finger never hides it.
+        [Test] public void TheMarkerStaysOnTheUpperHalf()
+        {
+            var sim = New();
+            RunTo(sim, EelPhase.Coiled);
+            float low = 180, high = 0;
+            for (int i = 0; i < 60 * 5; i++)
+            {
+                sim.Tick();
+                low = Mathf.Min(low, sim.Eel.angle);
+                high = Mathf.Max(high, sim.Eel.angle);
+            }
+            Assert.That(low, Is.InRange(0f, 5f));
+            Assert.That(high, Is.InRange(175f, 180f));
+            // A visit saved on the old full circle carries on.
+            sim.Eel.angle = 300;
+            sim.Eel.arcAt = 250;
+            sim.Tick();
+            Assert.That(sim.Eel.angle, Is.InRange(0f, 180f));
+            Assert.That(sim.Eel.arcAt, Is.InRange(0f, 180f));
+            for (int i = 0; i < rules.EelHits; i++) Tap(sim, true);
+            Assert.AreEqual(EelPhase.Leaving, sim.Eel.Phase);
         }
 
         [Test] public void MashingInsideOneArcCountsOnce()

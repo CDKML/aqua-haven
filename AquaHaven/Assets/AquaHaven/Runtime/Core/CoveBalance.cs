@@ -111,8 +111,8 @@ namespace AquaHaven
         [Tooltip("The last part of the approach: it stops beside Lumi, draws back and darts in (#183)")]
         [SerializeField, Min(0)] float eelWindup = 1.1f;
         [Tooltip("Width in degrees of the arc each tap has to meet; one entry per hit needed (#200)")]
-        [SerializeField] float[] eelArcs = { 110, 75, 50 };
-        [Tooltip("Degrees per second the marker circles, and how much faster after each hit")]
+        [SerializeField] float[] eelArcs = { 72, 56, 44 };
+        [Tooltip("Degrees per second the marker swings, and how much faster after each hit")]
         [SerializeField, Min(1)] float eelSpin = 140, eelSpinPerHit = 15;
         [Tooltip("Coiled this long, it no longer keeps Chomper away")]
         [SerializeField, Min(0)] float eelPatience = 20;

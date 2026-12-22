@@ -97,6 +97,12 @@ The calm loops stay uncompressed, so their loop points remain exact and in step 
 
 Tank controls live inside the safe area, which follows the phone as it turns. Full-screen menus stay centred on the whole screen, because their backgrounds should reach the edges; anything wide on them, such as the start screen cards, must fit between the wider side strip on both sides. `EverythingStaysInTheSafeArea` checks this.
 
+## Tanks are earned, also in test builds (#217)
+
+Each Adventure tank opens when the one before it is completed. Having a save in a tank no longer opens it. Test builds keep the locks, so what testers see is what players get, and carry a switch that opens every tank without recording it as earned.
+
+Timing games keep what the player must watch above the finger: Eelshade's ring uses only its upper half. Camera shake moves only the picture, never the controls or where taps land, and Reduced motion turns it off.
+
 ## Playtest polish: Lumi's glow, a spreading reef, the Upgrades button and coin chimes (#152)
 
 From the owner's playtest of 0.1.54:

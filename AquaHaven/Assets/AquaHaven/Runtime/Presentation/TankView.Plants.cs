@@ -95,6 +95,9 @@ namespace AquaHaven
         public int PlantsShown { get; private set; }
         public float PlantSway { get; private set; }
 
+        // A tank's painting, for its card on the start screen (#217).
+        public Sprite Painting(GameMode mode) => mode == GameMode.Forest ? forest : mode == GameMode.Kingdom ? kingdom : plate;
+
         void BuildPlants()
         {
             if (plantMeshes != null || !plate || plants == null || plants.Length < 12) return;

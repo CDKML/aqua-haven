@@ -96,12 +96,7 @@ namespace AquaHaven
             adventure.interactable = true;
             adventure.onClick.AddListener(() => game.Choose(GameMode.Adventure));
             adventureAction = adventure.GetComponentsInChildren<Text>(true)[2];
-            forest = TankCard("Forest mode", GameMode.Forest, "Emerald Forest",
-                "A second Adventure tank. Regrow the kelp to carry Lumi's glow further.", out forestAction);
-            kingdom = TankCard("Kingdom mode", GameMode.Kingdom, "Forgotten Kingdom",
-                "A third Adventure tank. Restore the palace to speed Koro up.", out kingdomAction);
-            NarrowCards();
-            StartExit();
+            BuildStart();
             ArrangeMenu();
             VersionLabels();
             ShowPause(false);
@@ -123,35 +118,15 @@ namespace AquaHaven
             menu.SetActive(false);
             coveAction.text = saved[(int)GameMode.Cove] ? "Continue" : "New tank";
             if (adventureAction) adventureAction.text = saved[(int)GameMode.Adventure] ? "Continue" : "New adventure";
-            forest.interactable = forestOpen;
-            forestAction.text = !forestOpen ? "Restore the Sunlit Cove first"
+            forestAction.text = !forestOpen ? "Complete Sunlit Cove to unlock"
                 : saved[(int)GameMode.Forest] ? "Continue" : "New adventure";
-            kingdom.interactable = kingdomOpen;
-            kingdomAction.text = !kingdomOpen ? "Restore Emerald Forest first"
+            kingdomAction.text = !kingdomOpen ? "Complete Emerald Forest to unlock"
                 : saved[(int)GameMode.Kingdom] ? "Continue" : "New adventure";
+            Lock(forest, !forestOpen);
+            Lock(kingdom, !kingdomOpen);
+            if (allTanks) allTanks.GetComponentInChildren<Text>().text = game.AllTanksOpen ? "Test: lock tanks" : "Test: open all";
             fittedTo = -1;
             FitCards();
-        }
-
-        float fittedTo;
-
-        // Four cards fit a wide phone; narrower screens, and those with a notch or camera hole, shrink them together.
-        // They stay centred, clear of the wider side. Fits again when the phone turns.
-        void FitCards()
-        {
-            float screen = ((RectTransform)start.transform).rect.width;
-            float width = screen - 2 * Mathf.Max(CardMargin, screen * view.SideInset + CardGap);
-            if (width == fittedTo) return;
-            fittedTo = width;
-            var cards = new[] { cove, adventure, forest, kingdom };
-            float row = (cards.Length - 1) * CardStep + CardWidth;
-            float fit = width > 0 ? Mathf.Min(1, width / row) : 1;
-            for (int i = 0; i < cards.Length; i++)
-            {
-                var box = (RectTransform)cards[i].transform;
-                box.localScale = Vector3.one * fit;
-                box.anchoredPosition = new Vector2((i - (cards.Length - 1) * .5f) * CardStep * fit, box.anchoredPosition.y);
-            }
         }
 
         // The pause menu gains an exit button and a one-line motion explanation.
@@ -182,50 +157,6 @@ namespace AquaHaven
                 motionNote.resizeTextMaxSize = 22;
                 motionNote.resizeTextMinSize = 14;
             }
-        }
-
-        // The later tanks' cards (#166, #194), beside the Cove and Adventure cards, which narrow to make room.
-        const float CardStep = 490, CardWidth = 470;
-        // Kept free on each side of the row, and at least this far from a notch or camera hole.
-        const float CardMargin = 60, CardGap = 16;
-        Button forest, kingdom;
-        Text forestAction, kingdomAction;
-
-        Button TankCard(string name, GameMode mode, string title, string about, out Text action)
-        {
-            var card = Instantiate(adventure, start.transform);
-            card.name = name;
-            card.onClick = new Button.ButtonClickedEvent();
-            card.onClick.AddListener(() => game.Choose(mode));
-            var texts = card.GetComponentsInChildren<Text>(true);
-            texts[0].text = title;
-            texts[1].text = about;
-            action = texts[2];
-            return card;
-        }
-
-        void NarrowCards()
-        {
-            foreach (var card in new[] { cove, adventure, forest, kingdom })
-            {
-                Shape(card, CardWidth, 340, 0, ((RectTransform)card.transform).anchoredPosition.y);
-                foreach (var text in card.GetComponentsInChildren<Text>(true))
-                    text.rectTransform.sizeDelta = new Vector2(CardWidth - 60, text.rectTransform.sizeDelta.y);
-            }
-        }
-
-        // Leaves the game from the mode choice (#164), below the two mode cards. Absent on iOS, like Save & exit.
-        public bool CanExit => quit.gameObject.activeSelf;
-
-        void StartExit()
-        {
-            if (!CanExit) return;
-            var exit = Instantiate(restart, start.transform);
-            exit.name = "Exit";
-            exit.onClick = new Button.ButtonClickedEvent();
-            exit.onClick.AddListener(game.Quit);
-            exit.GetComponentInChildren<Text>().text = "Exit game";
-            Shape(exit, Small, 92, 0, -316);
         }
 
         // The installed version, small and dim, on the start screen and the pause menu (#78), so testers can tell
