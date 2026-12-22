@@ -54,6 +54,41 @@ After collecting the unaided answer, ask about any encounters the player actuall
 | Pause and return | In both modes, check Pause → Settings → Privacy Policy. Confirm that returning from the browser leaves play paused. Check that the selected sound settings persist after relaunch. |
 | Update in place | On an existing test install, record both modes’ progress and version. Pause and exit, update through Play without uninstalling, verify the new version, and reopen each save. Report loss, duplication or a blocked resume immediately. |
 
+## Optional return session · Adventure
+
+Finish the first-session notes before offering this round. Use an existing save at normal speed. Pick one tank the player has reached and repeat on another visit if useful. Keep the moderator table private until the player answers.
+
+**English**
+
+> Go back to a tank you know. Take a moment to watch, then play as usual. What caught your eye first? What did you try, and what happened? Was anything hard to see, hear or tap?
+
+**Español**
+
+> Vuelve a un acuario que ya conozcas. Dedica un momento a observarlo y luego juega como siempre. ¿Qué te ha llamado la atención primero? ¿Qué has intentado hacer y qué ha pasado? ¿Te ha costado ver, oír o tocar algo?
+
+### Moderator follow-up
+
+After the unaided attempt, check only the situations available on that save. Mark any coached attempt separately. Stop to feed hungry fish. Never reset a save to trigger a visitor.
+
+| Situation | What to check on the phone |
+|---|---|
+| Sunlit Cove · wake | After the first meal, close menus and wait for the controls to fade fully (8 seconds idle plus 1.5 seconds of fading). Tap empty water once. Controls should return without dropping food. On separate fades, try a coin and a hittable Chomper if available. The first tap should still collect or hit. Record any second tap needed. |
+| Emerald Forest · Eelshade | Once he coils around Lumi, look for ordinary coins while her bonus pauses. Ask the player to show when a tap counts. Watch for three hits inside the bright arc, a direction change between hits and Lumi’s return. If a miss occurs, note whether the player understands the streak reset. |
+| Forgotten Kingdom · Reefcrab | With the shell gate restored, watch for the grip. Check whether the player spots both claws and frees both before either regrips, three times. Record how the encounter ended using the build rules below. Koro can use the passage again when it saves time. |
+
+**Reefcrab from [0.1.76](https://github.com/CDKML/aqua-haven/pull/210) onward.** There is no automatic release. After three seconds at the gate, Reefcrab can catch a passing Goldie. If this happens, help the player rescue it immediately and mark any assistance. Never wait for a loss.
+
+- **Rescue.** Tap the claw holding the fish three times within four seconds. Check whether each hit fills a mark before the ring closes. With sound off, note if the player can identify the claw. Controls should stay visible.
+- **Gate.** A rescue loosens that claw. Tap the other before the first regrips to break one grip. Three broken grips drive Reefcrab away. Score this separately from rescue. If no fish was caught, mark rescue as unobserved.
+
+For **0.1.75 only**, skip rescue checks and record a 14-second automatic release separately from a player victory.
+
+Use one row per attempt in the private sheet below. Count only observed attempts when comparing outcomes. Keep "tank locked" and "event not seen" separate from failed taps.
+
+```text
+Build | tank | sound on/off | unaided/coached | situation | first action | outcome | cue missed or unclear
+```
+
 ## Results to keep
 
 Copy this sheet into a private, untracked location per build. Use one tally per condition. Never commit tester contact details, account identifiers, raw messages, recordings or device IDs.
