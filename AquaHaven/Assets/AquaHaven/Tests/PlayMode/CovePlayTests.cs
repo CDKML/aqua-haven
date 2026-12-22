@@ -1391,9 +1391,33 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(2, State.fish.Count);
                 yield return null;
                 Assert.AreEqual(1, view.Dying);
+                // #98: knocked back and gone in bubbles, with a cue of its own, once.
+                Assert.True(view.FirstDying.Crushed);
+                Assert.AreEqual(1, game.Sound.EnemyLossCues);
                 Assert.True(Object.FindFirstObjectByType<CoveHud>().FishLossShowing);
                 Assert.AreEqual("Reefcrab got a Goldie", GameObject.Find("Hint").GetComponentInChildren<Text>().text);
                 Assert.AreEqual(CrabPhase.Gripping, c.Phase, "and he stays");
+                for (int i = 0; i < 200 && view.LossBubblesShown < 6; i++) yield return null;
+                Assert.GreaterOrEqual(view.LossBubblesShown, 6);
+                Assert.False(view.FirstDying && view.FirstDying.BellyUp, "not the starvation death");
+                yield return Capture("CrabLossPhone",848,477);
+                yield return new WaitForSecondsRealtime(1.1f);
+                yield return null;
+                Assert.Zero(view.Dying + view.LossBubblesShown, "all gone");
+                Assert.AreEqual(1, game.Sound.EnemyLossCues);
+
+                // Reduced motion: only the short fade, with the same cue.
+                State.reducedMotion = true;
+                State.fish[0].scared = 0;
+                State.fish[0].pos = sim.GateAt + Vector2.left * 1.5f;
+                c.left = c.right = c.grabIn = 0;
+                for (int i = 0; i < 60 && c.held == 0; i++) yield return null;
+                c.crushIn = .05f;
+                for (int i = 0; i < 60 && State.fish.Count == 2; i++) yield return null;
+                yield return null;
+                Assert.AreEqual(1, State.fish.Count);
+                Assert.AreEqual(2, game.Sound.EnemyLossCues);
+                Assert.Zero(view.LossBubblesShown);
             }
             finally { InputSystem.RemoveDevice(mouse); }
         }

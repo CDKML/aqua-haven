@@ -97,6 +97,7 @@ namespace AquaHaven.Editor
             Link("blooRepel", "BlooRepel.wav");
             Link("starveWarning", "StarvationWarning.wav");
             Link("fishLost", "FishLost.wav");
+            Link("enemyLoss", "EnemyLoss.wav");
             Link("adventureRetry", "AdventureRetry.wav");
             Link("eelCoil", "EelshadeCoil.wav");
             Link("eelRelease", "EelshadeRelease.wav");
