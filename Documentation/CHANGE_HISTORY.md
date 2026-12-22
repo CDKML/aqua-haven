@@ -18,7 +18,7 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 
 **Needs you, before testers get this build.**
 - Select 13 and over in Play Console, as you chose. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
-- Publish the updated privacy policy, and later update Data Safety. Drafts are in `PLAY_DATA_RELEASE.md`.
+- Update Data Safety with the answers in `PLAY_DATA_RELEASE.md`. The privacy policy went live in both languages on 22 December 2026, after you approved it.
 - Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
 - Upload the three changed store texts.
 
