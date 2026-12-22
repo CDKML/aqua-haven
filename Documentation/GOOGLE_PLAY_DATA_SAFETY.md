@@ -1,5 +1,7 @@
 # AquaHaven Google Play compliance checklist
 
+Art refresh #86 changes only local sprites. No data, permissions, SDK, rating or privacy text changes are expected. Refresh captures featuring Bloo or the treasure shell, including 05-bloo.png, before the next listing update.
+
 **Package** `com.cdkgames.aquahaven` · **Reviewed** 21 December 2026 (store listing)
 
 The baseline is the signed internal release 0.1.43 (143). The Settings link was reviewed in source and Unity for 0.1.45 (145). No device network trace was taken. These recommendations do not confirm what was saved in Play Console.
