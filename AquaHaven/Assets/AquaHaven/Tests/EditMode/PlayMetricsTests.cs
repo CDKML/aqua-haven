@@ -129,7 +129,7 @@ namespace AquaHaven.Tests
             for (int i = 0; i < 120; i++) sim.Tick();
             metrics.Leave("hidden");
             metrics.Leave("closed");
-            CollectionAssert.AreEqual(new[] { "tankStarted", "tankLeft" }, telemetry.names, "a stretch ends once");
+            CollectionAssert.AreEqual(new[] { "tankStarted", "goldieBought", "tankLeft" }, telemetry.names, "a stretch ends once");
             var left = telemetry.Last("tankLeft");
             Assert.AreEqual("hidden", left["reason"]);
             Assert.AreEqual(1, left["fishBought"]);
@@ -158,11 +158,85 @@ namespace AquaHaven.Tests
             }
             sim.State.balance = 0;
             for (int i = 0; i < 6000 && !telemetry.names.Contains("tankFinished"); i++) sim.Tick();
-            Assert.AreEqual("starved", telemetry.Last("goldieLost")["reason"]);
+            var loss = telemetry.Last("goldieLost");
+            Assert.AreEqual("starved", loss["reason"]);
+            Assert.AreEqual(1, loss["fishStage"]);
+            Assert.AreEqual("none", loss["enemy"]);
             Assert.AreEqual(3, telemetry.names.FindAll(n => n == "goldieLost").Count);
             Assert.AreEqual("noFish", telemetry.Last("tankFinished")["result"]);
             metrics.Leave("restarted");
             Assert.AreEqual(3, telemetry.Last("tankLeft")["fishLost"]);
+        }
+
+        [Test] public void PurchasesSayWhatIsLeftToSpend()
+        {
+            telemetry.Choice = ShareChoice.Yes;
+            metrics.Playing();
+            Buy();
+            var goldie = telemetry.Last("goldieBought");
+            Assert.AreEqual(2, goldie["fishCount"]);
+            Assert.AreEqual(sim.State.balance, goldie["balance"]);
+            metrics.Bought("Koro", 1);
+            var bought = telemetry.Last("itemBought");
+            Assert.AreEqual("Koro", bought["boughtItem"]);
+            Assert.False(bought.ContainsKey("item"), "Unity keeps this name for an object and rejects text in it");
+        }
+
+        [Test] public void TotalsCoverMissedCoinsFoodAndTreasure()
+        {
+            telemetry.Choice = ShareChoice.Yes;
+            sim.State.earned = 500;
+            sim.State.koroPickups = 7;
+            sim.State.treasures = 2;
+            metrics.Playing();
+            sim.State.coins[0] = new Drop { active = true, pickupId = 900, pos = new Vector2(7, -3), age = 10, floor = 1000 };
+            sim.State.coins[1] = new Drop { active = true, pickupId = 901, pos = new Vector2(-7, 2) };
+            Assert.True(sim.TryCollect(1, 901));
+            sim.State.food[0] = new Drop { active = true, pos = new Vector2(7, -3), age = 1000 };
+            sim.State.treasure = new Drop { active = true, pos = new Vector2(7, -3), floor = 1000 };
+            sim.State.fish[0].fullness = 1;
+            sim.Tick();
+            metrics.Leave("home");
+            var left = telemetry.Last("tankLeft");
+            Assert.AreEqual(1, left["coins"]);
+            Assert.AreEqual(rules.Value, left["coinsEarned"], "only what this stretch earned");
+            Assert.AreEqual(1, left["coinsMissed"]);
+            Assert.AreEqual(1, left["foodWasted"]);
+            Assert.AreEqual(0, left["koroCoins"]);
+            Assert.AreEqual(0, left["treasures"]);
+            Assert.AreEqual(1, left["treasuresMissed"]);
+            Assert.AreEqual(0, left["hungryFish"]);
+            Assert.AreEqual("none", left["enemy"]);
+        }
+
+        [Test] public void AVisitReportsItsFight()
+        {
+            telemetry.Choice = ShareChoice.Yes;
+            sim.EncountersEnabled = true;
+            var chomper = sim.State.chomper;
+            chomper.count = 1;
+            sim.Tick();
+            Assert.AreEqual(ChomperPhase.Warning, chomper.Phase);
+            metrics.Playing();
+            metrics.Leave("hidden");
+            Assert.AreEqual("Chomper", telemetry.Last("tankLeft")["enemy"], "who was there when the player left");
+            metrics.Playing();
+            for (int i = 0; i < 6000 && chomper.Phase != ChomperPhase.Active; i++) sim.Tick();
+            int needed = chomper.health;
+            sim.State.coins[5] = new Drop { active = true, pickupId = 902, pos = chomper.pos, age = 100 };
+            sim.Tick();
+            for (int i = 0; i < 6000 && chomper.Phase == ChomperPhase.Active; i++)
+            {
+                sim.HitChomper(chomper.pos);
+                sim.Tick();
+            }
+            var visit = telemetry.Last("enemyVisit");
+            Assert.AreEqual("Chomper", visit["enemy"]);
+            Assert.AreEqual(true, visit["beaten"]);
+            Assert.AreEqual(needed, visit["hits"]);
+            Assert.AreEqual(0, visit["misses"]);
+            Assert.AreEqual(1, visit["coinsStolen"]);
+            Assert.AreEqual(false, visit["blooOwned"]);
         }
 
         // Unity drops events and parameters it has no definition for, so the written list must stay complete.
@@ -178,7 +252,8 @@ namespace AquaHaven.Tests
                 StringAssert.Contains($"`{telemetry.names[i]}`", documented);
                 foreach (var key in telemetry.events[i].Keys) StringAssert.Contains($"`{key}`", documented);
             }
-            StringAssert.Contains("`enemyVisit`", documented);
+            foreach (var name in new[] { "enemyVisit", "hits", "misses", "coinsStolen", "blooOwned" })
+                StringAssert.Contains($"`{name}`", documented);
         }
 
         // On a linked project this old module sent phone details at launch, before the player had answered.

@@ -23,6 +23,8 @@ namespace AquaHaven
         readonly AuraSystem.Source[] sources = new AuraSystem.Source[1];
         public event Action<Goldie> Ate, Grew, Produced;
         public event Action<Vector2> Collected;
+        // A coin that faded on the sand, and a pellet nobody ate (#236).
+        public event Action CoinFaded, FoodWasted;
         public bool Paused { get; set; }
         public bool CanBuy => State.balance >= rules.Price && State.fish.Count < rules.Capacity;
         public bool Recovery => State.balance < rules.Food && !Any(State.coins) && !Any(State.food);
@@ -206,7 +208,11 @@ namespace AquaHaven
                     d.pos.x = Mathf.Clamp(d.pos.x + d.drift * Step, -9.5f, 9.5f);
                     d.drift = Mathf.MoveTowards(d.drift, 0, DriftDrag * Step);
                 }
-                if (d.pos.y <= -3 && (d.floor += Step) >= rules.FloorLife) d.active = false;
+                if (d.pos.y <= -3 && (d.floor += Step) >= rules.FloorLife)
+                {
+                    d.active = false;
+                    CoinFaded?.Invoke();
+                }
             }
             for (int i = 0; i < State.food.Length; i++)
             {
@@ -216,7 +222,11 @@ namespace AquaHaven
                 d.pos.y = Mathf.Max(-3, d.pos.y - .58f * Step);
                 // Uneaten food vanishes once it has lain on the sand for the grace period (#52).
                 if (d.pos.y <= -3) d.floor += Step;
-                if (d.age >= rules.FoodLife || d.floor >= rules.FoodOnSand) d.active = false;
+                if (d.age >= rules.FoodLife || d.floor >= rules.FoodOnSand)
+                {
+                    d.active = false;
+                    FoodWasted?.Invoke();
+                }
                 else if (d.owner == 0) d.owner = Reserve(d.pos);
             }
             if (Ecosystem && State.koro) MoveKoro();
