@@ -51,8 +51,8 @@ namespace AquaHaven
             }
         }
 
-        // Fish ids are list positions + 1, used by food reservations and Chomper's target: shift them down.
-        void Remove(int index)
+        // Fish ids are list positions + 1, used by food reservations, Chomper's target and Reefcrab's catch: shift them down.
+        void Remove(int index, bool crushed = false)
         {
             var dead = State.fish[index];
             int id = dead.id;
@@ -71,7 +71,10 @@ namespace AquaHaven
                 c.retarget = 0;
             }
             else if (c.target > id) c.target--;
-            Starved?.Invoke(dead);
+            var crab = State.crab;
+            if (crab.held == id) LetGo(crab);
+            else if (crab.held > id) crab.held--;
+            (crushed ? Crushed : Starved)?.Invoke(dead);
         }
     }
 }

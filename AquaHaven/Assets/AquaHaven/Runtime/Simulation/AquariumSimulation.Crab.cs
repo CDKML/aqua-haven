@@ -4,9 +4,10 @@ using UnityEngine;
 namespace AquaHaven
 {
     // The Forgotten Kingdom's shell gate and its visitor (#196, HABITATS). Once restored, the gate opens a passage to
-    // the mosaic, and Koro takes it whenever that is quicker. Reefcrab grips the gate and shuts only that passage: fish,
-    // coins and the restored pieces are never touched. A claw that is hit lets go for a moment; freeing both at once
-    // breaks his grip, and he takes hold again faster until it was broken often enough. Pure rules on the fixed clock.
+    // the mosaic, and Koro takes it whenever that is quicker. Reefcrab grips the gate, shuts that passage and stays until
+    // he is beaten. A claw that is hit lets go for a moment; freeing both at once breaks his grip, and he takes hold
+    // again faster until it was broken often enough. A Goldie that swims within reach is grabbed (#209, see
+    // AquariumSimulation.CrabGrab.cs). Pure rules on the fixed clock.
     public sealed partial class AquariumSimulation
     {
         public CrabVisit Crab => State.crab;
@@ -74,19 +75,17 @@ namespace AquaHaven
                     c.broken = 0;
                     c.beaten = false;
                     c.left = c.right = c.stagger = 0;
+                    LetGo(c);
                     EnterCrab(c, CrabPhase.Approaching);
                     return;
                 case CrabPhase.Approaching:
                     if ((c.timer += Step) < rules.CrabApproach) return;
                     EnterCrab(c, CrabPhase.Gripping);
+                    c.grabIn = rules.CrabGrabRest;
                     CrabLatched?.Invoke();
                     return;
                 case CrabPhase.Gripping:
-                    if ((c.timer += Step) >= rules.CrabHold)
-                    {
-                        EnterCrab(c, CrabPhase.Leaving);
-                        return;
-                    }
+                    c.timer += Step;
                     if (c.stagger > 0)
                     {
                         if ((c.stagger -= Step) > 0) return;
@@ -96,6 +95,7 @@ namespace AquaHaven
                     }
                     c.left = Mathf.Max(0, c.left - Step);
                     c.right = Mathf.Max(0, c.right - Step);
+                    UpdateGrab(c);
                     return;
                 case CrabPhase.Leaving:
                     c.timer += Step;
@@ -152,7 +152,7 @@ namespace AquaHaven
         {
             var c = State.crab;
             if (Paused || c.Phase == CrabPhase.Idle) return false;
-            bool left = Touches(p, CrabClaw(-1), rules.CrabClawRadius), right = Touches(p, CrabClaw(1), rules.CrabClawRadius);
+            bool left = Touches(p, CrabClaw(-1), ClawTap(c, -1)), right = Touches(p, CrabClaw(1), ClawTap(c, 1));
             if (!left && !right && !Touches(p, CrabPos, rules.CrabHitRadius)) return false;
             if (c.Phase == CrabPhase.Leaving) return c.beaten && c.timer < CrabAfterTap;
             if (c.Phase == CrabPhase.Approaching || (!left && !right))
@@ -161,6 +161,8 @@ namespace AquaHaven
                 return true;
             }
             if (c.stagger > 0 || (left ? c.left : c.right) > 0) return true;
+            // The claw that holds a Goldie takes several hits before it opens.
+            if (c.held > 0 && left == (c.heldBy < 0) && !Pry(c)) return true;
             if (left) c.left = rules.CrabRegrab(c.broken);
             else c.right = rules.CrabRegrab(c.broken);
             CrabHit?.Invoke();
@@ -186,15 +188,21 @@ namespace AquaHaven
         public float timer, nextIn;
         // Seconds until each claw (as seen on screen) grabs again, 0 while it holds, and how long he still reels.
         public float left, right, stagger;
-        // Driven off by taps, rather than leaving on his own.
+        // Driven off by taps. Only a save from before #209 can hold a visit he ended himself.
         public bool beaten;
+        // The Goldie he holds (#209): its id or 0, the claw's side, hits on that claw so far, seconds until it is lost,
+        // and how long until he reaches for the next one.
+        public int held, heldBy, pried;
+        public float crushIn, grabIn;
 
         public CrabPhase Phase => (CrabPhase)phase;
         public bool LeftHolds => stagger <= 0 && left <= 0;
         public bool RightHolds => stagger <= 0 && right <= 0;
 
-        public bool Valid() => phase >= 0 && phase <= (int)CrabPhase.Leaving && broken >= 0 && broken <= 99 && count >= 0 &&
+        public bool Valid(int fishCount) => phase >= 0 && phase <= (int)CrabPhase.Leaving && broken >= 0 && broken <= 99 && count >= 0 &&
             timer >= 0 && timer < 1e8f && nextIn >= 0 && nextIn < 1e8f && left >= 0 && left < 1e4f &&
-            right >= 0 && right < 1e4f && stagger >= 0 && stagger < 1e4f;
+            right >= 0 && right < 1e4f && stagger >= 0 && stagger < 1e4f && held >= 0 && held <= fishCount &&
+            (held == 0 || (Phase == CrabPhase.Gripping && (heldBy == -1 || heldBy == 1))) && pried >= 0 && pried <= 99 &&
+            crushIn >= 0 && crushIn < 1e4f && grabIn >= 0 && grabIn < 1e4f;
     }
 }

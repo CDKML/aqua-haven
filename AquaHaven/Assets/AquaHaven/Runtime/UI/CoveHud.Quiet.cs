@@ -43,7 +43,7 @@ namespace AquaHaven
             return woke;
         }
 
-        bool PlayerNeeded => !state.firstMeal || state.fish.Count == 0 || StarveHint(out _);
+        bool PlayerNeeded => !state.firstMeal || state.fish.Count == 0 || state.crab.held > 0 || StarveHint(out _);
 
         void DrawQuiet(string standing)
         {

@@ -75,7 +75,7 @@ namespace AquaHaven
             if (!TimeValid(lumiTime) || !TimeValid(lumiBonus)) return false;
             if (chomper == null || !chomper.Valid(fish.Count)) return false;
             if (eel == null || !eel.Valid()) return false;
-            if (crab == null || !crab.Valid() || !TimeValid(koroInside) || !(Mathf.Abs(koroExit) <= 8) || koroPassages < 0) return false;
+            if (crab == null || !crab.Valid(fish.Count) || !TimeValid(koroInside) || !(Mathf.Abs(koroExit) <= 8) || koroPassages < 0) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
             if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
