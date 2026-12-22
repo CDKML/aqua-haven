@@ -4,6 +4,8 @@ Use this for the [M7 Android test](DEVELOPMENT_ROADMAP.md) and [first encounter 
 
 ## Before inviting players
 
+Let players answer the age and sharing questions privately. Never ask them to pick a particular answer, report their choice or reset their data. If someone gets stuck, record only the screen and what was unclear. Keep both sharing choices eligible for the same playtest.
+
 - Confirm the build name, version code and track in Play Console. Check the [release checklist](GOOGLE_PLAY_DATA_SAFETY.md) and try the opt-in link from an eligible test account. Replace both bracketed fields below. Send only the relevant language and the assigned first-session message.
 - Alternate **speaker first** and **muted first** across new players. Replace the sound instruction with the selected phrase. If they cannot use that setup, record what they used. Keep returning players in a separate group. Never ask anyone to clear their save.
 - Keep the follow-up and expected behavior private until after the first run. If a player gets stuck, record the step and any help given. Let them stop whenever they want.
@@ -14,7 +16,9 @@ Use this for the [M7 Android test](DEVELOPMENT_ROADMAP.md) and [first encounter 
 
 > Thanks for trying AquaHaven! Open [test link] with the Google account you used to join, accept the invitation and install the game from Google Play. The game is in English.
 >
-> Pick Adventure and play for about five minutes with [sound setting]. Play however you like. If you stop early, tell me where you stopped and why. Please send feedback privately. No screenshots or personal details needed.
+> If the game asks your age, choose your age group privately. If you see “Help improve AquaHaven?”, sharing play data is optional. You can choose “No thanks” and still take part.
+>
+> Tap “Sunlit Cove”, the first Adventure card. Play however you like for about five minutes with [sound setting]. If you stop early, tell me where you stopped and why. Please send feedback privately. No screenshots or personal details needed.
 
 **Send after play**
 
@@ -30,7 +34,9 @@ Use this for the [M7 Android test](DEVELOPMENT_ROADMAP.md) and [first encounter 
 
 > ¡Gracias por probar AquaHaven! Abre [enlace de la prueba] con la cuenta de Google con la que te apuntaste, acepta la invitación e instala el juego desde Google Play. El juego está en inglés.
 >
-> Elige Adventure y juega unos cinco minutos con [ajuste de sonido]. Juega a tu ritmo. Si lo dejas antes, cuéntame en qué momento y por qué. Envíame tus comentarios por privado. No hace falta que mandes capturas ni datos personales.
+> Si el juego te pregunta la edad, elige tu grupo de edad en privado. Si aparece «Help improve AquaHaven?», compartir datos de juego es opcional. Puedes pulsar «No thanks» y seguir participando en la prueba.
+>
+> Toca «Sunlit Cove», el primer acuario de Adventure. Juega a tu ritmo unos cinco minutos con [ajuste de sonido]. Si lo dejas antes, cuéntame en qué momento y por qué. Envíame tus comentarios por privado. No hace falta que mandes capturas ni datos personales.
 
 **Enviar después de jugar**
 
