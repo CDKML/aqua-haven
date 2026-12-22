@@ -9,7 +9,7 @@ The owner chose **13 and over** on 22 December 2026.
 - Select **13-15**, **16-17** and **18 and over**, or the closest groups shown. Leave every group under 13 unselected.
 - If asked whether the store page could unintentionally appeal to children, answer honestly. The art is cute and colourful, so **Sí** is the cautious answer. Google may then ask for changes or add a notice to the listing.
 - Don't describe the game as "for kids" or "for children" in the listing, ads or trailer.
-- The age for agreeing to data use is above 13 in some countries, for example 14 in Spain and up to 16 elsewhere in the EU. The game has no age check, so this is still an open risk. Choosing 16 and over would reduce it.
+- The age for agreeing to data use is above 13 in some countries, for example 14 in Spain and up to 16 elsewhere in the EU. So the game asks the player's age once and offers play data only to those who say 16 or over. The answer stays on the device. It relies on the player's word. The owner approved this on 22 December 2026; the audience stays 13 and over.
 
 ## Clasificación de contenido
 

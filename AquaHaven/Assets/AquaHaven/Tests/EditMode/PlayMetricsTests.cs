@@ -16,6 +16,8 @@ namespace AquaHaven.Tests
             public readonly List<Dictionary<string, object>> events = new List<Dictionary<string, object>>();
             public int flushed;
             public ShareChoice Choice { get; set; }
+            public AgeAnswer Age { get; private set; }
+            public void AnswerAge(bool sixteenOrOver) => Age = sixteenOrOver ? AgeAnswer.SixteenOrOver : AgeAnswer.Under16;
             public void Choose(bool share) => Choice = share ? ShareChoice.Yes : ShareChoice.No;
             public void Flush() => flushed++;
 
@@ -67,6 +69,15 @@ namespace AquaHaven.Tests
         [TestCase(ShareChoice.No, 2, 2, false)]
         public void UnityStartsOnlyWhenSharingOrErasing(ShareChoice choice, int erasure, int unityStatus, bool starts) =>
             Assert.AreEqual(starts, UnityTelemetry.NeedsServices(choice, erasure, unityStatus));
+
+        [TestCase(ShareChoice.Yes, AgeAnswer.SixteenOrOver, ShareChoice.Yes)]
+        [TestCase(ShareChoice.No, AgeAnswer.SixteenOrOver, ShareChoice.No)]
+        [TestCase(ShareChoice.Unasked, AgeAnswer.SixteenOrOver, ShareChoice.Unasked)]
+        [TestCase(ShareChoice.Yes, AgeAnswer.Unasked, ShareChoice.Unasked)]
+        [TestCase(ShareChoice.Yes, AgeAnswer.Under16, ShareChoice.No)]
+        [TestCase(ShareChoice.Unasked, AgeAnswer.Under16, ShareChoice.No)]
+        public void AYesHoldsOnlyFrom16(ShareChoice saved, AgeAnswer age, ShareChoice allowed) =>
+            Assert.AreEqual(allowed, UnityTelemetry.Allowed(saved, age));
 
         [TestCase(ShareChoice.Unasked)]
         [TestCase(ShareChoice.No)]

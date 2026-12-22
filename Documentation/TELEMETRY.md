@@ -4,7 +4,10 @@ Since 0.1.85 (#216) the game can send play data through Unity Analytics, only fo
 
 ## Consent
 
-- The question appears once, on the start screen, before the first tank. Both answers look the same.
+- **Age comes first.** The start screen asks "How old are you?" once, with two equal answers: Under 16, and 16 or over. Only 16 or over leads to the play data question. The answer stays on the device and is never sent.
+- Under 16, the play data question and its Settings row never appear, and nothing is recorded. The answer can only be changed by clearing the app's data.
+- A yes saved without an age doesn't count, so the player is asked again.
+- The play data question also appears once, before the first tank. Both answers look the same.
 - Before a yes, nothing is recorded and Unity's services are not started. Consent is set to denied before the first scene loads, because Unity treats a missing answer as permission.
 - Pause → Settings → **Share play data** stops it with one tap. Turning it on shows the question again.
 - Stopping sends the events already recorded while sharing was on, then asks Unity to erase that player's data. If the phone is offline, the game asks again at the next launch. Once Unity confirms the request, later launches don't start Unity's services at all.

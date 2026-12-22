@@ -133,10 +133,27 @@ namespace AquaHaven
             Simulation.Paused = true;
             hud.ShowStart(true, tankSaved, ForestOpen, KingdomOpen);
             // Asked once, before the first tank (#216).
-            if (Telemetry != null && Telemetry.Choice == ShareChoice.Unasked) hud.ShowShare(true);
+            if (Telemetry != null && Telemetry.Choice == ShareChoice.Unasked) AskToShare();
         }
 
         public bool SharesData => Telemetry != null && Telemetry.Choice == ShareChoice.Yes;
+
+        // Play data is offered only to players who say they are 16 or over, so the age question comes first.
+        public bool OffersSharing => Telemetry == null || Telemetry.Age != AgeAnswer.Under16;
+
+        void AskToShare()
+        {
+            if (Telemetry != null && Telemetry.Age == AgeAnswer.Unasked) hud.ShowAge(true);
+            else hud.ShowShare(true);
+        }
+
+        public void AnswerAge(bool sixteenOrOver)
+        {
+            sound.Click();
+            Telemetry?.AnswerAge(sixteenOrOver);
+            hud.ShowAge(false);
+            if (sixteenOrOver) hud.ShowShare(true);
+        }
 
         // The player's answer to the play data question (#216).
         public void ShareData(bool share)
@@ -146,14 +163,14 @@ namespace AquaHaven
             hud.ShowShare(false);
         }
 
-        // Settings: stopping takes one tap; starting shows the question first, with what is sent.
+        // Settings: stopping takes one tap; starting shows the question first, with what is sent. Under 16 has no such row.
         public void ToggleShareData()
         {
             if (SharesData) ShareData(false);
-            else
+            else if (OffersSharing)
             {
                 sound.Click();
-                hud.ShowShare(true);
+                AskToShare();
             }
         }
 

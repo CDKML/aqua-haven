@@ -473,6 +473,12 @@ namespace AquaHaven.Tests
         {
             public readonly System.Collections.Generic.List<string> names = new System.Collections.Generic.List<string>();
             public ShareChoice Choice { get; set; }
+            public AgeAnswer Age { get; set; }
+            public void AnswerAge(bool sixteenOrOver)
+            {
+                Age = sixteenOrOver ? AgeAnswer.SixteenOrOver : AgeAnswer.Under16;
+                if (!sixteenOrOver) Choice = ShareChoice.No;
+            }
             public void Choose(bool share) => Choice = share ? ShareChoice.Yes : ShareChoice.No;
             public void Record(string name, params (string key, object value)[] values) => names.Add(name);
             public void Flush() { }
@@ -496,6 +502,18 @@ namespace AquaHaven.Tests
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
+                Assert.True(hud.AgeShowing, "the age question comes first");
+                Assert.False(hud.ShareShowing);
+                var under = (RectTransform)GameObject.Find("Under 16").transform;
+                var over = (RectTransform)GameObject.Find("16 or over").transform;
+                Assert.AreEqual(under.sizeDelta, over.sizeDelta, "neither age is favoured");
+                Assert.AreEqual(under.position.y, over.position.y, .01f);
+                var words = GameObject.Find("Explanation").GetComponent<Text>();
+                Assert.LessOrEqual(words.preferredHeight, words.rectTransform.rect.height, "the age text fits");
+                yield return Capture("AgeQuestionPhone", 1200, 540);
+                yield return Click(mouse, ScreenPoint("16 or over"));
+                Assert.False(hud.AgeShowing);
+                Assert.AreEqual(ShareChoice.Unasked, telemetry.Choice, "an age is not a yes");
                 Assert.True(hud.ShareShowing, "the question waits on the start screen");
                 var no = (RectTransform)GameObject.Find("No thanks").transform;
                 var yes = (RectTransform)GameObject.Find("Share play data").transform;
@@ -510,7 +528,7 @@ namespace AquaHaven.Tests
 
                 yield return LoadStart(telemetry);
                 hud = Object.FindFirstObjectByType<CoveHud>();
-                Assert.False(hud.ShareShowing, "asked only once");
+                Assert.False(hud.ShareShowing || hud.AgeShowing, "asked only once");
                 game.Choose(GameMode.Cove);
                 yield return null;
                 yield return null;
@@ -541,6 +559,51 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(ShareChoice.No, telemetry.Choice);
             }
             finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        // #216: under 16 the play data question never appears, at the start or in Settings, and nothing is recorded.
+        [UnityTest] public IEnumerator PlayDataIsNotOfferedUnder16()
+        {
+            var telemetry = new FakeTelemetry();
+            yield return LoadStart(telemetry);
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return Click(mouse, ScreenPoint("Under 16"));
+                Assert.False(hud.AgeShowing || hud.ShareShowing);
+                Assert.AreEqual(ShareChoice.No, telemetry.Choice);
+
+                yield return LoadStart(telemetry);
+                hud = Object.FindFirstObjectByType<CoveHud>();
+                Assert.False(hud.AgeShowing || hud.ShareShowing, "asked only once");
+                game.Choose(GameMode.Cove);
+                yield return null;
+                yield return null;
+                yield return Click(mouse, ScreenPoint("Pause"));
+                yield return Click(mouse, ScreenPoint("Settings"));
+                Assert.IsNull(GameObject.Find("Share play data"), "Settings has no such row");
+                yield return Capture("Under16SettingsPhone", 1200, 540);
+                game.ToggleShareData();
+                Assert.False(hud.AgeShowing || hud.ShareShowing);
+                Assert.IsEmpty(telemetry.names);
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
+        }
+
+        // #216: someone who answered no before the age question existed gives an age before sharing from Settings.
+        [UnityTest] public IEnumerator SharingFromSettingsAsksTheAgeFirst()
+        {
+            var telemetry = new FakeTelemetry { Choice = ShareChoice.No };
+            yield return LoadStart(telemetry);
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.False(hud.AgeShowing || hud.ShareShowing);
+            game.ToggleShareData();
+            Assert.True(hud.AgeShowing);
+            Assert.False(hud.ShareShowing);
+            game.AnswerAge(true);
+            Assert.True(hud.ShareShowing);
+            Assert.AreEqual(ShareChoice.No, telemetry.Choice);
         }
 
         // #7, after Codex's mockups: the countdown pill and hint over a fish in danger, a rescue, then an empty tank

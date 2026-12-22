@@ -4,7 +4,7 @@ For the first build with play data, 0.1.85 (#216). **Nothing here has been submi
 
 ## Before testers get the build
 
-1. **Age groups: 13 and over**, chosen by the owner on 22 December 2026. Select it in Play Console ([answers to copy](PLAY_CONSOLE_ANSWERS.md)). The game has no age check, and in some countries people need to be older than 13 to agree to data use themselves.
+1. **Age groups: 13 and over**, chosen by the owner on 22 December 2026. Select it in Play Console ([answers to copy](PLAY_CONSOLE_ANSWERS.md)). Play data is offered only to players who say they are 16 or over, also the owner's choice, because the age for agreeing to data use is up to 16 in the EU. The game takes the player's word for it.
 2. Publish the policy text below in the [policy repository](https://github.com/CDKML/aquahaven-privacy).
 3. Add the event definitions from [TELEMETRY.md](TELEMETRY.md) in the Unity Dashboard.
 4. Update the Data Safety form before any closed, open or production release. Google exempts internal testing. APKs sent directly don't use the form, but testers still need the updated policy.
@@ -19,7 +19,7 @@ Based on [Unity's Data Safety page](https://docs.unity.com/en-us/analytics/priva
 | Encrypted in transit | **Sí** (HTTPS) |
 | Way to request deletion | **Sí**: Settings → Share play data → Off, or by email |
 | Processed ephemerally | **No** |
-| Required or optional | **Optional**: the player chooses |
+| Required or optional | **Optional**: the player chooses, and only players who say they are 16 or over are asked |
 
 | Data type | Collected | Shared | Purpose |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Change the version line to 0.1.85. Replace the paragraph starting "AquaHaven use
 
 > AquaHaven uses vibration for gameplay feedback. It does not ask for access to your location, contacts, camera or microphone. It has no advertising. CDK Games does not sell player data or share it for advertising.
 >
-> **Play data, only if you agree.** The game asks whether you want to share how you play. If you say no, it sends no play data. If you say yes, Unity Analytics collects:
+> **Play data, only if you agree.** The game first asks whether you are 16 or over. That answer stays on your device. If you are, it asks whether you want to share how you play. If you are under 16 or say no, it sends no play data. If you say yes, Unity Analytics collects:
 >
 > - what happens in the game: tanks started, goals, fish, coins, items bought with coins, enemies and time played
 > - identifiers: a random installation ID, a session ID and a device ID
@@ -50,7 +50,7 @@ Change the version line to 0.1.85. Replace the paragraph starting "AquaHaven use
 >
 > You can stop at any time in Pause → Settings → Share play data. The game then stops recording and asks Unity to erase the data linked to your installation. This doesn't affect your aquarium.
 >
-> **Age.** AquaHaven is intended for players aged 13 and over. If the law where you live says you are too young to agree to data use yourself, choose No thanks or ask a parent or guardian to decide. If you believe a child under 13 has shared play data, email us and we will ask for it to be erased.
+> **Age.** AquaHaven is intended for players aged 13 and over. Only players who say they are 16 or over can share play data. If you believe someone younger has shared it, email us and we will ask for it to be erased.
 >
 > Google Play handles distribution and updates and may provide CDK Games with installation statistics and technical reports about crashes and performance. We use these reports to find and fix problems. Google handles its services under the Google Privacy Policy.
 
@@ -64,7 +64,7 @@ Cambiar la línea de versión a 0.1.85. Sustituir el párrafo que empieza por «
 
 > AquaHaven utiliza la vibración durante la partida. No solicita acceso a tu ubicación, contactos, cámara ni micrófono. No incluye anuncios. CDK Games no vende datos de los jugadores ni los comparte con fines publicitarios.
 >
-> **Datos de juego, solo si aceptas.** El juego te pregunta si quieres compartir cómo juegas. Si dices que no, no envía datos de juego. Si dices que sí, Unity Analytics recoge:
+> **Datos de juego, solo si aceptas.** El juego pregunta primero si tienes 16 años o más. Esa respuesta se queda en tu dispositivo. Si los tienes, te pregunta si quieres compartir cómo juegas. Si tienes menos de 16 o dices que no, no envía datos de juego. Si dices que sí, Unity Analytics recoge:
 >
 > - lo que ocurre en la partida: acuarios iniciados, objetivos, peces, monedas, artículos comprados con monedas, enemigos y tiempo de juego
 > - identificadores: un ID de instalación aleatorio, un ID de sesión y un ID del dispositivo
@@ -75,7 +75,7 @@ Cambiar la línea de versión a 0.1.85. Sustituir el párrafo que empieza por «
 >
 > Puedes dejar de compartirlos cuando quieras en Pausa → Settings → Share play data. El juego dejará de registrar datos y pedirá a Unity que borre los vinculados a tu instalación. Esto no afecta a tu acuario.
 >
-> **Edad.** AquaHaven está dirigido a jugadores de 13 años o más. Si según la ley de tu país aún no puedes dar tu consentimiento, elige No thanks o pide a tu madre, padre o tutor que decida. Si crees que un menor de 13 años ha compartido datos de juego, escríbenos y pediremos que se borren.
+> **Edad.** AquaHaven está dirigido a jugadores de 13 años o más. Solo pueden compartir datos de juego quienes indican que tienen 16 años o más. Si crees que alguien menor los ha compartido, escríbenos y pediremos que se borren.
 >
 > Google Play gestiona la distribución y las actualizaciones y puede facilitar a CDK Games estadísticas de instalación e informes técnicos sobre fallos y rendimiento. Los utilizamos para detectar y resolver problemas. Google gestiona sus servicios según su Política de Privacidad.
 

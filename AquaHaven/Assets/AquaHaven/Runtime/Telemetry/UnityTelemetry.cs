@@ -12,7 +12,7 @@ namespace AquaHaven
     // In the Editor the answer is kept but nothing is ever sent.
     public sealed class UnityTelemetry : ITelemetry
     {
-        const string ChoiceKey = "AquaHaven.ShareData", ErasureKey = "AquaHaven.ShareErasure";
+        const string ChoiceKey = "AquaHaven.ShareData", AgeKey = "AquaHaven.AgeAnswer", ErasureKey = "AquaHaven.ShareErasure";
         // Whether earlier data has to be erased: nothing was ever shared, some was, or the request has been made.
         const int NothingShared = 0, Shared = 1, Requested = 2;
         // Where Unity's SDK keeps its own progress. If a later SDK renames it, the services just start as before.
@@ -23,9 +23,11 @@ namespace AquaHaven
         bool starting, ready;
 
         public ShareChoice Choice { get; private set; }
+        public AgeAnswer Age { get; private set; }
 
         public UnityTelemetry()
         {
+            Age = SavedAge();
             Choice = Saved();
             if (NeedsServices(Choice, PlayerPrefs.GetInt(ErasureKey), PlayerPrefs.GetInt(UnityErasureKey))) StartServices();
         }
@@ -44,8 +46,19 @@ namespace AquaHaven
         static ShareChoice Saved()
         {
             int saved = PlayerPrefs.GetInt(ChoiceKey);
-            return saved == (int)ShareChoice.Yes ? ShareChoice.Yes : saved == 0 ? ShareChoice.Unasked : ShareChoice.No;
+            return Allowed(saved == (int)ShareChoice.Yes ? ShareChoice.Yes : saved == 0 ? ShareChoice.Unasked : ShareChoice.No,
+                SavedAge());
         }
+
+        static AgeAnswer SavedAge()
+        {
+            int saved = PlayerPrefs.GetInt(AgeKey);
+            return saved == (int)AgeAnswer.SixteenOrOver ? AgeAnswer.SixteenOrOver : saved == 0 ? AgeAnswer.Unasked : AgeAnswer.Under16;
+        }
+
+        // A yes holds only with an age of 16 or over: without an age it is asked again, and under 16 it is a no.
+        public static ShareChoice Allowed(ShareChoice saved, AgeAnswer age) => age == AgeAnswer.Under16 ? ShareChoice.No :
+            saved == ShareChoice.Yes && age != AgeAnswer.SixteenOrOver ? ShareChoice.Unasked : saved;
 
         static void SetConsent(bool share)
         {
@@ -55,8 +68,17 @@ namespace AquaHaven
             EndUserConsent.SetConsentState(consent);
         }
 
+        public void AnswerAge(bool sixteenOrOver)
+        {
+            Age = sixteenOrOver ? AgeAnswer.SixteenOrOver : AgeAnswer.Under16;
+            PlayerPrefs.SetInt(AgeKey, (int)Age);
+            PlayerPrefs.Save();
+            if (!sixteenOrOver) Choose(false);
+        }
+
         public void Choose(bool share)
         {
+            if (share && Age != AgeAnswer.SixteenOrOver) return;
             Choice = share ? ShareChoice.Yes : ShareChoice.No;
             PlayerPrefs.SetInt(ChoiceKey, (int)Choice);
             if (share) PlayerPrefs.SetInt(ErasureKey, Shared);

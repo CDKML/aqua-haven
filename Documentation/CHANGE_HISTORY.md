@@ -5,18 +5,19 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 ## 0.1.85 · Optional play data (#216)
 
 **What changed.**
-- **Question:** a new player is asked once, on the start screen, whether to share how they play. Both answers look the same.
+- **Age first:** a new player is asked once, on the start screen, whether they are under 16, or 16 or over. The answer stays on the device. Under 16, play data is never offered, not even in Settings.
+- **Question:** players of 16 or over are then asked once whether to share how they play. Both answers look the same.
 - **Settings:** Pause, then Settings, has a "Share play data" row. Turning it off takes one tap and asks Unity to erase what was sent. Turning it on shows the question again.
 - **What is sent, only after a yes:** seven events covering tanks, goals, purchases, enemies and lost Goldies, plus the technical details Unity's SDK adds. The list is in `TELEMETRY.md`.
 - Unity's engine diagnostics are off and its old built-in analytics module is removed. Both sent data at launch whatever the player answered. The phone check caught the module.
 - The English, German and French store texts now say progress "is saved on" the device instead of "stays on" it.
 
-**Why.** You asked to see how beta testers play before handing out the build.
+**Why.** You asked to see how beta testers play before handing out the build, and to offer it only from 16.
 
-**Checks.** Fifteen new EditMode test cases and four PlayMode tests pass, covering when Unity starts, the question, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
+**Checks.** Twenty-one new EditMode test cases and six PlayMode tests pass, covering when Unity starts, both questions, Settings, the pause menu, the start screen and the safe area. The finished APK asks for no advertising ID. The traffic check with the real game on a phone is still to do. The full suites were not run.
 
 **Needs you, before testers get this build.**
-- Select 13 and over in Play Console, as you chose. The game has no age check. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
+- Select 13 and over in Play Console, as you chose. Answers to copy for this, the content rating and the AI labels are in `PLAY_CONSOLE_ANSWERS.md`.
 - Publish the updated privacy policy, and later update Data Safety. Drafts are in `PLAY_DATA_RELEASE.md`.
 - Add the seven events in the Unity Dashboard. Until then only Unity's standard events appear.
 - Upload the three changed store texts.
