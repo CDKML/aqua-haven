@@ -37,6 +37,8 @@ Review the [release checks](GOOGLE_PLAY_DATA_SAFETY.md#release-checks) against t
 
 ## Native symbol check
 
+The checker accepts Unity's `.so.sym` and `.so.dbg` names as well as `.sym.so`, `.dbg.so` and plain `.so`. Two entries for the same ABI and library are an error. Both archives stay read-only. Allow temporary space for the largest uncompressed library. The checker gives Windows LLVM a seekable file with a system-generated name and deletes it after each inspection.
+
 The checker reads the AAB and matching `.symbols.zip` for `VERSION` in `AquaHaven/Builds`. It uses the project editor's Windows Android NDK. Pass `-ReadElf` with the full path to `llvm-readelf.exe` for a custom installation. To check a different pair, run
 
 ```powershell

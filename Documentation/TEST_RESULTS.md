@@ -579,3 +579,7 @@ Unity 6000.3.15f1 on 2979ea6 with the test fix passed 218/218 EditMode and 27/27
 ## Sunlit Cove · #223
 
 Compared all three 1672 × 941 backgrounds with their originals. All pixels outside the eight water patches and all alpha values matched. Source and runtime plant plates have identical hashes. Reviewed [the 848 × 477 comparison frame](Aquariums/CoveClearWater.png). Unity and device checks pending.
+
+## Android symbols · #242
+
+PowerShell 7 and Unity 6000.3.15f1 NDK llvm-readelf matched all six arm64-v8a build IDs and symbol tables from the existing 0.1.86 AAB and symbols ZIP. Temporary fixtures passed with .so.sym, .so.dbg, .sym.so, .dbg.so and .so names. Duplicate, mismatched and missing core entries failed as expected. No temporary library remained. Windows PowerShell blocked unsigned scripts before execution. Signing and Play upload were outside this check.
