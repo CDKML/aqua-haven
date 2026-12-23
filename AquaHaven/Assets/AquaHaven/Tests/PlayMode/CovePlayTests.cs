@@ -2511,6 +2511,24 @@ namespace AquaHaven.Tests
                 Assert.GreaterOrEqual(State.balance, balance);
                 yield return Click(mouse,water);
                 Assert.AreEqual(1, sim.FoodInWater, "the next one does");
+
+                // The controls stay while every fish waits for food, and a tap where a hidden button was wakes the screen (#252).
+                for (int i = 0; i < State.food.Length; i++) State.food[i].active = false;
+                foreach (var f in State.fish) f.fullness = .1f;
+                yield return new WaitForSecondsRealtime(10.5f);
+                Assert.False(hud.Watching, "every fish is hungry");
+                foreach (string name in new[] { "Feed cost", "Upgrades", "Buy Goldie" })
+                {
+                    var place = RectTransformUtility.WorldToScreenPoint(hud.GetComponentInParent<Canvas>().rootCanvas.worldCamera,
+                        GameObject.Find(name).transform.position);
+                    foreach (var f in State.fish) f.fullness = 1;
+                    for (float t = 0; t < 14 && !hud.Watching; t += Time.unscaledDeltaTime) yield return null;
+                    Assert.True(hud.Watching);
+                    yield return new WaitForSecondsRealtime(1);
+                    yield return Click(mouse, place);
+                    yield return new WaitForSecondsRealtime(.5f);
+                    Assert.False(hud.Watching, name);
+                }
             }
             finally { InputSystem.RemoveDevice(mouse); }
         }
