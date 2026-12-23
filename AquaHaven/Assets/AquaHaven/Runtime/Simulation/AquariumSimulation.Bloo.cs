@@ -92,6 +92,15 @@ namespace AquaHaven
             Vector2 away = c.pos - State.blooPos;
             if (away.sqrMagnitude < .0001f) away = Vector2.right * (c.side != 0 ? c.side : 1);
             Vector2 pushed = State.blooPos + away.normalized * (BlooRadius + rules.BlooKnockback);
+            Shove(c, pushed, BlooDamage);
+            BlooRepelled?.Invoke();
+            // Like taps, Bloo driving Chomper off makes him drop what he stole.
+            if (c.health <= 0) Retreat(c, true);
+        }
+
+        // Throws Chomper back and stuns him; the caller sends him off when no health is left.
+        void Shove(Encounter c, Vector2 pushed, int damage)
+        {
             // The hit commits now; only the movement is spread over a short eased slide (#88), shorter with Reduced motion.
             c.knockFrom = c.pos;
             c.knockTo = new Vector2(Mathf.Clamp(pushed.x, -9.5f, 9.5f), Mathf.Clamp(pushed.y, -2.8f, 2.8f));
@@ -100,10 +109,7 @@ namespace AquaHaven
             if (c.knockSpan <= 0) c.pos = c.knockTo;
             c.lungeCooldown = Mathf.Max(c.lungeCooldown, rules.BlooStun);
             c.retarget = 0;
-            c.health = Mathf.Max(0, c.health - BlooDamage);
-            BlooRepelled?.Invoke();
-            // Like taps, Bloo driving Chomper off makes him drop what he stole.
-            if (c.health <= 0) Retreat(c, true);
+            c.health = Mathf.Max(0, c.health - damage);
         }
     }
 }

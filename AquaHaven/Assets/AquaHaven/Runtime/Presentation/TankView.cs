@@ -236,7 +236,6 @@ namespace AquaHaven
             DrawPool(state.food, pellets, pelletPrefab, false, state.reducedMotion);
             DrawPool(state.coins, coins, coinPrefab, true, state.reducedMotion);
             DrawTreasure(state.treasure, state.reducedMotion);
-            DrawKeepsake();
         }
 
         // The shell sways as it sinks, glints while it waits, and flashes like a coin before it fades (#28).

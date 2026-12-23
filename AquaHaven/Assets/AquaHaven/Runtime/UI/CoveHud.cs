@@ -39,7 +39,7 @@ namespace AquaHaven
         CoveGame game;
         TankView view;
         TankState state;
-        float noticeUntil, rewardAt = -10, laidOutWidth = -1, hintBaseY;
+        float noticeUntil, laidOutWidth = -1, hintBaseY;
         int previousBalance = -1, previousCount, previousMeals = -1, previousAge = -1;
         string notice, growth;
         Image coachFrame;
@@ -318,14 +318,6 @@ namespace AquaHaven
             noticeUntil = Time.unscaledTime + seconds;
         }
 
-        public void Reward(Vector2 p, int amount)
-        {
-            rewardAt = Time.unscaledTime;
-            reward.text = "+" + amount;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, view.ToScreen(p), uiCamera, out Vector2 local);
-            reward.rectTransform.anchoredPosition = local;
-        }
-
         public void Refresh()
         {
             if (AtStart) FitCards();
@@ -383,11 +375,7 @@ namespace AquaHaven
             DrawFish();
             DrawFood();
             DrawMissionPill();
-            float t = (Time.unscaledTime - rewardAt) * 1.25f;
-            reward.enabled = t < 1;
-            if (!state.reducedMotion && t < 1)
-                reward.rectTransform.anchoredPosition += Vector2.up * (Time.unscaledDeltaTime * 80);
-            coin.localScale = Vector3.one * (state.reducedMotion || t > .4f ? 1 : 1 + .26f*Mathf.Sin(t*7.85f));
+            DrawRewards();
         }
 
         // The shop row (Goldie, Lumi, Koro, then Bloo) stays centred between the balance and the pause button,

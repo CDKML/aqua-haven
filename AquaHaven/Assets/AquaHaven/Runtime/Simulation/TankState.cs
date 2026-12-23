@@ -50,6 +50,9 @@ namespace AquaHaven
         public Drop treasure;
         public float treasureIn;
         public int treasures;
+        // The keepsake's power (#271): seconds of play until it is ready, seconds the lantern still shines, times used.
+        public float keepsakeIn, lantern;
+        public int keepsakeUses;
         // Food limit level (#54): how many upgrades were bought.
         public int foodLevel;
         // Helper upgrade levels (#25, #114); older saves start them at 0.
@@ -85,6 +88,7 @@ namespace AquaHaven
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||
                 !LevelValid(reefLevel) || !LevelValid(blooRangeLevel) || !LevelValid(blooRechargeLevel) ||
                 !LevelValid(blooPowerLevel)) return false;
+            if (!TimeValid(keepsakeIn) || !TimeValid(lantern) || keepsakeUses < 0) return false;
             if (!TimeValid(treasureIn) || treasures < 0 || (treasure.active && (!Inside(treasure.pos) || !TimeValid(treasure.age) ||
                 !TimeValid(treasure.floor)))) return false;
             if (!TimeValid(playTime) || !TimeValid(statStart) || statStart > playTime || !TimeValid(statClock) || !(statEvery > 0 && statEvery < 1e8f) || earned < 0 ||

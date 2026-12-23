@@ -131,9 +131,10 @@ namespace AquaHaven
             if (ready) words = Say("Every day it holds a gift for your aquarium");
             else if (open)
             {
-                words = onShow ? Say("On show in your aquariums: {0}", Say(DailyShell.Names[shell.Shown]))
+                words = onShow ? Say(DailyShell.Names[shell.Shown]) + ": " + CoveGame.PowerOf((Keepsake)shell.Shown)
                     : Say("Tap a keepsake to put it in your aquariums");
                 if (shellGift > 0) words = Say("{0} coins go to the next aquarium you enter", shellGift) + "\n" + words;
+                else if (onShow) words += "\n" + Say("Tap it in your aquarium when it glows");
             }
             if (shellWords.text != words) shellWords.text = words;
             for (int i = 0; i < slots.Length; i++)

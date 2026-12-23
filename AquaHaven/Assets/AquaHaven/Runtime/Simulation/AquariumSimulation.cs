@@ -240,6 +240,7 @@ namespace AquaHaven
             if (Ecosystem) UpdateCrab();
             sources[0] = new AuraSystem.Source(State.lumiPos, LumiRadius, LumiCaught ? 0 : LumiBoost);
             foreach (var fish in State.fish) UpdateFish(fish);
+            UpdateKeepsake();
             UpdateStarvation();
             UpdateStats();
             if (!Guiding) UpdateTreasure();
@@ -282,6 +283,25 @@ namespace AquaHaven
             return owner;
         }
 
+        // One meal, from a pellet or a keepsake (#271).
+        void Eat(Goldie f)
+        {
+            f.meals++;
+            f.chew = .65f;
+            f.fullness = Mathf.Min(1, f.fullness + rules.Nutrition);
+            f.empty = 0;
+            Ate?.Invoke(f);
+            // The first link (#149): a grown Goldie fed inside Lumi's glow, not one that merely swims in it.
+            if (f.stage > 0 && f.boost > 0) State.linkSeen = true;
+            if (f.warned)
+            {
+                f.warned = false;
+                Rescued?.Invoke(f);
+            }
+            if (!State.firstMeal && rules.Bonus) Produce(f);
+            State.firstMeal = true;
+        }
+
         void UpdateFish(Goldie f)
         {
             f.age += Step;
@@ -299,19 +319,7 @@ namespace AquaHaven
                 if ((pellet.pos - f.pos).sqrMagnitude <= .26f)
                 {
                     pellet.active = false;
-                    f.meals++;
-                    f.chew = .65f;
-                    f.fullness = Mathf.Min(1, f.fullness + rules.Nutrition);
-                    Ate?.Invoke(f);
-                    // The first link (#149): a grown Goldie fed inside Lumi's glow, not one that merely swims in it.
-                    if (f.stage > 0 && f.boost > 0) State.linkSeen = true;
-                    if (f.warned)
-                    {
-                        f.warned = false;
-                        Rescued?.Invoke(f);
-                    }
-                    if (!State.firstMeal && rules.Bonus) Produce(f);
-                    State.firstMeal = true;
+                    Eat(f);
                 }
             }
             else if (f.chew <= 0)
@@ -335,7 +343,7 @@ namespace AquaHaven
             }
             // A scared fish makes no coins until it calms down (#43).
             float rate = f.scared > 0 ? 0 : Step * (f.Hungry ? .35f : 1);
-            f.production += rate * (1 + boost);
+            f.production += rate * (1 + boost) * (LanternLit ? 1 + LanternBoost : 1);
             // Coins' worth of production that Lumi added, shown in the HUD.
             State.lumiBonus += rate * boost / rules.Period;
             if (f.production >= rules.Period && Produce(f)) f.production = 0;

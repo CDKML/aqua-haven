@@ -19,9 +19,9 @@ namespace AquaHaven
             start = previous = e.position;
             // A tap that only brings the controls back never feeds, but still hits a visitor or takes a coin (#204).
             waking = game.Touch();
-            // Touch priority (GAME_DESIGN): UI, handled by the HUD above, then Chomper, then coins, then empty water.
+            // Touch priority (GAME_DESIGN): UI, handled by the HUD above, then Chomper, then coins, then the keepsake, then empty water.
             // A press on Chomper is used up: no coin, and no food on release. Drags only ever collect (#44).
-            consumed = game.Strike(previous) || game.Collect(previous, previous);
+            consumed = game.Strike(previous) || game.Collect(previous, previous) || game.TapKeepsake(previous);
         }
 
         public void OnDrag(PointerEventData e)

@@ -5,7 +5,7 @@ using static AquaHaven.Words;
 
 namespace AquaHaven
 {
-    public sealed class CoveGame : MonoBehaviour
+    public sealed partial class CoveGame : MonoBehaviour
     {
         [SerializeField] CoveBalance rules;
         // The Adventure missions (#84); Cove tanks ignore them.
@@ -307,6 +307,7 @@ namespace AquaHaven
             Simulation.TankScale = view.TankScale;
             view.KelpReach = Simulation.KelpReach;
             view.Draw(Simulation.State, dt);
+            DrawKeepsake(dt);
             view.DrawChomper(Simulation, dt);
             view.PlaceGate(Simulation);
             view.DrawEel(Simulation, dt);

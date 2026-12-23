@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.97 · Keepsakes with powers, growth you can see coming, and light that fits (#271, #272, #273, #274)
+
+All four come from the owner's test on a phone.
+
+**What changed.**
+- **Every keepsake has a power, used by tapping it (#271).** Lantern: coins twice as fast for 15 seconds. Glass float: collects every loose coin. Starfish: feeds the hungriest fish. Ship's wheel: pushes an enemy away. Bottle: 25 coins. Chest: a sunken treasure. Crown: feeds every hungry fish. It glows when ready, then rests for 45 to 150 seconds of play. The shell's window says what each one does.
+- **Every coin shows its own +15 (#272).** Before, the last one replaced the others.
+- **A Goldie grows at the meal that earns it (#273).** A hidden age of 45 and 90 seconds made well-fed fish grow later, as if by themselves.
+- **Keepsakes stand on real ground (#274)**, lit like the painting around them: on the boulder in the forest, a pillar in the Kingdom, the sand in the Cove. Emerald Forest has drifting golden-green spores and moving shafts of light.
+
+**Why it is fair.** No goal needs a keepsake, and nothing waits on the clock: they recharge only during play. The charge belongs to the aquarium, so swapping keepsakes gains nothing. One with nothing to do keeps its charge and says why.
+
+**Checks.** The full EditMode and PlayMode suites pass. A steady player still finishes each Adventure in about 8 minutes. Not yet seen on a phone.
+
 ## 0.1.96 · Stronger visitors look the part, and the way to the next aquarium fills the screen (#255, #253, #257, #259)
 
 **What changed.**
