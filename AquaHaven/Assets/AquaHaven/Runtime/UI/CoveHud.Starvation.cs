@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -70,7 +71,7 @@ namespace AquaHaven
                 if (warningSeconds[shown] != seconds)
                 {
                     warningSeconds[shown] = seconds;
-                    warningTexts[shown].text = $"{seconds} s left";
+                    warningTexts[shown].text = Say("{0} s left", seconds);
                 }
                 shown++;
             }
@@ -85,13 +86,13 @@ namespace AquaHaven
             foreach (var f in state.fish)
                 if (game.Simulation.TimeLeft(f) >= 0)
                 {
-                    text = "Tap water above Goldie to feed";
+                    text = Say("Tap water above Goldie to feed");
                     return true;
                 }
             return false;
         }
 
         // An Adventure tank with no fish left but enough coins (or coins still in the water) keeps playing.
-        string EmptyTankHint() => game.Simulation.CanBuy ? "Buy a Goldie to keep going" : "Collect coins to buy a Goldie";
+        string EmptyTankHint() => game.Simulation.CanBuy ? Say("Buy a Goldie to keep going") : Say("Collect coins to buy a Goldie");
     }
 }

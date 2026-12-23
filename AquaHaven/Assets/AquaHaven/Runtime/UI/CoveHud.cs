@@ -1,6 +1,7 @@
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -73,7 +74,7 @@ namespace AquaHaven
             {
                 if (confirmRestart) game.Restart();
                 confirmRestart = true;
-                restart.GetComponentInChildren<Text>().text = "Confirm reset";
+                restart.GetComponentInChildren<Text>().text = Say("Confirm reset");
             });
             motion.onClick.AddListener(() => { state.reducedMotion = !state.reducedMotion; MenuLabels(); });
             quit.onClick.AddListener(game.Quit);
@@ -101,6 +102,13 @@ namespace AquaHaven
             VersionLabels();
             ShowPause(false);
             start.SetActive(false);
+            Translate();
+        }
+
+        // Texts that come with the prefab, in the player's language (#244). The rest are written through Say.
+        void Translate()
+        {
+            foreach (var text in GetComponentInParent<Canvas>().GetComponentsInChildren<Text>(true)) text.text = Say(text.text);
         }
 
         Text adventureAction;
@@ -116,15 +124,15 @@ namespace AquaHaven
             controls.blocksRaycasts = !active;
             if (!active) return;
             menu.SetActive(false);
-            coveAction.text = saved[(int)GameMode.Cove] ? "Continue" : "New tank";
-            if (adventureAction) adventureAction.text = saved[(int)GameMode.Adventure] ? "Continue" : "New adventure";
-            forestAction.text = !forestOpen ? "Complete Sunlit Cove to unlock"
-                : saved[(int)GameMode.Forest] ? "Continue" : "New adventure";
-            kingdomAction.text = !kingdomOpen ? "Complete Emerald Forest to unlock"
-                : saved[(int)GameMode.Kingdom] ? "Continue" : "New adventure";
+            coveAction.text = saved[(int)GameMode.Cove] ? Say("Continue") : Say("New tank");
+            if (adventureAction) adventureAction.text = saved[(int)GameMode.Adventure] ? Say("Continue") : Say("New adventure");
+            forestAction.text = !forestOpen ? Say("Complete Sunlit Cove to unlock")
+                : saved[(int)GameMode.Forest] ? Say("Continue") : Say("New adventure");
+            kingdomAction.text = !kingdomOpen ? Say("Complete Emerald Forest to unlock")
+                : saved[(int)GameMode.Kingdom] ? Say("Continue") : Say("New adventure");
             Lock(forest, !forestOpen);
             Lock(kingdom, !kingdomOpen);
-            if (allTanks) allTanks.GetComponentInChildren<Text>().text = game.AllTanksOpen ? "Test: lock tanks" : "Test: open all";
+            if (allTanks) allTanks.GetComponentInChildren<Text>().text = game.AllTanksOpen ? Say("Test: lock tanks") : Say("Test: open all");
             fittedTo = -1;
             FitCards();
         }
@@ -140,7 +148,7 @@ namespace AquaHaven
                 quit.name = "Quit";
                 quit.onClick = new Button.ButtonClickedEvent();
             }
-            quit.GetComponentInChildren<Text>().text = "Save & exit";
+            quit.GetComponentInChildren<Text>().text = Say("Save & exit");
 #if UNITY_IOS
             quit.gameObject.SetActive(false); // iOS apps must not close themselves.
 #endif
@@ -187,19 +195,19 @@ namespace AquaHaven
 
         void MenuLabels()
         {
-            speedLabel.text = "Speed  " + game.Speed.ToString("0.#", CultureInfo.InvariantCulture) + "x";
+            speedLabel.text = Say("Speed  {0}x", game.Speed.ToString("0.#", CultureInfo.InvariantCulture));
             modelLabel.text = view.MeshMode ? "Goldie  3D" : "Goldie  2D";
-            motionLabel.text = state.reducedMotion ? "Motion: Reduced" : "Motion: Full";
+            motionLabel.text = state.reducedMotion ? Say("Motion: Reduced") : Say("Motion: Full");
             motionNote.text = state.reducedMotion
-                ? "Reduced motion: no wobble, spins or pulses. Tap Motion to restore."
-                : "Full motion: fish wobble, coins spin. Tap Motion to calm animations.";
+                ? Say("Reduced motion: no wobble, spins or pulses. Tap Motion to restore.")
+                : Say("Full motion: fish wobble, coins spin. Tap Motion to calm animations.");
             // Without the play data row, for players under 16, the rows around it close up.
             bool offered = game.OffersSharing;
             share.gameObject.SetActive(offered);
             Shape(sound, Wide, 92, 0, offered ? 178 : 136);
             Shape(motion, Wide, 92, 0, offered ? -18 : 26);
             Place(motionNote, 0, offered ? -84 : -40);
-            share.GetComponentInChildren<Text>(true).text = game.SharesData ? "Share play data: On" : "Share play data: Off";
+            share.GetComponentInChildren<Text>(true).text = game.SharesData ? Say("Share play data: On") : Say("Share play data: Off");
         }
 
         // Sound opens a panel over the pause menu; Done returns to it (#9).
@@ -252,9 +260,9 @@ namespace AquaHaven
                 hint.name = channel + " hint";
                 hint.text = channel switch
                 {
-                    SoundChannel.Music => "Tank and Chomper music",
-                    SoundChannel.Effects => "Coins, taps and creatures",
-                    _ => "Water in the background",
+                    SoundChannel.Music => Say("Tank and Chomper music"),
+                    SoundChannel.Effects => Say("Coins, taps and creatures"),
+                    _ => Say("Water in the background"),
                 };
                 hint.fontStyle = FontStyle.Normal;
                 hint.resizeTextMaxSize = hint.fontSize = 18;
@@ -293,7 +301,7 @@ namespace AquaHaven
                 settingsPlate.gameObject.SetActive(false);
             }
             confirmRestart = false;
-            restart.GetComponentInChildren<Text>().text = "Restart";
+            restart.GetComponentInChildren<Text>().text = Say("Restart");
             MenuLabels();
         }
 
@@ -339,8 +347,8 @@ namespace AquaHaven
             {
                 previousCount = state.fish.Count;
                 full = previousCount >= rules.Capacity;
-                goal.text = previousCount < 3 ? $"Raise 3 Goldies    {previousCount} / 3"
-                    : full ? $"Tank full    {previousCount} / {rules.Capacity}" : $"Cove thriving!    {previousCount} / {rules.Capacity}";
+                goal.text = previousCount < 3 ? Say("Raise 3 Goldies    {0} / 3", previousCount)
+                    : full ? Say("Tank full    {0} / {1}", previousCount, rules.Capacity) : Say("Cove thriving!    {0} / {1}", previousCount, rules.Capacity);
             }
             // An Adventure tank can lose every fish (#7).
             var first = state.fish.Count > 0 ? state.fish[0] : null;
@@ -350,11 +358,11 @@ namespace AquaHaven
                 previousMeals = first.meals;
                 previousAge = age;
                 if (first.stage == 0) growth = first.meals >= rules.Meals(1)
-                    ? $"Growing up in {Mathf.Max(0,age)}s" : $"Feed Goldie    {first.meals} / {rules.Meals(1)}";
+                    ? Say("Growing up in {0}s", Mathf.Max(0, age)) : Say("Feed Goldie    {0} / {1}", first.meals, rules.Meals(1));
             }
             bool free = game.Simulation.Recovery;
-            if (free) foodCost.text = "Free";
-            else if (foodCost.text == "Free" || foodCost.text == "") foodCost.text = rules.Food.ToString();
+            if (free) foodCost.text = Say("Free");
+            else if (foodCost.text == Say("Free") || foodCost.text == "") foodCost.text = rules.Food.ToString();
             DrawQuiet(first == null ? EmptyTankHint() : Instruction(first));
             DrawWarnings();
             DrawLoot();
@@ -457,30 +465,30 @@ namespace AquaHaven
         {
             if (StarveHint(out string danger)) return danger;
             if (state.balance < rules.Food && !game.Simulation.Recovery)
-                foreach (var drop in state.coins) if (drop.active) return "Collect a coin to buy food";
-            if (!state.firstMeal) return "Tap the water to feed Goldie";
+                foreach (var drop in state.coins) if (drop.active) return Say("Collect a coin to buy food");
+            if (!state.firstMeal) return Say("Tap the water to feed Goldie");
             if (state.collected == 0)
-                foreach (var c in state.coins) if (c.active) return "Tap or swipe the coin";
-            foreach (var f in state.fish) if (game.Simulation.Starving(f)) return "Starving! Feed now";
-            foreach (var f in state.fish) if (f.Hungry) return "Hungry! Tap to feed";
+                foreach (var c in state.coins) if (c.active) return Say("Tap or swipe the coin");
+            foreach (var f in state.fish) if (game.Simulation.Starving(f)) return Say("Starving! Feed now");
+            foreach (var f in state.fish) if (f.Hungry) return Say("Hungry! Tap to feed");
             string tip = Coach.Hint(coached);
             if (tip != null) return tip;
             var sim = game.Simulation;
-            if (sim.LumiUnlocked && !state.lumi) return "Lumi: faster coins in its glow";
-            if (state.lumi && !state.linkSeen) return "Feed a grown Goldie inside Lumi's glow";
-            if (sim.KoroUnlocked && !state.koro) return "Koro picks up fallen coins for you";
-            if (sim.BlooUnlocked && !state.bloo) return "Bloo guards your fish from Chomper";
+            if (sim.LumiUnlocked && !state.lumi) return Say("Lumi: faster coins in its glow");
+            if (state.lumi && !state.linkSeen) return Say("Feed a grown Goldie inside Lumi's glow");
+            if (sim.KoroUnlocked && !state.koro) return Say("Koro picks up fallen coins for you");
+            if (sim.BlooUnlocked && !state.bloo) return Say("Bloo guards your fish from Chomper");
             // The first food upgrade, once the player can afford it (#114).
-            if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return "Upgrades: drop more food at once";
+            if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return Say("Upgrades: drop more food at once");
             // The reef (#13): its first stage once affordable, and the last step to Sanctuary on a complete tank.
-            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return InForest ? "Upgrades: regrow the forest"
-                : InKingdom ? "Upgrades: restore the palace" : "Upgrades: regrow the reef";
-            if (sim.TankComplete && !sim.ReefRestored) return InForest ? "Regrow the forest in Upgrades"
-                : InKingdom ? "Restore the palace in Upgrades" : "Restore the reef in Upgrades";
+            if (state.reefLevel == 0 && sim.CanAffordUpgrade(Upgrade.Reef)) return InForest ? Say("Upgrades: regrow the forest")
+                : InKingdom ? Say("Upgrades: restore the palace") : Say("Upgrades: regrow the reef");
+            if (sim.TankComplete && !sim.ReefRestored) return InForest ? Say("Regrow the forest in Upgrades")
+                : InKingdom ? Say("Restore the palace in Upgrades") : Say("Restore the reef in Upgrades");
             if (first.stage == 0) return growth;
-            if (state.fish.Count < 3 && game.Simulation.CanBuy) return "Buy another Goldie";
-            if (full) return "Tank full: evolve your Goldies";
-            return first.stage == 2 ? "Tap or swipe to gather coins" : "Keep feeding to evolve";
+            if (state.fish.Count < 3 && game.Simulation.CanBuy) return Say("Buy another Goldie");
+            if (full) return Say("Tank full: evolve your Goldies");
+            return first.stage == 2 ? Say("Tap or swipe to gather coins") : Say("Keep feeding to evolve");
         }
     }
 }

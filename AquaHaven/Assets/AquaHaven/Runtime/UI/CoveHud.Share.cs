@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -55,11 +56,11 @@ namespace AquaHaven
 
             var heading = Instantiate(title, plate.transform);
             heading.name = "Heading";
-            heading.text = asked;
+            heading.text = Say(asked);
             Place(heading, 0, headingY);
             var body = Instantiate(motionNote, plate.transform);
             body.name = "Explanation";
-            body.text = words;
+            body.text = Say(words);
             body.rectTransform.sizeDelta = new Vector2(880, bodyHeight);
             body.resizeTextForBestFit = false;
             body.fontSize = 29;
@@ -76,7 +77,7 @@ namespace AquaHaven
             var button = Instantiate(sound, plate);
             button.name = text;
             button.onClick = new Button.ButtonClickedEvent();
-            button.GetComponentInChildren<Text>().text = text;
+            button.GetComponentInChildren<Text>().text = Say(text);
             button.onClick.AddListener(action);
             Shape(button, width, height, x, y);
         }

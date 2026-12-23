@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -28,7 +29,7 @@ namespace AquaHaven
             {
                 if (confirmRestartTank) game.Restart();
                 confirmRestartTank = true;
-                restartTank.GetComponentInChildren<Text>().text = "Tap to confirm";
+                restartTank.GetComponentInChildren<Text>().text = Say("Tap to confirm");
             });
             // Restoring the Sunlit Cove opens the way to the next tank (#166), between the two older choices.
             enterNext = Instantiate(restartTank, restartTank.transform.parent);
@@ -45,12 +46,12 @@ namespace AquaHaven
             if (!active) return;
             menu.SetActive(false);
             confirmRestartTank = false;
-            restartTank.GetComponentInChildren<Text>().text = "Restart tank";
+            restartTank.GetComponentInChildren<Text>().text = Say("Restart tank");
             var sim = game.Simulation;
             var next = CoveGame.NextTank(sim.Mode);
             bool onward = next != null;
             enterNext.gameObject.SetActive(onward);
-            enterNext.GetComponentInChildren<Text>().text = next == GameMode.Kingdom ? "Forgotten Kingdom" : "Emerald Forest";
+            enterNext.GetComponentInChildren<Text>().text = next == GameMode.Kingdom ? Say("Forgotten Kingdom") : Say("Emerald Forest");
             float side = onward ? 370 : 190;
             var keep = (RectTransform)keepPlaying.transform;
             keep.anchoredPosition = new Vector2(-side, keep.anchoredPosition.y);
@@ -58,8 +59,8 @@ namespace AquaHaven
             ((RectTransform)enterNext.transform).anchoredPosition = new Vector2(0, keep.anchoredPosition.y);
             float end = WinStats.Series(state, sim.GrownCount, coinSeries, fishSeries, grownSeries);
             string played = WinStats.Duration(state.playTime);
-            winSummary.text = $"A full tank of {state.fish.Count} grown Goldies\n" +
-                              $"Played {played}    ·    {state.earned.ToString("N0", CultureInfo.InvariantCulture)} coins earned";
+            winSummary.text = Say("A full tank of {0} grown Goldies\nPlayed {1}    ·    {2} coins earned", state.fish.Count, played,
+                state.earned.ToString("N0", CultureInfo.InvariantCulture));
             string from = state.statStart > 1 ? WinStats.Duration(state.statStart) : "0";
             float coinMax = WinStats.NiceTop(state.earned);
             coinsGraph.Plot(coinSeries, null, coinMax);

@@ -1,6 +1,7 @@
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -128,12 +129,12 @@ namespace AquaHaven
                 int level = sim.Level(upgrade), price = sim.UpgradePrice(upgrade);
                 upgradeIcons[row].sprite = upgradeSprites[(int)upgrade];
                 bool kelp = InForest && upgrade == Upgrade.Reef, palace = InKingdom && upgrade == Upgrade.Reef;
-                upgradeNames[row].text = kelp ? "Regrow the forest" : palace ? "Restore the palace" : UpgradeName(upgrade);
+                upgradeNames[row].text = kelp ? Say("Regrow the forest") : palace ? Say("Restore the palace") : UpgradeName(upgrade);
                 upgradeDetails[row].text = kelp ? ForestStage(level, rules.KelpReach)
                     : palace ? KingdomStage(level, rules.PalacePath)
                     : InKingdom && upgrade == Upgrade.KoroSpeed ? SpeedDetail(level, price <= 0, sim.PalacePath) : InForest && upgrade == Upgrade.LumiRadius
                     ? GlowDetail(level, price <= 0, sim.KelpReach) : UpgradeDetail(rules, upgrade, level);
-                upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : upgrade == Upgrade.Reef ? "Done" : "Max";
+                upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : upgrade == Upgrade.Reef ? Say("Done") : Say("Max");
                 // The coin beside the price goes away at the top level.
                 upgradePrices[row].transform.parent.GetChild(0).gameObject.SetActive(price > 0);
                 bool affordable = sim.CanAffordUpgrade(upgrade);
@@ -144,16 +145,16 @@ namespace AquaHaven
 
         public static string UpgradeName(Upgrade upgrade) => upgrade switch
         {
-            Upgrade.Food => "Food limit",
-            Upgrade.KoroSpeed => "Swim speed",
-            Upgrade.KoroPickup => "Pickup time",
-            Upgrade.KoroSense => "Landing sense",
-            Upgrade.LumiRadius => "Glow size",
-            Upgrade.Reef => "Restore the reef",
-            Upgrade.BlooRange => "Guard range",
-            Upgrade.BlooRecharge => "Recharge",
-            Upgrade.BlooPower => "Shove power",
-            _ => "Coin boost",
+            Upgrade.Food => Say("Food limit"),
+            Upgrade.KoroSpeed => Say("Swim speed"),
+            Upgrade.KoroPickup => Say("Pickup time"),
+            Upgrade.KoroSense => Say("Landing sense"),
+            Upgrade.LumiRadius => Say("Glow size"),
+            Upgrade.Reef => Say("Restore the reef"),
+            Upgrade.BlooRange => Say("Guard range"),
+            Upgrade.BlooRecharge => Say("Recharge"),
+            Upgrade.BlooPower => Say("Shove power"),
+            _ => Say("Coin boost"),
         };
 
         // What buying the next level changes, now → next; at the top level, just the value.
@@ -164,71 +165,71 @@ namespace AquaHaven
             switch (upgrade)
             {
                 case Upgrade.Food:
-                    return top ? $"{Number(now)} {Pellets(now)} in the water at once"
-                        : $"{Number(now)} → {Number(next)} pellets in the water at once";
+                    return !top ? Say("{0} → {1} pellets in the water at once", Number(now), Number(next))
+                        : now == 1 ? Say("{0} pellet in the water at once", Number(now))
+                        : Say("{0} pellets in the water at once", Number(now));
                 case Upgrade.KoroSpeed:
-                    return top ? $"{Number(now)} units/s" : $"{Number(now)} → {Number(next)} units/s";
+                    return top ? Say("{0} units/s", Number(now)) : Say("{0} → {1} units/s", Number(now), Number(next));
                 case Upgrade.KoroPickup:
-                    return top ? $"{Number(now)} s per coin" : $"{Number(now)} → {Number(next)} s per coin";
+                    return top ? Say("{0} s per coin", Number(now)) : Say("{0} → {1} s per coin", Number(now), Number(next));
                 case Upgrade.KoroSense:
-                    return top ? "Waits where each coin will land" : "Moves before the coin lands";
+                    return top ? Say("Waits where each coin will land") : Say("Moves before the coin lands");
                 case Upgrade.Reef:
                     return ReefStage(level);
                 case Upgrade.BlooRange:
-                    return top ? $"Guard radius {Number(now)}" : $"Guard radius {Number(now)} → {Number(next)}";
+                    return top ? Say("Guard radius {0}", Number(now)) : Say("Guard radius {0} → {1}", Number(now), Number(next));
                 case Upgrade.BlooRecharge:
-                    return top ? $"{Number(now)} s between shoves" : $"{Number(now)} → {Number(next)} s between shoves";
+                    return top ? Say("{0} s between shoves", Number(now)) : Say("{0} → {1} s between shoves", Number(now), Number(next));
                 case Upgrade.BlooPower:
-                    return top ? $"Each shove counts as {Number(now)} taps" : $"Each shove counts as {Number(now)} → {Number(next)} taps";
+                    return top ? Say("Each shove counts as {0} taps", Number(now)) : Say("Each shove counts as {0} → {1} taps", Number(now), Number(next));
                 case Upgrade.LumiRadius:
-                    return top ? $"Ring radius {Number(now)}" : $"Ring radius {Number(now)} → {Number(next)}";
+                    return top ? Say("Ring radius {0}", Number(now)) : Say("Ring radius {0} → {1}", Number(now), Number(next));
                 default:
-                    return top ? $"+{Percent(now)} coins in the ring" : $"+{Percent(now)} → +{Percent(next)} coins in the ring";
+                    return top ? Say("+{0} coins in the ring", Percent(now)) : Say("+{0} → +{1} coins in the ring", Percent(now), Percent(next));
             }
         }
 
         // The next stage to regrow, in the order the tank shows them (TankView.Plants).
         static string ReefStage(int restored) => restored switch
         {
-            0 => "Stage 1 of 3: grow sea grass on the sand",
-            1 => "Stage 2 of 3: grow a coral fan by the arch",
-            2 => "Stage 3 of 3: grow the kelp and sponges",
-            _ => "The reef is fully restored",
+            0 => Say("Stage 1 of 3: grow sea grass on the sand"),
+            1 => Say("Stage 2 of 3: grow a coral fan by the arch"),
+            2 => Say("Stage 3 of 3: grow the kelp and sponges"),
+            _ => Say("The reef is fully restored"),
         };
 
         // Emerald Forest (#166): every stage also carries Lumi's glow further.
         public static string ForestStage(int restored, float reach) => restored switch
         {
-            0 => $"Stage 1 of 3: jade fronds. Lumi's glow +{Number(reach)}",
-            1 => $"Stage 2 of 3: amber rosette. Lumi's glow +{Number(reach)}",
-            2 => $"Stage 3 of 3: sun kelp. Lumi's glow +{Number(reach)}",
-            _ => "The forest is fully regrown",
+            0 => Say("Stage 1 of 3: jade fronds. Lumi's glow +{0}", Number(reach)),
+            1 => Say("Stage 2 of 3: amber rosette. Lumi's glow +{0}", Number(reach)),
+            2 => Say("Stage 3 of 3: sun kelp. Lumi's glow +{0}", Number(reach)),
+            _ => Say("The forest is fully regrown"),
         };
 
         // Forgotten Kingdom (#194): every piece also speeds Koro up.
         public static string KingdomStage(int restored, float path) => restored switch
         {
-            0 => $"Stage 1 of 3: royal mosaic. Koro +{Percent(path)} speed",
-            1 => $"Stage 2 of 3: rose coral. Koro +{Percent(path)} speed",
-            2 => $"Stage 3 of 3: shell gate. Koro +{Percent(path)}, a shortcut",
-            _ => "The palace is fully restored",
+            0 => Say("Stage 1 of 3: royal mosaic. Koro +{0} speed", Percent(path)),
+            1 => Say("Stage 2 of 3: rose coral. Koro +{0} speed", Percent(path)),
+            2 => Say("Stage 3 of 3: shell gate. Koro +{0}, a shortcut", Percent(path)),
+            _ => Say("The palace is fully restored"),
         };
 
         // Koro's speed as it is in this tank, with what the restored palace adds.
         string SpeedDetail(int level, bool top, float path)
         {
             float now = rules.UpgradeValue(Upgrade.KoroSpeed, level) * path, next = rules.UpgradeValue(Upgrade.KoroSpeed, level + 1) * path;
-            return top ? $"{Number(now)} units/s" : $"{Number(now)} → {Number(next)} units/s";
+            return top ? Say("{0} units/s", Number(now)) : Say("{0} → {1} units/s", Number(now), Number(next));
         }
 
         // The ring as it is in this tank, with what the regrown forest adds.
         string GlowDetail(int level, bool top, float kelp)
         {
             float now = rules.UpgradeValue(Upgrade.LumiRadius, level) + kelp, next = rules.UpgradeValue(Upgrade.LumiRadius, level + 1) + kelp;
-            return top ? $"Ring radius {Number(now)}" : $"Ring radius {Number(now)} → {Number(next)}";
+            return top ? Say("Ring radius {0}", Number(now)) : Say("Ring radius {0} → {1}", Number(now), Number(next));
         }
 
-        static string Pellets(float count) => count == 1 ? "pellet" : "pellets";
         static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         static string Percent(float value) => Mathf.RoundToInt(value * 100).ToString(CultureInfo.InvariantCulture) + "%";
     }

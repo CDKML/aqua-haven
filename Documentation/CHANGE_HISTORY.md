@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.87 · The game in Spanish (#244)
+
+**What changed.** Every text the player sees, including the age and play data questions, now comes in English and Spanish. The game follows the phone's language: Spanish, Catalan and Basque phones get Spanish, the rest English. A button on the start screen, named "Español" or "English", changes it, and the choice is kept. Creatures keep their names; the tanks are Cala Soleada, Bosque Esmeralda, Reino Olvidado and Cala tranquila.
+
+**Why.** You asked for it, and the first testers said the game has to be in Spanish.
+
+**More languages.** Each one is a single word list. A test fails while any text in the code, the HUD or the goals lacks a translation.
+
+**Checks.** 70 EditMode tests and 3 PlayMode tests pass, one of them a tour of every screen in Spanish that looks for leftover English and saves a picture of each. Not tried on a phone yet. The full suites were not run.
+
+**Needs you.** Read the Spanish as you play and tell me what sounds odd.
+
 ## 0.1.86 · Richer play data (#236)
 
 **What changed.** Nothing players can see. For players who share, the game now also records coins held, earned, missed and stolen, food wasted, treasure taken or missed, starving Goldies saved, how each enemy fight went, each Goldie bought, and what was going on when a Goldie died or the player left. `TELEMETRY.md` lists which question each one answers.
