@@ -102,3 +102,7 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-23 | 0.2.9 (209), #300 | The Play Games ids are in, so `play-services-games-v2` is part of the app from this version. It starts only after the player says 16 or over and joins. Finished build: check pending. | **Do not roll out before:** policy in English and Spanish, Data safety (Name, User IDs, Other actions, Diagnostics) and a new look at the content rating, because names and times become visible to other players. Proposed texts and answers are in [PLAY_GAMES_SETUP.md](PLAY_GAMES_SETUP.md). None of these is submitted. In Play Console, done with the owner's authorization: Play Games project, consent screen in test mode, three draft credentials, three draft boards and the closed track connected. No store asset change. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
+
+### Play Games leaderboard icons (#308)
+
+Three original vector designs drawn in PowerShell, with [upload mapping](PLAY_GAMES_SETUP.md). No external artwork or fonts. Console uploads pending. These files are outside the game and add no data collection, permissions or SDK. Reassess Play Games separately before enabling it.
