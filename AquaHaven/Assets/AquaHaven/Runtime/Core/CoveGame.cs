@@ -739,7 +739,7 @@ namespace AquaHaven
         void OnEel(EelPhase from, EelPhase to)
         {
             dirty = true;
-            if (to == EelPhase.Approaching) hud.Notify(Say("Eelshade is after Lumi!"), 3);
+            if (to == EelPhase.Approaching) hud.Notify(Simulation.Fierce(Simulation.EelPower) ? Say("Eelshade is back, and stronger!") : Say("Eelshade is after Lumi!"), 3);
             else if (to == EelPhase.Coiled) hud.Notify(Say("Tap when the dot is in the bright arc"), 5);
             else if (to == EelPhase.Leaving)
             {
@@ -784,7 +784,7 @@ namespace AquaHaven
         void OnCrab(CrabPhase from, CrabPhase to)
         {
             dirty = true;
-            if (to == CrabPhase.Approaching) hud.Notify(Say("Reefcrab is after the shell gate!"), 3);
+            if (to == CrabPhase.Approaching) hud.Notify(Simulation.Fierce(Simulation.CrabPower) ? Say("Reefcrab is back, and stronger!") : Say("Reefcrab is after the shell gate!"), 3);
             else if (to == CrabPhase.Gripping) hud.Notify(Say("He grabs fish! Knock both claws loose"), 4);
             else if (to == CrabPhase.Leaving) hud.Notify(Simulation.Crab.beaten
                 ? Say("The gate is free! Koro's shortcut is back") : Say("Reefcrab let go. Koro's shortcut is back"), 2.5f);
@@ -806,7 +806,8 @@ namespace AquaHaven
         void OnChomper(ChomperPhase phase)
         {
             dirty = true;
-            if (phase == ChomperPhase.Warning) hud.Notify(Say("Chomper is coming! Tap him to drive him off"), 3);
+            if (phase == ChomperPhase.Warning) hud.Notify(Simulation.Fierce(Simulation.ChomperPower) ? Say("A stronger Chomper is coming! Keep tapping him")
+                : Say("Chomper is coming! Tap him to drive him off"), 3);
             else if (phase == ChomperPhase.Retreating)
                 hud.Notify(Simulation.Chomper.health <= 0 ? Say("Chomper fled and dropped his loot!") : Say("Chomper swam off"));
         }

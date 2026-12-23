@@ -18,7 +18,7 @@ namespace AquaHaven
 
         public bool CrabHolds(Goldie f) => State.crab.held > 0 && State.crab.held == f.id;
         // 1 as he grabs, 0 when the Goldie is lost.
-        public float CrushLeft => State.crab.held > 0 && rules.CrabCrush > 0 ? Mathf.Clamp01(State.crab.crushIn / rules.CrabCrush) : 0;
+        public float CrushLeft => State.crab.held > 0 && CrabCrush > 0 ? Mathf.Clamp01(State.crab.crushIn / CrabCrush) : 0;
         public int PryHits => rules.CrabPry;
 
         float ClawTap(CrabVisit c, int side) => rules.CrabClawRadius * (c.held > 0 && c.heldBy == side ? HeldTap : 1);
@@ -58,7 +58,7 @@ namespace AquaHaven
             c.heldBy = ClawFor(c, prey);
             c.held = prey.id;
             c.pried = 0;
-            c.crushIn = rules.CrabCrush;
+            c.crushIn = CrabCrush;
             prey.scared = FreedDart;
             for (int i = 0; i < State.food.Length; i++)
                 if (State.food[i].owner == prey.id) State.food[i].owner = 0;

@@ -10,6 +10,9 @@ namespace AquaHaven
         [Header("Shop")]
         [SerializeField, Min(0)] int startingCoins = 100;
         [SerializeField, Min(1)] int foodPrice = 5, goldiePrice = 75;
+        [Tooltip("Each Goldie past goldieGrowthFrom costs this many times the one before (#256)")]
+        [SerializeField, Range(1, 2)] float goldieGrowth = 1.2f;
+        [SerializeField, Min(0)] int goldieGrowthFrom = 2;
         [SerializeField, Range(3, 30)] int capacity = 12;
         [Header("Food limit (#54, #114)")]
         [Tooltip("Pellets that can be in the water at once, per upgrade level; the first is the start. One pellet at " +
@@ -102,6 +105,22 @@ namespace AquaHaven
         [SerializeField, Min(1)] float chomperCoveLeave = 20;
         [Tooltip("Seconds between encounters after the first, chosen at random in this range")]
         [SerializeField] Vector2 chomperGap = new Vector2(180, 300);
+        [Header("Visitors grow stronger, adventures only (#255)")]
+        [Tooltip("Seconds between Chomper's visits in an adventure, and how much shorter the wait gets per step of power")]
+        [SerializeField] Vector2 adventureChomperGap = new Vector2(60, 100);
+        [SerializeField, Range(0, .1f)] float gapShrink = .05f;
+        [Tooltip("Power rises by one with every visit up to this, and a visitor is fierce from fierceFrom on")]
+        [SerializeField, Min(0)] int threatMax = 6;
+        [SerializeField, Min(1)] int fierceFrom = 2;
+        [Tooltip("Per step of power: extra hits Chomper takes, how much faster he swims, and coins he drops when driven off")]
+        [SerializeField, Min(0)] int powerHealth = 2;
+        [SerializeField, Range(0, .2f)] float powerSpeed = .06f;
+        [SerializeField, Min(0)] int powerBounty = 1;
+        [Tooltip("How much of a full belly a fierce Chomper's bite costs a fish")]
+        [SerializeField, Range(0, 1)] float fierceBite = .25f;
+        [Tooltip("Per step of power: how much faster Eelshade's marker swings, and how much sooner Reefcrab crushes his catch")]
+        [SerializeField, Range(0, .2f)] float powerSpin = .06f;
+        [SerializeField, Range(0, .1f)] float powerCrush = .05f;
 
         [Header("Eelshade, Emerald Forest (#179)")]
         [Tooltip("Seconds of play before its first visit, once Lumi's bonus has been seen")]
@@ -123,7 +142,7 @@ namespace AquaHaven
         [Tooltip("How far up and down it weaves on the way in")]
         [SerializeField, Min(0)] float eelWeave = 1.2f;
         [Tooltip("Seconds between visits after the first, chosen at random in this range")]
-        [SerializeField] Vector2 eelGap = new Vector2(60, 100);
+        [SerializeField] Vector2 eelGap = new Vector2(35, 60);
 
         [Header("The shell gate and Reefcrab, Forgotten Kingdom (#196)")]
         [Tooltip("Seconds Koro spends inside the passage between the gate and the mosaic")]
@@ -149,7 +168,7 @@ namespace AquaHaven
         [Tooltip("How close to the middle of a claw a hit has to land, and his whole body: a tap there never feeds")]
         [SerializeField, Min(.1f)] float crabClawRadius = .75f, crabHitRadius = 1.3f, crabLeaveSpeed = 5;
         [Tooltip("Seconds between visits after the first, chosen at random in this range")]
-        [SerializeField] Vector2 crabGap = new Vector2(60, 100);
+        [SerializeField] Vector2 crabGap = new Vector2(35, 60);
 
         [Header("Bloo defender (M3, #48)")]
         [Tooltip("Price; Bloo can be bought once Chomper has appeared")]
@@ -280,6 +299,19 @@ namespace AquaHaven
             _ => koroSense,
         };
         public int Price => goldiePrice;
+        // The next Goldie's price with this many in the tank, in steps of 5. Fewer fish make it cheaper again.
+        public int PriceFor(int owned) => Mathf.Max(goldiePrice,
+            Mathf.RoundToInt(goldiePrice * Mathf.Pow(goldieGrowth, Mathf.Max(0, owned - goldieGrowthFrom)) / 5) * 5);
+        public int ThreatMax => threatMax;
+        public int FierceFrom => fierceFrom;
+        public int PowerHealth => powerHealth;
+        public float PowerSpeed => powerSpeed;
+        public int PowerBounty => powerBounty;
+        public float FierceBite => fierceBite;
+        public float PowerSpin => powerSpin;
+        public float PowerCrush => powerCrush;
+        public float AdventureChomperGap(float random01, int power) => Mathf.Max(.4f, 1 - gapShrink * power) *
+            Mathf.Lerp(Mathf.Min(adventureChomperGap.x, adventureChomperGap.y), Mathf.Max(adventureChomperGap.x, adventureChomperGap.y), random01);
         public int Capacity => capacity;
         public float FoodLife => foodLifetime;
         public float FoodOnSand => foodOnSandSeconds;

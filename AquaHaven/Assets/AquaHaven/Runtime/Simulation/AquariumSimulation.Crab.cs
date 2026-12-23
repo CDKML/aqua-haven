@@ -168,7 +168,7 @@ namespace AquaHaven
             CrabHit?.Invoke();
             if (c.left <= 0 || c.right <= 0) return true;
             c.broken++;
-            c.beaten = c.broken >= rules.CrabGrips;
+            c.beaten = c.broken >= CrabGrips;
             if (!c.beaten) c.stagger = rules.CrabStagger;
             CrabBroke?.Invoke();
             if (c.beaten) EnterCrab(c, CrabPhase.Leaving);

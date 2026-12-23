@@ -26,7 +26,7 @@ namespace AquaHaven
                 if (!Mode.IsAdventure() || State.fish.Count > 0) return false;
                 long reachable = State.balance;
                 foreach (var c in State.coins) if (c.active) reachable += rules.ValueOf(c);
-                return reachable < rules.Price;
+                return reachable < GoldiePrice;
             }
         }
 

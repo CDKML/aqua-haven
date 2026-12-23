@@ -26,7 +26,7 @@ namespace AquaHaven
         // A coin that faded on the sand, and a pellet nobody ate (#236).
         public event Action CoinFaded, FoodWasted;
         public bool Paused { get; set; }
-        public bool CanBuy => State.balance >= rules.Price && State.fish.Count < rules.Capacity;
+        public bool CanBuy => State.balance >= GoldiePrice && State.fish.Count < rules.Capacity;
         public bool Recovery => State.balance < rules.Food && !Any(State.coins) && !Any(State.food);
 
         public AquariumSimulation(CoveBalance rules, TankState saved = null, Experiment? variant = null,
@@ -65,7 +65,7 @@ namespace AquaHaven
         public bool Buy()
         {
             if (Paused || !CanBuy) return false;
-            State.balance -= rules.Price;
+            State.balance -= GoldiePrice;
             AddFish(Destination());
             return true;
         }

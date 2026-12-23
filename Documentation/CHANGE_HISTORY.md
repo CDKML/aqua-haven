@@ -2,6 +2,29 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.92 · Stronger visitors, rising Goldie price (#255, #256)
+
+**What changed.**
+- **Visitors come more often.** In an adventure, Chomper returns after about 1 to 1.5 minutes instead of 3 to 5. Eelshade and Reefcrab return after about half a minute to a minute instead of 1 to 1.5.
+- **They grow stronger with every visit**, and Chomper starts stronger in each new aquarium. He takes more taps, swims faster and looks bigger. From about the third visit a visitor is fierce, and the game says so before it arrives: Chomper's bite costs a fish part of its meal, Eelshade needs one more well-timed tap and Reefcrab one more broken grip.
+- **Beating a stronger Chomper pays more.** He drops extra coins on top of what he stole.
+- **Goldies cost more the more there are.** The first ones still cost 75 coins, then each costs about 20% more, up to 385 for the twelfth. Losing fish makes the next one cheaper again.
+- **Relaxed Cove keeps its calm visits.** Only the Goldie price changes there.
+
+**Why.** You asked for enemies that matter more and a Goldie price that rises. They were balanced together, because the coins from driving Chomper off help pay for the fish.
+
+**Measured** with a simulated player on whole adventures, before and after:
+
+| | Time to finish | Visits | Time under attack |
+|---|---|---|---|
+| Sunlit Cove | 6.3 to 7.8 min | 1 to 4 | 1% to 4% |
+| Emerald Forest | 6.1 to 7.9 min | 5 to 11 | 4% to 9% |
+| Forgotten Kingdom | 6.2 to 7.9 min | 1 to 5 | 1% to 5% |
+
+The third Goldie comes as early as before. The simulated player never pauses and lost no fish, so real players take longer and meet more visits.
+
+**Checks.** The EditMode rules tests and the affected PlayMode tests pass. The full suites were not run. How it feels has to be judged on a phone.
+
 ## 0.1.91 · Every tap answers while the controls are hidden (#252)
 
 **What changed.**
