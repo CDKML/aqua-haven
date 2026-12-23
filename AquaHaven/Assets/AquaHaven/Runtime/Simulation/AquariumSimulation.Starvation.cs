@@ -76,6 +76,7 @@ namespace AquaHaven
             var crab = State.crab;
             if (crab.held == id) LetGo(crab);
             else if (crab.held > id) crab.held--;
+            MournGoldie();
             (crushed ? Crushed : Starved)?.Invoke(dead);
         }
     }

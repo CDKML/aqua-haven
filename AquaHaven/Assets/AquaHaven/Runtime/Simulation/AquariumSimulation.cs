@@ -37,6 +37,8 @@ namespace AquaHaven
             Mode = mode;
             State = saved ?? new TankState { balance = rules.Start };
             if (saved == null) AddFish(Vector2.zero);
+            else if (State.threatVersion < ThreatVersion) ForgetOldVisits();
+            State.threatVersion = ThreatVersion;
             // Tanks saved before #80 count the coins already collected as earned; their timeline starts now.
             if (State.earned == 0 && State.collected > 0) State.earned = (int)Math.Min(int.MaxValue, (long)State.collected * rules.Value);
             State.lumiPos = LumiAt();

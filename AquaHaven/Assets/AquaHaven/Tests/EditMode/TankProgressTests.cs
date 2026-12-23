@@ -10,7 +10,8 @@ namespace AquaHaven.Tests
     {
         // The fields that 0.1.86 did not write.
         static readonly string[] Newer = { "mate", "owed", "keepsakeIn", "lantern", "keepsakeUses", "momo", "momoPos", "momoRest",
-            "momoMeals", "momoSpeedLevel", "momoRestLevel", "momoSenseLevel", "momoLesson", "hurried", "guide", "guideCoins", "full" };
+            "momoMeals", "momoSpeedLevel", "momoRestLevel", "momoSenseLevel", "momoLesson", "hurried", "guide", "guideCoins", "full",
+            "chomperCalm", "eelCalm", "crabCalm", "threatVersion" };
         CoveBalance rules;
         MissionList list;
         string dir;
@@ -91,6 +92,24 @@ namespace AquaHaven.Tests
             sim.State.reefLevel = 3;
             for (int i = 0; i < 20; i++) sim.Tick();
             Assert.True(won && TankProgress.Restored(sim.State, list));
+        }
+
+        // 0.1.86 counted visits that never made anyone stronger. They used to arrive all at once, with the strongest pairs.
+        [Test] public void OldVisitsDoNotMakeVisitorsStronger()
+        {
+            var played = Played(6, 1);
+            played.chomper.count = 30;
+            played.eel.count = played.crab.count = 12;
+            var old = FromOldSave(played);
+            var sim = Enter(old);
+            Assert.Zero(sim.ChomperPower);
+            Assert.Zero(sim.EelPower + sim.CrabPower);
+            Assert.False(sim.PairDue);
+            Assert.AreEqual(rules.ChomperHealth, sim.ChomperHealth);
+            // From here on he grows as in a new tank, and loading again forgets nothing.
+            sim.State.chomper.count += rules.FierceFrom;
+            Assert.True(sim.Fierce(sim.ChomperPower));
+            Assert.AreEqual(rules.FierceFrom, Enter(JsonUtility.FromJson<TankState>(JsonUtility.ToJson(sim.State))).ChomperPower);
         }
 
         [Test] public void ANewAquariumIsNotNearTheEnd()

@@ -5,15 +5,44 @@ namespace AquaHaven
     // Visitors come back stronger (#255). Each one gains a step of power with every visit to an aquarium, and Chomper
     // starts a step higher in each new one. From FierceFrom on he is fierce: the game says so before he arrives, and his
     // bite costs a fish part of its meal. Relaxed Cove never changes: nothing there is in a hurry. Everything follows
-    // from the visits already saved, so a tank keeps its strength when it is loaded.
+    // from what the tank has saved, so it keeps its strength when it is loaded.
+    // Starting over must never be the best way on (#306): each Goldie lost makes the next visits a step weaker, and the
+    // visits of older saves, from before visitors grew, do not count.
     public sealed partial class AquariumSimulation
     {
-        int Power(int visits, int start) => Mode.IsAdventure() ? Mathf.Min(visits + start, rules.ThreatMax) : 0;
+        public const int ThreatVersion = 1;
+
+        int Power(int visits, Calm calm, int start) => Mode.IsAdventure() ? Mathf.Min(Counted(visits, calm) + start, rules.ThreatMax) : 0;
+        static int Counted(int visits, Calm calm) => Mathf.Max(0, visits - calm.visits);
+
+        // Called once, for a tank from before strength was settled.
+        void ForgetOldVisits()
+        {
+            State.chomperCalm.visits = State.chomper.count;
+            State.eelCalm.visits = State.eel.count;
+            State.crabCalm.visits = State.crab.count;
+        }
+
+        void MournGoldie()
+        {
+            State.chomperCalm.lost++;
+            State.eelCalm.lost++;
+            State.crabCalm.lost++;
+        }
+
+        // As a visit begins, so nobody changes strength while in the tank. Visits beyond the strongest are dropped first,
+        // or the losses would not be felt.
+        void Settle(Calm calm, int visits, int start)
+        {
+            if (calm.lost == 0) return;
+            calm.visits = Mathf.Min(visits, Mathf.Max(calm.visits, visits + start - rules.ThreatMax) + calm.lost);
+            calm.lost = 0;
+        }
 
         int ChomperStart => Mode == GameMode.Kingdom ? 2 : Mode == GameMode.Forest ? 1 : 0;
-        public int ChomperPower => Power(State.chomper.count, ChomperStart);
-        public int EelPower => Power(State.eel.count, 0);
-        public int CrabPower => Power(State.crab.count, 0);
+        public int ChomperPower => Power(State.chomper.count, State.chomperCalm, ChomperStart);
+        public int EelPower => Power(State.eel.count, State.eelCalm, 0);
+        public int CrabPower => Power(State.crab.count, State.crabCalm, 0);
         public bool Fierce(int power) => Mode.IsAdventure() && power >= rules.FierceFrom;
 
         public int ChomperHealth => rules.ChomperHealth + rules.PowerHealth * ChomperPower;
@@ -23,7 +52,7 @@ namespace AquaHaven
         {
             get
             {
-                int over = State.chomper.count + ChomperStart - rules.PairFrom;
+                int over = Counted(State.chomper.count, State.chomperCalm) + ChomperStart - rules.PairFrom;
                 return Mode.IsAdventure() && over >= 0 && over % 2 == 0;
             }
         }

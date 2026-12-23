@@ -76,6 +76,7 @@ namespace AquaHaven
                     c.beaten = false;
                     c.left = c.right = c.stagger = 0;
                     LetGo(c);
+                    Settle(State.crabCalm, c.count, 0);
                     EnterCrab(c, CrabPhase.Approaching);
                     return;
                 case CrabPhase.Approaching:

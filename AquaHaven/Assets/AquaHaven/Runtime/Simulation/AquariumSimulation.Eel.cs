@@ -39,6 +39,7 @@ namespace AquaHaven
                     if (e.timer < (e.count == 0 ? rules.EelFirst : e.nextIn)) return;
                     e.side = RandomUnit() < .5f ? -1 : 1;
                     e.pos = new Vector2(e.side * OffScreen, State.lumiPos.y);
+                    Settle(State.eelCalm, e.count, 0);
                     e.health = EelHits;
                     EnterEel(e, EelPhase.Approaching);
                     return;
