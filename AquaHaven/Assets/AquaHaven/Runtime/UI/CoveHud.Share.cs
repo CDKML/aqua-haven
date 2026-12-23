@@ -84,7 +84,12 @@ namespace AquaHaven
 
         public void ShowShare(bool active) => ShowQuestion(sharePanel, active);
 
-        public void ShowAge(bool active) => ShowQuestion(agePanel, active);
+        public void ShowAge(bool active)
+        {
+            ShowQuestion(agePanel, active);
+            // The answer decides whether the start screen offers the leaderboard (#300).
+            fittedTo = -1;
+        }
 
         void ShowQuestion(GameObject panel, bool active)
         {

@@ -51,6 +51,7 @@ namespace AquaHaven
             var next = CoveGame.NextTank(sim.Mode);
             bool onward = sim.Mode.IsAdventure();
             enterNext.gameObject.SetActive(onward);
+            winLeaderboard.gameObject.SetActive(onward && game.OffersLeaderboard);
             // Only the way onward is gold.
             if (onward) keepPlaying.transform.Find("Face").GetComponent<Image>().color = restartTank.transform.Find("Face").GetComponent<Image>().color;
             enterNext.GetComponentInChildren<Text>().text = next != null ? Say("See what's next") : Say("See what you did");

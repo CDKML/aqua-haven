@@ -388,6 +388,23 @@ namespace AquaHaven
             ["Stage 3 of 3: shell gate. Koro +{0}, a shortcut"] = "Parte 3 de 3: puerta de concha. Koro, +{0} y un atajo",
             ["The palace is fully restored"] = "El palacio está restaurado",
 
+            // The leaderboard
+            ["Leaderboard"] = "Clasificación",
+            ["Join the leaderboard?"] = "¿Quieres unirte a la clasificación?",
+            ["Join"] = "Unirme",
+            ["Leave"] = "Salir",
+            ["See the times"] = "Ver tiempos",
+            ["Connecting…"] = "Conectando…",
+            [CoveHud.JoinText] =
+                "Compara tus récords con los de otros jugadores en cada acuario que restaures.\n\n" +
+                "Tu nombre de jugador, tu imagen y tus récords van a Google Play Juegos. Tu perfil decide quién los ve. " +
+                "Google también recoge cómo se usa su servicio y datos técnicos.\n\n" +
+                "El juego es igual en los dos casos. Puedes salir aquí cuando quieras.",
+            [CoveHud.JoinedText] =
+                "Cuando bates tu récord, se envía a Google Play Juegos.\n\n" +
+                "Si sales, no se envían más tiempos. Los que ya están allí se quedan hasta que los borres en tu perfil de Google Play Juegos.",
+            [CoveHud.BoardProblem] = "Ahora no se puede conectar con Google Play Juegos. Inténtalo más tarde.",
+
             // You win
             ["You win!"] = "¡Has ganado!",
             ["New best time!"] = "¡Nuevo récord!",

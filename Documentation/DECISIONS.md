@@ -1,5 +1,14 @@
 # Prototype decisions · 2026-12-13
 
+## The leaderboard runs on Google Play Games (#300)
+
+Chosen by the owner on 2026-12-23: the fastest time for each Adventure aquarium.
+
+- **Nothing before a yes.** Google's library normally starts with the app. Here it starts only after the player joins, and the build leaves out the part that would start it earlier.
+- **16 or over,** like play data. The default until the owner says otherwise.
+- **One Java file** calls Google's library, as for the update check, instead of Google's larger Unity package.
+- **The relaxed Cove has no board.** It is meant to be endless.
+
 ## Momo starts with the very hungry fish (#295)
 
 She feeds fish at 32% or less, below the 50% where the hunger bubble shows, so feeding stays the player's job at first. A lesson says so when she joins. The Notices hunger upgrade raises the limit to 50% for players who want her to take over. Decided by the owner on 2026-12-23.

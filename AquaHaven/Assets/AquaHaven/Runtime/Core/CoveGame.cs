@@ -164,6 +164,7 @@ namespace AquaHaven
             sound.LoadVolumes(store != null);
             Shell = new DailyShell(store != null);
             Best = new BestTimes(store != null);
+            OpenLeaderboard();
             view.Keepsake = Shell.Shown;
             hud.Bind(this, rules, view);
             view.Layout();
@@ -347,6 +348,7 @@ namespace AquaHaven
             }
             hud.Refresh();
             OfferUpdate();
+            LookAtLeaderboard();
             saveIn += dt;
             if ((dirty && saveIn > 1) || saveIn > 20) Save();
         }

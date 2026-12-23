@@ -30,6 +30,7 @@ namespace AquaHaven.Tests
             CoveGame.Mode = GameMode.Cove;
             CoveGame.Telemetry = null;
             CoveGame.Updates = null;
+            CoveGame.Boards = null;
             CoveGame.ForgetUpdateAsked();
             CoveGame.Guided = true;
             Words.Language = Language.English;
@@ -544,6 +545,71 @@ namespace AquaHaven.Tests
             yield return null;
             yield return settle;
             Assert.False(Object.FindFirstObjectByType<CoveHud>().UpdateShowing, "never during play");
+        }
+
+        sealed class FakeBoards : IBoards
+        {
+            public int joins, opened, sent;
+            public bool Available => true;
+            public BoardStatus Status { get; set; }
+            public void Join(bool ask)
+            {
+                joins++;
+                Status = BoardStatus.Joining;
+            }
+            public void Send(GameMode mode, long milliseconds) => sent++;
+            public long Accepted(GameMode mode) => 0;
+            public void Open() => opened++;
+        }
+
+        // #300: the leaderboard is offered to players of 16 or over, runs nothing before they join, and can be left again.
+        [UnityTest] public IEnumerator TheLeaderboardIsJoinedAndLeft()
+        {
+            var boards = new FakeBoards();
+            CoveGame.Boards = boards;
+            yield return LoadStart(new FakeTelemetry());
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var settle = new WaitForSecondsRealtime(.7f);
+            game.AnswerAge(false);
+            yield return settle;
+            Assert.Null(GameObject.Find("Leaderboard"), "not under 16");
+
+            CoveGame.Mode = GameMode.Adventure;
+            yield return LoadStart(new FakeTelemetry { Age = AgeAnswer.SixteenOrOver, Choice = ShareChoice.No });
+            hud = Object.FindFirstObjectByType<CoveHud>();
+            game.Best.Record(GameMode.Adventure, 2400);
+            yield return settle;
+            yield return Capture("StartLeaderboardPhone",1067,480);
+            yield return Capture("StartLeaderboardNarrow",640,480);
+            GameObject.Find("Leaderboard").GetComponent<Button>().onClick.Invoke();
+            Assert.True(hud.LeaderboardShowing);
+            Assert.False(hud.StartIsQuiet);
+            yield return Capture("LeaderboardJoinPhone",1067,480);
+            GameObject.Find("No thanks").GetComponent<Button>().onClick.Invoke();
+            yield return settle;
+            Assert.False(hud.LeaderboardShowing);
+            Assert.Zero(boards.joins + boards.sent + boards.opened, "nothing runs without a yes");
+
+            GameObject.Find("Leaderboard").GetComponent<Button>().onClick.Invoke();
+            GameObject.Find("Join").GetComponent<Button>().onClick.Invoke();
+            Assert.False(GameObject.Find("Join").GetComponent<Button>().interactable, "once is enough");
+            boards.Status = BoardStatus.Ready;
+            yield return settle;
+            Assert.True(game.Leaderboard.Joined);
+            Assert.AreEqual(1, boards.opened);
+            Assert.AreEqual(1, boards.sent);
+            yield return Capture("LeaderboardPhone",1067,480);
+            GameObject.Find("Back").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.LeaderboardShowing);
+
+            hud.ShowWin(true);
+            yield return Capture("WinLeaderboardPhone",1067,480);
+            GameObject.Find("Win leaderboard").GetComponent<Button>().onClick.Invoke();
+            GameObject.Find("Leave").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.LeaderboardShowing || game.Leaderboard.Joined);
+            game.Best.Record(GameMode.Adventure, 2000);
+            yield return settle;
+            Assert.AreEqual(1, boards.sent, "nothing is sent after leaving");
         }
 
         // #216: asked once before the first tank, off until a yes, and changed from Settings, where turning it on asks again.
@@ -1227,6 +1293,9 @@ namespace AquaHaven.Tests
         // #244, #249: the start screen's list changes the language, every screen is in it, and every text fits.
         [UnityTest] public IEnumerator TheGameCanBePlayedInEveryLanguage([ValueSource(nameof(Translations))] Language language)
         {
+            var boards = new FakeBoards();
+            CoveGame.Boards = boards;
+            CoveGame.Telemetry = new FakeTelemetry { Age = AgeAnswer.SixteenOrOver, Choice = ShareChoice.No };
             CoveGame.Mode = GameMode.Adventure;
             CoveGame.Launched = false;
             yield return SceneManager.LoadSceneAsync("SunlitCove");
@@ -1294,6 +1363,17 @@ namespace AquaHaven.Tests
             hud.ShowUpdate(true);
             yield return Look("Update");
             hud.ShowUpdate(false);
+            hud.ShowLeaderboard(true);
+            yield return Look("JoinLeaderboard");
+            game.JoinLeaderboard();
+            boards.Status = BoardStatus.Failed;
+            yield return new WaitForSecondsRealtime(.7f);
+            yield return Look("LeaderboardProblem");
+            game.JoinLeaderboard();
+            boards.Status = BoardStatus.Ready;
+            yield return new WaitForSecondsRealtime(.7f);
+            yield return Look("Leaderboard");
+            hud.ShowLeaderboard(false);
             game.Choose(GameMode.Adventure);
             yield return null;
             yield return null;

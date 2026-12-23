@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.7 · The online leaderboard, built and switched off (#300)
+
+You chose Google Play Games: one board per Adventure aquarium, fastest time first.
+
+**What changed.**
+- **Players see nothing new yet.** The button stays hidden, and Google's library stays out of the app, until the game's Play Games ids are filled in.
+- **Joining is a choice.** A window says what goes to Google before the player joins. Both answers look the same, and the player can leave again in the same place.
+- **Only for players of 16 or over,** the limit you chose for play data. This was my cautious choice for the leaderboard; you can change it.
+- **On the start screen and the win screen.** A time earned without a connection is sent the next time the game starts.
+- The buttons under the aquariums shrink together on narrow screens. Before, the outer ones were cut off there.
+
+**Found on the way.** Google's library adds a part that starts with the app, for everyone. The build now leaves it out, so nothing of it runs before a player joins.
+
+**Checks.** The affected tests pass in the three languages, and captures were looked at. Two test builds were compared: without ids none of Google's library is inside; with ids it adds 0.4 MB and no permission. **Not tested with Google itself:** that needs the ids and a copy from Google Play.
+
+**Needs you.** The steps in [Setting up the Google Play leaderboards](PLAY_GAMES_SETUP.md).
+
 ## 0.2.6 · Best times (#300)
 
 Asked for by the owner: a leaderboard. This is its first step, on the phone only.
