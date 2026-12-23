@@ -2,6 +2,14 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.95 · No countdown over the menus (#241)
+
+**What changed.** The "seconds left" sign of a starving fish no longer shows over the pause menu, the upgrade shop, the goals or any other window. It comes back with the same time left, because time stands still while a window is open.
+
+**Why.** You reported it on the phone. Codex had fixed the pause menu; Claude added the other windows.
+
+**Checks.** The starvation PlayMode test now covers pause, shop and goals, and passes. The full suites were not run.
+
 ## 0.1.94 · A daily shell with keepsakes, and three new sounds (#254, #258, #260)
 
 **What changed.**
