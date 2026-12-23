@@ -30,11 +30,12 @@ namespace AquaHaven
                 confirmRestartTank = true;
                 restartTank.GetComponentInChildren<Text>().text = Say("Tap to confirm");
             });
-            // Restoring the Sunlit Cove opens the way to the next tank (#166), between the two older choices.
+            // Restoring an adventure opens the way to the next tank (#166), shown in a window of its own (#253).
             enterNext = Instantiate(restartTank, restartTank.transform.parent);
             enterNext.name = "Next tank";
             enterNext.onClick = new Button.ButtonClickedEvent();
-            enterNext.onClick.AddListener(game.EnterNext);
+            enterNext.onClick.AddListener(() => { game.Sound.Click(); ShowOnward(true); });
+            enterNext.transform.Find("Face").GetComponent<Image>().color = resume.transform.Find("Face").GetComponent<Image>().color;
             win.SetActive(false);
         }
 
@@ -48,9 +49,11 @@ namespace AquaHaven
             restartTank.GetComponentInChildren<Text>().text = Say("Restart tank");
             var sim = game.Simulation;
             var next = CoveGame.NextTank(sim.Mode);
-            bool onward = next != null;
+            bool onward = sim.Mode.IsAdventure();
             enterNext.gameObject.SetActive(onward);
-            enterNext.GetComponentInChildren<Text>().text = next == GameMode.Kingdom ? Say("Forgotten Kingdom") : Say("Emerald Forest");
+            // Only the way onward is gold.
+            if (onward) keepPlaying.transform.Find("Face").GetComponent<Image>().color = restartTank.transform.Find("Face").GetComponent<Image>().color;
+            enterNext.GetComponentInChildren<Text>().text = next != null ? Say("See what's next") : Say("See what you did");
             float side = onward ? 370 : 190;
             var keep = (RectTransform)keepPlaying.transform;
             keep.anchoredPosition = new Vector2(-side, keep.anchoredPosition.y);

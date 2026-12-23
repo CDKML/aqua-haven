@@ -7,6 +7,8 @@ namespace AquaHaven
     public sealed partial class TankView
     {
         [SerializeField] Sprite eelSwim, eelCoil, eelStartled;
+        // The visitor each later aquarium is known for (#253).
+        public Sprite Visitor(GameMode mode) => mode == GameMode.Kingdom ? crabWalk : eelSwim;
         // Lumi's ring keeps this share of its strength while she is caught: still there, clearly not working.
         const float CaughtRing = .3f;
         SpriteRenderer eel, eelRing;

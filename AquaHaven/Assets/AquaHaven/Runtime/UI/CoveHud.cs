@@ -127,9 +127,11 @@ namespace AquaHaven
             menu.SetActive(false);
             coveAction.text = saved[(int)GameMode.Cove] ? Say("Continue") : Say("New tank");
             if (adventureAction) adventureAction.text = saved[(int)GameMode.Adventure] ? Say("Continue") : Say("New adventure");
-            forestAction.text = !forestOpen ? Say("Complete Sunlit Cove to unlock")
+            var (coveDone, coveGoals) = game.GoalsDone(GameMode.Adventure);
+            var (forestDone, forestGoals) = game.GoalsDone(GameMode.Forest);
+            forestAction.text = !forestOpen ? coveDone > 0 ? Say("Sunlit Cove: {0} of {1} goals", coveDone, coveGoals) : Say("Complete Sunlit Cove to unlock")
                 : saved[(int)GameMode.Forest] ? Say("Continue") : Say("New adventure");
-            kingdomAction.text = !kingdomOpen ? Say("Complete Emerald Forest to unlock")
+            kingdomAction.text = !kingdomOpen ? forestDone > 0 ? Say("Emerald Forest: {0} of {1} goals", forestDone, forestGoals) : Say("Complete Emerald Forest to unlock")
                 : saved[(int)GameMode.Kingdom] ? Say("Continue") : Say("New adventure");
             Lock(forest, !forestOpen);
             Lock(kingdom, !kingdomOpen);
@@ -368,6 +370,7 @@ namespace AquaHaven
             if (free) foodCost.text = Say("Free");
             else if (foodCost.text == Say("Free") || foodCost.text == "") foodCost.text = rules.Food.ToString();
             DrawGuide();
+            DrawOnward();
             DrawSpent();
             DrawQuiet(first == null ? EmptyTankHint() : Instruction(first));
             DrawWarnings();

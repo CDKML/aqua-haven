@@ -1225,6 +1225,9 @@ namespace AquaHaven.Tests
             hud.PressUpgradeClose();
             hud.ShowWin(true);
             yield return Look("Win");
+            hud.ShowOnward(true);
+            yield return Look("Onward");
+            hud.ShowOnward(false);
             hud.ShowWin(false);
             hud.ShowStranded(true);
             yield return Look("Stranded");
@@ -1903,13 +1906,32 @@ namespace AquaHaven.Tests
             Assert.True(hud.WinShowing);
             Assert.True(CoveGame.KingdomOpen);
             var next = GameObject.Find("Next tank").GetComponent<Button>();
-            Assert.AreEqual("Forgotten Kingdom", next.GetComponentInChildren<Text>().text);
             yield return Capture("WinOpensKingdomPhone",848,477);
             next.onClick.Invoke();
+            Assert.True(hud.OnwardShowing);
+            Assert.NotNull(GameObject.Find("Onward"));
+            yield return Capture("OnwardKingdomPhone",848,477);
+            GameObject.Find("Dive in!").GetComponent<Button>().onClick.Invoke();
             yield return null;
             yield return null;
             Assert.AreEqual(GameMode.Kingdom, CoveGame.Mode);
             CoveGame.KingdomOpen = false;
+        }
+
+        // #253: the last aquarium ends with all three together.
+        [UnityTest] public IEnumerator RestoringTheKingdomEndsTheJourney()
+        {
+            CoveGame.Mode = GameMode.Kingdom;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            hud.ShowWin(true);
+            GameObject.Find("Next tank").GetComponent<Button>().onClick.Invoke();
+            Assert.True(hud.OnwardShowing);
+            yield return Capture("OnwardEndPhone",848,477);
+            GameObject.Find("Onward").GetComponentInChildren<Button>().onClick.Invoke();
+            Assert.False(hud.OnwardShowing || hud.WinShowing, "back in the tank");
         }
 
         // #166: restoring the Sunlit Cove Adventure opens the way to the forest from the win screen.
@@ -1930,6 +1952,12 @@ namespace AquaHaven.Tests
             Assert.True(CoveGame.ForestOpen);
             yield return Capture("WinOpensForestPhone",848,477);
             GameObject.Find("Next tank").GetComponent<Button>().onClick.Invoke();
+            GameObject.Find("Stay here").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.OnwardShowing);
+            Assert.True(hud.WinShowing, "back to the win screen");
+            GameObject.Find("Next tank").GetComponent<Button>().onClick.Invoke();
+            yield return Capture("OnwardForestPhone",848,477);
+            GameObject.Find("Dive in!").GetComponent<Button>().onClick.Invoke();
             yield return null;
             yield return null;
             Assert.AreEqual(GameMode.Forest, CoveGame.Mode);
