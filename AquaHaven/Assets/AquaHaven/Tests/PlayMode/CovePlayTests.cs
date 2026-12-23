@@ -1185,6 +1185,14 @@ namespace AquaHaven.Tests
             hud.ShowStory(true);
             yield return Look("Story");
             hud.ShowStory(false);
+            hud.ShowStart(true, new[] { true, true, false, false }, false, false);
+            yield return Look("StartShell");
+            hud.ShowShell(true);
+            yield return Look("ShellReady");
+            GameObject.Find("Open it!").GetComponent<Button>().onClick.Invoke();
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Look("ShellOpen");
+            hud.ShowShell(false);
             hud.ShowAge(true);
             yield return Look("Age");
             hud.ShowAge(false);
@@ -1916,6 +1924,43 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(GameMode.Kingdom, CoveGame.Mode);
             CoveGame.KingdomOpen = false;
+        }
+
+        // #254: the shell comes with the first aquarium, opens once a day, and its gift shows in the next aquarium entered.
+        [UnityTest] public IEnumerator TheDailyShellGivesAKeepsakeAndCoins()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            CoveGame.Launched = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.False(hud.ShellOffered, "not before the first aquarium");
+            hud.ShowStart(true, new[] { true, true, false, false }, true, true);
+            Assert.True(hud.ShellOffered);
+            GameObject.Find("Daily shell").GetComponent<Button>().onClick.Invoke();
+            Assert.True(hud.ShellShowing);
+            int before = State.balance;
+            GameObject.Find("Open it!").GetComponent<Button>().onClick.Invoke();
+            yield return Capture("ShellOpeningPhone",1067,480);
+            Assert.Null(GameObject.Find("Open it!"), "once a day");
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Capture("ShellOpenPhone",1067,480);
+            Assert.AreEqual(1, game.Shell.Found);
+            GameObject.Find("Got it").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.ShellShowing);
+            yield return Capture("ShellTomorrowPhone",1067,480);
+            yield return Capture("ShellTomorrowNarrow",640,480);
+            game.Choose(GameMode.Adventure);
+            yield return null;
+            Assert.AreEqual(before + DailyShell.Gift, State.balance);
+            Assert.True(GameObject.Find("Keepsake").GetComponent<SpriteRenderer>().enabled);
+            yield return Capture("ShellTankPhone",1067,480);
+            game.Home();
+            yield return null;
+            game.ShowKeepsake(0);
+            yield return null;
+            Assert.Null(System.Array.Find(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None), r => r.name == "Keepsake" && r.enabled), "put away");
         }
 
         // #253: the last aquarium ends with all three together.

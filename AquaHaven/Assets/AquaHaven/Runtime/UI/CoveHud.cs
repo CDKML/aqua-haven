@@ -116,6 +116,8 @@ namespace AquaHaven
         bool InForest => game.Simulation.Mode == GameMode.Forest;
         bool InKingdom => game.Simulation.Mode == GameMode.Kingdom;
 
+        bool[] tanksSaved = new bool[0];
+
         // saved: which tanks have a save, by GameMode.
         public void ShowStart(bool active, bool[] saved, bool forestOpen, bool kingdomOpen)
         {
@@ -136,6 +138,7 @@ namespace AquaHaven
             Lock(forest, !forestOpen);
             Lock(kingdom, !kingdomOpen);
             if (allTanks) allTanks.GetComponentInChildren<Text>().text = game.AllTanksOpen ? Say("Test: lock tanks") : Say("Test: open all");
+            tanksSaved = saved;
             fittedTo = -1;
             FitCards();
         }
@@ -371,6 +374,7 @@ namespace AquaHaven
             else if (foodCost.text == Say("Free") || foodCost.text == "") foodCost.text = rules.Food.ToString();
             DrawGuide();
             DrawOnward();
+            DrawShell();
             DrawSpent();
             DrawQuiet(first == null ? EmptyTankHint() : Instruction(first));
             DrawWarnings();

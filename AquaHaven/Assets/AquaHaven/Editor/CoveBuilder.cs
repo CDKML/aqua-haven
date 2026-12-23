@@ -733,7 +733,10 @@ namespace AquaHaven.Editor
             Object Cue(string name) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+name+".wav"),name);
             Object Pose(string name) => Need(SpriteOf(name),name);
             Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
-                "eelSwim",Pose("EelshadeSwim"),"eelCoil",Pose("EelshadeCoil"),"eelStartled",Pose("EelshadeStartled")));
+                "eelSwim",Pose("EelshadeSwim"),"eelCoil",Pose("EelshadeCoil"),"eelStartled",Pose("EelshadeStartled"),
+                "shells",new[] { Pose("DailyShell/ShellClosed"),Pose("DailyShell/ShellHalf"),Pose("DailyShell/ShellOpen") },
+                "keepsakes",new[] { Pose("DailyShell/PearlLantern"),Pose("DailyShell/GlassFloat"),Pose("DailyShell/Starfish"),
+                    Pose("DailyShell/Wheel"),Pose("DailyShell/Bottle"),Pose("DailyShell/Chest"),Pose("DailyShell/CoralCrown") }));
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),
                 "eelCoil",Cue("EelshadeCoil"),"eelRelease",Cue("EelshadeRelease")));
             AssetDatabase.SaveAssets();

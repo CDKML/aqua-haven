@@ -83,8 +83,7 @@ namespace AquaHaven
         // One wide line: what it is on the left, New tank or Continue on the right.
         void CoveBar()
         {
-            const float width = 860;
-            Shape(cove, width, 118, 0, -230);
+            Shape(cove, CoveBarWidth, 118, 0, -230);
             var texts = cove.GetComponentsInChildren<Text>(true);
             texts[0].text = Say("Relaxed Cove");
             texts[1].text = Say("Cozy and endless. No fish is ever lost.");
@@ -176,6 +175,9 @@ namespace AquaHaven
         {
             float screen = ((RectTransform)start.transform).rect.width;
             float width = screen - 2 * Mathf.Max(CardMargin, screen * view.SideInset + CardGap);
+            // The shell comes with the first aquarium, so a new player starts with the game itself (#254).
+            bool shell = false;
+            foreach (bool saved in tanksSaved) shell |= saved;
             if (width == fittedTo) return;
             fittedTo = width;
             var cards = new[] { adventure, forest, kingdom };
@@ -187,6 +189,7 @@ namespace AquaHaven
                 box.localScale = Vector3.one * fit;
                 box.anchoredPosition = new Vector2((i - (cards.Length - 1) * .5f) * CardStep * fit, CardY);
             }
+            PlaceShell(shell, fit);
         }
     }
 }

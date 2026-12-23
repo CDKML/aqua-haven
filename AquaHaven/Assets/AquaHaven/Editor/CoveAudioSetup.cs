@@ -103,6 +103,9 @@ namespace AquaHaven.Editor
             Link("eelRelease", "EelshadeRelease.wav");
             Link("crabGrip", "ReefcrabGrip.wav");
             Link("crabRelease", "ReefcrabRelease.wav");
+            Link("dailyShell", "DailyShell.wav");
+            Link("newAquarium", "NewAquarium.wav");
+            Link("strongEnemy", "StrongEnemy.wav");
             Link("forestMusic", "Canopy.wav");
             Link("kingdomMusic", "Terrace.wav");
             data.ApplyModifiedPropertiesWithoutUndo();

@@ -46,6 +46,33 @@ namespace AquaHaven
         PlayMetrics metrics;
         public float Speed => Debug.isDebugBuild ? debugSpeed : 1;
         public CoveAudio Sound => sound;
+        // The daily shell (#254), shared by every aquarium.
+        public DailyShell Shell { get; private set; }
+
+        public int OpenShell()
+        {
+            int gift = Shell.Open(DailyShell.DayOf(System.DateTime.Now));
+            if (gift > 0) sound.ShellOpens();
+            view.Keepsake = Shell.Shown;
+            return gift;
+        }
+
+        public void ShowKeepsake(int keepsake)
+        {
+            sound.Click();
+            Shell.Show(keepsake);
+            view.Keepsake = Shell.Shown;
+        }
+
+        // Coins from the shell reach the aquarium the player enters.
+        void PayShell()
+        {
+            int coins = Shell.TakeCoins();
+            if (coins == 0) return;
+            Simulation.State.balance += coins;
+            hud.Notify(Say("A gift from the daily shell: {0} coins", coins), 4);
+            Save();
+        }
 
         // Back on Android, Escape on a keyboard. An action hears every press, even the first one from a keyboard that
         // only just appeared and one released within the same frame; reading the key directly missed those (#173).
@@ -125,6 +152,8 @@ namespace AquaHaven
             Simulation.Stranded += OnStranded;
             sound.Bind(Simulation, rules.ChomperWarning);
             sound.LoadVolumes(store != null);
+            Shell = new DailyShell(store != null);
+            view.Keepsake = Shell.Shown;
             hud.Bind(this, rules, view);
             view.Layout();
             view.ReefStages = Simulation.ReefStages;
@@ -140,8 +169,10 @@ namespace AquaHaven
             if (Launched)
             {
                 WelcomeNewPlayer();
+                PayShell();
                 if (arrived)
                 {
+                    sound.Arrive();
                     hud.Notify(Say("A gift for your new aquarium: {0} coins", rules.ArrivalGift), 5);
                     Save();
                 }
@@ -249,11 +280,12 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
-            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing)
+            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing)
             {
                 bool closes = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
+                if (closes && hud.ShellShowing) hud.ShowShell(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
             else if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
@@ -319,6 +351,7 @@ namespace AquaHaven
             {
                 hud.ShowStart(false, tankSaved, ForestOpen, KingdomOpen);
                 Simulation.Paused = false;
+                PayShell();
                 WelcomeNewPlayer();
                 return;
             }

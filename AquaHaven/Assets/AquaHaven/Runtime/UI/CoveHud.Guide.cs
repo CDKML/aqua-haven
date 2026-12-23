@@ -34,6 +34,7 @@ namespace AquaHaven
             BuildHelp(title);
             BuildLanguages(title);
             BuildOnward(title);
+            BuildShell(title);
 
             var source = mainPlate.GetComponent<Image>();
             var plate = Picture("Lesson", transform, source.sprite, 0, 0, LessonWidth, LessonHeight);
