@@ -39,7 +39,7 @@ namespace AquaHaven
                     if (e.timer < (e.count == 0 ? rules.EelFirst : e.nextIn)) return;
                     e.side = RandomUnit() < .5f ? -1 : 1;
                     e.pos = new Vector2(e.side * OffScreen, State.lumiPos.y);
-                    e.health = rules.EelHits;
+                    e.health = EelHits;
                     EnterEel(e, EelPhase.Approaching);
                     return;
                 case EelPhase.Approaching:
@@ -63,7 +63,7 @@ namespace AquaHaven
                         e.angle = Mathf.PingPong(e.angle, HalfTurn);
                         PlaceArc(e);
                     }
-                    e.angle += (e.reversed ? -1 : 1) * rules.EelSpin(EelHitsLanded) * Step;
+                    e.angle += (e.reversed ? -1 : 1) * rules.EelSpin(EelHitsLanded) * (1 + rules.PowerSpin * EelPower) * Step;
                     if (e.angle >= HalfTurn || e.angle <= 0)
                     {
                         e.reversed = e.angle >= HalfTurn;
@@ -126,7 +126,7 @@ namespace AquaHaven
         }
 
         // Well-timed taps so far in this try, and the width of the arc the next one has to meet, in degrees.
-        public int EelHitsLanded => Mathf.Clamp(rules.EelHits - State.eel.health, 0, rules.EelHits - 1);
+        public int EelHitsLanded => Mathf.Clamp(EelHits - State.eel.health, 0, EelHits - 1);
         public float EelArc => rules.EelArc(EelHitsLanded);
 
         // Taps this close outside the arc still count: a finger lands a moment after the eye decides.
@@ -169,12 +169,12 @@ namespace AquaHaven
             }
             if (!EelInArc)
             {
-                e.health = rules.EelHits;
+                e.health = EelHits;
                 PlaceArc(e);
                 EelMissed?.Invoke();
                 return true;
             }
-            e.health = Mathf.Min(e.health, rules.EelHits) - 1;
+            e.health = Mathf.Min(e.health, EelHits) - 1;
             if (e.health > 0) PlaceArc(e);
             EelHit?.Invoke();
             if (e.health <= 0) EnterEel(e, EelPhase.Leaving);

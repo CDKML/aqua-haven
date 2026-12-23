@@ -79,5 +79,6 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-23 | 0.1.89 (189), #249 | Italian added, with a list to choose the language. The play data question asks the same in Italian. No SDK, permission or data-flow change. | No Data safety, audience, ads or rating change expected. Before release: decide whether to publish an Italian privacy policy (the published one is in English and Spanish) and an Italian (`it-IT`) store listing. Both need owner authorization. |
 | 2026-12-23 | 0.1.90 (190), #229, #233 | Whole-fish menu pictures stacked from existing art, and three original synthesized alert sounds. No data, SDK or permission change. | No declaration change expected. |
 | 2026-12-23 | 0.1.91 (191), #252 | Taps wake hidden controls anywhere on the screen. No data, SDK or permission change. | No declaration change expected. |
+| 2026-12-23 | 0.1.92 (192), #255, #256 | Visitors return sooner and stronger, and the in-game Goldie price rises with the shoal. Coins are earned by playing and cannot be bought. No new content type, data, SDK or permission. | No declaration change expected. Cartoon threat as before, so the content rating answers stand. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.

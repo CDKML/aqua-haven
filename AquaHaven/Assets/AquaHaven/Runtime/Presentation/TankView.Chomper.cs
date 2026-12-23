@@ -84,7 +84,9 @@ namespace AquaHaven
         void DrawChomperPips(AquariumSimulation sim, float dt)
         {
             var c = sim.Chomper;
-            int max = rules.ChomperHealth;
+            int max = sim.ChomperHealth;
+            // A long row stays as wide as twelve pips.
+            float step = Mathf.Min(PipStep, 12 * PipStep / Mathf.Max(1, max)), width = Mathf.Min(PipSize, step * .75f);
             bool show = chomper && chomper.enabled && c.Phase == ChomperPhase.Active && max > 1;
             if (pips.Length < max && show) GrowPips(max);
             int filled = Mathf.Clamp(c.health, 0, max);
@@ -104,10 +106,10 @@ namespace AquaHaven
                 pip.enabled = show && i < max;
                 pipPop[i] = Mathf.Max(0, pipPop[i] - dt);
                 if (!pip.enabled) continue;
-                var at = c.pos + new Vector2((i - (max - 1) * .5f) * PipStep, lift);
+                var at = c.pos + new Vector2((i - (max - 1) * .5f) * step, lift);
                 pip.transform.position = World(at) + Vector3.back * .55f;
                 float pop = calm ? 0 : .6f * pipPop[i] / PopTime;
-                float size = PipSize * unit / pipSprite.bounds.size.x * (1 + pop);
+                float size = width * unit / pipSprite.bounds.size.x * (1 + pop);
                 pip.transform.localScale = new Vector3(size, size, 1);
                 pip.color = i < filled ? new Color(1, .55f, .42f, .95f) : new Color(.08f, .1f, .16f, .45f);
                 pip.sortingLayerID = chomper.sortingLayerID;
@@ -168,7 +170,8 @@ namespace AquaHaven
             chomper.SetPropertyBlock(chomperBlock);
 
             float unit = ToWorldUnit();
-            float scale = ChomperWidth * unit / chomper.sprite.bounds.size.x;
+            // He grows a little with his power, and fierce he is darker (#255).
+            float scale = ChomperWidth * (1 + .04f * sim.ChomperPower) * unit / chomper.sprite.bounds.size.x;
             if (c.Phase == ChomperPhase.Warning)
             {
                 // A dark shape waits at the edge he will enter from, with rings pulsing beside it.
@@ -221,7 +224,7 @@ namespace AquaHaven
             chomper.transform.localRotation = Quaternion.Euler(0, 0, chomperTilt + chomperFacing * KnockTilt * shoved);
             // Restrained hit flash toward cream; while the tap cooldown runs he stays slightly dimmed,
             // so a tap that cannot land yet reads differently. Reduced motion keeps the dim, without the flash.
-            var color = Color.Lerp(Color.white, new Color(1, .93f, .8f), calm ? 0 : hitFlash * .6f);
+            var color = Color.Lerp(sim.Fierce(sim.ChomperPower) ? new Color(.78f, .6f, .8f) : Color.white, new Color(1, .93f, .8f), calm ? 0 : hitFlash * .6f);
             color = Color.Lerp(color, new Color(.62f, .58f, .66f), .45f * sim.ChomperCooldown);
             color = Color.Lerp(color, new Color(1, .72f, .62f), .35f * windup);
             color.a = 1;

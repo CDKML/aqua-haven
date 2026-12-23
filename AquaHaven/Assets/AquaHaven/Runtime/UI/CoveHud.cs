@@ -428,10 +428,14 @@ namespace AquaHaven
             node.SetActive(false);
         }
 
+        int shownPrice;
+
         void ShowCoach()
         {
+            // The price rises with every Goldie (#256).
+            if (shownPrice != game.Simulation.GoldiePrice) price.text = $"Goldie   {shownPrice = game.Simulation.GoldiePrice}";
             // The very first thing to do is feed Goldie, so nothing else is pointed out before that (#245).
-            var next = !state.firstMeal || (game.Simulation.Guiding && game.Simulation.Guide != GuideStep.Buy) ? CoachTarget.None : Coach.Next(state.fish.Count, rules.Capacity, state.balance, rules.Price,
+            var next = !state.firstMeal || (game.Simulation.Guiding && game.Simulation.Guide != GuideStep.Buy) ? CoachTarget.None : Coach.Next(state.fish.Count, rules.Capacity, state.balance, game.Simulation.GoldiePrice,
                 game.Simulation.LumiUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice, game.Simulation.KoroUnlocked,
                 game.Simulation.BlooUnlocked, state.bloo, rules.BlooPrice);
             if (next != coached)

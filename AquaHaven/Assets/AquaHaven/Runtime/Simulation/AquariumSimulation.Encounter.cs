@@ -49,7 +49,7 @@ namespace AquaHaven
                 case ChomperPhase.Warning:
                     if ((c.timer += Step) < rules.ChomperWarning) return;
                     c.timer = 0;
-                    c.health = rules.ChomperHealth;
+                    c.health = ChomperHealth;
                     c.retarget = 0;
                     c.loot = 0;
                     Enter(c, ChomperPhase.Active);
@@ -62,7 +62,7 @@ namespace AquaHaven
                     c.pos = Vector2.MoveTowards(c.pos, new Vector2(c.side * OffScreen, c.pos.y), rules.ChomperRetreatSpeed * Step);
                     if (Mathf.Abs(c.pos.x) < OffScreen) return;
                     c.count++;
-                    c.nextIn = rules.ChomperGap(RandomUnit());
+                    c.nextIn = NextChomper();
                     c.target = c.loot = 0;
                     Enter(c, ChomperPhase.Idle);
                     return;
@@ -87,7 +87,7 @@ namespace AquaHaven
                 c.retarget = rules.ChomperRetarget;
             }
             Goldie prey = c.target > 0 ? State.fish[c.target - 1] : null;
-            c.pos = Vector2.MoveTowards(c.pos, prey != null ? prey.pos : Vector2.zero, rules.ChomperSpeed * Step);
+            c.pos = Vector2.MoveTowards(c.pos, prey != null ? prey.pos : Vector2.zero, ChomperSpeed * Step);
             Steal(c);
             float reach = rules.ChomperLungeRange;
             if (prey != null && c.lungeCooldown <= 0 && (prey.pos - c.pos).sqrMagnitude <= reach * reach) Bite(c, prey);
@@ -119,6 +119,7 @@ namespace AquaHaven
             c.lungeCooldown = rules.ChomperLungeCooldown;
             c.retarget = 0;
             prey.scared = rules.ChomperScare;
+            if (Fierce(ChomperPower)) prey.fullness = Mathf.Max(0, prey.fullness - rules.FierceBite);
             Vector2 away = prey.pos - c.pos;
             if (away.sqrMagnitude < .0001f) away = Vector2.right * -c.side;
             Vector2 flee = prey.pos + away.normalized * 4;
@@ -187,6 +188,7 @@ namespace AquaHaven
         // Driven off, Chomper drops what it stole as coins; leaving on its own (Cove), it keeps it.
         void Retreat(Encounter c, bool drivenOff)
         {
+            if (drivenOff) c.loot += ChomperBounty * rules.Value;
             int coins = c.loot / rules.Value;
             if (drivenOff && coins > 0) coins = Spill(c);
             if (drivenOff) State.drivenOff++;
