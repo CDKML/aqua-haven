@@ -50,6 +50,7 @@ namespace AquaHaven
                     c.side = RandomUnit() < .5f ? -1 : 1;
                     c.pos = new Vector2(c.side * OffScreen, (RandomUnit() - .5f) * 4);
                     c.timer = 0;
+                    Settle(State.chomperCalm, c.count, ChomperStart);
                     c.full = ChomperHealth;
                     if (PairDue) BringMate(c);
                     Enter(c, ChomperPhase.Warning);

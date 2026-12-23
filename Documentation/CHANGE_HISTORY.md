@@ -2,6 +2,31 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.10 Â· Old aquariums no longer meet the strongest enemies at once (#306)
+
+A tester coming from 0.1.86 could only open Emerald Forest after using "Restart aquarium". The unlock rule itself checks out. Most likely the aquarium had become too hard to finish.
+
+**The likely cause.** Since 0.1.92, enemies get stronger with every visit. Old saves already had all their earlier visits counted, so those aquariums went straight to the strongest Chompers, in pairs and much more often. The last goal needs 12 fully grown Goldies alive at once. Restarting reset the count.
+
+**What changed.**
+- **Enemies start gently again in every aquarium saved before this version,** and build up from there. That includes aquariums played in 0.2.5 to 0.2.9.
+- **Each Goldie lost makes the next visits one step weaker,** so restarting is never the better way on. Players who lose nobody notice no difference, and strength keeps growing with each visit.
+
+**Measured** with a simulated player on an old aquarium with 30 visits, 10 grown Goldies and 2 of 3 reef stages, 6 runs of at most 30 minutes each. "Before" already includes the second change, so the real difference is probably larger.
+
+| Player | Finished before | Finished now | Goldies lost before | Goldies lost now |
+|---|---|---|---|---|
+| A tap every 1.7 s, with Bloo | 6 of 6 | 6 of 6 | 0 | 0 |
+| A tap every 2 s, with Bloo | 2 of 6 | 5 of 6 | 27 | 5 |
+| A tap every 1.7 s, without Bloo | 4 of 6 | 5 of 6 | 85 | 26 |
+| A tap every 2 s, without Bloo | 3 of 6 | 0 of 6 | 103 | 86 |
+
+Fewer Goldies are lost in every group that lost any. The last group finished less often, though: with 6 runs that may be chance, but it is not shown to be. Slower players still struggle: at a tap every 2.5 s nobody finished, before or now. That is about how hard the last goal is, not about old saves.
+
+**Not certain yet:** this fits what the tester saw, but their save was never seen.
+
+**Checks.** The affected EditMode tests pass, with new ones for old saves and for lost Goldies. No PlayMode tests were run, and it was not tried on a phone.
+
 ## 0.2.9 · The leaderboard is switched on (#300)
 
 **What changed.**

@@ -181,6 +181,34 @@ namespace AquaHaven.Tests
             Assert.AreEqual(ChomperPhase.Idle, sim.Mate.Phase);
         }
 
+        // #306: whoever loses Goldies meets weaker visitors, so starting over is never the better way on.
+        [Test] public void EachGoldieLostMakesTheNextVisitAStepWeaker()
+        {
+            var sim = New(GameMode.Adventure);
+            sim.EncountersEnabled = true;
+            sim.State.goals = ~(1 << 31);
+            for (int i = 2; i <= 4; i++) sim.State.fish.Add(new Goldie { id = i, pos = new Vector2(i, 0), goal = new Vector2(i, 0), fullness = 1 });
+            var c = sim.State.chomper;
+            c.count = 40;
+            c.nextIn = 1000;
+            Assert.AreEqual(rules.ThreatMax, sim.ChomperPower);
+            foreach (var f in new[] { sim.State.fish[3], sim.State.fish[2] })
+            {
+                f.fullness = 0;
+                f.empty = rules.StarveDeath;
+            }
+            sim.Tick();
+            Assert.AreEqual(2, sim.State.fish.Count);
+            Assert.AreEqual(rules.ThreatMax, sim.ChomperPower, "not before he comes");
+            c.nextIn = 0;
+            for (int i = 0; i < 5 && c.Phase == ChomperPhase.Idle; i++) sim.Tick();
+            Assert.AreEqual(ChomperPhase.Warning, c.Phase);
+            Assert.AreEqual(rules.ThreatMax - 2, sim.ChomperPower);
+            Assert.True(sim.State.Valid());
+            c.count++;
+            Assert.AreEqual(rules.ThreatMax - 1, sim.ChomperPower, "and he grows again");
+        }
+
         [Test] public void DrivingAStrongChomperOffPaysMore()
         {
             var sim = New(GameMode.Adventure);

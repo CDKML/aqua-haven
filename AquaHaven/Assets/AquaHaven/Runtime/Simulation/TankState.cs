@@ -29,6 +29,9 @@ namespace AquaHaven
         public CrabVisit crab = new CrabVisit();
         public float koroInside, koroExit;
         public int koroPassages;
+        // What each visitor's strength leaves out (#306), and whether this tank has settled it; older saves do so once.
+        public Calm chomperCalm = new Calm(), eelCalm = new Calm(), crabCalm = new Calm();
+        public int threatVersion;
         // Bloo, the defender (#48): owned, where it swims, seconds until it can inflate again, inflations so far.
         public bool bloo;
         public Vector2 blooPos;
@@ -94,6 +97,8 @@ namespace AquaHaven
             if (chomper == null || !chomper.Valid(fish.Count) || mate == null || !mate.Valid(fish.Count)) return false;
             if (eel == null || !eel.Valid()) return false;
             if (crab == null || !crab.Valid(fish.Count) || !TimeValid(koroInside) || !(Mathf.Abs(koroExit) <= 8) || koroPassages < 0) return false;
+            if (threatVersion < 0 || chomperCalm == null || !chomperCalm.Valid() || eelCalm == null || !eelCalm.Valid() ||
+                crabCalm == null || !crabCalm.Valid()) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0 || owed < 0) return false;
             if (guide < 0 || guide > (int)GuideStep.Goals || guideCoins < 0) return false;
@@ -138,6 +143,14 @@ namespace AquaHaven
         public bool persistent, warned;
         [NonSerialized] public float boost;
         public bool Hungry => fullness <= Hunger.HungryAt;
+    }
+
+    // Visits that no longer count towards a visitor's strength, and Goldies lost since its last visit began (#306).
+    [Serializable]
+    public sealed class Calm
+    {
+        public int visits, lost;
+        public bool Valid() => visits >= 0 && lost >= 0;
     }
 
     // Chomper's encounter (#43). Older saves load the defaults: idle, no encounter yet.
