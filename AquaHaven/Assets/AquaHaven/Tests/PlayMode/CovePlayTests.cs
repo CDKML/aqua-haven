@@ -1412,7 +1412,7 @@ namespace AquaHaven.Tests
             hud.ShowMission(-1);
             yield return Capture("LastGoalPill",1067,480);
             hud.ShowMissionList(true);
-            Assert.AreEqual("1/12 Â· 2/3", hud.GoalCards[last].Meter.Summary);
+            Assert.AreEqual("1/12 · 2/3", hud.GoalCards[last].Meter.Summary);
             yield return Capture("LastGoalCard",1067,480);
         }
 

@@ -739,7 +739,8 @@ namespace AquaHaven.Editor
                     Pose("Strong/StrongReefcrabLeft"),Pose("Strong/StrongReefcrabRight"),Pose("Strong/StrongReefcrabStartled") },
                 "shells",new[] { Pose("DailyShell/ShellClosed"),Pose("DailyShell/ShellHalf"),Pose("DailyShell/ShellOpen") },
                 "keepsakes",new[] { Pose("DailyShell/PearlLantern"),Pose("DailyShell/GlassFloat"),Pose("DailyShell/Starfish"),
-                    Pose("DailyShell/Wheel"),Pose("DailyShell/Bottle"),Pose("DailyShell/Chest"),Pose("DailyShell/CoralCrown") }));
+                    Pose("DailyShell/Wheel"),Pose("DailyShell/Bottle"),Pose("DailyShell/Chest"),Pose("DailyShell/CoralCrown") },
+                "keepsakeSand",Pose("DailyShell/FootSunlitCove")));
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),
                 "eelCoil",Cue("EelshadeCoil"),"eelRelease",Cue("EelshadeRelease")));
             AssetDatabase.SaveAssets();

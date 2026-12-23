@@ -27,7 +27,7 @@ namespace AquaHaven
             Hide();
             Half(0, have, need, picture, centered ? -82 : 0);
             Half(1, have2, need2, picture2, centered ? 24 : 106);
-            Summary = $"{have}/{need} Â· {have2}/{need2}";
+            Summary = $"{have}/{need} · {have2}/{need2}";
         }
 
         void Half(int i, int have, int need, Sprite picture, float left)
