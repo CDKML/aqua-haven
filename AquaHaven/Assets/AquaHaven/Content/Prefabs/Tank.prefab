@@ -796,6 +796,16 @@ MonoBehaviour:
   eelSwim: {fileID: 21300000, guid: fb361f9ea31d45e5bd30c12566382b57, type: 3}
   eelCoil: {fileID: 21300000, guid: 890e631c470a46d08d0dcdf035ac61ee, type: 3}
   eelStartled: {fileID: 21300000, guid: 1fa07a0d7d424f81a87682243fd44abc, type: 3}
+  strong:
+  - {fileID: 21300000, guid: f086580463ac43bcb67a4e31de35e2b4, type: 3}
+  - {fileID: 21300000, guid: 8c8f7f5a5ce9479cb3716f4cd366695e, type: 3}
+  - {fileID: 21300000, guid: ad172301fa9449a39deb25e1b4ede844, type: 3}
+  - {fileID: 21300000, guid: df5c8a609572458cad9ea4ee0aab1450, type: 3}
+  - {fileID: 21300000, guid: dd1a576a9f134ce784faabc9e907a1c5, type: 3}
+  - {fileID: 21300000, guid: 9bbc9573e95847a09dee9e1b6d8500c2, type: 3}
+  - {fileID: 21300000, guid: bf7eda29e20e4f32837680559c8f0a55, type: 3}
+  - {fileID: 21300000, guid: 375867e9d45a4fbcaf6b751d6b2e513f, type: 3}
+  - {fileID: 21300000, guid: 70498bc8f86d4af2b8ce510b2c94b175, type: 3}
   shells:
   - {fileID: 21300000, guid: d9c4fd8ce33443d2b2bca1a6b8a811f5, type: 3}
   - {fileID: 21300000, guid: 81b0d7cb97ad4518b75e2bb81218538a, type: 3}

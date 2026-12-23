@@ -5366,6 +5366,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5ead20108053fbd4d8db8057efe1a477, type: 3}
   - {fileID: 21300000, guid: d6997ca0fe07a2e49becd09eb7120239, type: 3}
   - {fileID: 21300000, guid: bf9e5e1cfea8448fae6ee8c9249a7756, type: 3}
+  journeys:
+  - {fileID: 21300000, guid: 75bbdda8026443b19d4ca69a83d7f3de, type: 3}
+  - {fileID: 21300000, guid: 9f862d581a9d483f8f40811b0611c02d, type: 3}
+  - {fileID: 21300000, guid: cedbc7b7dc3a48609a2462c27a0cb7d2, type: 3}
   regrowCutouts:
   - {fileID: 2800000, guid: 437cc610d37d4ce9a98dbe80d44cac07, type: 3}
   - {fileID: 2800000, guid: d82b480bd1dc474d9df1c379425246b2, type: 3}

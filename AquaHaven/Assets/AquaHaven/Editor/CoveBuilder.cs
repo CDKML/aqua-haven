@@ -734,6 +734,9 @@ namespace AquaHaven.Editor
             Object Pose(string name) => Need(SpriteOf(name),name);
             Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
                 "eelSwim",Pose("EelshadeSwim"),"eelCoil",Pose("EelshadeCoil"),"eelStartled",Pose("EelshadeStartled"),
+                "strong",new[] { Pose("Strong/StrongChomper"),Pose("Strong/StrongEelshadeSwim"),Pose("Strong/StrongEelshadeCoil"),
+                    Pose("Strong/StrongEelshadeStartled"),Pose("Strong/StrongReefcrabWalk"),Pose("Strong/StrongReefcrabBoth"),
+                    Pose("Strong/StrongReefcrabLeft"),Pose("Strong/StrongReefcrabRight"),Pose("Strong/StrongReefcrabStartled") },
                 "shells",new[] { Pose("DailyShell/ShellClosed"),Pose("DailyShell/ShellHalf"),Pose("DailyShell/ShellOpen") },
                 "keepsakes",new[] { Pose("DailyShell/PearlLantern"),Pose("DailyShell/GlassFloat"),Pose("DailyShell/Starfish"),
                     Pose("DailyShell/Wheel"),Pose("DailyShell/Bottle"),Pose("DailyShell/Chest"),Pose("DailyShell/CoralCrown") }));
@@ -902,6 +905,7 @@ namespace AquaHaven.Editor
                 "donePortraits",portraits,"doneNames",names,"doneNotes",notes,
                 "goalPictures",new[] { Pic("GoldieWhole0"),Pic("GoldieWhole1"),Pic("GoldieWhole2"),Pic("Lumi"),Pic("Koro"),
                     Pic("Bloo"),Pic("Chomper"),Pic("Coin"),Pic("Pellet"),Pic("Reef") },
+                "journeys",new[] { Pic("Journeys/CoveToForest"),Pic("Journeys/ForestToKingdom"),Pic("Journeys/AllRestored") },
                 "regrowCutouts",new[] { Cutout("ForestPlants/JadeFronds"),Cutout("Kingdom/RoyalMosaic") });
         }
 
