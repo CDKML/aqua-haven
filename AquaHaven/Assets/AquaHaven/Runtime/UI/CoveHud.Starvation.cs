@@ -45,9 +45,18 @@ namespace AquaHaven
             if (active) menu.SetActive(false);
         }
 
+        // A menu or window is over the tank, and time stands still behind it (#241). Sound replaces the pause menu.
+        bool TankCovered => AtStart || menu.activeSelf || soundPanel.activeSelf || game.Shopping || MissionListShowing ||
+            MissionShowing || WinShowing || StrandedShowing;
+
         void DrawWarnings()
         {
             if (!warningTemplate) return;
+            if (TankCovered)
+            {
+                HideWarningsFrom(0);
+                return;
+            }
             var sim = game.Simulation;
             var area = (RectTransform)warningTemplate.parent;
             int shown = 0;
@@ -75,7 +84,12 @@ namespace AquaHaven
                 }
                 shown++;
             }
-            for (int i = shown; i < warnings.Count; i++)
+            HideWarningsFrom(shown);
+        }
+
+        void HideWarningsFrom(int first)
+        {
+            for (int i = first; i < warnings.Count; i++)
                 if (warnings[i].gameObject.activeSelf) warnings[i].gameObject.SetActive(false);
         }
 
