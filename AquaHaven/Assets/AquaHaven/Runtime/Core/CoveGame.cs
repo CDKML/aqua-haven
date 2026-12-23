@@ -145,7 +145,8 @@ namespace AquaHaven
             Simulation.CrabFreed += OnCrabFreed;
             Simulation.Crushed += OnCrushed;
             Simulation.BlooRepelled += OnBlooRepelled;
-            Simulation.MomoFed += fish => { view.MomoServed(fish); sound.MomoFeeds(); dirty = true; };
+            Simulation.MomoThrew += _ => sound.MomoFeeds();
+            Simulation.MomoFed += fish => { view.MomoServed(fish, Simulation.State.reducedMotion); dirty = true; };
             Simulation.CoinStolen += from => view.CoinStolen(from, Simulation.Acting);
             Simulation.LootSettled += OnLootSettled;
             Simulation.TreasureArrived += OnTreasureArrived;
@@ -480,9 +481,10 @@ namespace AquaHaven
             if (Simulation.BuyMomo())
             {
                 sound.MomoJoins();
+                view.MomoJoined();
                 dirty = true;
                 metrics?.Bought("Momo", 1);
-                hud.Notify(Say("Momo joined! She feeds your hungry fish"), 2.5f);
+                hud.Notify(Say("Momo joined! She feeds very hungry fish"), 2.5f);
                 return;
             }
             sound.Purchase(false);
@@ -801,6 +803,7 @@ namespace AquaHaven
             Shopping = open;
             sound.Click();
             hud.ShowUpgrades(open);
+            if (open) Simulation.UpgradesSeen();
             if (open) return;
             Save();
             // A reef stage bought in the shop grows back now, over the open water (#13).

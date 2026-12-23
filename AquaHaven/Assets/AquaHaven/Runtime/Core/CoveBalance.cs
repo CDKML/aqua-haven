@@ -203,8 +203,8 @@ namespace AquaHaven
         [SerializeField] UpgradeTrack momoSpeed = new UpgradeTrack(new[] { 1.8f, 2.6f, 3.6f, 5 }, new[] { 200, 1000, 4000 });
         [Tooltip("Seconds she rests after each meal, at each level")]
         [SerializeField] UpgradeTrack momoRest = new UpgradeTrack(new[] { 5, 3.5f, 2, .8f }, new[] { 200, 1000, 4000 });
-        [Tooltip("She feeds fish at or below this fullness")]
-        [SerializeField, Range(Hunger.HungryAt, 1)] float momoServesBelow = .32f;
+        [Tooltip("She feeds fish at or below this fullness: only the very hungry, then also the ones with a faint bubble (#295)")]
+        [SerializeField] UpgradeTrack momoSense = new UpgradeTrack(new[] { .32f, .5f }, new[] { 400 });
 
         [Header("Hunger cue")]
         [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
@@ -301,6 +301,7 @@ namespace AquaHaven
             Upgrade.BlooPower => Mathf.Max(0, blooPower.Value(level, 2)),
             Upgrade.MomoSpeed => Mathf.Max(.1f, momoSpeed.Value(level, 1.8f)),
             Upgrade.MomoRest => Mathf.Max(Step, momoRest.Value(level, 5)),
+            Upgrade.MomoSense => Mathf.Clamp(momoSense.Value(level, .32f), Hunger.HungryAt, 1),
             _ => koroSense.Value(level, 0),
         };
 
@@ -316,6 +317,7 @@ namespace AquaHaven
             Upgrade.BlooPower => blooPower,
             Upgrade.MomoSpeed => momoSpeed,
             Upgrade.MomoRest => momoRest,
+            Upgrade.MomoSense => momoSense,
             _ => koroSense,
         };
         public int Price => goldiePrice;
@@ -354,7 +356,6 @@ namespace AquaHaven
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
         public int MomoPrice => momoPrice;
-        public float MomoServesBelow => momoServesBelow;
         public float KelpReach => kelpReach;
         public float PalacePath => palacePath;
         public float KoroPassage => koroPassage;

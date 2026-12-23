@@ -31,7 +31,7 @@ namespace AquaHaven
             new[] { Upgrade.LumiRadius, Upgrade.LumiBoost },
             new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower },
             new[] { Upgrade.Reef },
-            new[] { Upgrade.MomoSpeed, Upgrade.MomoRest },
+            new[] { Upgrade.MomoSense, Upgrade.MomoSpeed, Upgrade.MomoRest },
         };
         static readonly Color TabChosen = new Color(.96f, .78f, .3f), TabOther = new Color(1, .94f, .82f);
         // Dark ink on the mint pill; faded while the player is short of coins.
@@ -81,6 +81,8 @@ namespace AquaHaven
             if (!upgradeShop) return;
             upgradeShop.SetActive(active);
             if (!active) return;
+            // Momo's lesson sends the player to her tab (#295).
+            if (state.momoLesson == AquariumSimulation.MomoGrows && TabOpen(MomoTab)) upgradeTab = MomoTab;
             // Reopen on the last tab while it still has something; otherwise the first that does.
             if (!TabOpen(upgradeTab))
                 for (int i = 0; i < TabUpgrades.Length; i++)
@@ -151,6 +153,7 @@ namespace AquaHaven
             Upgrade.Food => Say("Food limit"),
             Upgrade.KoroSpeed or Upgrade.MomoSpeed => Say("Swim speed"),
             Upgrade.MomoRest => Say("Rest between meals"),
+            Upgrade.MomoSense => Say("Notices hunger"),
             Upgrade.KoroPickup => Say("Pickup time"),
             Upgrade.KoroSense => Say("Landing sense"),
             Upgrade.LumiRadius => Say("Glow size"),
@@ -174,6 +177,8 @@ namespace AquaHaven
                         : Say("{0} pellets in the water at once", Number(now));
                 case Upgrade.MomoRest:
                     return top ? Say("{0} s between meals", Number(now)) : Say("{0} → {1} s between meals", Number(now), Number(next));
+                case Upgrade.MomoSense:
+                    return Say("Also feeds fish that are only a little hungry");
                 case Upgrade.KoroSpeed:
                 case Upgrade.MomoSpeed:
                     return top ? Say("{0} units/s", Number(now)) : Say("{0} → {1} units/s", Number(now), Number(next));

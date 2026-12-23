@@ -2,6 +2,24 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.4 · Momo explains herself, and moves with life (#295)
+
+Asked for by the owner: in 0.2.1 Momo never seemed to feed anyone, and her animations were dull.
+
+**Why she seemed idle.** She only feeds fish that are very hungry (32% or less), but the hunger bubble already shows at 50%. A player who feeds at the bubble always got there first, and nothing in the game said so.
+
+**What changed.**
+- **A short lesson.** One fish gets very hungry and Momo feeds it while an arrow shows which one. Then the panel says what a meal costs, and that fish with only a little hunger are up to you. It comes once in each tank with a Momo, also if you already own her, and only while no visitor is around.
+- **New upgrade, Notices hunger (400 coins).** Momo also feeds fish that are only a little hungry.
+- **You can see her feed.** She stops beside the fish, winds up and throws the pellet in an arc. It is paid when it arrives; a throw cut short by Chomper costs nothing.
+- **Livelier movement.** She speeds up and slows down, leans into her way, turns around instead of flipping, beats her tail and leaves bubbles. She loops for joy after a meal, and now and then just for fun. When Chomper comes she dashes to her corner and trembles there.
+- With calm animations she keeps her poses, without loops, tilts or bubbles.
+- The shop, the goals and "How to play" now say "very hungry".
+
+**Checks.** The affected tests pass (97 EditMode, 15 PlayMode), and captures of the lesson, the throw and the loop were looked at. Beside a player who feeds at the bubble, she served 8 meals in 4 minutes, and 21 with the upgrade. Not yet seen on a phone.
+
+**Still to come.** More drawn frames for her swimming and throwing are with Codex (#296).
+
 ## 0.2.3 · Mission coins fly to your purse (#292)
 
 Asked for by the owner: the money from missions should be more visual, and fly up to the stash on the tap.
