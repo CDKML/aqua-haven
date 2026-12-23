@@ -73,6 +73,7 @@ The playtest found the base ring too big, so level 0 shrinks it and upgrades gro
 | --- | --- | --- | --- |
 | **Swim speed** | 1.8, 2.6, 3.6, 5 units/s | 200, 1,000, 4,000 | Momo owned |
 | **Rest between meals** | 5, 3.5, 2, 0.8 s | 200, 1,000, 4,000 | Momo owned |
+| **Notices hunger** (#295) | feeds at 32%, then 50% fullness | 400 | Momo owned |
 
 ## Bloo, guardian (#165)
 

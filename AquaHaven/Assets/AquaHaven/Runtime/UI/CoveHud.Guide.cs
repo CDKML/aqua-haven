@@ -111,7 +111,7 @@ namespace AquaHaven
                 (Pic.Lumi, "Lumi: fish inside her light make coins faster. They carry a small coin sign."),
                 (Pic.Koro, "Koro: picks up the coins you miss."),
                 (Pic.Bloo, "Bloo: pushes Chomper away from your fish."),
-                (Pic.Momo, "Momo: feeds your hungry fish. Each meal costs the usual price."),
+                (Pic.Momo, "Momo: feeds fish that are very hungry. Each meal costs the usual price."),
                 (Pic.Chomper, "Chomper scares your fish and steals coins. Tap him again and again to drive him off."),
             };
             for (int i = 0; i < rows.Length; i++)
@@ -144,7 +144,7 @@ namespace AquaHaven
             lookOnly = false;
             handSide = 1;
             lesson = AtStart || sim.Paused || game.Shopping || state.fish.Count == 0 ? null
-                : sim.Guiding ? FirstSteps(sim, out who, out spot, out control) : Meeting(sim, out who, out spot);
+                : sim.Guiding ? FirstSteps(sim, out who, out spot, out control) : Meeting(sim, out who, out spot, out control);
             bool speaks = lesson != null;
             if (lessonPlate.gameObject.activeSelf != speaks) lessonPlate.gameObject.SetActive(speaks);
             bool points = speaks && (spot.HasValue || control);
@@ -211,10 +211,11 @@ namespace AquaHaven
         }
 
         // The first time a creature matters: Lumi until her glow has been used once, Chomper until he is driven off once.
-        string Meeting(AquariumSimulation sim, out Sprite who, out Vector2? spot)
+        string Meeting(AquariumSimulation sim, out Sprite who, out Vector2? spot, out RectTransform control)
         {
             who = null;
             spot = null;
+            control = null;
             if (StarveHint(out _)) return null;
             var c = sim.Chomper;
             if (state.drivenOff == 0 && (c.Phase == ChomperPhase.Warning || c.Phase == ChomperPhase.Active))
@@ -224,6 +225,11 @@ namespace AquaHaven
                 spot = c.pos;
                 handSide = c.pos.x > 4 ? -1 : 1;
                 return Say("Tap Chomper again and again until he flees!");
+            }
+            if (state.momo && state.momoLesson < AquariumSimulation.MomoKnown && sim.MomoLessonQuiet)
+            {
+                who = Picture(Pic.Momo);
+                return MomoLesson(sim, out spot, out control);
             }
             if (!state.lumi || state.linkSeen || sim.Eel.Phase != EelPhase.Idle) return null;
             who = Picture(Pic.Lumi);

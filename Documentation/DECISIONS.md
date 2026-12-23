@@ -1,5 +1,9 @@
 # Prototype decisions · 2026-12-13
 
+## Momo starts with the very hungry fish (#295)
+
+She feeds fish at 32% or less, below the 50% where the hunger bubble shows, so feeding stays the player's job at first. A lesson says so when she joins. The Notices hunger upgrade raises the limit to 50% for players who want her to take over. Decided by the owner on 2026-12-23.
+
 ## The game offers its own updates (#291)
 
 The owner asked for this on 2026-12-23, because Google Play doesn't notify testers of a new version.

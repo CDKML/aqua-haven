@@ -69,7 +69,9 @@ namespace AquaHaven
         public bool momo;
         public Vector2 momoPos;
         public float momoRest;
-        public int momoMeals, momoSpeedLevel, momoRestLevel;
+        public int momoMeals, momoSpeedLevel, momoRestLevel, momoSenseLevel;
+        // How much of her lesson the player has seen (#295); older saves get it on their next visit.
+        public int momoLesson;
         public bool missionsStarted;
         // The first steps (#245): the step a new player is on (0: none), and the coins collected when Earn began.
         public int guide, guideCoins;
@@ -96,8 +98,8 @@ namespace AquaHaven
             if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||
                 !LevelValid(reefLevel) || !LevelValid(blooRangeLevel) || !LevelValid(blooRechargeLevel) ||
-                !LevelValid(blooPowerLevel) || !LevelValid(momoSpeedLevel) || !LevelValid(momoRestLevel)) return false;
-            if (!Inside(momoPos) || !TimeValid(momoRest) || momoMeals < 0) return false;
+                !LevelValid(blooPowerLevel) || !LevelValid(momoSpeedLevel) || !LevelValid(momoRestLevel) || !LevelValid(momoSenseLevel)) return false;
+            if (!Inside(momoPos) || !TimeValid(momoRest) || momoMeals < 0 || momoLesson < 0) return false;
             if (!TimeValid(keepsakeIn) || !TimeValid(lantern) || keepsakeUses < 0) return false;
             if (!TimeValid(treasureIn) || treasures < 0 || (treasure.active && (!Inside(treasure.pos) || !TimeValid(treasure.age) ||
                 !TimeValid(treasure.floor)))) return false;

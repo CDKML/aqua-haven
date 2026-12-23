@@ -492,7 +492,7 @@ namespace AquaHaven
             if (state.lumi && !state.linkSeen) return Say("Feed a grown Goldie inside Lumi's glow");
             if (sim.KoroUnlocked && !state.koro) return Say("Koro picks up fallen coins for you");
             if (sim.BlooUnlocked && !state.bloo) return Say("Bloo guards your fish from Chomper");
-            if (sim.MomoUnlocked && !state.momo) return Say("Momo feeds your hungry fish for you");
+            if (sim.MomoUnlocked && !state.momo) return Say("Momo feeds very hungry fish for you");
             // The first food upgrade, once the player can afford it (#114).
             if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return Say("Upgrades: drop more food at once");
             // The reef (#13): its first stage once affordable, and the last step to Sanctuary on a complete tank.

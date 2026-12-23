@@ -78,7 +78,7 @@ namespace AquaHaven
                 tip = "Goldies in her glow make coins faster" },
             new Mission { title = "Light for the queen", goal = "Feed a grown Goldie inside Lumi's glow", kind = MissionGoal.FirstLink,
                 requires = MissionUnlock.Lumi, reward = 125, grants = MissionUnlock.Momo,
-                tip = "She feeds your hungry fish with your coins" },
+                tip = "She feeds very hungry fish with your coins" },
             new Mission { title = "Crown of the deep", goal = "Restore the palace and fill the tank with grown Goldies",
                 kind = MissionGoal.FullTank },
         };
@@ -100,7 +100,7 @@ namespace AquaHaven
                 tip = "He sweeps up the coins you miss" },
             new Mission { title = "Forest floor", goal = "Koro catches 25 coins", kind = MissionGoal.KoroCatch,
                 count = 25, reward = 125, requires = MissionUnlock.Koro, grants = MissionUnlock.Momo,
-                tip = "She feeds your hungry fish with your coins" },
+                tip = "She feeds very hungry fish with your coins" },
             new Mission { title = "Emerald heart", goal = "Regrow the forest and fill the tank with grown Goldies",
                 kind = MissionGoal.FullTank },
         };
@@ -121,7 +121,7 @@ namespace AquaHaven
                 tip = "He sweeps up the coins you miss" },
             new Mission { title = "Helping claw", goal = "Koro catches 10 coins", kind = MissionGoal.KoroCatch,
                 count = 10, reward = 75, requires = MissionUnlock.Koro, grants = MissionUnlock.Momo,
-                tip = "She feeds your hungry fish with your coins" },
+                tip = "She feeds very hungry fish with your coins" },
             new Mission { title = "Sanctuary", goal = "Restore the reef and fill the tank with grown Goldies", kind = MissionGoal.FullTank },
         };
     }

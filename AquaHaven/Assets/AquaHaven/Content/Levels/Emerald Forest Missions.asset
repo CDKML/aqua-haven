@@ -71,7 +71,7 @@ MonoBehaviour:
     reward: 125
     grants: 16
     requires: 2
-    tip: She feeds your hungry fish with your coins
+    tip: She feeds very hungry fish with your coins
     bonus: 0
   - title: Emerald heart
     goal: Regrow the forest and fill the tank with grown Goldies

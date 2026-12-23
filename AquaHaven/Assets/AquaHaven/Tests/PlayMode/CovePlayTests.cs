@@ -2920,25 +2920,60 @@ namespace AquaHaven.Tests
             Assert.NotNull(view.MomoLook);
             fish.pos = fish.goal = new Vector2(-3, .5f);
             State.momoPos = new Vector2(3, -1);
-            fish.fullness = .1f;
+            fish.fullness = .7f;
             yield return null;
             yield return null;
+            yield return null;
+            Assert.Less(fish.fullness, .25f, "her lesson needs a very hungry fish");
             Assert.AreEqual("MomoCarry", view.MomoLook);
-            State.momoPos = new Vector2(.4f, 1);
+            for (float t = 0; t < 2.7f; t += Time.unscaledDeltaTime)
+            {
+                fish.pos = fish.goal = new Vector2(-3, .5f);
+                State.momoPos = new Vector2(3, -1);
+                yield return null;
+            }
+            Assert.AreEqual(Words.Say("Momo feeds fish that are very hungry, all by herself. Watch!"), hud.LessonText);
+            Assert.True(hud.ArrowShowing);
+            fish.pos = fish.goal = new Vector2(-3, .5f);
+            State.momoPos = new Vector2(.6f, .5f);
             yield return Capture("MomoCarryPhone",1067,480);
-            for (float t = 0; t < 8 && State.momoMeals == 0; t += Time.unscaledDeltaTime) yield return null;
+            bool flew = false;
+            for (float t = 0; t < 8 && State.momoMeals == 0; t += Time.unscaledDeltaTime)
+            {
+                fish.pos = fish.goal = new Vector2(-3, .5f);
+                yield return null;
+                if (flew || !view.MomoPelletFlying) continue;
+                flew = true;
+                yield return null;
+                yield return Capture("MomoThrowPhone",1067,480);
+            }
+            Assert.True(flew, "the pellet is seen on its way");
             Assert.AreEqual(1, State.momoMeals);
             yield return null;
             Assert.AreEqual("MomoDrop", view.MomoLook);
-            yield return Capture("MomoDropPhone",1067,480);
+            Assert.True(view.MomoLooping);
+            for (int i = 0; i < 6; i++)
+            {
+                yield return Capture("MomoLoop" + i,1067,480);
+                yield return new WaitForSecondsRealtime(.06f);
+            }
+            yield return new WaitForSecondsRealtime(1);
+            Assert.AreEqual(Words.Say("Each meal costs {0} coins, the same as when you feed them", 5), hud.LessonText);
+            yield return Capture("MomoCostsPhone",1067,480);
+            State.momoLesson = AquariumSimulation.MomoGrows;
+            yield return null;
+            yield return null;
+            Assert.True(hud.HandShowing, "points at the upgrades");
+            yield return Capture("MomoGrowsPhone",1067,480);
             hud.PressUpgrades();
             yield return null;
             Assert.True(hud.UpgradeTabShowing(5));
-            hud.PressUpgradeTab(5);
-            yield return null;
-            Assert.AreEqual(2, hud.UpgradeRowsShown);
-            StringAssert.StartsWith("Swim speed | ", hud.UpgradeRowText(0));
-            StringAssert.StartsWith("Rest between meals | ", hud.UpgradeRowText(1));
+            Assert.AreEqual(5, hud.UpgradeTab, "the lesson leads to her tab");
+            Assert.AreEqual(AquariumSimulation.MomoKnown, State.momoLesson);
+            Assert.AreEqual(3, hud.UpgradeRowsShown);
+            StringAssert.StartsWith("Notices hunger | ", hud.UpgradeRowText(0));
+            StringAssert.StartsWith("Swim speed | ", hud.UpgradeRowText(1));
+            StringAssert.StartsWith("Rest between meals | ", hud.UpgradeRowText(2));
             State.bloo = true;
             yield return Capture("MomoUpgradesPhone",1067,480);
             hud.PressUpgradeClose();
@@ -2946,7 +2981,9 @@ namespace AquaHaven.Tests
             State.chomper.phase = (int)ChomperPhase.Active;
             State.chomper.health = 8;
             State.chomper.pos = new Vector2(6, 1);
-            yield return new WaitForSecondsRealtime(1);
+            yield return new WaitForSecondsRealtime(.6f);
+            yield return Capture("MomoDashPhone",1067,480);
+            for (float t = 0; t < 6 && view.MomoLook != "MomoTuck"; t += Time.unscaledDeltaTime) yield return null;
             Assert.AreEqual("MomoTuck", view.MomoLook);
             yield return Capture("MomoHidesPhone",1067,480);
         }
