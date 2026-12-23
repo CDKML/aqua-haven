@@ -79,6 +79,9 @@ namespace AquaHaven
             }
 #endif
             Simulation = new AquariumSimulation(rules, saved, null, Mode);
+            // A gift on the first arrival in each later aquarium (#253). A restarted tank has a save, so it comes once.
+            bool arrived = store != null && saved == null && (Mode == GameMode.Forest || Mode == GameMode.Kingdom);
+            if (arrived) Simulation.State.balance += rules.ArrivalGift;
             Simulation.Missions = MissionsOf(Mode);
             Simulation.MissionCompleted += OnMissionCompleted;
             Simulation.GuideFinished += OnGuideFinished;
@@ -137,6 +140,11 @@ namespace AquaHaven
             if (Launched)
             {
                 WelcomeNewPlayer();
+                if (arrived)
+                {
+                    hud.Notify(Say("A gift for your new aquarium: {0} coins", rules.ArrivalGift), 5);
+                    Save();
+                }
                 return;
             }
             // On launch the tank waits behind the start screen until a mode is chosen (#29).
@@ -508,6 +516,10 @@ namespace AquaHaven
             hud.ShowStart(true, tankSaved, ForestOpen, KingdomOpen);
         }
 
+        // Goals done and in all, for the cards of aquariums still locked (#253).
+        readonly int[] goalsDone = new int[GameModes.Count];
+        public (int done, int all) GoalsDone(GameMode mode) => (goalsDone[(int)mode], MissionsOf(mode).Count);
+
         bool IsOpen(string key, GameMode before)
         {
             if (PlayerPrefs.GetInt(key) == 1) return true;
@@ -515,9 +527,15 @@ namespace AquaHaven
                 : new TankStore(Application.persistentDataPath, rules.Variant, before).Load();
             if (state == null) return false;
             bool restored = state.won;
+            int done = 0;
             var goals = MissionsOf(before);
             for (int i = 0; i < goals.Count && i < 31; i++)
-                restored |= goals[i].kind == MissionGoal.FullTank && (state.goals & (1 << i)) != 0;
+            {
+                if ((state.goals & (1 << i)) == 0) continue;
+                done++;
+                restored |= goals[i].kind == MissionGoal.FullTank;
+            }
+            goalsDone[(int)before] = done;
             return restored;
         }
 
@@ -608,6 +626,7 @@ namespace AquaHaven
         {
             Simulation.KeepPlaying();
             sound.Click();
+            hud.ShowOnward(false);
             hud.ShowWin(false);
             Simulation.Paused = false;
             Save();

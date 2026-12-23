@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.93 · A reason to go to the next aquarium (#253)
+
+**What changed.**
+- Finishing an aquarium now has one gold button, "See what's next". It opens a large, slowly moving picture of the aquarium that just opened, with its visitor, what there is to restore and a gift, and a "Dive in!" button.
+- The first arrival in Emerald Forest and in the Forgotten Kingdom comes with 100 coins to start.
+- After the Forgotten Kingdom, the same window shows all three restored aquariums together.
+- On the start screen, a locked aquarium shows how many goals are done in the one before it.
+
+**Why.** You said the plain "Emerald Forest" button gave no reason to go on.
+
+**Checks.** 33 EditMode and 5 PlayMode tests pass, and the pictures were looked at in three languages. The full suites were not run, and it has not been seen on a phone. Codex is asked for special pictures of the way between aquariums (#259).
+
 ## 0.1.92 · Stronger visitors, rising Goldie price (#255, #256)
 
 **What changed.**

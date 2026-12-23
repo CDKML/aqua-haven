@@ -80,5 +80,6 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-23 | 0.1.90 (190), #229, #233 | Whole-fish menu pictures stacked from existing art, and three original synthesized alert sounds. No data, SDK or permission change. | No declaration change expected. |
 | 2026-12-23 | 0.1.91 (191), #252 | Taps wake hidden controls anywhere on the screen. No data, SDK or permission change. | No declaration change expected. |
 | 2026-12-23 | 0.1.92 (192), #255, #256 | Visitors return sooner and stronger, and the in-game Goldie price rises with the shoal. Coins are earned by playing and cannot be bought. No new content type, data, SDK or permission. | No declaration change expected. Cartoon threat as before, so the content rating answers stand. |
+| 2026-12-23 | 0.1.93 (193), #253 | A window that presents the next aquarium, with a one-time gift of in-game coins. Coins cannot be bought. No data, SDK or permission change. | No declaration change expected. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.

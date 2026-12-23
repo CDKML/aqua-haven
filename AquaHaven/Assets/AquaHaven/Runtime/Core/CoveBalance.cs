@@ -14,6 +14,8 @@ namespace AquaHaven
         [SerializeField, Range(1, 2)] float goldieGrowth = 1.2f;
         [SerializeField, Min(0)] int goldieGrowthFrom = 2;
         [SerializeField, Range(3, 30)] int capacity = 12;
+        [Tooltip("Coins given on arriving in a new aquarium for the first time (#253)")]
+        [SerializeField, Min(0)] int arrivalGift = 100;
         [Header("Food limit (#54, #114)")]
         [Tooltip("Pellets that can be in the water at once, per upgrade level; the first is the start. One pellet at " +
                  "first, so feeding a growing tank is a small struggle that each upgrade eases")]
@@ -261,6 +263,7 @@ namespace AquaHaven
         public float CoinDim => coinDimAlpha;
 
         public int Start => startingCoins;
+        public int ArrivalGift => arrivalGift;
         public int Food => foodPrice;
         // Never below one pellet; levels past the table keep its last value.
         public int FoodLimit(int level) => foodLimits == null || foodLimits.Length == 0 ? 16
