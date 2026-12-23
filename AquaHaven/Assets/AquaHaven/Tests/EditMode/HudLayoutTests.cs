@@ -88,5 +88,12 @@ namespace AquaHaven.Tests
             }
             finally { Object.DestroyImmediate(go); }
         }
+
+        // #229: in the tank the tail and fin are layers of their own, so menus need the whole-fish pictures.
+        [Test] public void MenusShowGoldieWithHisTail()
+        {
+            foreach (string path in UnityEditor.AssetDatabase.GetDependencies("Assets/AquaHaven/Content/Prefabs/HUD.prefab", false))
+                StringAssert.DoesNotMatch(@"/Goldie\d\.png$", path);
+        }
     }
 }

@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.90 · Goldie's tail in the menus, clearer alert sounds (#229, #233)
+
+**What changed.**
+- Goldie has his tail and fin in the goals window, the goal pill, the fish counter, the shop, the welcome and the How to play page. The pictures are stacked from the same layers the tank uses.
+- Codex's three approved sounds replace the old ones: a fish about to starve, a fish starved, a fish lost to an enemy. They are 5 to 8 dB stronger and keep their length.
+
+**Why.** You noticed the missing tails. The old alerts were easy to miss without looking at the screen.
+
+**Checks.** 44 EditMode and 9 PlayMode tests pass. The full suites were not run. The sounds have not been heard on a phone yet, so #233 stays open.
+
 ## 0.1.89 · Italian, and room for many languages (#249)
 
 **What changed.**
