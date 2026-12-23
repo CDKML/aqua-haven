@@ -7,6 +7,10 @@ namespace AquaHaven
     public sealed partial class TankView
     {
         [SerializeField] Sprite eelSwim, eelCoil, eelStartled;
+        [Tooltip("Fierce visitors (#255): Chomper, Eelshade swimming, coiled, startled, then Reefcrab walking, both claws, left, right, startled")]
+        [SerializeField] Sprite[] strong;
+        // Their power changes only between visits, so a visitor keeps one look from arrival to retreat.
+        Sprite Look(Sprite usual, int pose, bool fierce) => fierce && strong.Length > pose ? strong[pose] : usual;
         // The visitor each later aquarium is known for (#253).
         public Sprite Visitor(GameMode mode) => mode == GameMode.Kingdom ? crabWalk : eelSwim;
         // Lumi's ring keeps this share of its strength while she is caught: still there, clearly not working.
@@ -49,7 +53,8 @@ namespace AquaHaven
             DrawTiming(sim, dt);
             if (!show) return;
             bool calm = sim.State.reducedMotion, coiled = e.Phase == EelPhase.Coiled;
-            eel.sprite = coiled ? eelCoil : e.Phase == EelPhase.Leaving ? eelStartled : eelSwim;
+            bool fierce = sim.Fierce(sim.EelPower);
+            eel.sprite = coiled ? Look(eelCoil, 2, fierce) : e.Phase == EelPhase.Leaving ? Look(eelStartled, 3, fierce) : Look(eelSwim, 1, fierce);
             // The art faces left. It keeps looking at Lumi while it draws back, and turns tail to leave.
             // The coil never mirrors, so its opening stays over Lumi's face.
             float facing = e.Phase == EelPhase.Leaving ? e.side : -e.side;

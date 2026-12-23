@@ -138,9 +138,11 @@ namespace AquaHaven
             }
             DrawCatch(sim);
             bool gripping = c.Phase == CrabPhase.Gripping, reeling = gripping && c.stagger > 0;
-            crab.sprite = reeling || (c.Phase == CrabPhase.Leaving && c.beaten) ? crabStartled
-                : !gripping ? crabWalk
-                : c.LeftHolds && c.RightHolds ? crabBoth : c.LeftHolds ? crabLeft : crabRight;
+            bool fierce = sim.Fierce(sim.CrabPower);
+            crab.sprite = reeling || (c.Phase == CrabPhase.Leaving && c.beaten) ? Look(crabStartled, 8, fierce)
+                : !gripping ? Look(crabWalk, 4, fierce)
+                : c.LeftHolds && c.RightHolds ? Look(crabBoth, 5, fierce)
+                : c.LeftHolds ? Look(crabLeft, 6, fierce) : Look(crabRight, 7, fierce);
             bool walking = !gripping && windup <= 0;
             float hop = calm || !walking ? 0 : .16f * Mathf.Abs(Mathf.Sin(clock * 9));
             float shake = calm ? 0 : reeling ? 5 * Mathf.Sin(clock * 38) : windup > 0 ? 2.5f * Mathf.Sin(clock * 45)

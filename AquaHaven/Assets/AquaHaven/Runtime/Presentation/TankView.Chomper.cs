@@ -17,6 +17,9 @@ namespace AquaHaven
         Vector2 chomperLast;
         Color rippleBase;
         bool rippleCached;
+        Sprite usualChomper;
+        // The picture he wears (test hook).
+        public string ChomperLook => chomper.sprite.name;
 
         // World units per tank unit across the screen.
         public float ToWorldUnit() => (World(Vector2.right) - World(Vector2.zero)).x;
@@ -68,7 +71,7 @@ namespace AquaHaven
 
         // Health pips above Chomper (#46): one per hit he can take, so taps and Bloo's shoves visibly count down
         // to driving him off. Small and quiet; a pip that empties pops once (still under Reduced motion).
-        const float PipSize = .2f, PipStep = .3f, PipLift = .78f, PopTime = .3f;
+        const float PipSize = .2f, PipStep = .3f, PipLift = .78f, FiercePipLift = 1.72f, PopTime = .3f;
         // Top of the play area in tank units (TankView.ToTank clamps y to 3).
         const float PipCeiling = 3;
         // The pips sit under Chomper this frame (test hook).
@@ -98,7 +101,8 @@ namespace AquaHaven
             bool calm = sim.State.reducedMotion;
             float unit = ToWorldUnit();
             // Near the top of the water the row flips below him, so it never reaches the shop row above the tank.
-            float lift = c.pos.y + PipLift > PipCeiling ? -PipLift : PipLift;
+            float above = sim.Fierce(sim.ChomperPower) ? FiercePipLift : PipLift;
+            float lift = c.pos.y + above > PipCeiling ? -PipLift : above;
             PipsBelow = lift < 0;
             for (int i = 0; i < pips.Length; i++)
             {
@@ -170,7 +174,9 @@ namespace AquaHaven
             chomper.SetPropertyBlock(chomperBlock);
 
             float unit = ToWorldUnit();
-            // He grows a little with his power, and fierce he is darker (#255).
+            // He grows a little with his power, and fierce he has a tall fin and amber bars (#255).
+            if (!usualChomper) usualChomper = chomper.sprite;
+            chomper.sprite = Look(usualChomper, 0, sim.Fierce(sim.ChomperPower));
             float scale = ChomperWidth * (1 + .04f * sim.ChomperPower) * unit / chomper.sprite.bounds.size.x;
             if (c.Phase == ChomperPhase.Warning)
             {
@@ -224,7 +230,7 @@ namespace AquaHaven
             chomper.transform.localRotation = Quaternion.Euler(0, 0, chomperTilt + chomperFacing * KnockTilt * shoved);
             // Restrained hit flash toward cream; while the tap cooldown runs he stays slightly dimmed,
             // so a tap that cannot land yet reads differently. Reduced motion keeps the dim, without the flash.
-            var color = Color.Lerp(sim.Fierce(sim.ChomperPower) ? new Color(.78f, .6f, .8f) : Color.white, new Color(1, .93f, .8f), calm ? 0 : hitFlash * .6f);
+            var color = Color.Lerp(Color.white, new Color(1, .93f, .8f), calm ? 0 : hitFlash * .6f);
             color = Color.Lerp(color, new Color(.62f, .58f, .66f), .45f * sim.ChomperCooldown);
             color = Color.Lerp(color, new Color(1, .72f, .62f), .35f * windup);
             color.a = 1;

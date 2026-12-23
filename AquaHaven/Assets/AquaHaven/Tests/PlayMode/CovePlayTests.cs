@@ -1950,6 +1950,38 @@ namespace AquaHaven.Tests
             CoveGame.KingdomOpen = false;
         }
 
+        // #255: from the visit on which a visitor is fierce, it wears its stronger look.
+        [UnityTest] public IEnumerator FierceVisitorsLookStronger()
+        {
+            CoveGame.Mode = GameMode.Kingdom;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var sim = game.Simulation;
+            sim.Paused = true;
+            State.lumi = true;
+            State.lumiPos = new Vector2(-3.5f, .8f);
+            State.fish[0].pos = new Vector2(1, 2);
+            foreach (int visits in new[] { 0, 5 })
+            {
+                State.chomper.count = State.eel.count = State.crab.count = visits;
+                State.chomper.phase = (int)ChomperPhase.Active;
+                State.chomper.health = sim.ChomperHealth;
+                State.chomper.pos = new Vector2(1.5f, -.4f);
+                State.eel.phase = (int)EelPhase.Coiled;
+                State.eel.pos = State.lumiPos;
+                State.crab.phase = (int)CrabPhase.Gripping;
+                yield return null;
+                yield return null;
+                yield return Capture(visits == 0 ? "VisitorsPhone" : "VisitorsFiercePhone",1067,480);
+                // The Kingdom starts Chomper at the power of a third visit, so he is fierce there from the first.
+                Assert.AreEqual("StrongChomper", view.ChomperLook);
+                Assert.AreEqual(visits == 0 ? "EelshadeCoil" : "StrongEelshadeCoil", view.EelPose);
+                StringAssert.StartsWith(visits == 0 ? "Reefcrab" : "StrongReefcrab", view.CrabPose);
+            }
+        }
+
         // #254: the shell comes with the first aquarium, opens once a day, and its gift shows in the next aquarium entered.
         [UnityTest] public IEnumerator TheDailyShellGivesAKeepsakeAndCoins()
         {
@@ -1999,6 +2031,8 @@ namespace AquaHaven.Tests
             GameObject.Find("Next tank").GetComponent<Button>().onClick.Invoke();
             Assert.True(hud.OnwardShowing);
             yield return Capture("OnwardEndPhone",848,477);
+            yield return Capture("OnwardEndLong",1067,480);
+            yield return Capture("OnwardEndNarrow",640,480);
             GameObject.Find("Onward").GetComponentInChildren<Button>().onClick.Invoke();
             Assert.False(hud.OnwardShowing || hud.WinShowing, "back in the tank");
         }
