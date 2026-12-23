@@ -5,12 +5,13 @@ namespace AquaHaven
 {
     // A calm screen for watching the aquarium (#204). Left alone for a while, every control fades out and only the tank
     // is left; any tap brings them back, and that tap never drops food. They stay while the player is needed: a fish
-    // about to starve, an empty tank, or the very first meal. The hint bar speaks up when it has something new to say,
-    // then fades, and still announces visitors while the rest is hidden.
+    // about to starve, a tank where every fish is hungry, an empty tank, or the very first meal. The hint bar speaks up
+    // when it has something new to say, then fades, and still announces visitors while the rest is hidden.
     public sealed partial class CoveHud
     {
         const float WatchAfter = 8, HintStay = 5, FadeOut = 1.5f, FadeIn = .2f;
         CanvasGroup hintGroup, waterGroup;
+        Graphic waterArea;
         // 0 with the controls in full, 1 with only the tank on screen.
         float quiet;
         float touchedAt, hintSince;
@@ -30,6 +31,7 @@ namespace AquaHaven
             // The water keeps taking taps while the controls around it are hidden.
             waterGroup = transform.Find("Water").gameObject.AddComponent<CanvasGroup>();
             waterGroup.ignoreParentGroups = true;
+            waterArea = waterGroup.GetComponent<Graphic>();
             foreach (var button in GetComponentsInChildren<Button>(true)) button.onClick.AddListener(() => Touch());
             touchedAt = Time.unscaledTime;
         }
@@ -45,7 +47,7 @@ namespace AquaHaven
 
         bool PlayerNeeded => !state.firstMeal || game.Simulation.Guiding ||
             (LessonShowing && game.Simulation.Chomper.Phase != ChomperPhase.Idle) || state.fish.Count == 0 ||
-            state.crab.held > 0 || StarveHint(out _);
+            state.crab.held > 0 || StarveHint(out _) || state.fish.TrueForAll(f => f.Hungry);
 
         void DrawQuiet(string standing)
         {
@@ -57,6 +59,8 @@ namespace AquaHaven
             controls.alpha = AtStart ? 0 : 1 - quiet;
             controls.blocksRaycasts = !AtStart && !Watching;
             waterGroup.blocksRaycasts = !AtStart;
+            // The water leaves out the strips where the buttons sit. With those hidden it takes taps everywhere (#252).
+            waterArea.raycastPadding = Watching ? Vector4.one * -4000 : Vector4.zero;
 
             // A countdown is one hint, not a new one every second.
             string key = standing == growth ? "growth" : standing;

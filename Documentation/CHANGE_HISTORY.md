@@ -2,6 +2,16 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.91 · Every tap answers while the controls are hidden (#252)
+
+**What changed.**
+- When the controls step back, a tap anywhere brings them back. Before, a tap where a button had been did nothing.
+- The controls stay on screen while every fish in the tank is hungry, so the food button is there when it is needed.
+
+**Why.** Found on the phone: six taps in a row on the food button's place were lost while all the fish were hungry.
+
+**Checks.** The screen test now taps where three hidden buttons were. The PlayMode tests for touch pass. The full suites were not run.
+
 ## 0.1.90 · Goldie's tail in the menus, clearer alert sounds (#229, #233)
 
 **What changed.**
