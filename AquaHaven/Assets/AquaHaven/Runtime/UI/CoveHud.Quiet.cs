@@ -45,7 +45,7 @@ namespace AquaHaven
             return woke;
         }
 
-        bool PlayerNeeded => !state.firstMeal || game.Simulation.Guiding ||
+        bool PlayerNeeded => CoveGame.Practicing || !state.firstMeal || game.Simulation.Guiding ||
             (LessonShowing && game.Simulation.Chomper.Phase != ChomperPhase.Idle) || state.fish.Count == 0 ||
             state.crab.held > 0 || StarveHint(out _) || state.fish.TrueForAll(f => f.Hungry);
 

@@ -313,7 +313,9 @@ namespace AquaHaven
             ["Forest {0} / {1} restored"] = "Foresta {0} / {1}",
             ["Palace {0} / {1} restored"] = "Palazzo {0} / {1}",
             ["Reef {0} / {1} restored"] = "Barriera {0} / {1}",
-            ["{0} / {1} grown"] = "{0} / {1} al massimo",
+            ["{0}/{1} fully grown · reef {2}/{3}"] = "{0}/{1} al massimo · barriera {2}/{3}",
+            ["{0}/{1} fully grown · forest {2}/{3}"] = "{0}/{1} al massimo · foresta {2}/{3}",
+            ["{0} / {1} fully grown"] = "{0} / {1} al massimo",
             ["{0} / {1} grown up"] = "{0} / {1} cresciuti",
             ["{0} / {1} caught"] = "{0} / {1} raccolte",
             ["{0} / {1} chased off"] = "{0} / {1} volte",
@@ -387,6 +389,15 @@ namespace AquaHaven
             ["Stage 2 of 3: rose coral. Koro +{0} speed"] = "Parte 2 di 3: corallo rosa. Koro, +{0} di velocità",
             ["Stage 3 of 3: shell gate. Koro +{0}, a shortcut"] = "Parte 3 di 3: porta di conchiglia. Koro, +{0} e una scorciatoia",
             ["The palace is fully restored"] = "Il palazzo è restaurato",
+
+            // The practice aquarium
+            ["Play the tutorial"] = "Gioca il tutorial",
+            ["Lumi is here! Tap to bring her in"] = "Lumi è arrivata! Tocca per farla entrare",
+            ["Well done!"] = "Ottimo!",
+            ["You know everything you need. Your own aquariums are just as you left them."] =
+                "Ora sai tutto quello che serve. I tuoi acquari sono come li hai lasciati.",
+            ["Once more"] = "Ancora una volta",
+            ["To the aquariums"] = "Agli acquari",
 
             // The leaderboard
             ["Leaderboard"] = "Classifica",

@@ -121,7 +121,10 @@ namespace AquaHaven
                 var words = Caption(plate, rows[i].Item2, x + 56, y, 350, i < 4 ? 128 : 112, i < 4 ? 26 : 24);
                 words.alignment = TextAnchor.MiddleLeft;
             }
-            ShareButton(plate, "Got it", 300, 88, 0, -346, () => { game.Sound.Click(); ShowHelp(false); });
+            bool again = !CoveGame.Practicing;
+            ShareButton(plate, "Got it", 300, 88, again ? -245 : 0, -346, () => { game.Sound.Click(); ShowHelp(false); });
+            // The lessons in an aquarium of their own, for whoever missed them (#304).
+            if (again) ShareButton(plate, "Play the tutorial", 400, 88, 195, -346, game.Practice);
         }
 
         public void ShowStory(bool active) => ShowQuestion(story, active);
@@ -230,6 +233,12 @@ namespace AquaHaven
             {
                 who = Picture(Pic.Momo);
                 return MomoLesson(sim, out spot, out control);
+            }
+            if (CoveGame.Practicing && sim.LumiUnlocked && !state.lumi)
+            {
+                who = Picture(Pic.Lumi);
+                control = (RectTransform)lumi.transform;
+                return Say("Lumi is here! Tap to bring her in");
             }
             if (!state.lumi || state.linkSeen || sim.Eel.Phase != EelPhase.Idle) return null;
             who = Picture(Pic.Lumi);

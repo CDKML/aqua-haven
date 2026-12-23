@@ -31,6 +31,7 @@ namespace AquaHaven.Tests
             CoveGame.Telemetry = null;
             CoveGame.Updates = null;
             CoveGame.Boards = null;
+            CoveGame.ForgetPractice();
             CoveGame.ForgetUpdateAsked();
             CoveGame.Guided = true;
             Words.Language = Language.English;
@@ -545,6 +546,76 @@ namespace AquaHaven.Tests
             yield return null;
             yield return settle;
             Assert.False(Object.FindFirstObjectByType<CoveHud>().UpdateShowing, "never during play");
+        }
+
+        // #304: the tutorial can be played again in an aquarium of its own, and leads back to where the player was.
+        [UnityTest] public IEnumerator TheTutorialCanBePlayedAgain()
+        {
+            CoveGame.Mode = GameMode.Forest;
+            CoveGame.Launched = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            State.reducedMotion = true;
+            Object.FindFirstObjectByType<CoveHud>().ShowHelp(true);
+            yield return Capture("HelpTutorialPhone",1067,480);
+            GameObject.Find("Play the tutorial").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var sim = game.Simulation;
+            Assert.True(CoveGame.Practicing);
+            Assert.AreEqual(GameMode.Adventure, sim.Mode);
+            Assert.True(State.reducedMotion, "calm animations stay calm");
+            Assert.False(hud.AtStart || hud.StoryShowing, "straight into the first step");
+            Assert.AreEqual(GuideStep.Feed, sim.Guide);
+            for (int i = 0; i < 20000 && sim.Guide != GuideStep.Goals; i++)
+            {
+                if (sim.Guide == GuideStep.Buy && sim.CanBuy) game.Buy();
+                else if ((sim.Guide == GuideStep.Feed || sim.Guide == GuideStep.Grow) && sim.FoodInWater == 0) game.QuickFeed();
+                else sim.Sweep(new Vector2(-8, -3), new Vector2(8, 3), 9);
+                sim.Tick();
+            }
+            hud.ShowMissionList(true);
+            hud.ShowMissionList(false);
+            for (int i = 0; i < 300 && !hud.MissionShowing; i++) yield return null;
+            Assert.True(hud.MissionShowing, "Lumi's introduction");
+            game.ContinueMission();
+            yield return new WaitForSecondsRealtime(3.2f);
+            Assert.True(sim.LumiUnlocked);
+            Assert.GreaterOrEqual(State.balance, sim.State.lumi ? 0 : 1);
+            Assert.AreEqual("Lumi is here! Tap to bring her in", hud.LessonText);
+            yield return Capture("PracticeLumiPhone",1067,480);
+            game.BuyHelper(true);
+            Assert.True(State.lumi, "with the coins for her");
+            yield return null;
+            Assert.True(hud.LessonShowing, "how her light works");
+            State.linkSeen = true;
+            for (float t = 0; t < 5 && !hud.PractisedShowing; t += Time.unscaledDeltaTime) yield return null;
+            Assert.True(hud.PractisedShowing && sim.Paused);
+            Assert.False(hud.MissionShowing);
+            yield return Capture("PracticeDonePhone",1067,480);
+            GameObject.Find("To the aquariums").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            Assert.False(CoveGame.Practicing);
+            Assert.True(Object.FindFirstObjectByType<CoveHud>().AtStart);
+            Assert.AreEqual(GameMode.Forest, CoveGame.Mode, "the aquarium the player came from");
+
+            // Skipping it leads back as well.
+            game.Practice();
+            yield return null;
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            Assert.True(CoveGame.Practicing);
+            game.SkipGuide();
+            yield return null;
+            yield return null;
+            Assert.False(CoveGame.Practicing);
+            Assert.True(Object.FindFirstObjectByType<CoveHud>().AtStart);
         }
 
         sealed class FakeBoards : IBoards
@@ -1343,6 +1414,9 @@ namespace AquaHaven.Tests
             hud.ShowHelp(true);
             yield return Look("Help");
             hud.ShowHelp(false);
+            hud.ShowPractised(true);
+            yield return Look("Practised");
+            hud.ShowPractised(false);
             hud.ShowStory(true);
             yield return Look("Story");
             hud.ShowStory(false);
@@ -2395,6 +2469,30 @@ namespace AquaHaven.Tests
             Assert.AreEqual(GameMode.Forest, CoveGame.Mode);
             Assert.False(Object.FindFirstObjectByType<CoveHud>().AtStart, "straight into the new tank");
             CoveGame.ForestOpen = false;
+        }
+
+        // #306: with only the last goal left, the locked card says what it still needs, in every language.
+        [UnityTest] public IEnumerator ALockedCardSaysWhatIsMissing([ValueSource(nameof(Translations))] Language language)
+        {
+            CoveGame.ForestOpen = false;
+            CoveGame.Mode = GameMode.Adventure;
+            Words.Language = language;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            State.balance = 1000000;
+            while (game.Simulation.Buy()) { }
+            for (int i = 0; i < State.fish.Count; i++) State.fish[i].stage = i < 9 ? 2 : 1;
+            State.reefLevel = 2;
+            // Everything but the bonus and the last goal.
+            State.goals = 0b0110111;
+            game.Home();
+            yield return null;
+            var card = GameObject.Find("Forest mode");
+            CollectionAssert.Contains(System.Array.ConvertAll(card.GetComponentsInChildren<Text>(), t => t.text),
+                Words.Say("{0}/{1} fully grown · reef {2}/{3}", 9, 12, 2, 3));
+            Assert.False(card.GetComponent<Button>().interactable);
+            yield return Capture(language + "LockedCard", 1067, 480);
         }
 
         // #164: the developer speeds cycle 1x, 2.5x, 5x, and 2.5x runs the tank that much faster.
