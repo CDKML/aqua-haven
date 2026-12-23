@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.5 · Momo's drawn strokes, throw and blink (#296)
+
+**What changed.**
+- **14 new pictures by Codex** replace the still poses: six for her stroke, four for carrying a pellet, three for the throw and one for a blink. Reviewed and merged in PR 298.
+- **Her paws and legs paddle as fast as she really swims,** and she blinks when she takes it easy.
+- **The throw has a wind-up, a release and a happy follow-through.** The pellet leaves from between her open paws.
+- With calm animations she shows one still picture per pose.
+
+**Checks.** Momo's PlayMode tests pass, now also for every stroke, the blink and calm animations. Captures of the carry, throw, loop and dash were looked at. Not yet seen on a phone.
+
+**Also done.** On your request, the privacy policy now says in English and Spanish that the game asks Google Play about updates.
+
 ## 0.2.4 · Momo explains herself, and moves with life (#295)
 
 Asked for by the owner: in 0.2.1 Momo never seemed to feed anyone, and her animations were dull.

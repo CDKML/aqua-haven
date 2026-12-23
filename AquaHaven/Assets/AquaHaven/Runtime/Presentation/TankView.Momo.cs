@@ -4,16 +4,23 @@ namespace AquaHaven
 {
     // Momo's view (#280, #295): she swims in strokes with a beating tail, leans into her way, turns around instead of
     // flipping, winds up and throws the pellet in an arc, and loops for joy when a fish has eaten. A dash to her corner
-    // leaves bubbles. Reads the simulation; decides nothing. Reduced motion keeps the poses and the pellet's way only.
+    // leaves bubbles. Her paws and legs are drawn frames (#296); the tail bends here. Reads the simulation; decides nothing.
+    // Reduced motion keeps one still picture per pose and the pellet's way.
     public sealed partial class TankView
     {
-        enum MomoPose { Swim, Stroke, Carry, Drop, Tuck }
-        [Tooltip("Momo: swimming, the other stroke, carrying, letting go, tucked")]
+        enum MomoPose { Swim, Carry, Drop, Tuck }
+        [Tooltip("Momo, one still picture each: swimming, carrying, letting go, tucked")]
         [SerializeField] Sprite[] momoPoses;
-        const float MomoWidth = 1.95f, MomoWindUp = .3f, MomoCheer = 1.1f, MomoLoop = .75f, MomoPop = .28f;
+        [Tooltip("Momo's stroke, her stroke with a pellet, and wind-up, release and follow-through (#296)")]
+        [SerializeField] Sprite[] momoPaddle, momoCarries, momoThrows;
+        [SerializeField] Sprite momoBlink;
+        const float MomoWidth = 1.95f, MomoWindUp = .3f, MomoCheer = 1.1f, MomoLoop = .75f, MomoPop = .28f, MomoRelease = .47f, MomoBlinks = .12f;
         const int MomoOrder = 8, MomoBitCount = 18;
         // Her tail starts behind the pouch.
         static readonly Vector4 MomoTail = new Vector4(.33f, .3f, 1, 1.1f);
+
+        // Between her stretched paws, from the middle of the picture, in the tank's units (Documentation/Momo).
+        static readonly Vector2 MomoPaws = new Vector2(.4f, -.29f) * MomoWidth;
 
         // A bubble she leaves behind, or a crumb where a pellet arrived.
         struct MomoBit
@@ -29,7 +36,7 @@ namespace AquaHaven
         Sprite momoBubble;
         MomoPose momoPose;
         int momoNextBit;
-        float momoFacing = 1, momoTurn = 1, momoTilt, momoPhase, momoPace, momoCheer, momoLoop, momoPop, momoTrail, momoTrick = 6;
+        float momoFacing = 1, momoTurn = 1, momoTilt, momoPhase, momoPace, momoCheer, momoLoop, momoPop, momoTrail, momoTrick = 6, momoBlinkIn = 3;
 
         public Sprite MomoPortrait => momoPoses[0];
         // The pose on show, or null, whether her pellet is in the air, and her loose bits (test hooks).
@@ -78,7 +85,6 @@ namespace AquaHaven
                 : sim.MomoCarrying ? MomoPose.Carry : MomoPose.Swim;
             if (pose != momoPose) momoPop = 1;
             momoPose = pose;
-            momoView.sprite = momoPoses[(int)pose];
 
             if (throwing >= 0 && guest != null) momoFacing = Mathf.Sign(guest.pos.x - at.x);
             else if (momoCheer <= 0 && Mathf.Abs(way.x) > .15f) momoFacing = Mathf.Sign(way.x);
@@ -96,7 +102,10 @@ namespace AquaHaven
             momoLoop = Mathf.Max(0, momoLoop - dt);
             float loop = momoLoop > 0 ? 1 - momoLoop / MomoLoop : 0, around = loop * loop * (3 - 2 * loop);
 
-            momoPhase = Mathf.Repeat(momoPhase + Mathf.Lerp(4, 14, momoPace) * dt, 2 * Mathf.PI);
+            momoPhase = Mathf.Repeat(momoPhase + Mathf.Lerp(6, 14, momoPace) * dt, 2 * Mathf.PI);
+            momoBlinkIn -= dt;
+            if (momoBlinkIn < -MomoBlinks) momoBlinkIn = 3 + 1.5f * Mathf.Sin(clock * 5.1f);
+            momoView.sprite = calm ? momoPoses[(int)pose] : MomoFrame(pose, throwing);
             float stroke = calm ? 0 : Mathf.Sin(momoPhase);
             float lean = calm ? 0 : Mathf.Clamp(way.y * 11, -26, 26) + stroke * Mathf.Lerp(2, 5, momoPace);
             // Back with the pellet, then a quick swing forward.
@@ -127,13 +136,30 @@ namespace AquaHaven
             DrawMomoBits(dt);
         }
 
+        // The drawn frame of a pose: strokes follow her speed, and she blinks while she takes it easy.
+        Sprite MomoFrame(MomoPose pose, float throwing)
+        {
+            if (throwing >= 0) return momoThrows[throwing < MomoWindUp ? 0 : throwing < MomoRelease ? 1 : 2];
+            switch (pose)
+            {
+                case MomoPose.Tuck: return momoPoses[(int)pose];
+                case MomoPose.Drop: return momoThrows[2];
+                case MomoPose.Carry: return Stroke(momoCarries);
+                default: return momoBlinkIn <= 0 && momoPace < .4f ? momoBlink : Stroke(momoPaddle);
+            }
+        }
+
+        Sprite Stroke(Sprite[] frames) => frames[Mathf.Min(frames.Length - 1, (int)(momoPhase / (2 * Mathf.PI) * frames.Length))];
+
         // From her paws over to the fish's mouth.
         void DrawMomoPellet(Vector2 at, Goldie guest, float throwing, bool calm)
         {
             momoPellet.enabled = throwing >= MomoWindUp && guest != null;
             if (!momoPellet.enabled) return;
             float t = (throwing - MomoWindUp) / (1 - MomoWindUp);
-            var from = at + new Vector2(momoFacing * .75f, .15f);
+            // The paws lean with her.
+            var paws = calm ? MomoPaws : (Vector2)(Quaternion.Euler(0, 0, momoTilt) * MomoPaws);
+            var from = at + new Vector2(momoFacing * paws.x, paws.y);
             var spot = Vector2.Lerp(from, guest.pos, t) + Vector2.up * (4 * .75f * t * (1 - t));
             momoPellet.transform.position = World(spot) + Vector3.back * 1.1f;
             momoPellet.transform.localScale = Vector3.one * (calm ? 1.2f : 1.2f + .35f * Mathf.Sin(t * Mathf.PI));

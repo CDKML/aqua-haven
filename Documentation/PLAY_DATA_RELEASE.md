@@ -85,7 +85,7 @@ Añadir a «Conservación y eliminación»:
 
 ## Update check, from 0.2.2 (#291)
 
-Drafts for the owner. **Nothing has been submitted or published.**
+**The policy sentence is published** (23 December 2026, authorized by the owner). **Nothing has been submitted in Play Console.**
 
 The game now includes Google's in-app updates library, `com.google.android.play:app-update:2.1.0`. On the start screen it asks Google Play whether a newer version is out. This happens for every player, whatever they answered about age or play data. The game itself sends nothing and gets back only whether there is an update.
 
@@ -97,7 +97,7 @@ The game now includes Google's in-app updates library, `com.google.android.play:
 | --- | --- | --- | --- | --- |
 | Diagnostics, or other app performance data | Sí | See the note above | Add **App functionality** to Analytics | The update check can't be turned off, so this row would become **required** |
 
-**Owner decision, privacy policy.** The published text already says that Google Play handles updates. This sentence would make the check explicit, right after that one:
+**Privacy policy, done.** The published text already said that Google Play handles updates. This sentence, in the same paragraph, makes the check explicit:
 
 > On the start screen, the game asks Google Play whether a newer version is available. For this, Google Play uses the version of the game you have installed. This happens even if you don't share play data.
 
