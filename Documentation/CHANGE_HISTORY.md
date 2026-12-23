@@ -2,6 +2,19 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.3 · Mission coins fly to your purse (#292)
+
+Asked for by the owner: the money from missions should be more visual, and fly up to the stash on the tap.
+
+**What changed.**
+- **A heap of coins** drops into the "Goal done!" window, with the amount in gold beside it. A bigger reward makes a bigger heap, up to 15 coins. When a goal also brings a new creature, the coins lie in a short row under it.
+- **On the tap the coins fly to the counter,** turning on the way. The number climbs as each one lands, with a rising note, and a gold "+25" appears beside it at the end.
+- **Goals paid during the first steps** have no window, so their coins fly from the goal pill.
+- **Nothing can be lost:** the coins are yours from the tap, only the number on screen waits for them.
+- With calm animations nothing flies: the amount appears beside the counter at once.
+
+**Checks.** The affected tests pass (31 EditMode, 15 PlayMode), and the windows were looked at in captures. Not yet seen or heard on a phone.
+
 ## 0.2.2 · The game says when there is a new version (#291)
 
 Asked for by the owner, because Google Play doesn't tell testers about a new version.

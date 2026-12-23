@@ -289,7 +289,8 @@ namespace AquaHaven
             var m = game.Simulation.Missions[index];
             doneGoal.text = Say("Goal done!");
             doneWhat.text = Say(m.goal);
-            doneCoin.gameObject.SetActive(m.reward > 0);
+            // The heap stands in for the single coin (#292).
+            doneCoin.gameObject.SetActive(false);
             doneReward.gameObject.SetActive(m.reward > 0);
             doneReward.text = "+" + m.reward;
             doneTip.text = Say(m.tip);
@@ -297,10 +298,10 @@ namespace AquaHaven
             bool arrives = m.grants != MissionUnlock.None;
             doneTip.gameObject.SetActive(arrives);
             Place(doneTip, 0, m.reward > 0 ? -160 : -136);
-            float coinScale = arrives ? 1 : 1.7f, coinY = arrives ? -120 : -72;
-            doneCoin.rectTransform.localScale = doneReward.rectTransform.localScale = Vector3.one * coinScale;
-            Place(doneCoin, -30 * coinScale, coinY);
-            Place(doneReward, 26 * coinScale, coinY);
+            doneReward.rectTransform.localScale = Vector3.one * (arrives ? 1 : 1.9f);
+            doneReward.color = EarnedColor;
+            Place(doneReward, arrives ? 76 : 158, arrives ? -120 : -96);
+            BuildHeap(m.reward, arrives, arrives ? new Vector2(-60, -120) : new Vector2(-80, -138));
             string helper = null;
             foreach (var who in Arrivals) if (who != MissionUnlock.Chomper && (m.grants & who) != 0) helper ??= who.ToString();
             continueMission.GetComponentInChildren<Text>(true).text = !game.Simulation.Owed(index) ? Say("Continue")

@@ -13,6 +13,8 @@ namespace AquaHaven
         Color walletColor;
         float spentAt = -10;
         int spentSum;
+        // The same label in gold, rising, for coins that reached the purse (#292).
+        bool gained;
 
         // What the last purchase shows, for tests.
         public string SpentText => spent && spent.enabled ? spent.text : null;
@@ -34,9 +36,17 @@ namespace AquaHaven
         void Spent(int amount)
         {
             // Purchases in quick succession add up.
-            spentSum = Time.unscaledTime - spentAt < .5f ? spentSum + amount : amount;
+            spentSum = !gained && Time.unscaledTime - spentAt < .5f ? spentSum + amount : amount;
             spentAt = Time.unscaledTime;
             spent.text = "-" + spentSum;
+            gained = false;
+        }
+
+        void Gained(int amount)
+        {
+            spentAt = Time.unscaledTime;
+            spent.text = "+" + amount;
+            gained = true;
         }
 
         void DrawSpent()
@@ -45,12 +55,12 @@ namespace AquaHaven
             spent.enabled = t < 1;
             if (t < 1)
             {
-                var color = SpentColor;
+                var color = gained ? EarnedColor : SpentColor;
                 color.a = Mathf.Clamp01((1 - t) * 3);
                 spent.color = color;
-                spent.rectTransform.anchoredPosition = new Vector2(14, state.reducedMotion ? 0 : -26 * t);
+                spent.rectTransform.anchoredPosition = new Vector2(14, state.reducedMotion ? 0 : (gained ? 26 : -26) * t);
             }
-            bool lost = spentAt >= rewardAt;
+            bool lost = !gained && spentAt >= rewardAt;
             wallet.color = Color.Lerp(lost ? SpentColor : EarnedColor, walletColor, Mathf.Clamp01(lost ? t : earned));
         }
     }
