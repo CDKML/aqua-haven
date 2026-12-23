@@ -67,6 +67,13 @@ The playtest found the base ring too big, so level 0 shrinks it and upgrades gro
 | | 4 | +40% | 4,000 | Boost 3 |
 | | 5 | +45% | 9,000 | Boost 4 |
 
+## Momo, feeder (#280)
+
+| Upgrade | Levels | Prices | Opens |
+| --- | --- | --- | --- |
+| **Swim speed** | 1.8, 2.6, 3.6, 5 units/s | 200, 1,000, 4,000 | Momo owned |
+| **Rest between meals** | 5, 3.5, 2, 0.8 s | 200, 1,000, 4,000 | Momo owned |
+
 ## Bloo, guardian (#165)
 
 | Upgrade | Values from level 0 | Prices | Unlock |

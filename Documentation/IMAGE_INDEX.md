@@ -15,7 +15,8 @@ Use the Unity sprites for implementation and the concept sheets for visual direc
 | Koro | [Koro](../AquaHaven/Assets/AquaHaven/Content/Art/Koro.png) | [Coin pickup](Screenshots/Pickup.png) |
 | Bloo | [Bloo](../AquaHaven/Assets/AquaHaven/Content/Art/Bloo.png) · [BlooPuff](../AquaHaven/Assets/AquaHaven/Content/Art/BlooPuff.png) · [BlooShove](../AquaHaven/Assets/AquaHaven/Content/Art/BlooShove.png) · [BlooRing](../AquaHaven/Assets/AquaHaven/Content/Art/BlooRing.png) | [Pose sheet](References/BlooConcept.png) · [BlooSwimPhone](Screenshots/BlooSwimPhone.png) · [BlooInflatePhone](Screenshots/BlooInflatePhone.png) · [BlooRepelPhone](Screenshots/BlooRepelPhone.png) · [BlooInGameBrace](Screenshots/BlooInGameBrace.png) · [BlooInGameShove](Screenshots/BlooInGameShove.png) |
 | Chomper | [Chomper](../AquaHaven/Assets/AquaHaven/Content/Art/Chomper.png) · [Ripple](../AquaHaven/Assets/AquaHaven/Content/Art/Ripple.png) | [Concept](References/ChomperConcept.png) · [Phone lineup](Screenshots/ChomperLineupPhone.png) |
-| Sera and Momo | No individual Unity sprites yet | [Cast concepts](References/OriginalCast.png) |
+| Momo | Five poses in `Content/Art` | [Poses and sources](Momo/README.md) |
+| Sera | No individual Unity sprites yet | [Cast concepts](References/OriginalCast.png) |
 
 [Possible future threats](GAME_DESIGN.md#threats-and-defense) include Eelshade, Bubble Thief, Inkling, Reefcrab and Parasite Swarm. No individual sprites found.
 

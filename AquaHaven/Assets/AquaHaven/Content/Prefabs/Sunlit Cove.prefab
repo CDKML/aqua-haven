@@ -479,6 +479,8 @@ MonoBehaviour:
   adventureRetry: {fileID: 8300000, guid: fb476532fb38487f9a390aa36e3d88e7, type: 3}
   eelCoil: {fileID: 8300000, guid: 392205982d094e9b91dafc29b2bf7de9, type: 3}
   eelRelease: {fileID: 8300000, guid: 0986118fcd0848ceaf278878712b9f0a, type: 3}
+  momoJoin: {fileID: 8300000, guid: aace10caff1f4c28baed6e81f501a9ac, type: 3}
+  momoDrop: {fileID: 8300000, guid: 473febb57efb4c5fade394ec6adbed5d, type: 3}
   crabGrip: {fileID: 8300000, guid: 96b134ebc7cd445ea528ddcb6061efad, type: 3}
   crabRelease: {fileID: 8300000, guid: fe56521c92354072a17d81ed74737eba, type: 3}
   dailyShell: {fileID: 8300000, guid: eb62a11b8e2b4e4f85341f7a63c6cdb9, type: 3}

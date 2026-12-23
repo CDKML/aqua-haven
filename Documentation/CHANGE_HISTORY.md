@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.1 · Momo feeds the hungry fish (#280, #281)
+
+Asked for by the owner: a helper that feeds the fish by herself.
+
+**What changed.**
+- **Momo, a pink axolotl, joins the shop for 300 coins.** She swims to the hungriest Goldie, stops beside him and drops a pellet. Then she rests. Each pellet costs the usual 5 coins, and without coins she waits.
+- **She does not take your food limit.** Her pellets are extra, so you can still drop your own.
+- **She hides from Chomper** and feeds nobody until he is gone.
+- **A goal unlocks her:** "Koro catches 10 coins" in Sunlit Cove, "Koro catches 25 coins" in Emerald Forest, and "Feed a grown Goldie inside Lumi's glow" in Forgotten Kingdom. If that goal is already done, she is in the shop at once. In the relaxed Cove she comes after Lumi and Koro.
+- **Two upgrades,** three levels each: swim speed and rest between meals. A sixth tab fits in the upgrade shop.
+- **Codex painted her** in five poses and made her two sounds (#281). Codex's hand also replaces the one drawn in code in 0.2.0 (#287).
+- "How to play" explains her, in all three languages.
+
+**Why the tank still needs you.** Measured over four minutes of play without feeding by hand: untrained, she keeps 3 fish fed, but in a tank of 12 each fish is empty 42% of the time. With all her upgrades (10,400 coins) she looks after all 12.
+
+**Checks.** The full EditMode (338) and PlayMode (64) suites pass. Not yet seen or heard on a phone.
+
 ## 0.2.0 · A tapping hand shows where to touch (#287)
 
 Asked for by the owner: the arrow did not say clearly enough that something has to be touched.

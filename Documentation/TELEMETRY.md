@@ -35,7 +35,7 @@ Unity drops custom events it has no definition for, and rejects an event with a 
 | `tank` | String | Cove, Adventure, Forest, Kingdom |
 | `tankSeconds` | Integer | Age of the tank in seconds of play |
 | `reason` | String | For `tankLeft`: hidden, closed, home, switched, restarted. For `goldieLost`: starved, crushed |
-| `boughtItem` | String | Lumi, Koro, Bloo, or an upgrade name |
+| `boughtItem` | String | Lumi, Koro, Bloo, Momo, or an upgrade name |
 | `enemy` | String | Chomper, Eelshade, Reefcrab. For `tankLeft` and `goldieLost`, the enemy in the tank at that moment, or none |
 | `result` | String | restored, noFish |
 | `beaten` | Boolean | Driven off, rather than leaving by himself |

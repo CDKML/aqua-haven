@@ -14,7 +14,7 @@ namespace AquaHaven.Tests
         // Samples the game overwrites before anyone sees them, and names that stay the same.
         static readonly HashSet<string> NotTranslated = new HashSet<string>
         {
-            "Goldie", "Goldies", "Lumi", "Koro", "Bloo", "Aqua Haven", "Goldie  2D", "X", "Adventure", "Cove",
+            "Goldie", "Goldies", "Lumi", "Koro", "Bloo", "Momo", "Aqua Haven", "Goldie  2D", "X", "Adventure", "Cove",
             "Choose how to play", "Motion", "Speed", "Raise 3 Goldies    1 / 3", "1 → 2 pellets in the water at once",
             "Cozy and endless. Raise your fish at your own pace; none is ever lost.",
             "The Sunlit Cove story: guard your fish from Chomper and restore the reef.",

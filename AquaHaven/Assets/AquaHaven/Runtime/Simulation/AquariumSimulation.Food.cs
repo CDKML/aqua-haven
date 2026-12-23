@@ -11,7 +11,7 @@ namespace AquaHaven
             get
             {
                 int count = 0;
-                foreach (var d in State.food) if (d.active) count++;
+                foreach (var d in State.food) if (d.active && d.tier != Drop.Served) count++;
                 return count;
             }
         }

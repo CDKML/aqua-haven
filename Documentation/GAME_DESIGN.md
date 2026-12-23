@@ -47,7 +47,7 @@ Guarantee first food and early tutorial reward; recovery pellet if no coins or r
 | Koro | Collector | Picks up floor coins; optional later streak speed boost |
 | Bloo | Defender | Repels threat near allies with cooldown; show protection radius during danger |
 | Sera | Rare producer | Later pearl production bonus for nearby distinct species |
-| Momo | Food assistant | Later distributes existing pellets to hungry fish; no free duplication |
+| Momo | Food assistant | Feeds the hungriest fish for the usual price of food, then rests; hides from Chomper (#280) |
 
 M2 only: Goldie, Lumi, Koro. Use configurable radii, maximum one strongest modifier of each type, deterministic ordering, no multiplicative stacking. Apply production modifier to progress rate (not retroactive coin grants); preserve progress when leaving aura. Koro uses the same atomic collect operation as player input. Show a short, contextual explanation when the first link activates. Prototype with placeholders before production assets. Later test plant food production, energy and additional synergies independently; no general-purpose graph engine yet.
 

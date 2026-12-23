@@ -111,13 +111,14 @@ namespace AquaHaven
                 (Pic.Lumi, "Lumi: fish inside her light make coins faster. They carry a small coin sign."),
                 (Pic.Koro, "Koro: picks up the coins you miss."),
                 (Pic.Bloo, "Bloo: pushes Chomper away from your fish."),
+                (Pic.Momo, "Momo: feeds your hungry fish. Each meal costs the usual price."),
                 (Pic.Chomper, "Chomper scares your fish and steals coins. Tap him again and again to drive him off."),
             };
             for (int i = 0; i < rows.Length; i++)
             {
-                float x = i < 4 ? -245 : 245, y = 236 - i % 4 * 138;
-                Picture("Picture", plate, Picture(rows[i].Item1), x - 180, y, 100, 100).preserveAspect = true;
-                var words = Caption(plate, rows[i].Item2, x + 56, y, 350, 128, 26);
+                float x = i < 4 ? -245 : 245, y = i < 4 ? 236 - i * 138 : 244 - (i - 4) * 114;
+                Picture("Picture", plate, Picture(rows[i].Item1), x - 180, y, i < 4 ? 100 : 88, i < 4 ? 100 : 88).preserveAspect = true;
+                var words = Caption(plate, rows[i].Item2, x + 56, y, 350, i < 4 ? 128 : 112, i < 4 ? 26 : 24);
                 words.alignment = TextAnchor.MiddleLeft;
             }
             ShareButton(plate, "Got it", 300, 88, 0, -346, () => { game.Sound.Click(); ShowHelp(false); });

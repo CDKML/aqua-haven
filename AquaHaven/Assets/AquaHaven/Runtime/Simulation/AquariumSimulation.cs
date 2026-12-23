@@ -235,6 +235,7 @@ namespace AquaHaven
             if (Ecosystem && State.lumi) MoveLumi();
             // Bloo acts before Chomper hunts, so an inflation can stop a lunge in the same tick.
             if (Ecosystem && State.bloo) UpdateBloo();
+            if (Ecosystem && State.momo) UpdateMomo();
             if (Ecosystem) UpdateEncounter();
             if (Ecosystem) UpdateEel();
             if (Ecosystem) UpdateCrab();
