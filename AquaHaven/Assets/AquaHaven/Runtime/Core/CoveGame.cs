@@ -145,6 +145,7 @@ namespace AquaHaven
             Simulation.CrabFreed += OnCrabFreed;
             Simulation.Crushed += OnCrushed;
             Simulation.BlooRepelled += OnBlooRepelled;
+            Simulation.MomoFed += fish => { view.MomoServed(fish); sound.MomoFeeds(); dirty = true; };
             Simulation.CoinStolen += from => view.CoinStolen(from, Simulation.Acting);
             Simulation.LootSettled += OnLootSettled;
             Simulation.TreasureArrived += OnTreasureArrived;
@@ -323,6 +324,7 @@ namespace AquaHaven
             view.DrawEel(Simulation, dt);
             view.DrawCrab(Simulation, dt);
             view.DrawBloo(Simulation, dt);
+            view.DrawMomo(Simulation, dt);
             view.DrawDying(Mathf.Min(.1f, Time.unscaledDeltaTime));
             if (strandedPending && view.Dying == 0)
             {
@@ -464,6 +466,26 @@ namespace AquaHaven
             else hud.Notify(Say("Collect more coins"));
         }
 
+        // Momo, who feeds the fish (#280), one per tank.
+        public void BuyMomo()
+        {
+            if (Simulation.State.momo)
+            {
+                hud.Notify(Say("One Momo per tank"));
+                return;
+            }
+            if (Simulation.BuyMomo())
+            {
+                sound.MomoJoins();
+                dirty = true;
+                metrics?.Bought("Momo", 1);
+                hud.Notify(Say("Momo joined! She feeds your hungry fish"), 2.5f);
+                return;
+            }
+            sound.Purchase(false);
+            hud.Notify(Say("Collect more coins"));
+        }
+
         // Bloo, the defender (#48, #49): offered once Chomper has appeared, one per tank.
         public void BuyBloo()
         {
@@ -515,7 +537,7 @@ namespace AquaHaven
             return true;
         }
 
-        const MissionUnlock Introduced = MissionUnlock.Lumi | MissionUnlock.Koro | MissionUnlock.Bloo;
+        const MissionUnlock Introduced = MissionUnlock.Lumi | MissionUnlock.Koro | MissionUnlock.Bloo | MissionUnlock.Momo;
         readonly System.Collections.Generic.List<int> introductions = new System.Collections.Generic.List<int>(4);
 
         // Nothing else on screen and Chomper away, so the window interrupts nothing.

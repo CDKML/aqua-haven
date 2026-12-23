@@ -65,6 +65,11 @@ namespace AquaHaven
         public int reefLevel;
         // Bloo's upgrade levels (#165); older saves start them at 0.
         public int blooRangeLevel, blooRechargeLevel, blooPowerLevel;
+        // Momo, who feeds the fish (#280): owned, where she swims, seconds she still rests, meals so far, upgrade levels.
+        public bool momo;
+        public Vector2 momoPos;
+        public float momoRest;
+        public int momoMeals, momoSpeedLevel, momoRestLevel;
         public bool missionsStarted;
         // The first steps (#245): the step a new player is on (0: none), and the coins collected when Earn began.
         public int guide, guideCoins;
@@ -91,7 +96,8 @@ namespace AquaHaven
             if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||
                 !LevelValid(reefLevel) || !LevelValid(blooRangeLevel) || !LevelValid(blooRechargeLevel) ||
-                !LevelValid(blooPowerLevel)) return false;
+                !LevelValid(blooPowerLevel) || !LevelValid(momoSpeedLevel) || !LevelValid(momoRestLevel)) return false;
+            if (!Inside(momoPos) || !TimeValid(momoRest) || momoMeals < 0) return false;
             if (!TimeValid(keepsakeIn) || !TimeValid(lantern) || keepsakeUses < 0) return false;
             if (!TimeValid(treasureIn) || treasures < 0 || (treasure.active && (!Inside(treasure.pos) || !TimeValid(treasure.age) ||
                 !TimeValid(treasure.floor)))) return false;
@@ -169,5 +175,7 @@ namespace AquaHaven
         // What the coin is (#27): 0 a coin, Pearl a rare pearl from a fully grown, content Goldie.
         public int tier;
         public const int Pearl = 1;
+        // A pellet from Momo (#280), which does not count against the player's food limit.
+        public const int Served = 2;
     }
 }

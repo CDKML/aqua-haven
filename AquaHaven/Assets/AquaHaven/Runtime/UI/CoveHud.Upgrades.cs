@@ -31,6 +31,7 @@ namespace AquaHaven
             new[] { Upgrade.LumiRadius, Upgrade.LumiBoost },
             new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower },
             new[] { Upgrade.Reef },
+            new[] { Upgrade.MomoSpeed, Upgrade.MomoRest },
         };
         static readonly Color TabChosen = new Color(.96f, .78f, .3f), TabOther = new Color(1, .94f, .82f);
         // Dark ink on the mint pill; faded while the player is short of coins.
@@ -109,13 +110,16 @@ namespace AquaHaven
             int shown = 0;
             for (int i = 0; i < upgradeTabs.Length; i++) if (TabOpen(i)) shown++;
             int slot = 0;
+            // Six tabs only fit a little closer together (#280).
+            float step = shown > 5 ? 200 : TabStep;
             for (int i = 0; i < upgradeTabs.Length; i++)
             {
                 bool open = TabOpen(i);
                 upgradeTabs[i].gameObject.SetActive(open);
                 if (!open) continue;
                 var rect = (RectTransform)upgradeTabs[i].transform;
-                rect.anchoredPosition = new Vector2((slot++ - (shown - 1) * .5f) * TabStep, rect.anchoredPosition.y);
+                rect.anchoredPosition = new Vector2((slot++ - (shown - 1) * .5f) * step, rect.anchoredPosition.y);
+                rect.localScale = Vector3.one * (step / TabStep);
                 upgradeTabs[i].targetGraphic.color = i == upgradeTab ? TabChosen : TabOther;
             }
             var list = TabUpgrades[upgradeTab];
@@ -145,7 +149,8 @@ namespace AquaHaven
         public static string UpgradeName(Upgrade upgrade) => upgrade switch
         {
             Upgrade.Food => Say("Food limit"),
-            Upgrade.KoroSpeed => Say("Swim speed"),
+            Upgrade.KoroSpeed or Upgrade.MomoSpeed => Say("Swim speed"),
+            Upgrade.MomoRest => Say("Rest between meals"),
             Upgrade.KoroPickup => Say("Pickup time"),
             Upgrade.KoroSense => Say("Landing sense"),
             Upgrade.LumiRadius => Say("Glow size"),
@@ -167,7 +172,10 @@ namespace AquaHaven
                     return !top ? Say("{0} → {1} pellets in the water at once", Number(now), Number(next))
                         : now == 1 ? Say("{0} pellet in the water at once", Number(now))
                         : Say("{0} pellets in the water at once", Number(now));
+                case Upgrade.MomoRest:
+                    return top ? Say("{0} s between meals", Number(now)) : Say("{0} → {1} s between meals", Number(now), Number(next));
                 case Upgrade.KoroSpeed:
+                case Upgrade.MomoSpeed:
                     return top ? Say("{0} units/s", Number(now)) : Say("{0} → {1} units/s", Number(now), Number(next));
                 case Upgrade.KoroPickup:
                     return top ? Say("{0} s per coin", Number(now)) : Say("{0} → {1} s per coin", Number(now), Number(next));

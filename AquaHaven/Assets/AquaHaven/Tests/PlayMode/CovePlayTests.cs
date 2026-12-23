@@ -2845,6 +2845,92 @@ namespace AquaHaven.Tests
             finally { InputSystem.RemoveDevice(mouse); }
         }
 
+        // Momo (#280): bought in the shop, she swims to a hungry fish, feeds it, hides from Chomper and has her upgrades.
+        [UnityTest] public IEnumerator MomoFeedsTheHungryFish()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            sim.EncountersEnabled = false;
+            var hud = Object.FindAnyObjectByType<CoveHud>();
+            var fish = State.fish[0];
+            fish.stage = 1;
+            fish.fullness = 1;
+            State.lumi = State.koro = State.linkSeen = State.firstMeal = true;
+            State.balance = 1000;
+            yield return null;
+            yield return null;
+            Assert.True(GameObject.Find("Buy Momo"), "in the shop once Lumi and Koro are here");
+            yield return Capture("MomoShopPhone",1067,480);
+            Assert.IsNull(view.MomoLook);
+            game.BuyMomo();
+            yield return null;
+            yield return null;
+            Assert.IsNull(GameObject.Find("Buy Momo"), "one per tank");
+            Assert.NotNull(view.MomoLook);
+            fish.pos = fish.goal = new Vector2(-3, .5f);
+            State.momoPos = new Vector2(3, -1);
+            fish.fullness = .1f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual("MomoCarry", view.MomoLook);
+            State.momoPos = new Vector2(.4f, 1);
+            yield return Capture("MomoCarryPhone",1067,480);
+            for (float t = 0; t < 8 && State.momoMeals == 0; t += Time.unscaledDeltaTime) yield return null;
+            Assert.AreEqual(1, State.momoMeals);
+            yield return null;
+            Assert.AreEqual("MomoDrop", view.MomoLook);
+            yield return Capture("MomoDropPhone",1067,480);
+            hud.PressUpgrades();
+            yield return null;
+            Assert.True(hud.UpgradeTabShowing(5));
+            hud.PressUpgradeTab(5);
+            yield return null;
+            Assert.AreEqual(2, hud.UpgradeRowsShown);
+            StringAssert.StartsWith("Swim speed | ", hud.UpgradeRowText(0));
+            StringAssert.StartsWith("Rest between meals | ", hud.UpgradeRowText(1));
+            State.bloo = true;
+            yield return Capture("MomoUpgradesPhone",1067,480);
+            hud.PressUpgradeClose();
+            yield return null;
+            State.chomper.phase = (int)ChomperPhase.Active;
+            State.chomper.health = 8;
+            State.chomper.pos = new Vector2(6, 1);
+            yield return new WaitForSecondsRealtime(1);
+            Assert.AreEqual("MomoTuck", view.MomoLook);
+            yield return Capture("MomoHidesPhone",1067,480);
+        }
+
+        // #280: in an Adventure a goal brings Momo to the shop, once its reward is taken.
+        [UnityTest] public IEnumerator AGoalBringsMomo()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            CoveGame.Guided = true;
+            Words.Language = Language.Spanish;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var sim = game.Simulation;
+            State.guide = 0;
+            State.missionsStarted = true;
+            State.lumi = State.koro = State.linkSeen = State.firstMeal = true;
+            State.chomper.nextIn = 1e6f;
+            State.goals |= 63;
+            State.owed |= 1 << 5;
+            yield return null;
+            Assert.False(sim.MomoUnlocked, "not before the reward is taken");
+            Assert.True(game.OpenReward());
+            StringAssert.Contains("Momo: ", hud.MissionDoneText);
+            StringAssert.Contains(Words.Say("Unlock {0}", "Momo"), hud.MissionDoneText);
+            yield return Capture("MomoGoalPhone",1067,480);
+            game.ContinueMission();
+            yield return null;
+            yield return null;
+            Assert.True(sim.MomoUnlocked);
+            Assert.True(GameObject.Find("Buy Momo"));
+            yield return Capture("MomoOfferPhone",1067,480);
+        }
+
         [UnityTest] public IEnumerator HelperPurchasesAndMovement()
         {
             var sim = game.Simulation;

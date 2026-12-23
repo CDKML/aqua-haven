@@ -7,7 +7,7 @@ namespace AquaHaven
     // the tank needs more than one pellet; a helper's upgrades open once that helper is owned (PROGRESSION.md).
     public sealed partial class AquariumSimulation
     {
-        public const int UpgradeCount = (int)Upgrade.BlooPower + 1;
+        public const int UpgradeCount = (int)Upgrade.MomoRest + 1;
 
         public int Level(Upgrade upgrade) => LevelSlot(upgrade);
 
@@ -22,6 +22,7 @@ namespace AquaHaven
             Upgrade.LumiRadius or Upgrade.LumiBoost => Ecosystem && State.lumi,
             Upgrade.Reef => Mode.IsAdventure() && Granted(MissionUnlock.Chomper),
             Upgrade.BlooRange or Upgrade.BlooRecharge or Upgrade.BlooPower => BlooOwned,
+            Upgrade.MomoSpeed or Upgrade.MomoRest => Ecosystem && State.momo,
             _ => Ecosystem && State.koro,
         };
 
@@ -71,6 +72,8 @@ namespace AquaHaven
                 case Upgrade.BlooRange: return ref State.blooRangeLevel;
                 case Upgrade.BlooRecharge: return ref State.blooRechargeLevel;
                 case Upgrade.BlooPower: return ref State.blooPowerLevel;
+                case Upgrade.MomoSpeed: return ref State.momoSpeedLevel;
+                case Upgrade.MomoRest: return ref State.momoRestLevel;
                 default: return ref State.foodLevel;
             }
         }

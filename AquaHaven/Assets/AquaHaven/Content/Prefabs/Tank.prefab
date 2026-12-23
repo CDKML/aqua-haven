@@ -819,6 +819,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7b34a3340b5941daad485f9653c36f3b, type: 3}
   - {fileID: 21300000, guid: c1e9e91224404459a333cd85afa4d1b1, type: 3}
   keepsakeSand: {fileID: 21300000, guid: 4dbbfec0a2164cad875046afafbd8a88, type: 3}
+  momoPoses:
+  - {fileID: 21300000, guid: 688c6526325047cfa5f3bd563bad3d18, type: 3}
+  - {fileID: 21300000, guid: ffd59e4cc8224d39adbe71640fe0931a, type: 3}
+  - {fileID: 21300000, guid: 460923f1bcb54857888ad884fa2da6b8, type: 3}
+  - {fileID: 21300000, guid: f3df5f4d174b4582880270023941e1e5, type: 3}
+  - {fileID: 21300000, guid: c91900d79828405aa279adb651331afa, type: 3}
   koroStepA: {fileID: 21300000, guid: 2a3b4be7ed7447019110bc24e0918928, type: 3}
   koroStepB: {fileID: 21300000, guid: 37db27f382064668884bab4dd8e5bffd, type: 3}
   koroGrab: {fileID: 21300000, guid: 0b8efb3f019e45ddb794bfe95845f409, type: 3}

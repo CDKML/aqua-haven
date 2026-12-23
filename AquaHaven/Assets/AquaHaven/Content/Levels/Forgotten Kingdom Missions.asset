@@ -69,9 +69,9 @@ MonoBehaviour:
     count: 0
     grown: 0
     reward: 125
-    grants: 0
+    grants: 16
     requires: 1
-    tip: 
+    tip: She feeds your hungry fish with your coins
     bonus: 0
   - title: Crown of the deep
     goal: Restore the palace and fill the tank with grown Goldies

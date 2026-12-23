@@ -747,6 +747,22 @@ namespace AquaHaven.Editor
             Debug.Log("Eelshade installed");
         }
 
+        // Momo's poses and cues (#280, #281), and the hand that shows where to touch (#287).
+        [MenuItem("AquaHaven/Install Momo")]
+        public static void InstallMomo()
+        {
+            Object Need(Object asset, string name) => asset ? asset : throw new System.InvalidOperationException(name);
+            Object Cue(string name) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+name+".wav"),name);
+            Object Pose(string name) => Need(SpriteOf(name),name);
+            Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
+                "momoPoses",new[] { Pose("Momo"),Pose("MomoSwim"),Pose("MomoCarry"),Pose("MomoDrop"),Pose("MomoTuck") }));
+            Edit(Prefabs+"HUD.prefab", root => Link(root.GetComponentInChildren<CoveHud>(true),
+                "tapHand",Pose("TapHand"),"tapRingPicture",Pose("TapRing")));
+            Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),"momoJoin",Cue("MomoJoin"),"momoDrop",Cue("MomoDrop")));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Momo installed");
+        }
+
         // Koro's poses (#212) and the material that bends Lumi's tentacles and Bloo's tail (#85).
         [MenuItem("AquaHaven/Install Helper Motion")]
         public static void InstallHelperMotion()

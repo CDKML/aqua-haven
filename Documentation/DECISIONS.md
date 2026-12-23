@@ -1,5 +1,14 @@
 # Prototype decisions · 2026-12-13
 
+## Momo feeds for the price of food (#280)
+
+The owner put a helper that feeds the fish next on the list on 2026-12-23.
+
+- **She saves taps, not coins.** Each pellet costs the usual price, so owning her never makes the tank richer by itself.
+- **Beside the food limit, not inside it.** Her pellets are marked as served and do not count. Otherwise buying her would block the player's own feeding.
+- **A limit on what she can do.** Untrained she looks after about three fish. Only all her upgrades, 10,400 coins, cover a full tank. While Chomper hunts she hides.
+- **Unlocked late,** by a goal after both Koro and Lumi, when a tank has more mouths than a player wants to feed by hand.
+
 ## A finished goal pauses, and a tap takes its reward (#282)
 
 The owner asked for this on 2026-12-23. It replaces "When play stops" of #109, where coin goals only turned the pill gold while play carried on.

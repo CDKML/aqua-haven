@@ -18,6 +18,8 @@ namespace AquaHaven
         [SerializeField] AudioClip starveWarning, fishLost, enemyLoss, adventureRetry;
         [Tooltip("Eelshade (#179): two falling notes as it coils, the same two rising as Lumi is free")]
         [SerializeField] AudioClip eelCoil, eelRelease;
+        [Tooltip("Momo (#280): joining, and letting go of a pellet")]
+        [SerializeField] AudioClip momoJoin, momoDrop;
         [Tooltip("Reefcrab (#196): both claws on the gate, and the last one coming loose")]
         [SerializeField] AudioClip crabGrip, crabRelease;
         [Tooltip("The daily shell opening (#254), the first look at a new aquarium (#253), and a stronger Chomper in place of his usual warning (#255)")]
@@ -226,6 +228,8 @@ namespace AquaHaven
         }
 
         public void Feed() => effects.PlayOneShot(pellet, .55f);
+        public void MomoJoins() => effects.PlayOneShot(momoJoin, .6f);
+        public void MomoFeeds() => effects.PlayOneShot(momoDrop, .4f);
         public void Click() => ui.PlayOneShot(click, .55f);
 
         // The win screen (#80): the growth flourish, louder, with the music ducked under it.

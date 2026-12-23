@@ -12,7 +12,7 @@ namespace AquaHaven
     public sealed partial class CoveHud
     {
         // The pictures goals are told with, in the order of goalPictures.
-        enum Pic { Goldie, Grown, FullGrown, Lumi, Koro, Bloo, Chomper, Coin, Pellet, Reef }
+        enum Pic { Goldie, Grown, FullGrown, Lumi, Koro, Bloo, Chomper, Coin, Pellet, Reef, Momo }
 
         [Header("Goals (#84, #201)")]
         [SerializeField] Button missionPill;
@@ -34,7 +34,7 @@ namespace AquaHaven
         const float CelebrateSeconds = 2.6f, PillRefresh = .25f;
         const int GoalsPerRow = 4;
         static readonly Vector2 GoalStep = new Vector2(232, 272);
-        static readonly MissionUnlock[] Arrivals = { MissionUnlock.Lumi, MissionUnlock.Koro, MissionUnlock.Bloo, MissionUnlock.Chomper };
+        static readonly MissionUnlock[] Arrivals = { MissionUnlock.Lumi, MissionUnlock.Koro, MissionUnlock.Bloo, MissionUnlock.Momo, MissionUnlock.Chomper };
         Image pillFace;
         Color pillColor, pillTextColor;
         bool pillGolden;
@@ -133,7 +133,7 @@ namespace AquaHaven
         };
 
         Sprite Portrait(MissionUnlock who) => Picture(who == MissionUnlock.Lumi ? Pic.Lumi : who == MissionUnlock.Koro
-            ? Pic.Koro : who == MissionUnlock.Bloo ? Pic.Bloo : Pic.Chomper);
+            ? Pic.Koro : who == MissionUnlock.Bloo ? Pic.Bloo : who == MissionUnlock.Momo ? Pic.Momo : Pic.Chomper);
 
         // The first thing a goal waits for: buying a helper, or Chomper's visits.
         static MissionUnlock First(MissionUnlock some)

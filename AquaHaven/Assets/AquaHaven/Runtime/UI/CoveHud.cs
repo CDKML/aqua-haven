@@ -30,7 +30,7 @@ namespace AquaHaven
         int shopSlots = -1;
         float shopWidth = -1;
         const float ShopStep = 296, SlotWidth = 283;
-        readonly Button[] shopOrder = new Button[4];
+        readonly Button[] shopOrder = new Button[5];
         bool full;
         [SerializeField] Transform coin;
         RectTransform safe;
@@ -60,6 +60,7 @@ namespace AquaHaven
             lumiLabel.text = $"Lumi   {rules.LumiPrice}";
             koroLabel.text = $"Koro   {rules.KoroPrice}";
             blooLabel.text = $"Bloo   {rules.BlooPrice}";
+            BuildMomo();
             MenuExtras();
             CoachFrame();
             lumi.onClick.AddListener(() => game.BuyHelper(true));
@@ -322,15 +323,16 @@ namespace AquaHaven
             // only what is still for sale, so it empties as the tank fills up (#204).
             var sim = game.Simulation;
             // One thing at a time for a new player (#245): helpers wait until the first steps are over.
-            bool shop = !sim.Guiding && (sim.LumiUnlocked || sim.KoroUnlocked || sim.BlooUnlocked);
+            bool shop = !sim.Guiding && (sim.LumiUnlocked || sim.KoroUnlocked || sim.BlooUnlocked || sim.MomoUnlocked);
             bool lumiOpen = shop && sim.LumiUnlocked && !state.lumi, koroOpen = shop && sim.KoroUnlocked && !state.koro,
-                defender = shop && sim.BlooUnlocked && !state.bloo, room = state.fish.Count < rules.Capacity &&
+                defender = shop && sim.BlooUnlocked && !state.bloo, feeder = shop && sim.MomoUnlocked && !state.momo, room = state.fish.Count < rules.Capacity &&
                 (!sim.Guiding || sim.Guide >= GuideStep.Buy);
             if (buy.gameObject.activeSelf != room) buy.gameObject.SetActive(room);
             if (lumi.gameObject.activeSelf != lumiOpen) lumi.gameObject.SetActive(lumiOpen);
             if (koro.gameObject.activeSelf != koroOpen) koro.gameObject.SetActive(koroOpen);
             if (bloo.gameObject.activeSelf != defender) bloo.gameObject.SetActive(defender);
-            if (shop) ArrangeShop((lumiOpen ? 1 : 0) | (koroOpen ? 2 : 0) | (defender ? 4 : 0) | (room ? 8 : 0));
+            if (momo.gameObject.activeSelf != feeder) momo.gameObject.SetActive(feeder);
+            if (shop) ArrangeShop((lumiOpen ? 1 : 0) | (koroOpen ? 2 : 0) | (defender ? 4 : 0) | (room ? 8 : 0) | (feeder ? 16 : 0));
             // In Adventure the mission pill takes over from the goal chip (#84).
             bool showGoal = !shop && !HasMissions;
             if (goal.transform.parent.gameObject.activeSelf != showGoal) goal.transform.parent.gameObject.SetActive(showGoal);
@@ -375,9 +377,9 @@ namespace AquaHaven
             DrawRewards();
         }
 
-        // The shop row (Goldie, Lumi, Koro, then Bloo) stays centred between the balance and the pause button,
+        // The shop row (Goldie, Lumi, Koro, Bloo, then Momo) stays centred between the balance and the pause button,
         // shrinking only when the slots would touch them (#49). Runs when the slot count or safe width changes.
-        // Lays out the slots whose bits are set in `open` (1 Lumi, 2 Koro, 4 Bloo, 8 Goldie).
+        // Lays out the slots whose bits are set in `open` (1 Lumi, 2 Koro, 4 Bloo, 8 Goldie, 16 Momo).
         void ArrangeShop(int open)
         {
             float available = safe.rect.width;
@@ -388,6 +390,7 @@ namespace AquaHaven
             if ((open & 1) != 0) shopOrder[count++] = lumi;
             if ((open & 2) != 0) shopOrder[count++] = koro;
             if ((open & 4) != 0) shopOrder[count++] = bloo;
+            if ((open & 16) != 0) shopOrder[count++] = momo;
             shopWidth = available;
             if (count == 0) return;
             float leftEnd = HudLayout.Span(balance, available).y;
@@ -430,12 +433,13 @@ namespace AquaHaven
             // The very first thing to do is feed Goldie, so nothing else is pointed out before that (#245).
             var next = !state.firstMeal || (game.Simulation.Guiding && game.Simulation.Guide != GuideStep.Buy) ? CoachTarget.None : Coach.Next(state.fish.Count, rules.Capacity, state.balance, game.Simulation.GoldiePrice,
                 game.Simulation.LumiUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice, game.Simulation.KoroUnlocked,
-                game.Simulation.BlooUnlocked, state.bloo, rules.BlooPrice);
+                game.Simulation.BlooUnlocked, state.bloo, rules.BlooPrice,
+                game.Simulation.MomoUnlocked, state.momo, rules.MomoPrice);
             if (next != coached)
             {
                 coached = next;
                 Button target = next == CoachTarget.Goldie ? buy : next == CoachTarget.Lumi ? lumi :
-                    next == CoachTarget.Koro ? koro : next == CoachTarget.Bloo ? bloo : null;
+                    next == CoachTarget.Koro ? koro : next == CoachTarget.Bloo ? bloo : next == CoachTarget.Momo ? momo : null;
                 coachFrame.gameObject.SetActive(target);
                 if (target)
                 {
@@ -482,6 +486,7 @@ namespace AquaHaven
             if (state.lumi && !state.linkSeen) return Say("Feed a grown Goldie inside Lumi's glow");
             if (sim.KoroUnlocked && !state.koro) return Say("Koro picks up fallen coins for you");
             if (sim.BlooUnlocked && !state.bloo) return Say("Bloo guards your fish from Chomper");
+            if (sim.MomoUnlocked && !state.momo) return Say("Momo feeds your hungry fish for you");
             // The first food upgrade, once the player can afford it (#114).
             if (state.foodLevel == 0 && sim.CanAffordUpgrade(Upgrade.Food)) return Say("Upgrades: drop more food at once");
             // The reef (#13): its first stage once affordable, and the last step to Sanctuary on a complete tank.

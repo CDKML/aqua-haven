@@ -196,6 +196,16 @@ namespace AquaHaven
         [Tooltip("How far Bloo keeps from the fish it guards, on Chomper's side (above the school when calm)")]
         [SerializeField, Min(0)] float blooGuardGap = 1.8f;
 
+        [Header("Momo, who feeds the fish (#280)")]
+        [Tooltip("Price; in Adventure a goal unlocks her")]
+        [SerializeField, Min(1)] int momoPrice = 300;
+        [Tooltip("Her swimming speed at each level")]
+        [SerializeField] UpgradeTrack momoSpeed = new UpgradeTrack(new[] { 1.8f, 2.6f, 3.6f, 5 }, new[] { 200, 1000, 4000 });
+        [Tooltip("Seconds she rests after each meal, at each level")]
+        [SerializeField] UpgradeTrack momoRest = new UpgradeTrack(new[] { 5, 3.5f, 2, .8f }, new[] { 200, 1000, 4000 });
+        [Tooltip("She feeds fish at or below this fullness")]
+        [SerializeField, Range(Hunger.HungryAt, 1)] float momoServesBelow = .32f;
+
         [Header("Hunger cue")]
         [Tooltip("Fish below this fullness show a faint hunger bubble and a muted body tint")]
         [SerializeField, Range(Hunger.HungryAt, 1)] float peckishBelow = .5f;
@@ -289,6 +299,8 @@ namespace AquaHaven
             Upgrade.BlooRange => Mathf.Max(.1f, blooRange.Value(level, 1.8f)),
             Upgrade.BlooRecharge => Mathf.Max(Step, blooRecharge.Value(level, 4)),
             Upgrade.BlooPower => Mathf.Max(0, blooPower.Value(level, 2)),
+            Upgrade.MomoSpeed => Mathf.Max(.1f, momoSpeed.Value(level, 1.8f)),
+            Upgrade.MomoRest => Mathf.Max(Step, momoRest.Value(level, 5)),
             _ => koroSense.Value(level, 0),
         };
 
@@ -302,6 +314,8 @@ namespace AquaHaven
             Upgrade.BlooRange => blooRange,
             Upgrade.BlooRecharge => blooRecharge,
             Upgrade.BlooPower => blooPower,
+            Upgrade.MomoSpeed => momoSpeed,
+            Upgrade.MomoRest => momoRest,
             _ => koroSense,
         };
         public int Price => goldiePrice;
@@ -339,6 +353,8 @@ namespace AquaHaven
         public float ChomperHitRadius => chomperHitRadius;
         public float ChomperCoveLeave => chomperCoveLeave;
         public int BlooPrice => blooPrice;
+        public int MomoPrice => momoPrice;
+        public float MomoServesBelow => momoServesBelow;
         public float KelpReach => kelpReach;
         public float PalacePath => palacePath;
         public float KoroPassage => koroPassage;
