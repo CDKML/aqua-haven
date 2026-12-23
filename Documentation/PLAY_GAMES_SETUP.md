@@ -38,10 +38,10 @@ The project number shown under the game's name in Configuration, and the id of e
 
 ## 3. Before any tester gets it
 
-- **Policy** in English and Spanish, with the texts below.
+- **Policy: done.** Both texts below were published on 23 December 2026 with the owner's authorization, in the [public policy](https://cdkml.github.io/aquahaven-privacy/).
 - **Data safety**, with the table below.
 - **Content rating**, checked again as described below.
-- **Finished build:** compare its permissions and components with the last release, and check that nothing contacts Play Games before the player joins.
+- **Finished build:** checked for 0.2.9 in a development build. No new permission, and the part that would start Google's library with the app is absent. Check the signed bundle too, and that nothing contacts Play Games before the player joins.
 - **From Google Play:** join, send a time, open the boards, leave, and join without a connection. A copy installed by hand has another signature and can't join.
 
 ### Data safety, proposed
