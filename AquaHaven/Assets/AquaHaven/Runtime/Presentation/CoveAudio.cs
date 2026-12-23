@@ -20,6 +20,9 @@ namespace AquaHaven
         [SerializeField] AudioClip eelCoil, eelRelease;
         [Tooltip("Reefcrab (#196): both claws on the gate, and the last one coming loose")]
         [SerializeField] AudioClip crabGrip, crabRelease;
+        [Tooltip("The daily shell opening (#254), the first look at a new aquarium (#253), and a stronger Chomper in place of his usual warning (#255)")]
+        [SerializeField] AudioClip dailyShell, newAquarium, strongEnemy;
+        AudioClip usualWarning;
         [Tooltip("Calm loops of the other tanks (#198); the Cove and Sunlit Cove play the music source's own clip. Same length and tempo as Undertow")]
         [SerializeField] AudioClip forestMusic, kingdomMusic;
 
@@ -255,6 +258,14 @@ namespace AquaHaven
         {
             EnemyLossCues++;
             effects.PlayOneShot(enemyLoss, .7f);
+            Duck();
+        }
+
+        public void ShellOpens() => effects.PlayOneShot(dailyShell, .6f);
+
+        public void Arrive()
+        {
+            effects.PlayOneShot(newAquarium, .6f);
             Duck();
         }
 
@@ -499,7 +510,8 @@ namespace AquaHaven
         {
             if (warningStarted || !chomperWarning || !chomperWarning.clip || simulation.Paused) return;
             warningStarted = true;
-            var clip = chomperWarning.clip;
+            if (!usualWarning) usualWarning = chomperWarning.clip;
+            var clip = chomperWarning.clip = strongEnemy && simulation.Fierce(simulation.ChomperPower) ? strongEnemy : usualWarning;
             // A saved or paused warning resumes at the corresponding point in the telegraph.
             int sample = Mathf.Max(0, Mathf.FloorToInt(simulation.Chomper.timer * clip.frequency));
             if (sample >= clip.samples) return;

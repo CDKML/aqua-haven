@@ -796,6 +796,18 @@ MonoBehaviour:
   eelSwim: {fileID: 21300000, guid: fb361f9ea31d45e5bd30c12566382b57, type: 3}
   eelCoil: {fileID: 21300000, guid: 890e631c470a46d08d0dcdf035ac61ee, type: 3}
   eelStartled: {fileID: 21300000, guid: 1fa07a0d7d424f81a87682243fd44abc, type: 3}
+  shells:
+  - {fileID: 21300000, guid: d9c4fd8ce33443d2b2bca1a6b8a811f5, type: 3}
+  - {fileID: 21300000, guid: 81b0d7cb97ad4518b75e2bb81218538a, type: 3}
+  - {fileID: 21300000, guid: 75285d5a90b64c7e8ef13f996630fb5c, type: 3}
+  keepsakes:
+  - {fileID: 21300000, guid: 3f5b974264354825acf9755676a50326, type: 3}
+  - {fileID: 21300000, guid: b4f104f887d14974a1f1a175e1eec9bc, type: 3}
+  - {fileID: 21300000, guid: 051329cdacb54def86807e331e6f3e3d, type: 3}
+  - {fileID: 21300000, guid: 4808f28c2ed642c0b0f7f2021ef981dc, type: 3}
+  - {fileID: 21300000, guid: 3c49dae11e6143d6a66aead5dd2d00bb, type: 3}
+  - {fileID: 21300000, guid: 7b34a3340b5941daad485f9653c36f3b, type: 3}
+  - {fileID: 21300000, guid: c1e9e91224404459a333cd85afa4d1b1, type: 3}
   koroStepA: {fileID: 21300000, guid: 2a3b4be7ed7447019110bc24e0918928, type: 3}
   koroStepB: {fileID: 21300000, guid: 37db27f382064668884bab4dd8e5bffd, type: 3}
   koroGrab: {fileID: 21300000, guid: 0b8efb3f019e45ddb794bfe95845f409, type: 3}

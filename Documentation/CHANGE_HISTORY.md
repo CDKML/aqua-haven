@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.94 · A daily shell with keepsakes, and three new sounds (#254, #258, #260)
+
+**What changed.**
+- **Daily shell.** Once a player has an aquarium, a shell sits beside Relaxed Cove on the start screen. It opens once a day and holds 75 coins and a keepsake: pearl lantern, glass float, starfish, ship's wheel, message in a bottle, treasure chest and coral crown. The coins go to the next aquarium the player enters.
+- **Keepsakes stay.** One found keepsake can stand on the seabed of every aquarium. Tapping it in the shell's window puts it there or away.
+- **Tomorrow is visible.** The keepsakes still to come show as silhouettes, and the next one is marked "Tomorrow".
+- After the seventh keepsake the shell holds 150 coins a day.
+- **Sounds.** The shell, the first look at a new aquarium, and a stronger Chomper have their own sounds. These are Codex's "A" versions, which Codex recorded as approved by you.
+
+**Why.** You asked for a reason to come back the next day.
+
+**Limits kept.** A missed day takes nothing away, nothing is left to chance or sold, it works offline, and a wrong clock cannot lock it. There are no notifications: they need a new permission and your decision.
+
+**Known and accepted.** Changing the phone's date opens another shell. It only gives coins and decorations in the player's own game.
+
+**Checks.** 44 EditMode and 7 PlayMode tests pass, and the screens were looked at in three languages. The full suites were not run. Checking on a phone, with sound, is next.
+
 ## 0.1.93 · A reason to go to the next aquarium (#253)
 
 **What changed.**
