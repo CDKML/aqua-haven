@@ -1,15 +1,17 @@
 # Setting up the Google Play leaderboards
 
-The owner chose Google Play Games on 23 December 2026 (#300): one board per Adventure aquarium, fastest time first. The game side is built and stays switched off until the four ids below are in `PlayBoards.cs`. Until then Google's library is not in the app and the button is hidden, so other releases can go out as usual.
+The owner chose Google Play Games on 23 December 2026 (#300): one board per Adventure aquarium, fastest time first. The four ids are in `PlayBoards.cs` since 0.2.9, so every build from then on contains Google's library and shows the button. **No build from 0.2.9 on may reach a tester before section 3 is done.** To release something else first, empty the ids for that build: the library and the button go away with them.
 
 Sources: Google's pages on [setup](https://developer.android.com/games/pgs/console/setup), [leaderboards](https://developer.android.com/games/pgs/leaderboards), [publishing](https://developer.android.com/games/pgs/console/publish) and [data collection](https://developer.android.com/games/pgs/data-collection), read on 23 December 2026. Menu names can differ a little in Spanish.
 
-## 1. In Play Console (owner)
+## 1. In Play Console
 
-1. **Create the project.** Open AquaHaven, then Grow users > Play Games Services > Setup and management > Configuration. Choose "No, my game doesn't use Google APIs", name it AquaHaven and create it.
-2. **Consent screen.** Follow the link to Google Cloud, make it available to everyone, with the scopes `games` and `games_lite`, and publish it.
-3. **Credential.** Back in Play Console, Add credential > Android. Create the OAuth client with the package `com.cdkgames.aquahaven` and the SHA-1 of the **app signing key** (App integrity > App signing), not of the upload key. With the wrong one, joining fails in every copy from Google Play.
-4. **Three leaderboards**, all with these settings:
+Done on 23 December 2026 with the owner's authorization, all as drafts. The icons, the Spanish and Italian names and the publishing steps are still open.
+
+1. **Create the project.** Open AquaHaven, then Grow users > Play Games Services > Setup and management > Configuration. It needs a Google Cloud project: create one, reload the page if it is not in the list, and link it.
+2. **Consent screen.** In Google Cloud, choose external users and add the scopes `games` and `games_lite`. The support address must be the signed-in account or a group it manages. It is in test mode now; publish it before the public release.
+3. **Three credentials.** Google Play signs this app with a classic key and a post-quantum key, and lists an earlier key too. Google asks for all three to be [registered](https://support.google.com/googleplay/android-developer/answer/9842756), because the phone's Android version decides which one counts. Create one Android OAuth client for each SHA-1 on the App signing page, with the package `com.cdkgames.aquahaven`, and add each as a credential in Play Console. Not the upload key: with the wrong key, joining fails in copies from Google Play.
+4. **Three leaderboards** ("Marcadores" in Spanish), all with these settings:
 
    | Setting | Value |
    | --- | --- |
@@ -25,30 +27,40 @@ Sources: Google's pages on [setup](https://developer.android.com/games/pgs/conso
    | Emerald Forest | Bosque Esmeralda | Foresta Smeraldo |
    | Forgotten Kingdom | Reino Olvidado | Regno Perduto |
 
-5. **Testers.** In Testers > Release tracks, add the closed Alpha track. Its testers are **not** included by themselves. Access can take a couple of hours.
+5. **Testers.** In Testers > Release tracks, add the closed Alpha track. Its testers are **not** included by themselves. Access can take a couple of hours. The track is connected, but the page counted 0 testers right afterwards, although the track has an active list: look again before testing.
 6. **Do not publish the Play Games project yet.** Testers can use it before that.
 
 ## 2. What the game needs
 
-The project number shown under the game's name in Configuration, and the id of each board. They are inside every installed copy, so they are not secret, but this repository is public: the owner says yes before they are committed.
+The project number shown under the game's name in Configuration, and the id of each board. They are inside every installed copy, so they are not secret. The owner agreed on 23 December 2026 to have them in this public repository.
 
 ## 3. Before any tester gets it
 
 - **Policy** in English and Spanish, with the texts below.
 - **Data safety**, with the table below.
+- **Content rating**, checked again as described below.
 - **Finished build:** compare its permissions and components with the last release, and check that nothing contacts Play Games before the player joins.
 - **From Google Play:** join, send a time, open the boards, leave, and join without a connection. A copy installed by hand has another signature and can't join.
 
 ### Data safety, proposed
 
-Google leaves the answers to the developer. This is our reading, to be confirmed by the owner in the form.
+[Google's page](https://developer.android.com/games/pgs/data-collection) says its library handles the player name and avatar, scores, usage analytics and diagnostics. It does not mention an email address. Data is encrypted in transit, and players can delete it in their Play Games profile. Google leaves the form's answers to the developer, so this is our reading, for the owner to confirm.
 
-| Type | Why | Required? |
-| --- | --- | --- |
-| Personal info > Name, and User IDs | Player name and profile on the boards | Optional |
-| Photos? | The profile picture belongs to the Google profile and the game never reads it. Check the form's own wording | To decide |
-| App activity > Other actions | Best times | Optional |
-| App info > Diagnostics | Google's own library, which works only after joining | Optional |
+| Type in the form | Why | New for us? | Required? |
+| --- | --- | --- | --- |
+| Personal info > Name | Player name on the boards | New | Optional |
+| Personal info > User IDs | Google's player profile. Add App functionality to Analytics | Already declared | Optional |
+| App activity > Other actions | Best times. Google's own example for this row is gameplay | New | Optional |
+| App info > Diagnostics | Google's library, after joining. Add App functionality if the form allows it | Already declared | As it is now |
+
+**For the owner to decide:**
+
+- **Sharing.** Times go to Google and are shown to other players. The form exempts transfers the player starts and expects, and joining is one, but Google doesn't say that this covers leaderboards. Marking Name, User IDs and Other actions as shared is the cautious answer.
+- **Photos.** The avatar belongs to the Google profile and the game never reads it. Google doesn't say whether it counts as a photo. Our reading: no.
+
+### Content rating
+
+The recorded answers say players share nothing with each other. With the boards, a player's name and time can be seen by others. There is no chat and nothing to upload. Read the questions about interaction between players again and send the questionnaire once more if an answer changes.
 
 ### Policy text, English
 
