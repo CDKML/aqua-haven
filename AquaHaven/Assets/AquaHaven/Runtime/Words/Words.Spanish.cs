@@ -130,6 +130,10 @@ namespace AquaHaven
             ["Rest between meals"] = "Descanso entre comidas",
             ["{0} s between meals"] = "{0} s entre comidas",
             ["{0} → {1} s between meals"] = "{0} → {1} s entre comidas",
+            ["A new version is ready!"] = "¡Hay una nueva versión!",
+            ["Update AquaHaven on Google Play. You keep your aquariums."] =
+                "Actualiza AquaHaven en Google Play. Conservas tus acuarios.",
+            ["Update now"] = "Actualizar",
             ["Complete Sunlit Cove to unlock"] = "Completa Cala Soleada para abrirlo",
             ["Complete Emerald Forest to unlock"] = "Completa Bosque Esmeralda para abrirlo",
             ["Exit game"] = "Salir del juego",

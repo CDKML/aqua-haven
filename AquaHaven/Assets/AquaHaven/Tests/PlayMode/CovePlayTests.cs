@@ -29,6 +29,8 @@ namespace AquaHaven.Tests
             CoveGame.Launched = false;
             CoveGame.Mode = GameMode.Cove;
             CoveGame.Telemetry = null;
+            CoveGame.Updates = null;
+            CoveGame.ForgetUpdateAsked();
             CoveGame.Guided = true;
             Words.Language = Language.English;
         }
@@ -497,6 +499,51 @@ namespace AquaHaven.Tests
             yield return SceneManager.LoadSceneAsync("SunlitCove");
             yield return null;
             game = Object.FindFirstObjectByType<CoveGame>();
+        }
+
+        sealed class FakeUpdates : IUpdates
+        {
+            public int checks, begun;
+            public bool Available { get; set; }
+            public void Check() => checks++;
+            public void Begin() => begun++;
+        }
+
+        // #291: a newer version is offered once a day, on the start screen only and never over another question.
+        [UnityTest] public IEnumerator ANewVersionIsOfferedOnceADay()
+        {
+            var updates = new FakeUpdates();
+            CoveGame.Updates = updates;
+            yield return LoadStart(new FakeTelemetry());
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var settle = new WaitForSecondsRealtime(.7f);
+            Assert.AreEqual(1, updates.checks);
+            Assert.True(hud.AgeShowing);
+            updates.Available = true;
+            yield return settle;
+            Assert.False(hud.UpdateShowing, "waits for the other question");
+            game.AnswerAge(false);
+            yield return settle;
+            Assert.True(hud.UpdateShowing);
+            yield return Capture("UpdatePhone",1067,480);
+            GameObject.Find("Later").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.UpdateShowing);
+            Assert.AreEqual(0, updates.begun);
+            yield return settle;
+            Assert.False(hud.UpdateShowing, "left alone for the day");
+
+            CoveGame.ForgetUpdateAsked();
+            yield return settle;
+            Assert.True(hud.UpdateShowing);
+            GameObject.Find("Update now").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.UpdateShowing);
+            Assert.AreEqual(1, updates.begun);
+
+            CoveGame.ForgetUpdateAsked();
+            game.Choose(GameMode.Cove);
+            yield return null;
+            yield return settle;
+            Assert.False(Object.FindFirstObjectByType<CoveHud>().UpdateShowing, "never during play");
         }
 
         // #216: asked once before the first tank, off until a yes, and changed from Settings, where turning it on asks again.
@@ -1241,6 +1288,9 @@ namespace AquaHaven.Tests
             hud.ShowShare(true);
             yield return Look("Share");
             hud.ShowShare(false);
+            hud.ShowUpdate(true);
+            yield return Look("Update");
+            hud.ShowUpdate(false);
             game.Choose(GameMode.Adventure);
             yield return null;
             yield return null;

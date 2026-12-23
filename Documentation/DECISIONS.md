@@ -1,5 +1,14 @@
 # Prototype decisions · 2026-12-13
 
+## The game offers its own updates (#291)
+
+The owner asked for this on 2026-12-23, because Google Play doesn't notify testers of a new version.
+
+- **On the start screen only,** never during play and never over another question.
+- **At most once a day.** "Later" leaves the player alone until tomorrow, and nobody is forced to update.
+- **Google's own screen updates.** The game uses Google's small Android library directly, called from one Java file, instead of Google's larger Unity package.
+- **Not for test APKs.** Only a copy installed from Google Play can learn about an update. Everywhere else nothing appears.
+
 ## Momo feeds for the price of food (#280)
 
 The owner put a helper that feeds the fish next on the list on 2026-12-23.
