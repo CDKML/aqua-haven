@@ -48,6 +48,10 @@ namespace AquaHaven
         public CoveAudio Sound => sound;
         // The daily shell (#254), shared by every aquarium.
         public DailyShell Shell { get; private set; }
+        // The fastest victory in each aquarium (#300).
+        public BestTimes Best { get; private set; }
+        // The win on show has just set the best time.
+        public bool NewBest { get; private set; }
 
         public int OpenShell()
         {
@@ -159,6 +163,7 @@ namespace AquaHaven
             sound.Bind(Simulation, rules.ChomperWarning);
             sound.LoadVolumes(store != null);
             Shell = new DailyShell(store != null);
+            Best = new BestTimes(store != null);
             view.Keepsake = Shell.Shown;
             hud.Bind(this, rules, view);
             view.Layout();
@@ -312,6 +317,7 @@ namespace AquaHaven
             float dt = Simulation.Paused || Shopping ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
             if (!Simulation.Paused) metrics?.Playing();
             remainder += dt * Speed;
+            Simulation.State.hurried |= dt > 0 && Speed > 1;
             while (remainder >= AquariumSimulation.Step)
             {
                 Simulation.Tick();
@@ -672,6 +678,7 @@ namespace AquaHaven
             Simulation.Paused = true;
             sound.Win();
             OpenNext(Mode);
+            NewBest = !Simulation.State.hurried && Best.Record(Simulation.Mode, Simulation.State.playTime);
             hud.ShowWin(true);
             Save();
         }

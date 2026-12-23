@@ -63,6 +63,9 @@ namespace AquaHaven
             string played = WinStats.Duration(state.playTime);
             winSummary.text = Say("A full tank of {0} grown Goldies\nPlayed {1}    ·    {2} coins earned", state.fish.Count, played,
                 state.earned.ToString("N0", Numbers));
+            float best = game.Best.Of(sim.Mode);
+            if (game.NewBest) winSummary.text += "    ·    <color=#F5C84C>" + Say("New best time!") + "</color>";
+            else if (best > 0) winSummary.text += "    ·    " + Say("Best {0}", WinStats.Duration(best));
             string from = state.statStart > 1 ? WinStats.Duration(state.statStart) : "0";
             float coinMax = WinStats.NiceTop(state.earned);
             coinsGraph.Plot(coinSeries, null, coinMax);

@@ -1,6 +1,6 @@
 # Leaderboard plan
 
-Proposal from 23 December 2026, asked for by the owner. Nothing is built yet, and the choices below are the owner's.
+Proposal from 23 December 2026, asked for by the owner. Step 1 is built in 0.2.6. The online part is not, and its choices are the owner's.
 
 ## What to rank
 
@@ -44,7 +44,7 @@ This changes more than a normal feature, so it needs the owner's approval before
 
 ## Steps
 
-1. **On the phone only, no privacy effect.** Save the time at the moment of victory, keep the best one for each aquarium, and show "New best time!" on the win screen. Test builds with the developer speed never count.
+1. **Done in 0.2.6: on the phone only, no privacy effect.** Save the time at the moment of victory, keep the best one for each aquarium, and show "New best time!" on the win screen. Test builds with the developer speed never count.
 2. **Owner, in Play Console.** Set up Play Games Services, link the app's signing key, create the boards and add testers. A board's order ("smaller is better") can't be changed once published.
 3. **In the game.** The button, the sign-in and the boards. Without a connection or Google Play the button is hidden, and a score earned offline is sent later.
 4. **Before rollout.** Data safety, policy, a check of the finished build's permissions, and a test with a copy installed from Google Play.
