@@ -423,7 +423,7 @@ namespace AquaHaven.Editor
             var guide = Box(safe,"Hint",0,81,562,84,.5f,0);
             Panel(guide,"123949E0");
             var hint = Label(guide,"Tap the water to feed Goldie",0,0,528,33);
-            var buyGoldie = Helper(safe,"Goldie",-ShopStep,out Text price,"Goldie1");
+            var buyGoldie = Helper(safe,"Goldie",-ShopStep,out Text price,"GoldieWhole1");
             var reward = Label(safe,"",0,0,160,52,"FFF1A4");
             var outline = reward.gameObject.AddComponent<Outline>();
             outline.effectColor = Tint(Dark);
@@ -897,7 +897,7 @@ namespace AquaHaven.Editor
                 "missionDone",done.gameObject,"goalCard",goal,"goalHeading",heading,"closeMissions",close,
                 "continueMission",next,"doneCoin",doneCoin,"doneGoal",doneGoal,"doneReward",doneReward,"doneTip",doneTip,
                 "donePortraits",portraits,"doneNames",names,"doneNotes",notes,
-                "goalPictures",new[] { Pic("Goldie0"),Pic("Goldie1"),Pic("Goldie2"),Pic("Lumi"),Pic("Koro"),
+                "goalPictures",new[] { Pic("GoldieWhole0"),Pic("GoldieWhole1"),Pic("GoldieWhole2"),Pic("Lumi"),Pic("Koro"),
                     Pic("Bloo"),Pic("Chomper"),Pic("Coin"),Pic("Pellet"),Pic("Reef") },
                 "regrowCutouts",new[] { Cutout("ForestPlants/JadeFronds"),Cutout("Kingdom/RoyalMosaic") });
         }
@@ -1060,7 +1060,7 @@ namespace AquaHaven.Editor
         {
             var counter = Box(safe,"Fish count",146,-178,228,80,0,1);
             Panel(counter,Dark);
-            Icon(counter,"Goldie1",-76,0,62);
+            Icon(counter,"GoldieWhole1",-76,0,62);
             var count = Label(counter,"1",-2,0,70,40);
             count.name = "Count";
             count.alignment = TextAnchor.MiddleLeft;
