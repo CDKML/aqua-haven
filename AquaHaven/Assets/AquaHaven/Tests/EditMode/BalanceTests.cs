@@ -135,6 +135,52 @@ namespace AquaHaven.Tests
             Assert.AreEqual(rules.ChomperHealth, cove.ChomperHealth, "Relaxed Cove stays relaxed");
         }
 
+        // #279: strong, he swims faster and on every other visit brings a second one.
+        [Test] public void StrongChompersHuntInPairs()
+        {
+            var sim = New(GameMode.Adventure);
+            sim.EncountersEnabled = true;
+            sim.State.goals = ~(1 << 31);
+            var c = sim.State.chomper;
+            for (int visits = 1; visits < 8; visits++)
+            {
+                c.count = visits;
+                Assert.AreEqual(visits >= rules.PairFrom && (visits - rules.PairFrom) % 2 == 0, sim.PairDue, visits + " visits");
+            }
+            c.count = 500;
+            Assert.AreEqual(rules.PairFrom % 2 == 0, sim.PairDue, "it goes on for ever");
+            sim.State.fish.Add(new Goldie { id = 2, pos = new Vector2(2, 0), goal = new Vector2(2, 0), fullness = 1 });
+            c.count = rules.PairFrom;
+            c.nextIn = 0;
+            for (int i = 0; i < 1000 && c.Phase != ChomperPhase.Active; i++) sim.Tick();
+            var m = sim.State.mate;
+            Assert.AreEqual(ChomperPhase.Active, m.Phase);
+            Assert.AreEqual(-c.side, m.side, "from the other side");
+            Assert.Less(sim.HealthOf(m), sim.ChomperHealth);
+            sim.Tick();
+            Assert.AreNotEqual(c.target, m.target, "each after his own fish");
+            Assert.True(sim.State.Valid());
+
+            int broken = 0, left = 0;
+            sim.PairBroken += () => broken++;
+            sim.ChomperChanged += p => { if (p == ChomperPhase.Retreating) left++; };
+            c.pos = new Vector2(-5, 2);
+            m.pos = new Vector2(5, -2);
+            c.health = m.health = 1;
+            Assert.True(sim.HitChomper(c.pos));
+            Assert.AreEqual(1, broken);
+            Assert.Zero(left, "the visit goes on");
+            Assert.AreSame(m, sim.Chomper, "the game follows the one still hunting");
+            Assert.AreEqual(rules.PairFrom, sim.Chomper.count, "he keeps the count of the visits");
+            sim.Tick();
+            Assert.True(sim.HitChomper(m.pos));
+            Assert.AreEqual(1, left);
+            for (int i = 0; i < 1000 && sim.Chomper.Phase != ChomperPhase.Idle; i++) sim.Tick();
+            Assert.AreEqual(rules.PairFrom + 1, sim.Chomper.count, "one visit, not two");
+            Assert.False(sim.Paired);
+            Assert.AreEqual(ChomperPhase.Idle, sim.Mate.Phase);
+        }
+
         [Test] public void DrivingAStrongChomperOffPaysMore()
         {
             var sim = New(GameMode.Adventure);

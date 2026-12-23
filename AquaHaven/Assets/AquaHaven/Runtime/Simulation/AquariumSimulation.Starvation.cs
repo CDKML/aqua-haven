@@ -64,13 +64,15 @@ namespace AquaHaven
                 if (d.owner == id) d.owner = 0;
                 else if (d.owner > id) d.owner--;
             }
-            var c = State.chomper;
-            if (c.target == id)
+            foreach (var c in new[] { State.chomper, State.mate })
             {
-                c.target = 0;
-                c.retarget = 0;
+                if (c.target == id)
+                {
+                    c.target = 0;
+                    c.retarget = 0;
+                }
+                else if (c.target > id) c.target--;
             }
-            else if (c.target > id) c.target--;
             var crab = State.crab;
             if (crab.held == id) LetGo(crab);
             else if (crab.held > id) crab.held--;

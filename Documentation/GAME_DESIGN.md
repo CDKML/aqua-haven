@@ -25,7 +25,7 @@ Touch priority: UI > enemy > collectible > empty water. A drag gesture collects 
 | Hunger drain full-to-empty | 75 s |
 | Food restore | 35% |
 | Hidden appetite (eats only below) | 65% full, ±5% per fish, never shown |
-| Juvenile to adult | 3 successful feeds, minimum 45 s |
+| Juvenile to adult | 3 successful feeds; it grows at the meal that earns it (#273) |
 | Adult coin spawn | every 8 s, worth 15 |
 | Coin floor lifetime | 10 s |
 | Lumi purchase | 100 coins (tune unlock timing) |

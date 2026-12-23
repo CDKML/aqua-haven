@@ -116,8 +116,11 @@ namespace AquaHaven
         [SerializeField, Min(1)] int fierceFrom = 2;
         [Tooltip("Per step of power: extra hits Chomper takes, how much faster he swims, and coins he drops when driven off")]
         [SerializeField, Min(0)] int powerHealth = 2;
-        [SerializeField, Range(0, .2f)] float powerSpeed = .06f;
+        [SerializeField, Range(0, .2f)] float powerSpeed = .1f;
         [SerializeField, Min(0)] int powerBounty = 1;
+        [Tooltip("From this power on, every other visit brings two Chompers, each with this share of the hits (#279)")]
+        [SerializeField, Min(1)] int pairFrom = 3;
+        [SerializeField, Range(.3f, 1)] float pairHealth = .6f;
         [Tooltip("How much of a full belly a fierce Chomper's bite costs a fish")]
         [SerializeField, Range(0, 1)] float fierceBite = .25f;
         [Tooltip("Per step of power: how much faster Eelshade's marker swings, and how much sooner Reefcrab crushes his catch")]
@@ -308,6 +311,8 @@ namespace AquaHaven
         public int ThreatMax => threatMax;
         public int FierceFrom => fierceFrom;
         public int PowerHealth => powerHealth;
+        public int PairFrom => pairFrom;
+        public float PairHealth => pairHealth;
         public float PowerSpeed => powerSpeed;
         public int PowerBounty => powerBounty;
         public float FierceBite => fierceBite;

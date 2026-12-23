@@ -19,8 +19,41 @@ namespace AquaHaven
         public string Summary { get; private set; } = "";
         public bool Showing => Summary.Length > 0;
 
+        // Two things counted side by side, each with its own picture (#276).
+        readonly Text[] pair = new Text[2];
+
+        public void ShowPair(int have, int need, Sprite picture, int have2, int need2, Sprite picture2)
+        {
+            Hide();
+            Half(0, have, need, picture, centered ? -82 : 0);
+            Half(1, have2, need2, picture2, centered ? 24 : 106);
+            Summary = $"{have}/{need} Â· {have2}/{need2}";
+        }
+
+        void Half(int i, int have, int need, Sprite picture, float left)
+        {
+            var image = pips[i];
+            image.gameObject.SetActive(true);
+            image.sprite = picture;
+            image.color = Color.white;
+            image.rectTransform.anchoredPosition = new Vector2(left + step * .5f, 0);
+            if (!pair[i])
+            {
+                pair[i] = Instantiate(count, count.transform.parent);
+                pair[i].name = "Count " + (i + 1);
+                pair[i].alignment = TextAnchor.MiddleLeft;
+                var box = pair[i].rectTransform;
+                box.anchorMin = box.anchorMax = image.rectTransform.anchorMin;
+                box.pivot = new Vector2(0, .5f);
+            }
+            pair[i].gameObject.SetActive(true);
+            pair[i].text = $"{have}/{need}";
+            pair[i].rectTransform.anchoredPosition = new Vector2(left + step + 6, 0);
+        }
+
         public void Show(int have, int need, Sprite pip)
         {
+            foreach (var text in pair) if (text) text.gameObject.SetActive(false);
             bool dots = need > 1 && need <= MostPips, bar = need > MostPips;
             for (int i = 0; i < pips.Length; i++)
             {

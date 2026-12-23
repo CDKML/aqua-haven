@@ -73,6 +73,29 @@ namespace AquaHaven.Tests
             Assert.AreEqual("After the first link", sim.MissionProgressText(list[DriveOff]));
         }
 
+        // #282: in the game a reward waits for a tap, also across a save, and what it unlocks waits with it.
+        [Test] public void ARewardWaitsUntilItIsTaken()
+        {
+            sim.HoldRewards = true;
+            Own(3);
+            int before = State.balance;
+            Tick();
+            Assert.True(sim.IsDone(Raise) && sim.Owed(Raise));
+            Assert.AreEqual(before, State.balance);
+            State.fish[0].stage = 1;
+            Tick();
+            Assert.False(sim.LumiUnlocked);
+            Assert.True(State.Valid());
+            sim = New(GameMode.Adventure, JsonUtility.FromJson<TankState>(JsonUtility.ToJson(State)));
+            Assert.AreEqual(Raise, sim.FirstOwed, "still there after closing the game");
+            Assert.True(sim.Claim(Raise));
+            Assert.False(sim.Claim(Raise), "once only");
+            Assert.AreEqual(before + list[Raise].reward, State.balance);
+            Assert.True(sim.Claim(GrowUp));
+            Assert.True(sim.LumiUnlocked);
+            Assert.AreEqual(-1, sim.FirstOwed);
+        }
+
         [Test] public void GoalsCompleteInAnyOrder()
         {
             Own(1);

@@ -115,8 +115,12 @@ namespace AquaHaven
             var c = State.chomper;
             if (c.Phase == ChomperPhase.Active)
             {
-                Shove(c, c.pos + Vector2.right * (c.pos.x < 0 ? -WheelPush : WheelPush), Mathf.CeilToInt(ChomperHealth * WheelShare));
-                if (c.health <= 0) Retreat(c, true);
+                foreach (var one in new[] { State.mate, c })
+                {
+                    if (one.Phase != ChomperPhase.Active) continue;
+                    Shove(one, one.pos + Vector2.right * (one.pos.x < 0 ? -WheelPush : WheelPush), Mathf.CeilToInt(HealthOf(one) * WheelShare));
+                    if (one.health <= 0) Retreat(one, true);
+                }
                 return;
             }
             var crab = State.crab;

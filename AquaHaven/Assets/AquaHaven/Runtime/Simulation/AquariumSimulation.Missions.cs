@@ -16,6 +16,28 @@ namespace AquaHaven
         const int SharedChainStart = 3;
         MissionList missions;
         public event Action<int> MissionCompleted;
+        // The game holds each reward, coins and unlocks alike, until the player takes it (#282). Off, goals pay at once.
+        public bool HoldRewards { get; set; }
+        public bool Owed(int index) => index < 31 && (State.owed & (1 << index)) != 0;
+        // The first reward waiting to be taken, or -1.
+        public int FirstOwed
+        {
+            get
+            {
+                for (int i = 0; missions != null && i < missions.Count; i++) if (Owed(i)) return i;
+                return -1;
+            }
+        }
+
+        public bool Claim(int index)
+        {
+            if (missions == null || index < 0 || index >= missions.Count || !Owed(index)) return false;
+            State.owed &= ~(1 << index);
+            Pay(index);
+            return true;
+        }
+
+        void Pay(int index) => State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + missions[index].reward);
 
         public MissionList Missions
         {
@@ -41,7 +63,7 @@ namespace AquaHaven
         public bool Granted(MissionUnlock unlock)
         {
             if (missions == null) return false;
-            for (int i = 0; i < missions.Count; i++) if (IsDone(i) && (missions[i].grants & unlock) != 0) return true;
+            for (int i = 0; i < missions.Count; i++) if (IsDone(i) && !Owed(i) && (missions[i].grants & unlock) != 0) return true;
             return false;
         }
 
@@ -117,7 +139,9 @@ namespace AquaHaven
             {
                 if (IsDone(i) || !MissionMet(i)) continue;
                 State.goals |= 1 << i;
-                State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + missions[i].reward);
+                // The first steps count on their coins and on Lumi, and the last goal has the win screen.
+                if (HoldRewards && !Guiding && !IsFinalMission(i)) State.owed |= 1 << i;
+                else Pay(i);
                 MissionCompleted?.Invoke(i);
                 return;
             }

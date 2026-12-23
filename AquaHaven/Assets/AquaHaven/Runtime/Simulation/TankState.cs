@@ -21,6 +21,8 @@ namespace AquaHaven
         public List<Goldie> fish = new List<Goldie>(30);
         public Drop[] food = new Drop[16], coins = new Drop[64];
         public Encounter chomper = new Encounter();
+        // The second Chomper of a pair (#279). While both hunt, chomper is the one the game follows.
+        public Encounter mate = new Encounter();
         // Eelshade in Emerald Forest (#179).
         public EelVisit eel = new EelVisit();
         // Reefcrab at the shell gate (#196), and Koro's way through it: seconds left inside, the exit, trips so far.
@@ -45,6 +47,8 @@ namespace AquaHaven
         public int mission, drivenOff;
         // The goal board (#109): one bit per goal done, and the board version this tank has caught up to.
         public int goals, goalVersion;
+        // Goals done whose reward the player has not taken yet (#282), one bit each.
+        public int owed;
         // Sunken treasure (#28): the shell, if one is in the tank; seconds of play until the next (0: not yet scheduled);
         // how many were taken.
         public Drop treasure;
@@ -78,11 +82,11 @@ namespace AquaHaven
                     !TimeValid(f.scared)) return false;
             }
             if (!TimeValid(lumiTime) || !TimeValid(lumiBonus)) return false;
-            if (chomper == null || !chomper.Valid(fish.Count)) return false;
+            if (chomper == null || !chomper.Valid(fish.Count) || mate == null || !mate.Valid(fish.Count)) return false;
             if (eel == null || !eel.Valid()) return false;
             if (crab == null || !crab.Valid(fish.Count) || !TimeValid(koroInside) || !(Mathf.Abs(koroExit) <= 8) || koroPassages < 0) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
-            if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
+            if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0 || owed < 0) return false;
             if (guide < 0 || guide > (int)GuideStep.Goals || guideCoins < 0) return false;
             if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||
@@ -131,6 +135,8 @@ namespace AquaHaven
     public sealed class Encounter
     {
         public int phase, health, target, loot, count, side;
+        // Hits he arrived with (#279); 0 in older saves.
+        public int full;
         public float timer, hitCooldown, lungeCooldown, retarget, nextIn;
         public Vector2 pos;
         // Bloo's knockback slide (#88): eases from knockFrom to knockTo over knockSpan seconds; knockTime is what is left.
@@ -140,7 +146,7 @@ namespace AquaHaven
         public ChomperPhase Phase => (ChomperPhase)phase;
 
         public bool Valid(int fishCount) =>
-            phase >= 0 && phase <= (int)ChomperPhase.Retreating && health >= 0 && health <= 999 && loot >= 0 &&
+            phase >= 0 && phase <= (int)ChomperPhase.Retreating && health >= 0 && health <= 999 && full >= 0 && full <= 999 && loot >= 0 &&
             count >= 0 && target >= 0 && target <= fishCount && side >= -1 && side <= 1 &&
             Mathf.Abs(pos.x) <= 11 && Mathf.Abs(pos.y) <= 3 && Time(timer) && Time(hitCooldown) &&
             Time(lungeCooldown) && retarget < 1e8f && retarget > -1 && Time(nextIn) &&

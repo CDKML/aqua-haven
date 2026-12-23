@@ -2,6 +2,22 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.98 · A clearer menu, goals you collect, and Chompers in pairs (#276, #277, #279, #282)
+
+All four come from the owner's test on a phone.
+
+**What changed.**
+- **Finished goals pause the game (#282).** A window shows what you achieved, and a tap collects the coins or unlocks the new helper. With an enemy in the tank it waits, and the gold goal pill opens it. The reward is kept if the game is closed first.
+- **Pause menu (#277).** Resume is one wide gold button. Under it are three cards with pictures: Change aquarium (before: Main menu), Settings, and How to play. Save & exit stands apart at the bottom, in red with a door.
+- **Language in Settings (#277).** It shows the language in use. After choosing another one, the player is back in the same aquarium, in the same menu.
+- **Restart aquarium moved to Settings (#277)**, away from the everyday buttons. Its second tap now asks "Erase it? Tap again". The phone's Back button closes one window at a time.
+- **"Restore and fill" counts fish and reef apart (#276)**, for example 1/12 Goldies and 2/3 plants, on the goal card and in the corner.
+- **Stronger Chompers are faster and can come in twos (#279).** Speed grows 10% per step of strength, up to 60% (before: 6%, up to 36%). From strength 3 on, every other visit brings a pair, from both sides. Each needs 60% of the usual hits, chases a different fish and drops his own coins. Bloo turns to the nearest one.
+
+**Why it is fair.** Pairs follow a fixed rhythm, not chance, and the game announces them. Relaxed Cove never gets them.
+
+**Checks.** The full EditMode and PlayMode suites pass. Not yet seen on a phone.
+
 ## 0.1.97 · Keepsakes with powers, growth you can see coming, and light that fits (#271, #272, #273, #274)
 
 All four come from the owner's test on a phone.

@@ -359,7 +359,7 @@ namespace AquaHaven
             // A fully grown, content Goldie now and then makes a pearl instead (#27); Lumi speeds coins, not pearls.
             if (f.stage >= FinalStage && Content(f) && RandomUnit() < rules.PearlChance) State.coins[slot].tier = Drop.Pearl;
             // A coin made right by Chomper pops out of his reach, away from him (#95).
-            var c = State.chomper;
+            var c = NearestChomper(f.pos);
             float near = rules.ChomperStealRadius * 2;
             if (c.Phase == ChomperPhase.Active && (f.pos - c.pos).sqrMagnitude <= near * near)
                 State.coins[slot].drift = (f.pos.x >= c.pos.x ? 1 : -1) * rules.CoinPopSpeed;

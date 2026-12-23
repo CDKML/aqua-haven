@@ -23,14 +23,20 @@ namespace AquaHaven
         // When an attack ends with loot: the coins he spilled (dropped) or got away with (#95).
         public event Action<int, bool> LootSettled;
         public event Action ChomperHit;
+        // One of a pair was driven off while the other hunts on (#279).
+        public event Action PairBroken;
+        // Which Chomper the event being raised is about: the one hit, biting or stealing.
+        public Encounter Acting { get; private set; }
         public float ChomperHitRadius => rules.ChomperHitRadius;
         // Where the last damaging tap landed, in tank units; the hit wave starts there (#45).
         public Vector2 ChomperHitAt { get; private set; }
         // 1 just after a hit, falling to 0 when the next tap can land: the view dims Chomper's hit flash while it runs (#44, #45).
-        public float ChomperCooldown => rules.ChomperTapCooldown > 0 ? State.chomper.hitCooldown / rules.ChomperTapCooldown : 0;
+        public float ChomperCooldown => CooldownOf(State.chomper);
+        public float CooldownOf(Encounter c) => rules.ChomperTapCooldown > 0 ? c.hitCooldown / rules.ChomperTapCooldown : 0;
 
         void UpdateEncounter()
         {
+            UpdateMate();
             var c = State.chomper;
             switch (c.Phase)
             {
@@ -44,29 +50,66 @@ namespace AquaHaven
                     c.side = RandomUnit() < .5f ? -1 : 1;
                     c.pos = new Vector2(c.side * OffScreen, (RandomUnit() - .5f) * 4);
                     c.timer = 0;
+                    c.full = ChomperHealth;
+                    if (PairDue) BringMate(c);
                     Enter(c, ChomperPhase.Warning);
                     return;
                 case ChomperPhase.Warning:
-                    if ((c.timer += Step) < rules.ChomperWarning) return;
-                    c.timer = 0;
-                    c.health = ChomperHealth;
-                    c.retarget = 0;
-                    c.loot = 0;
+                    State.mate.timer = c.timer += Step;
+                    if (c.timer < rules.ChomperWarning) return;
+                    Attack(c);
+                    if (State.mate.Phase == ChomperPhase.Warning)
+                    {
+                        Attack(State.mate);
+                        State.mate.phase = (int)ChomperPhase.Active;
+                    }
                     Enter(c, ChomperPhase.Active);
                     return;
                 case ChomperPhase.Active:
                     Hunt(c);
                     return;
                 case ChomperPhase.Retreating:
-                    if (Slide(c)) return;
-                    c.pos = Vector2.MoveTowards(c.pos, new Vector2(c.side * OffScreen, c.pos.y), rules.ChomperRetreatSpeed * Step);
-                    if (Mathf.Abs(c.pos.x) < OffScreen) return;
+                    if (!Gone(c)) return;
                     c.count++;
                     c.nextIn = NextChomper();
-                    c.target = c.loot = 0;
                     Enter(c, ChomperPhase.Idle);
                     return;
             }
+        }
+
+        void BringMate(Encounter c)
+        {
+            var m = State.mate;
+            m.side = -c.side;
+            m.pos = new Vector2(m.side * OffScreen, -c.pos.y);
+            m.timer = 0;
+            m.full = c.full = Mathf.CeilToInt(ChomperHealth * rules.PairHealth);
+            m.phase = (int)ChomperPhase.Warning;
+        }
+
+        void Attack(Encounter c)
+        {
+            c.timer = c.retarget = c.hitCooldown = c.lungeCooldown = 0;
+            c.health = HealthOf(c);
+            c.target = c.loot = 0;
+        }
+
+        // The first one times the visit; the second only hunts and leaves.
+        void UpdateMate()
+        {
+            var m = State.mate;
+            if (m.Phase == ChomperPhase.Active) Hunt(m);
+            else if (m.Phase == ChomperPhase.Retreating && Gone(m)) m.phase = (int)ChomperPhase.Idle;
+        }
+
+        // One tick of swimming away; true once he is off screen.
+        bool Gone(Encounter c)
+        {
+            if (Slide(c)) return false;
+            c.pos = Vector2.MoveTowards(c.pos, new Vector2(c.side * OffScreen, c.pos.y), rules.ChomperRetreatSpeed * Step);
+            if (Mathf.Abs(c.pos.x) < OffScreen) return false;
+            c.target = c.loot = c.full = 0;
+            return true;
         }
 
         void Enter(Encounter c, ChomperPhase phase)
@@ -83,7 +126,8 @@ namespace AquaHaven
             if (Slide(c)) return;
             if ((c.retarget -= Step) <= 0)
             {
-                c.target = MostVulnerable();
+                // Two never chase the same fish while there is another.
+                c.target = MostVulnerable(Other(c).Phase == ChomperPhase.Active ? Other(c).target : 0);
                 c.retarget = rules.ChomperRetarget;
             }
             Goldie prey = c.target > 0 ? State.fish[c.target - 1] : null;
@@ -95,12 +139,12 @@ namespace AquaHaven
         }
 
         // Hungriest first, then the smallest, then the lowest id; fish already fleeing come last.
-        int MostVulnerable()
+        int MostVulnerable(int taken)
         {
             Goldie best = null;
             foreach (var f in State.fish)
-                if (best == null || MoreVulnerable(f, best)) best = f;
-            return best?.id ?? 0;
+                if (f.id != taken && (best == null || MoreVulnerable(f, best))) best = f;
+            return best?.id ?? taken;
         }
 
         static bool MoreVulnerable(Goldie a, Goldie b)
@@ -127,6 +171,7 @@ namespace AquaHaven
             // Release any pellet it had claimed so another fish can take it.
             for (int i = 0; i < State.food.Length; i++)
                 if (State.food[i].owner == prey.id) State.food[i].owner = 0;
+            Acting = c;
             Scared?.Invoke(prey);
         }
 
@@ -134,6 +179,7 @@ namespace AquaHaven
         void Steal(Encounter c)
         {
             float r2 = rules.ChomperStealRadius * rules.ChomperStealRadius;
+            Acting = c;
             for (int i = 0; i < State.food.Length; i++)
             {
                 ref Drop pellet = ref State.food[i];
@@ -173,13 +219,14 @@ namespace AquaHaven
         // even during the tap cooldown, so input never also feeds or collects with it.
         public bool HitChomper(Vector2 p)
         {
-            var c = State.chomper;
+            var c = NearestChomper(p);
             float r = rules.ChomperHitRadius;
             if (Paused || c.Phase != ChomperPhase.Active || (p - c.pos).sqrMagnitude > r * r) return false;
             if (c.hitCooldown > 0) return true;
             c.hitCooldown = rules.ChomperTapCooldown;
             c.health--;
             ChomperHitAt = p;
+            Acting = c;
             ChomperHit?.Invoke();
             if (c.health <= 0) Retreat(c, true);
             return true;
@@ -195,8 +242,21 @@ namespace AquaHaven
             c.loot = 0;
             c.target = 0;
             c.side = c.pos.x < 0 ? -1 : 1;
-            Enter(c, ChomperPhase.Retreating);
+            var other = Other(c);
+            bool more = other.Phase == ChomperPhase.Active;
+            if (more)
+            {
+                // The one still hunting carries the visit on, so everything that follows Chomper follows him.
+                c.phase = (int)ChomperPhase.Retreating;
+                if (c == State.chomper)
+                {
+                    (other.count, other.nextIn) = (c.count, c.nextIn);
+                    (State.chomper, State.mate) = (other, c);
+                }
+            }
+            else Enter(c, ChomperPhase.Retreating);
             if (coins > 0) LootSettled?.Invoke(coins, drivenOff);
+            if (more) PairBroken?.Invoke();
         }
     }
 }

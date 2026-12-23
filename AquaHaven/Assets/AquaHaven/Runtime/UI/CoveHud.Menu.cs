@@ -4,21 +4,21 @@ using static AquaHaven.Words;
 
 namespace AquaHaven
 {
-    // Pause menu redesign (#89). The main panel holds the three primary actions, stacked and large: Resume,
-    // Save & exit and Main menu. Below a gap sit Settings and a separated, muted-red Restart that asks for a
-    // second tap. Settings is a second panel in the same place: Sound, Share play data, Motion, Privacy Policy and a Developer row
-    // (Speed, Goldie 2D/3D) in development builds only. Every action is at most two taps from pausing.
+    // The pause menu (#89, #277). Resume is large and gold; under it three cards with a picture each: change aquarium,
+    // settings and how to play. Save & exit stands apart at the bottom, the only red one, with a door. Settings is a second
+    // panel in the same place: sound, language, animations, play data, the privacy policy and Restart, which erases the
+    // aquarium and asks for a second tap; development builds add a row (Speed, Goldie 2D/3D).
     // Built at runtime from the prefab's existing buttons, like the exit button before it, so the HUD prefab
     // needs no rebuild.
     public sealed partial class CoveHud
     {
-        const float PlateWidth = 826, PlateHeight = 700, Wide = 560, Small = 270, Column = 145;
+        const float PlateWidth = 826, PlateHeight = 700, Wide = 560, Small = 270, Column = 145, HalfRow = 370, RowX = 193;
         static readonly Color DangerFace = new Color(.43f, .16f, .2f, 1), Cream = new Color(1, .94f, .82f, 1);
         RectTransform mainPlate, settingsPlate;
         Button settings, back;
         Text developer;
 
-        public bool SettingsShowing => settingsPlate && settingsPlate.gameObject.activeSelf;
+        public bool SettingsShowing => settingsPlate && settingsPlate.gameObject.activeInHierarchy;
 
         void ArrangeMenu()
         {
@@ -43,27 +43,58 @@ namespace AquaHaven
             settings.GetComponentInChildren<Text>().text = Say("Settings");
             settings.onClick.AddListener(() => ShowSettings(true));
 
-            // The primary actions, stacked; Save & exit is absent on iOS, and Main menu moves up into its place.
-            float y = 112;
-            foreach (var button in new[] { resume, quit, home })
-            {
-                if (!button.gameObject.activeSelf) continue;
-                Shape(button, Wide, button == resume ? 112 : 100, 0, y);
-                y -= button == resume ? 116 : 108;
-            }
+            Shape(resume, 780, 116, 0, 108);
+            home.GetComponentInChildren<Text>().text = Say("Change aquarium");
             var howTo = Instantiate(settings, mainPlate);
             howTo.name = "How to play";
             howTo.onClick = new Button.ButtonClickedEvent();
             howTo.GetComponentInChildren<Text>().text = Say("How to play");
             howTo.onClick.AddListener(OpenHelp);
-            Shape(settings, 236, 92, -248, -238);
-            Shape(howTo, 236, 92, 0, -238);
-            Shape(restart, 236, 92, 248, -238);
+            // Absent on iOS.
+            Shape(quit, 440, 92, 0, -264);
+            quit.transform.Find("Face").GetComponent<Image>().color = DangerFace;
+            quit.GetComponentInChildren<Text>().color = Cream;
             var face = restart.transform.Find("Face");
             if (face) face.GetComponent<Image>().color = DangerFace;
             restart.GetComponentInChildren<Text>().color = Cream;
 
             BuildSettings(title);
+            // After the panels that copy these buttons.
+            var ink = resume.GetComponentInChildren<Text>().color;
+            Card(home, Picture(Pic.Goldie), Color.white, 108, -265);
+            Card(settings, MenuIcons.Gear, ink, 66, 0);
+            Card(howTo, MenuIcons.Question, ink, 66, 265);
+            Beside(resume, MenuIcons.Play, ink, 46);
+            Beside(quit, MenuIcons.Door, Cream, 46);
+        }
+
+        // A square button: its picture above its name, which may take two lines.
+        void Card(Button button, Sprite picture, Color color, float size, float x)
+        {
+            Shape(button, 250, 180, x, -72);
+            Picture("Icon", button.transform, picture, 0, 30, size, size).color = color;
+            var label = button.GetComponentInChildren<Text>();
+            label.rectTransform.sizeDelta = new Vector2(224, 62);
+            label.rectTransform.anchoredPosition = new Vector2(0, -46);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMaxSize = 30;
+            label.resizeTextMinSize = 16;
+        }
+
+        // A small picture at the left end of a wide button.
+        void Beside(Button button, Sprite picture, Color color, float size)
+        {
+            float width = ((RectTransform)button.transform).sizeDelta.x;
+            Picture("Icon", button.transform, picture, 62 - width * .5f, 2, size, size).color = color;
+            var label = button.GetComponentInChildren<Text>().rectTransform;
+            label.sizeDelta = new Vector2(width - 190, label.sizeDelta.y);
+        }
+
+        void CalmRestart()
+        {
+            confirmRestart = false;
+            restart.GetComponentInChildren<Text>().text = Say("Restart aquarium");
         }
 
         void BuildSettings(Text title)
@@ -76,16 +107,22 @@ namespace AquaHaven
                     Destroy(child.gameObject);
             settingsPlate.GetChild(title.transform.GetSiblingIndex()).GetComponent<Text>().text = Say("Settings");
 
-            foreach (var moved in new Component[] { sound, motion, motionNote, speed, model })
+            foreach (var moved in new Component[] { sound, motion, motionNote, speed, model, restart })
                 moved.transform.SetParent(settingsPlate, false);
-            Shape(sound, Wide, 92, 0, 178);
+            Shape(sound, HalfRow, 92, -RowX, 170);
+            var language = Instantiate(sound, settingsPlate);
+            language.name = "Change language";
+            language.onClick = new Button.ButtonClickedEvent();
+            language.GetComponentInChildren<Text>().text = Words.Name(Words.Language);
+            language.onClick.AddListener(() => { game.Sound.Click(); ShowLanguages(true); });
+            Shape(language, HalfRow, 92, RowX, 170);
+            Beside(language, globe ? globe : globe = Globe(64), Color.white, 50);
             share = Instantiate(sound, settingsPlate);
             share.name = "Share play data";
             share.onClick = new Button.ButtonClickedEvent();
             share.onClick.AddListener(game.ToggleShareData);
-            Shape(share, Wide, 92, 0, 80);
-            Shape(motion, Wide, 92, 0, -18);
-            Place(motionNote, 0, -84);
+            Shape(share, HalfRow, 92, RowX, 66);
+            Place(motionNote, 0, 0);
 
             bool debug = speed.gameObject.activeSelf || model.gameObject.activeSelf;
             if (debug)
@@ -95,31 +132,33 @@ namespace AquaHaven
                 developer.text = Say("DEVELOPER");
                 developer.fontStyle = FontStyle.Bold;
                 developer.color = new Color(.96f, .78f, .3f, 1);
-                Place(developer, 0, -122);
-                Shape(speed, Small, 80, -Column, -178);
-                Shape(model, Small, 80, Column, -178);
+                Place(developer, 0, -38);
+                Shape(speed, Small, 80, -Column, -92);
+                Shape(model, Small, 80, Column, -92);
             }
-            float footerY = debug ? -276 : -186;
+            float footerY = -274;
+            Shape(restart, Wide, 92, 0, debug ? -178 : -110);
             var privacy = Instantiate(sound, settingsPlate);
             privacy.name = "Privacy Policy";
             privacy.onClick = new Button.ButtonClickedEvent();
             privacy.GetComponentInChildren<Text>().text = Say("Privacy Policy");
             privacy.onClick.AddListener(OpenPrivacyPolicy);
-            Shape(privacy, 340, 96, -110, footerY);
+            Shape(privacy, HalfRow, 96, -RowX, footerY);
 
             back = Instantiate(resume, settingsPlate);
             back.name = "Back";
             back.onClick = new Button.ButtonClickedEvent();
             back.GetComponentInChildren<Text>().text = Say("Back");
             back.onClick.AddListener(() => ShowSettings(false));
-            Shape(back, 200, 96, 180, footerY);
+            Shape(back, HalfRow, 96, RowX, footerY);
             settingsPlate.gameObject.SetActive(false);
             BuildShare(title);
         }
 
-        void ShowSettings(bool active)
+        public void ShowSettings(bool active)
         {
             game.Sound.Click();
+            CalmRestart();
             settingsPlate.gameObject.SetActive(active);
             mainPlate.gameObject.SetActive(!active);
             if (active) MenuLabels();
