@@ -99,6 +99,8 @@ namespace AquaHaven
             adventureAction = adventure.GetComponentsInChildren<Text>(true)[2];
             BuildStart();
             ArrangeMenu();
+            BuildGuide();
+            BuildSpent();
             VersionLabels();
             ShowPause(false);
             start.SetActive(false);
@@ -197,10 +199,10 @@ namespace AquaHaven
         {
             speedLabel.text = Say("Speed  {0}x", game.Speed.ToString("0.#", CultureInfo.InvariantCulture));
             modelLabel.text = view.MeshMode ? "Goldie  3D" : "Goldie  2D";
-            motionLabel.text = state.reducedMotion ? Say("Motion: Reduced") : Say("Motion: Full");
+            motionLabel.text = state.reducedMotion ? Say("Animations: Calm") : Say("Animations: Normal");
             motionNote.text = state.reducedMotion
-                ? Say("Reduced motion: no wobble, spins or pulses. Tap Motion to restore.")
-                : Say("Full motion: fish wobble, coins spin. Tap Motion to calm animations.");
+                ? Say("Less movement on the screen. Tap for the normal animations.")
+                : Say("If the movement bothers you, tap for calmer animations.");
             // Without the play data row, for players under 16, the rows around it close up.
             bool offered = game.OffersSharing;
             share.gameObject.SetActive(offered);
@@ -325,9 +327,11 @@ namespace AquaHaven
             // Each helper joins the shop when it unlocks; in Adventure that follows the missions (#107). The row holds
             // only what is still for sale, so it empties as the tank fills up (#204).
             var sim = game.Simulation;
-            bool shop = sim.LumiUnlocked || sim.KoroUnlocked || sim.BlooUnlocked;
-            bool lumiOpen = sim.LumiUnlocked && !state.lumi, koroOpen = sim.KoroUnlocked && !state.koro,
-                defender = sim.BlooUnlocked && !state.bloo, room = state.fish.Count < rules.Capacity;
+            // One thing at a time for a new player (#245): helpers wait until the first steps are over.
+            bool shop = !sim.Guiding && (sim.LumiUnlocked || sim.KoroUnlocked || sim.BlooUnlocked);
+            bool lumiOpen = shop && sim.LumiUnlocked && !state.lumi, koroOpen = shop && sim.KoroUnlocked && !state.koro,
+                defender = shop && sim.BlooUnlocked && !state.bloo, room = state.fish.Count < rules.Capacity &&
+                (!sim.Guiding || sim.Guide >= GuideStep.Buy);
             if (buy.gameObject.activeSelf != room) buy.gameObject.SetActive(room);
             if (lumi.gameObject.activeSelf != lumiOpen) lumi.gameObject.SetActive(lumiOpen);
             if (koro.gameObject.activeSelf != koroOpen) koro.gameObject.SetActive(koroOpen);
@@ -340,6 +344,7 @@ namespace AquaHaven
             ShowCoach();
             if (previousBalance != state.balance)
             {
+                if (previousBalance > state.balance) Spent(previousBalance - state.balance);
                 wallet.text = state.balance.ToString("N0");
                 previousBalance = state.balance;
             }
@@ -360,9 +365,11 @@ namespace AquaHaven
                 if (first.stage == 0) growth = first.meals >= rules.Meals(1)
                     ? Say("Growing up in {0}s", Mathf.Max(0, age)) : Say("Feed Goldie    {0} / {1}", first.meals, rules.Meals(1));
             }
-            bool free = game.Simulation.Recovery;
+            bool free = game.Simulation.Recovery || game.Simulation.Guiding;
             if (free) foodCost.text = Say("Free");
             else if (foodCost.text == Say("Free") || foodCost.text == "") foodCost.text = rules.Food.ToString();
+            DrawGuide();
+            DrawSpent();
             DrawQuiet(first == null ? EmptyTankHint() : Instruction(first));
             DrawWarnings();
             DrawLoot();
@@ -424,7 +431,8 @@ namespace AquaHaven
 
         void ShowCoach()
         {
-            var next = Coach.Next(state.fish.Count, rules.Capacity, state.balance, rules.Price,
+            // The very first thing to do is feed Goldie, so nothing else is pointed out before that (#245).
+            var next = !state.firstMeal || (game.Simulation.Guiding && game.Simulation.Guide != GuideStep.Buy) ? CoachTarget.None : Coach.Next(state.fish.Count, rules.Capacity, state.balance, rules.Price,
                 game.Simulation.LumiUnlocked, state.lumi, rules.LumiPrice, state.koro, rules.KoroPrice, game.Simulation.KoroUnlocked,
                 game.Simulation.BlooUnlocked, state.bloo, rules.BlooPrice);
             if (next != coached)

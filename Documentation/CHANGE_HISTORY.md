@@ -2,6 +2,29 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.88 · A guided start (#245)
+
+**What changed.**
+- A new player first sees the game in three pictures, then chooses "Show me how" or "I know how to play".
+- The lesson goes one step at a time, with an arrow on the thing to touch: feed Goldie, take the coin, grow Goldie up, collect 2 coins, buy a second Goldie, open the goals. Each step waits for the player. Food is free, coins do not fade and nobody goes hungry. It ends with 50 coins and can be skipped at any time.
+- Buttons appear when they are needed, not all at once.
+- In Sunlit Cove, no fish starves until Lumi's light has been used once. Chomper's visits start at that same moment.
+- Lumi is explained when she arrives, and again when a big fish is inside her light: "Now! Drop food". That fish eats even if it is full.
+- The up arrows over fish are now a small sign with a plus and a coin.
+- Chomper is explained on his visits until he has been driven off once: tap him until he flees.
+- Food dropped when every fish is full now says so.
+- Coins spent drop out of the balance in red, and the balance turns gold when it grows.
+- "How to play", on the start screen and in the pause menu, explains everything on one page.
+- "Motion" in Settings is now "Animations: Normal / Calm".
+
+**Why.** The first testers did not know what to do, why fish ignored food, what Lumi does or what the arrows meant.
+
+**Existing players** are not sent through the lesson. Only an untouched tank offers it, and only once.
+
+**Checks.** 87 EditMode tests and 10 PlayMode tests pass. One plays the whole lesson in Spanish and saves a picture of each step. Not tried on a phone yet. The full suites were not run.
+
+**Needs you.** Play it from an empty tank and see whether the pace feels right. The intro is three still pictures, not a video.
+
 ## 0.1.87 · The game in Spanish (#244)
 
 **What changed.** Every text the player sees, including the age and play data questions, now comes in English and Spanish. The game follows the phone's language: Spanish, Catalan and Basque phones get Spanish, the rest English. A button on the start screen, named "Español" or "English", changes it, and the choice is kept. Creatures keep their names; the tanks are Cala Soleada, Bosque Esmeralda, Reino Olvidado and Cala tranquila.

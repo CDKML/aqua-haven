@@ -42,6 +42,7 @@ namespace AquaHaven
                 onSale |= sim.UpgradeOnSale(upgrade);
                 affordable |= sim.CanAffordUpgrade(upgrade);
             }
+            onSale &= !sim.Guiding;
             if (upgrades.gameObject.activeSelf != onSale) upgrades.gameObject.SetActive(onSale);
             if (upgradeBadge && upgradeBadge.activeSelf != affordable) upgradeBadge.SetActive(affordable);
         }

@@ -26,12 +26,15 @@ namespace AquaHaven
         // Which tanks have a save, by GameMode, for the start screen.
         readonly bool[] tankSaved = new bool[GameModes.Count];
         const string LastMode = "AquaHaven.Mode", ForestKey = "AquaHaven.Forest", KingdomKey = "AquaHaven.Kingdom",
-            TestKey = "AquaHaven.TestAllTanks", LanguageKey = "AquaHaven.Language";
+            TestKey = "AquaHaven.TestAllTanks", LanguageKey = "AquaHaven.Language",
+            GuidedKey = "AquaHaven.Guided";
         // Emerald Forest opens once the Sunlit Cove Adventure is restored (#166), and stays open. Test builds keep the
         // locks too, and have a switch on the start screen that opens every tank (#217).
         public static bool ForestOpen { get; set; }
         // The Forgotten Kingdom opens in the same way once Emerald Forest is restored (#194).
         public static bool KingdomOpen { get; set; }
+        // The player has been offered the first steps (#245). True in tests, unless one of them wants the lessons.
+        public static bool Guided { get; set; } = true;
         public static bool IsolateSaves { get; set; }
         // The mode being played; each mode loads its own save.
         public static GameMode Mode { get; set; }
@@ -62,6 +65,7 @@ namespace AquaHaven
                 Words.Language = PlayerPrefs.HasKey(LanguageKey)
                     ? (Language)Mathf.Clamp(PlayerPrefs.GetInt(LanguageKey), 0, Words.Count - 1)
                     : FromSystem(Application.systemLanguage);
+                Guided = PlayerPrefs.GetInt(GuidedKey) == 1;
                 if (!Launched) Mode = (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(LastMode), 0, GameModes.Count - 1);
                 store = new TankStore(Application.persistentDataPath, rules.Variant, Mode);
             }
@@ -77,6 +81,7 @@ namespace AquaHaven
             Simulation = new AquariumSimulation(rules, saved, null, Mode);
             Simulation.Missions = MissionsOf(Mode);
             Simulation.MissionCompleted += OnMissionCompleted;
+            Simulation.GuideFinished += OnGuideFinished;
             if (store != null && Telemetry == null) Telemetry = new UnityTelemetry();
             if (Telemetry != null) metrics = new PlayMetrics(Telemetry, Simulation);
             Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
@@ -129,7 +134,11 @@ namespace AquaHaven
             view.DrawCrab(Simulation, 0);
             view.DrawBloo(Simulation, 0);
             hud.Refresh();
-            if (Launched) return;
+            if (Launched)
+            {
+                WelcomeNewPlayer();
+                return;
+            }
             // On launch the tank waits behind the start screen until a mode is chosen (#29).
             for (int i = 0; i < tankSaved.Length && store != null; i++)
                 tankSaved[i] = i == (int)Mode ? saved != null
@@ -139,6 +148,49 @@ namespace AquaHaven
             hud.ShowStart(true, tankSaved, ForestOpen, KingdomOpen);
             // Asked once, before the first tank (#216).
             if (Telemetry != null && Telemetry.Choice == ShareChoice.Unasked) AskToShare();
+        }
+
+        // Only in a tank nobody has touched yet: whoever has played before is not sent back to school.
+        void WelcomeNewPlayer()
+        {
+            var state = Simulation.State;
+            if (Guided || Simulation.Guiding || state.firstMeal || state.fish.Count != 1 || state.playTime > 5) return;
+            Simulation.Paused = true;
+            hud.ShowStory(true);
+        }
+
+        // The answer to the welcome: play the first steps, or go straight in. It is asked once; the tank itself remembers
+        // the step the player is on.
+        public void BeginGuide(bool teach)
+        {
+            sound.Click();
+            if (teach) Simulation.StartGuide();
+            RememberGuided();
+            hud.ShowStory(false);
+            Simulation.Paused = false;
+            Save();
+        }
+
+        public void SkipGuide()
+        {
+            sound.Click();
+            Simulation.SkipGuide();
+            Save();
+        }
+
+        void OnGuideFinished()
+        {
+            sound.Purchase(true);
+            hud.Notify(Say("Well done! Here are {0} coins", AquariumSimulation.GuideReward), 3);
+            dirty = true;
+        }
+
+        void RememberGuided()
+        {
+            Guided = true;
+            if (store == null) return;
+            PlayerPrefs.SetInt(GuidedKey, 1);
+            PlayerPrefs.Save();
         }
 
         public bool SharesData => Telemetry != null && Telemetry.Choice == ShareChoice.Yes;
@@ -189,8 +241,12 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
+            if (hud.HelpShowing || hud.StoryShowing)
+            {
+                if (hud.HelpShowing && back.WasPressedThisFrame()) hud.ShowHelp(false);
+            }
             // Back on the start screen leaves the game, as its Exit button does (#164).
-            if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
+            else if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
             if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
             {
                 // Back closes the upgrade shop before it pauses.
@@ -253,6 +309,7 @@ namespace AquaHaven
             {
                 hud.ShowStart(false, tankSaved, ForestOpen, KingdomOpen);
                 Simulation.Paused = false;
+                WelcomeNewPlayer();
                 return;
             }
             // Another mode loads its own tank: save this one and reload the scene.
@@ -385,7 +442,7 @@ namespace AquaHaven
         readonly System.Collections.Generic.List<int> introductions = new System.Collections.Generic.List<int>(4);
 
         // Nothing else on screen and Chomper away, so the window interrupts nothing.
-        bool CanIntroduce => !Simulation.Paused && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
+        bool CanIntroduce => !Simulation.Paused && !Simulation.Guiding && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
             !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle &&
             Simulation.Eel.Phase == EelPhase.Idle && Simulation.Crab.Phase == CrabPhase.Idle;
 
@@ -585,13 +642,18 @@ namespace AquaHaven
             Drop(view.ToScreen(new Vector2(target.pos.x, Mathf.Min(3, target.pos.y + 1.65f))));
         }
 
+        // A few times each run: food for fish that are full is wasted, and nothing else says why (#245).
+        int fullNotices;
+
         // True when the touch only brought the hidden controls back (#204).
         public bool Touch() => hud.Touch();
 
         public void Drop(Vector2 screen)
         {
+            bool eaten = Simulation.SomeoneEats;
             if (Simulation.Feed(view.ToTank(screen)))
             {
+                if (!eaten && fullNotices++ < 4) hud.Notify(Say("They are full. Fish eat when they are hungry: look for the bubble"), 3);
                 sound.Feed();
                 dirty = true;
             }
@@ -806,7 +868,7 @@ namespace AquaHaven
         {
             if (!suspended || Simulation == null) return;
             metrics?.Leave("hidden");
-            if (hud.AtStart || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
+            if (hud.AtStart || hud.StoryShowing || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
             else Pause(true);
         }
 

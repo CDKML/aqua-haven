@@ -5,6 +5,12 @@ namespace AquaHaven
     public sealed class GoldieView : MonoBehaviour
     {
         [SerializeField] SpriteRenderer body, tail, wing, signal, boost;
+        void Awake()
+        {
+            boost.sprite = CoinSign.Get(.42f);
+            boost.color = Color.white;
+        }
+
         public void Mark(bool boosted) => boost.enabled = boosted;
         [SerializeField] Sprite[] stages;
         [SerializeField] Sprite heart, hungry;

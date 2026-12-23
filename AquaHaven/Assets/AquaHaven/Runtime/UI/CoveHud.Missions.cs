@@ -150,7 +150,7 @@ namespace AquaHaven
         void DrawMissionPill()
         {
             if (!missionPill) return;
-            bool show = HasMissions && !AtStart;
+            bool show = HasMissions && !AtStart && (!game.Simulation.Guiding || game.Simulation.Guide == GuideStep.Goals);
             if (missionPill.gameObject.activeSelf != show) missionPill.gameObject.SetActive(show);
             if (!show) return;
             float now = Time.unscaledTime;
@@ -204,6 +204,7 @@ namespace AquaHaven
             missionList.SetActive(active);
             game.Simulation.Paused = active || menu.activeSelf;
             if (active) FillGoalCards();
+            else game.Simulation.GoalsSeen();
         }
 
         void FillGoalCards()

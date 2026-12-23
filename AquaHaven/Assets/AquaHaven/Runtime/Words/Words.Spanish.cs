@@ -7,6 +7,54 @@ namespace AquaHaven
     {
         public static readonly Dictionary<string, string> Spanish = new Dictionary<string, string>
         {
+            // First steps (#245)
+            ["Welcome to AquaHaven!"] = "¡Te damos la bienvenida!",
+            ["Feed your fish"] = "Da de comer a tus peces",
+            ["They grow and make coins"] = "Crecen y dan monedas",
+            ["Bring the reef back to life"] = "Devuelve la vida al arrecife",
+            ["I know how to play"] = "Ya sé jugar",
+            ["Show me how"] = "Enséñame",
+            ["Skip"] = "Saltar",
+            ["Goldie swims to the food by himself"] = "Goldie nada solo hasta la comida",
+            ["Goldie is hungry! Tap the water near him to drop food"] = "¡Goldie tiene hambre! Toca el agua cerca de él para echar comida",
+            ["He made a coin! Tap it to pick it up"] = "¡Ha dado una moneda! Tócala para recogerla",
+            ["Feed him once more and he will grow"] = "Dale de comer una vez más y crecerá",
+            ["Fish grow as they eat. Feed him {0} more times"] = "Los peces crecen al comer. Dale de comer {0} veces más",
+            ["Grown Goldies make coins on their own. Take 1 more"] = "Los Goldies grandes dan monedas solos. Recoge 1 más",
+            ["Grown Goldies make coins on their own. Take {0}"] = "Los Goldies grandes dan monedas solos. Recoge {0}",
+            ["Take a few more coins to buy another Goldie"] = "Recoge más monedas para comprar otro Goldie",
+            ["More fish, more coins! Buy another Goldie up here"] = "¡Más peces, más monedas! Compra otro Goldie aquí arriba",
+            ["These are your goals. Each one brings something new. Tap to see them"] =
+                "Estos son tus objetivos. Cada uno trae algo nuevo. Toca para verlos",
+            ["Well done! Here are {0} coins"] = "¡Muy bien! Toma {0} monedas",
+            ["They are full. Fish eat when they are hungry: look for the bubble"] =
+                "Están llenos. Los peces comen cuando tienen hambre: busca la burbuja",
+            ["Chomper is coming! He scares your fish and steals coins"] = "¡Viene Chomper! Asusta a tus peces y roba monedas",
+            ["Tap Chomper again and again until he flees!"] = "¡Toca a Chomper una y otra vez hasta que huya!",
+            ["Now! Drop food for the Goldie inside Lumi's light"] = "¡Ahora! Echa comida al Goldie que está en la luz de Lumi",
+            ["Fish inside Lumi's light make coins faster. Grow a Goldie up first"] =
+                "En la luz de Lumi, los peces dan monedas más rápido. Primero haz crecer a un Goldie",
+            ["Fish inside Lumi's light make coins faster. Wait for a big Goldie to swim in"] =
+                "En la luz de Lumi, los peces dan monedas más rápido. Espera a que entre un Goldie grande",
+            ["How to play"] = "Cómo se juega",
+            ["Got it"] = "Entendido",
+            ["Tap the water to drop food. Fish swim to it by themselves, but only when they are hungry: a bubble shows it."] =
+                "Toca el agua para echar comida. Los peces van solos, pero solo si tienen hambre: lo verás en una burbuja.",
+            ["Fish grow as they eat. Once grown, they make coins."] = "Los peces crecen al comer. De mayores, dan monedas.",
+            ["Tap the coins, or swipe over them, before they fade."] = "Toca las monedas, o pasa el dedo por encima, antes de que desaparezcan.",
+            ["Spend coins on more fish, helpers and upgrades, and bring the tank back to life."] =
+                "Gasta monedas en más peces, ayudantes y mejoras, y devuelve la vida al acuario.",
+            ["Lumi: fish inside her light make coins faster. They carry a small coin sign."] =
+                "Lumi: los peces que están en su luz dan monedas más rápido. Llevan una señal con una moneda.",
+            ["Koro: picks up the coins you miss."] = "Koro: recoge las monedas que se te escapan.",
+            ["Bloo: pushes Chomper away from your fish."] = "Bloo: aparta a Chomper de tus peces.",
+            ["Chomper scares your fish and steals coins. Tap him again and again to drive him off."] =
+                "Chomper asusta a tus peces y roba monedas. Tócalo una y otra vez para echarlo.",
+            ["Animations: Calm"] = "Animaciones: suaves",
+            ["Animations: Normal"] = "Animaciones: normales",
+            ["Less movement on the screen. Tap for the normal animations."] = "Menos movimiento en pantalla. Toca para volver a las normales.",
+            ["If the movement bothers you, tap for calmer animations."] = "Si te molesta el movimiento, toca para suavizarlo.",
+
             // Start screen
             ["Choose your aquarium"] = "Elige tu acuario",
             ["Sunlit Cove"] = "Cala Soleada",
@@ -34,12 +82,6 @@ namespace AquaHaven
             ["Back"] = "Volver",
             ["Sound"] = "Sonido",
             ["Privacy Policy"] = "Política de privacidad",
-            ["Motion: Reduced"] = "Movimiento: reducido",
-            ["Motion: Full"] = "Movimiento: completo",
-            ["Reduced motion: no wobble, spins or pulses. Tap Motion to restore."] =
-                "Movimiento reducido: sin vaivenes, giros ni latidos. Toca para activarlo.",
-            ["Full motion: fish wobble, coins spin. Tap Motion to calm animations."] =
-                "Movimiento completo: los peces se balancean y las monedas giran. Toca para calmarlo.",
             ["DEVELOPER"] = "DESARROLLO",
             ["Speed  {0}x"] = "Velocidad  {0}x",
             ["Music"] = "Música",

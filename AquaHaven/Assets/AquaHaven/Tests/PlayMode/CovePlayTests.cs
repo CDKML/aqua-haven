@@ -29,6 +29,7 @@ namespace AquaHaven.Tests
             CoveGame.Launched = false;
             CoveGame.Mode = GameMode.Cove;
             CoveGame.Telemetry = null;
+            CoveGame.Guided = true;
             Words.Language = Language.English;
         }
 
@@ -456,12 +457,12 @@ namespace AquaHaven.Tests
                 yield return Capture("PauseSettingsPhone",848,477);
                 var note = GameObject.Find("Motion note").GetComponent<Text>();
                 var label = GameObject.Find("Motion").GetComponentInChildren<Text>();
-                Assert.AreEqual("Motion: Full", label.text);
-                StringAssert.StartsWith("Full motion", note.text);
+                Assert.AreEqual("Animations: Normal", label.text);
+                StringAssert.StartsWith("If the movement", note.text);
                 yield return Click(mouse,ScreenPoint("Motion"));
                 Assert.True(State.reducedMotion);
-                Assert.AreEqual("Motion: Reduced", label.text);
-                StringAssert.StartsWith("Reduced motion", note.text);
+                Assert.AreEqual("Animations: Calm", label.text);
+                StringAssert.StartsWith("Less movement", note.text);
                 yield return Click(mouse,ScreenPoint("Back"));
                 Assert.False(Object.FindFirstObjectByType<CoveHud>().SettingsShowing);
                 yield return Click(mouse,ScreenPoint("Resume"));
@@ -1155,7 +1156,14 @@ namespace AquaHaven.Tests
                 });
             }
 
+            Words.Untranslated.Clear();
             yield return Look("Start");
+            hud.ShowHelp(true);
+            yield return Look("Help");
+            hud.ShowHelp(false);
+            hud.ShowStory(true);
+            yield return Look("Story");
+            hud.ShowStory(false);
             hud.ShowAge(true);
             yield return Look("Age");
             hud.ShowAge(false);
@@ -1200,6 +1208,115 @@ namespace AquaHaven.Tests
             hud.ShowStranded(true);
             yield return Look("Stranded");
             Assert.IsEmpty(english);
+        }
+
+        // #245: a new player sees the story, then plays the first steps by touching what the arrow points at.
+        [UnityTest] public IEnumerator ANewPlayerIsTaughtStepByStep()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            CoveGame.Guided = false;
+            Words.Language = Language.Spanish;
+            Words.Untranslated.Clear();
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var sim = game.Simulation;
+            Assert.True(hud.StoryShowing);
+            Assert.True(sim.Paused, "nothing happens behind the story");
+            GameObject.Find("Show me how").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(GuideStep.Feed, sim.Guide);
+            Assert.True(hud.LessonShowing && hud.ArrowShowing);
+            Assert.IsNull(GameObject.Find("Buy"), "nothing to buy yet");
+            yield return Capture("GuideFeed", 1040, 480);
+            int coins = State.balance;
+            game.QuickFeed();
+            Assert.AreEqual(coins, State.balance, "food is free");
+            var seen = GuideStep.Feed;
+            for (int i = 0; i < 20000 && sim.Guide != GuideStep.Goals; i++)
+            {
+                if (sim.Guide != seen)
+                {
+                    seen = sim.Guide;
+                    // Long enough for a coin to come out, so the picture shows the arrow on it.
+                    for (int t = 0; t < 30 && sim.Guide != GuideStep.Buy; t++) sim.Tick();
+                    yield return null;
+                    Assert.True(hud.LessonShowing, seen.ToString());
+                    yield return Capture("Guide" + seen, 1040, 480);
+                }
+                if (sim.Guide == GuideStep.Buy && sim.CanBuy) game.Buy();
+                else if (sim.Guide == GuideStep.Grow && sim.FoodInWater == 0) game.QuickFeed();
+                else sim.Sweep(new Vector2(-8, -3), new Vector2(8, 3), 9);
+                sim.Tick();
+            }
+            Assert.AreEqual(GuideStep.Goals, sim.Guide);
+            Assert.AreEqual(2, State.fish.Count);
+            yield return null;
+            yield return Capture("GuideGoals", 1040, 480);
+            coins = State.balance;
+            hud.ShowMissionList(true);
+            hud.ShowMissionList(false);
+            Assert.False(sim.Guiding);
+            Assert.AreEqual(coins + AquariumSimulation.GuideReward, State.balance);
+            for (int i = 0; i < 300 && !hud.MissionShowing; i++) yield return null;
+            Assert.True(hud.MissionShowing, "growing up brings Lumi's introduction once the first steps are over");
+            game.ContinueMission();
+            State.lumi = true;
+            State.fish[0].stage = 1;
+            yield return null;
+            yield return new WaitForSecondsRealtime(3.2f);
+            yield return Capture("GuideLumi", 1040, 480);
+            Assert.True(hud.LessonShowing, "Lumi is taught the first time");
+            State.fish[0].fullness = 1;
+            for (int i = 0; i < 5; i++)
+            {
+                State.fish[0].pos = State.lumiPos + new Vector2(1, -1);
+                sim.Tick();
+            }
+            yield return null;
+            Assert.Greater(State.fish[0].boost, 0);
+            yield return Capture("GuideGlow", 1040, 480);
+            Assert.AreEqual(Words.Say("Now! Drop food for the Goldie inside Lumi's light"), hud.LessonText);
+            State.linkSeen = true;
+            yield return null;
+            Assert.False(hud.LessonShowing, "and only until her light has been used");
+            // Whole sentences only: numbers, names and the prefab's samples are said too.
+            var english = new System.Collections.Generic.List<string>();
+            foreach (string said in Words.Untranslated)
+                if (System.Text.RegularExpressions.Regex.IsMatch(said, "[a-z]{2,} [a-z]{2,}") && !Words.Spanish.ContainsValue(said) && !said.StartsWith("Choose how") &&
+                    !said.StartsWith("Cozy and endless. Raise") && !said.StartsWith("The Sunlit Cove story") && !said.Contains("pellets in the water"))
+                    english.Add(said);
+            Assert.IsEmpty(english);
+        }
+
+        // #245: whoever has played before goes straight to the tank, and a player can say no.
+        [UnityTest] public IEnumerator TheFirstStepsCanBeSkipped()
+        {
+            CoveGame.Guided = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.True(hud.StoryShowing);
+            GameObject.Find("I know how to play").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.False(hud.StoryShowing || game.Simulation.Guiding || game.Simulation.Paused);
+            Assert.True(CoveGame.Guided, "not asked again");
+            CoveGame.Guided = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            game.BeginGuide(true);
+            yield return null;
+            GameObject.Find("Skip").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.False(game.Simulation.Guiding);
+            int coins = State.balance;
+            Assert.True(game.Simulation.Buy());
+            yield return null;
+            Assert.AreEqual("-" + (coins - State.balance), Object.FindFirstObjectByType<CoveHud>().SpentText);
         }
 
         // #166: Emerald Forest shows its own painting, goals and restoration, and Lumi's ring grows with the kelp.

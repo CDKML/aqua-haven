@@ -59,6 +59,8 @@ namespace AquaHaven
         // Bloo's upgrade levels (#165); older saves start them at 0.
         public int blooRangeLevel, blooRechargeLevel, blooPowerLevel;
         public bool missionsStarted;
+        // The first steps (#245): the step a new player is on (0: none), and the coins collected when Earn began.
+        public int guide, guideCoins;
 
         public bool Valid()
         {
@@ -78,6 +80,7 @@ namespace AquaHaven
             if (crab == null || !crab.Valid(fish.Count) || !TimeValid(koroInside) || !(Mathf.Abs(koroExit) <= 8) || koroPassages < 0) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0) return false;
+            if (guide < 0 || guide > (int)GuideStep.Goals || guideCoins < 0) return false;
             if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||
                 !LevelValid(reefLevel) || !LevelValid(blooRangeLevel) || !LevelValid(blooRechargeLevel) ||

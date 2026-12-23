@@ -51,8 +51,14 @@ namespace AquaHaven
                 Shape(button, Wide, button == resume ? 112 : 100, 0, y);
                 y -= button == resume ? 116 : 108;
             }
-            Shape(settings, Small, 92, -Column, -238);
-            Shape(restart, Small, 92, Column, -238);
+            var howTo = Instantiate(settings, mainPlate);
+            howTo.name = "How to play";
+            howTo.onClick = new Button.ButtonClickedEvent();
+            howTo.GetComponentInChildren<Text>().text = Say("How to play");
+            howTo.onClick.AddListener(OpenHelp);
+            Shape(settings, 236, 92, -248, -238);
+            Shape(howTo, 236, 92, 0, -238);
+            Shape(restart, 236, 92, 248, -238);
             var face = restart.transform.Find("Face");
             if (face) face.GetComponent<Image>().color = DangerFace;
             restart.GetComponentInChildren<Text>().color = Cream;
