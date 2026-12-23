@@ -45,10 +45,16 @@ namespace AquaHaven
             return list == null || list.ContainsKey(english);
         }
 
+        // Texts said without a translation, for tests.
+        public static readonly HashSet<string> Untranslated = new HashSet<string>();
+
         public static string Say(string english)
         {
             var list = ListOf(Language);
-            return list != null && english != null && list.TryGetValue(english, out string said) ? said : english;
+            if (list == null || string.IsNullOrEmpty(english)) return english;
+            if (list.TryGetValue(english, out string said)) return said;
+            Untranslated.Add(english);
+            return english;
         }
 
         public static string Say(string english, params object[] values) =>

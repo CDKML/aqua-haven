@@ -1,5 +1,9 @@
 # Prototype decisions · 2026-12-13
 
+## The first steps are played, not read (#245)
+
+Each step waits for the player and shows one thing to touch. Free food, coins that stay and hidden buttons take away every way to fail or get lost while learning. Creatures are explained when they first matter, not all at the start. Starvation in Sunlit Cove begins with the goal that also brings Chomper, so the danger arrives once the player knows how to feed, collect and buy. A video was left out: it would teach less than doing, add size and need redoing for each language.
+
 ## Bloo and treasure · #86
 
 At 848 × 477 the original round eye and pencil-thin spikes made Bloo look startled even at rest. The revised swim and inflated poses use Goldie's warm iris, a swept fin and curved gold tips. The treasure has an uninterrupted fan of pale ribs and a darker scalloped rim for contrast against sand. Chomper’s lower jaw now covers the roots of all three teeth. The ordinary coin, pearl and repel crescent stay unchanged. Compare [before](BlooComparison/Before.png) and [after](BlooComparison/After.png).

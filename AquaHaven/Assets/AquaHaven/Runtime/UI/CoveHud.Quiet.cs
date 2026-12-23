@@ -43,7 +43,9 @@ namespace AquaHaven
             return woke;
         }
 
-        bool PlayerNeeded => !state.firstMeal || state.fish.Count == 0 || state.crab.held > 0 || StarveHint(out _);
+        bool PlayerNeeded => !state.firstMeal || game.Simulation.Guiding ||
+            (LessonShowing && game.Simulation.Chomper.Phase != ChomperPhase.Idle) || state.fish.Count == 0 ||
+            state.crab.held > 0 || StarveHint(out _);
 
         void DrawQuiet(string standing)
         {
@@ -64,10 +66,11 @@ namespace AquaHaven
                 hintSince = now;
             }
             bool notified = now < noticeUntil;
-            bool speaks = notified || needed || (!rest && now - hintSince < HintStay);
+            // The lesson panel sits in the same place and shows notices itself (#245).
+            bool speaks = lesson == null && (notified || needed || (!rest && now - hintSince < HintStay));
             // The last words stay on the bar while it fades.
             if (speaks) hint.text = notified ? notice : standing;
-            hintGroup.alpha = AtStart ? 0 : Mathf.MoveTowards(hintGroup.alpha, speaks ? 1 : 0, dt / (speaks ? FadeIn : 1));
+            hintGroup.alpha = AtStart || lesson != null ? 0 : Mathf.MoveTowards(hintGroup.alpha, speaks ? 1 : 0, dt / (speaks ? FadeIn : 1));
         }
     }
 }

@@ -84,7 +84,7 @@ namespace AquaHaven
         public bool Feed(Vector2 p)
         {
             if (Paused || Mathf.Abs(p.x) > 8 || Mathf.Abs(p.y) > 3) return false;
-            int price = Recovery ? 0 : rules.Food;
+            int price = Recovery || Guiding ? 0 : rules.Food;
             if (State.balance < price || FoodFull || !Spawn(State.food, p)) return false;
             State.balance -= price;
             return true;
@@ -208,6 +208,8 @@ namespace AquaHaven
                     d.pos.x = Mathf.Clamp(d.pos.x + d.drift * Step, -9.5f, 9.5f);
                     d.drift = Mathf.MoveTowards(d.drift, 0, DriftDrag * Step);
                 }
+                // It waits for a new player (#245).
+                if (Guiding && d.floor > 0) continue;
                 if (d.pos.y <= -3 && (d.floor += Step) >= rules.FloorLife)
                 {
                     d.active = false;
@@ -240,8 +242,9 @@ namespace AquaHaven
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateStarvation();
             UpdateStats();
-            UpdateTreasure();
+            if (!Guiding) UpdateTreasure();
             UpdateMissions();
+            UpdateGuide();
         }
 
         void MoveLumi()
@@ -270,9 +273,7 @@ namespace AquaHaven
             float best = float.MaxValue;
             foreach (var f in State.fish)
             {
-                if (f.chew > 0 || f.scared > 0 || Target(f.id) >= 0 ||
-                    !Hunger.SeeksFood(f.fullness, Hunger.EatsBelow(f.id, rules.EatsBelow, rules.AppetiteSpread),
-                        rules.FullFishIgnoreFood)) continue;
+                if (f.chew > 0 || f.scared > 0 || Target(f.id) >= 0 || !WantsFood(f)) continue;
                 float score = (f.pos - p).sqrMagnitude + f.fullness * 16;
                 if (score >= best) continue;
                 best = score;
@@ -285,7 +286,7 @@ namespace AquaHaven
         {
             f.age += Step;
             f.fullness = Mathf.Max(0, f.fullness - Step / rules.DrainTime);
-            f.empty = f.fullness <= 0 ? Mathf.Min(f.empty + Step, 1e6f) : 0;
+            f.empty = f.fullness > 0 ? 0 : Gentle && f.empty >= GentleEmpty ? f.empty : Mathf.Min(f.empty + Step, 1e6f);
             f.chew = Mathf.Max(0, f.chew - Step);
             f.scared = Mathf.Max(0, f.scared - Step);
             // In Reefcrab's claw it goes nowhere, eats nothing and makes no coins (#209).
