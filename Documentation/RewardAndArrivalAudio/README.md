@@ -1,8 +1,8 @@
 # Reward and arrival auditions · #260
 
-Open [index.html](index.html) locally with all six WAVs beside it. Choose A or B independently for each event. My starting picks are A for the bright shell reveal, A for a slow change of scenery and B for the accelerating threat.
+Owner approved all three remastered A files on 23 December 2026. Claude can integrate [DailyShell-A.wav](DailyShell-A.wav), [NewAquarium-A.wav](NewAquarium-A.wav) and [StrongEnemy-A.wav](StrongEnemy-A.wav). Keep B and Original/ outside Unity. [Listen locally](index.html).
 
-[Compare original and remastered](compare.html) locally. Matching is on by default and lowers the revised clips for a fairer tone comparison. Turn it off to hear the exported levels. Only the six WAVs in this folder are candidates for integration. Original/ is for comparison.
+[Compare original and remastered](compare.html) locally. Matching is on by default and lowers the revised clips for a fairer tone comparison. Turn it off to hear the exported levels. Original/ is for comparison.
 
 | Cue | Original LUFS | Revised LUFS | Revised RMS dBFS |
 | --- | ---: | ---: | ---: |
@@ -15,7 +15,7 @@ Open [index.html](index.html) locally with all six WAVs beside it. Choose A or B
 
 Run node generate.mjs to render mono 24 kHz PCM16. The revised mix reduces upper harmonics and softens attacks. A high-pass filter, gentle compression and lookahead limiting replace the saturator. The sample peak ceiling is −2.2 dBFS. LUFS values are estimates from K-weighted gated 400 ms windows. Short effects still need listening checks in the game.
 
-## Claude handoff after selection
+## Claude integration checks
 
 - #254 Play once as the lid starts to lift. Let the hinge sound lead the reveal by about 0.15 seconds. Avoid layering PearlCollect.
 - #253 Start on the first view of the new tank. Let the 3-second swell resolve over the incoming music. Skip on menu revisits.
