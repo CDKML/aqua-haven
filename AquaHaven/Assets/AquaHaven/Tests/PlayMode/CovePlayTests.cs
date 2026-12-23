@@ -1285,7 +1285,7 @@ namespace AquaHaven.Tests
             Assert.IsEmpty(string.Join("\n", cut));
         }
 
-        // #245: a new player sees the story, then plays the first steps by touching what the arrow points at.
+        // #245: a new player sees the story, then plays the first steps by touching what the hand taps (#287).
         [UnityTest] public IEnumerator ANewPlayerIsTaughtStepByStep([ValueSource(nameof(Translations))] Language language)
         {
             CoveGame.Mode = GameMode.Adventure;
@@ -1303,7 +1303,8 @@ namespace AquaHaven.Tests
             GameObject.Find("Show me how").GetComponent<Button>().onClick.Invoke();
             yield return null;
             Assert.AreEqual(GuideStep.Feed, sim.Guide);
-            Assert.True(hud.LessonShowing && hud.ArrowShowing);
+            Assert.True(hud.LessonShowing && hud.HandShowing && !hud.ArrowShowing);
+            Assert.Less(Vector2.Distance(view.ToTank(hud.HandTarget), State.fish[0].pos), 2, "the water beside Goldie");
             Assert.IsNull(GameObject.Find("Buy"), "nothing to buy yet");
             yield return Capture(language + "GuideFeed", 1040, 480);
             int coins = State.balance;
@@ -1315,10 +1316,15 @@ namespace AquaHaven.Tests
                 if (sim.Guide != seen)
                 {
                     seen = sim.Guide;
-                    // Long enough for a coin to come out, so the picture shows the arrow on it.
+                    // Long enough for a coin to come out, so the picture shows the hand on it.
                     for (int t = 0; t < 30 && sim.Guide != GuideStep.Buy; t++) sim.Tick();
                     yield return null;
                     Assert.True(hud.LessonShowing, seen.ToString());
+                    if (seen == GuideStep.Collect)
+                    {
+                        var coin = System.Array.Find(State.coins, d => d.active);
+                        Assert.Less(Vector2.Distance(hud.HandTarget, view.ToScreen(coin.pos)), 12, "the finger is on the coin");
+                    }
                     yield return Capture(language + "Guide" + seen, 1040, 480);
                 }
                 if (sim.Guide == GuideStep.Buy && sim.CanBuy) game.Buy();
@@ -1344,6 +1350,7 @@ namespace AquaHaven.Tests
             yield return new WaitForSecondsRealtime(3.2f);
             yield return Capture(language + "GuideLumi", 1040, 480);
             Assert.True(hud.LessonShowing, "Lumi is taught the first time");
+            Assert.True(hud.ArrowShowing && !hud.HandShowing, "waiting for a fish needs no touch");
             State.fish[0].fullness = 1;
             for (int i = 0; i < 5; i++)
             {
@@ -1354,6 +1361,7 @@ namespace AquaHaven.Tests
             Assert.Greater(State.fish[0].boost, 0);
             yield return Capture(language + "GuideGlow", 1040, 480);
             Assert.AreEqual(Words.Say("Now! Drop food for the Goldie inside Lumi's light"), hud.LessonText);
+            Assert.True(hud.HandShowing && !hud.ArrowShowing);
             State.linkSeen = true;
             yield return null;
             Assert.False(hud.LessonShowing, "and only until her light has been used");
