@@ -154,6 +154,7 @@ namespace AquaHaven
             settingsPlate.gameObject.SetActive(false);
             BuildShare(title);
             BuildUpdate(title);
+            BuildLeaderboard(title);
         }
 
         public void ShowSettings(bool active)

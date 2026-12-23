@@ -58,7 +58,8 @@ namespace AquaHaven.Tests
                     foreach (string words in new[] { goals[i].goal, goals[i].tip })
                         if (!string.IsNullOrEmpty(words) && !Words.Has(language, words)) missing.Add(goals.name + ": " + words);
             }
-            foreach (string words in new[] { CoveHud.AgeText, CoveHud.ShareText, CoveHud.UpdateTitle, CoveHud.UpdateText, "Update now", "Later" })
+            foreach (string words in new[] { CoveHud.AgeText, CoveHud.ShareText, CoveHud.UpdateTitle, CoveHud.UpdateText, "Update now", "Later",
+                CoveHud.JoinText, CoveHud.JoinedText, CoveHud.BoardProblem })
                 if (!Words.Has(language, words)) missing.Add(words);
             Assert.IsEmpty(missing);
         }

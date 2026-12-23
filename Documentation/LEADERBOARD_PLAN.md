@@ -1,6 +1,6 @@
 # Leaderboard plan
 
-Proposal from 23 December 2026, asked for by the owner. Step 1 is built in 0.2.6. The online part is not, and its choices are the owner's.
+Proposal from 23 December 2026, asked for by the owner. Step 1 is built in 0.2.6. The owner chose Google Play Games, built in 0.2.7 and switched off until its ids exist: see [PLAY_GAMES_SETUP.md](PLAY_GAMES_SETUP.md).
 
 ## What to rank
 
