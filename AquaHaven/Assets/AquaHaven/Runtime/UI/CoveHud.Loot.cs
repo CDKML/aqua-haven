@@ -10,8 +10,11 @@ namespace AquaHaven
         [Header("Chomper loot (#95)")]
         [SerializeField] RectTransform lootBadge;
         Text lootCount;
-        int lootShown = -1;
-        float lootPopAt = -10;
+        // The second one, for a pair, is a copy made when it is first needed (#279).
+        RectTransform mateBadge;
+        Text mateCount;
+        readonly int[] lootShown = { -1, -1 };
+        readonly float[] lootPopAt = { -10, -10 };
 
         public bool LootBadgeShowing => lootBadge && lootBadge.gameObject.activeSelf;
         public string LootBadgeText => lootCount ? lootCount.text : "";
@@ -29,26 +32,38 @@ namespace AquaHaven
         void DrawLoot()
         {
             if (!lootBadge) return;
-            var c = game.Simulation.Chomper;
+            var sim = game.Simulation;
+            DrawLoot(0, sim.Chomper, lootBadge, lootCount);
+            if (!mateBadge)
+            {
+                if (sim.Mate.Phase != ChomperPhase.Active) return;
+                mateBadge = Instantiate(lootBadge, lootBadge.parent);
+                mateCount = mateBadge.Find("Count").GetComponent<Text>();
+            }
+            DrawLoot(1, sim.Mate, mateBadge, mateCount);
+        }
+
+        void DrawLoot(int i, Encounter c, RectTransform badge, Text count)
+        {
             int coins = c.Phase == ChomperPhase.Active ? c.loot / Mathf.Max(1, rules.Value) : 0;
             bool show = coins > 0;
-            if (lootBadge.gameObject.activeSelf != show) lootBadge.gameObject.SetActive(show);
+            if (badge.gameObject.activeSelf != show) badge.gameObject.SetActive(show);
             if (!show)
             {
-                lootShown = 0;
+                lootShown[i] = 0;
                 return;
             }
-            if (coins != lootShown)
+            if (coins != lootShown[i])
             {
-                if (coins > lootShown) lootPopAt = Time.unscaledTime;
-                lootShown = coins;
-                lootCount.text = coins.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (coins > lootShown[i]) lootPopAt[i] = Time.unscaledTime;
+                lootShown[i] = coins;
+                count.text = coins.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
-            var area = (RectTransform)lootBadge.parent;
+            var area = (RectTransform)badge.parent;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(area, view.AboveChomper(c.pos), canvasCamera, out var at))
-                lootBadge.localPosition = at;
-            float t = (Time.unscaledTime - lootPopAt) * 4;
-            lootBadge.localScale = Vector3.one * (state.reducedMotion || t >= 1 ? 1 : 1 + .3f * Mathf.Sin(t * Mathf.PI));
+                badge.localPosition = at;
+            float t = (Time.unscaledTime - lootPopAt[i]) * 4;
+            badge.localScale = Vector3.one * (state.reducedMotion || t >= 1 ? 1 : 1 + .3f * Mathf.Sin(t * Mathf.PI));
         }
     }
 }

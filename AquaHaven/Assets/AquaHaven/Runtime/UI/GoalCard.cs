@@ -28,7 +28,7 @@ namespace AquaHaven
         }
 
         // missing is the helper it still waits for, or null.
-        public void Progress(bool done, Sprite missing, string needs, int have, int steps, Sprite pip)
+        public void Progress(bool done, Sprite missing, string needs)
         {
             tick.SetActive(done);
             bool waits = !done && missing;
@@ -42,7 +42,6 @@ namespace AquaHaven
                 needLabel.text = needs;
             }
             if (done || waits) meter.Hide();
-            else meter.Show(have, steps, pip);
         }
 
         // Coins, a helper for the shop, or both side by side.

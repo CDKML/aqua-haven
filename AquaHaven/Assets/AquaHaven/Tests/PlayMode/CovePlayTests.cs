@@ -310,6 +310,7 @@ namespace AquaHaven.Tests
                 yield return Click(mouse,ScreenPoint("Feed cost"));
                 Assert.AreEqual(30,State.balance);
                 yield return Click(mouse,ScreenPoint("Pause"));
+                yield return Click(mouse,ScreenPoint("Settings"));
                 yield return Click(mouse,ScreenPoint("Restart"));
                 Assert.AreEqual(30,State.balance);
                 yield return Click(mouse,ScreenPoint("Restart"));
@@ -432,23 +433,26 @@ namespace AquaHaven.Tests
                 var quit = GameObject.Find("Quit");
                 Assert.NotNull(quit, "pause menu has an exit button");
                 Assert.AreEqual("Save & exit", quit.GetComponentInChildren<Text>().text);
-                // #89: the primary actions stack in order and outsize Settings and Restart, which sit apart below.
+                // #277: Resume first, three equal cards, then the exit, which looks like nothing else.
                 float Y(string name) => GameObject.Find(name).transform.position.y;
                 float W(string name) => ((RectTransform)GameObject.Find(name).transform).sizeDelta.x;
-                Assert.Greater(Y("Resume"), Y("Quit"));
-                Assert.Greater(Y("Quit"), Y("Main menu"));
-                Assert.Greater(Y("Main menu"), Y("Settings"));
-                Assert.AreEqual(Y("Settings"), Y("Restart"), .01f);
-                Assert.Greater(W("Main menu"), W("Restart"));
+                Color Face(string name) => GameObject.Find(name).transform.Find("Face").GetComponent<Image>().color;
+                Assert.Greater(Y("Resume"), Y("Main menu"));
+                Assert.AreEqual(Y("Main menu"), Y("Settings"), .01f);
+                Assert.AreEqual(Y("Main menu"), Y("How to play"), .01f);
+                Assert.AreEqual(W("Main menu"), W("How to play"));
+                Assert.Greater(Y("Main menu"), Y("Quit"));
+                Assert.Greater(Face("Quit").r, Face("Quit").g + .15f);
+                Assert.Less(Face("Quit").r, Face("Settings").r);
+                Assert.IsNull(GameObject.Find("Restart"), "erasing is not next to everyday buttons");
                 Assert.IsNull(GameObject.Find("Motion"), "settings live on their own panel");
-                var restartFace = GameObject.Find("Restart").transform.Find("Face").GetComponent<Image>().color;
-                Assert.Greater(restartFace.r, restartFace.g + .15f, "Restart reads as a destructive action");
                 yield return Capture("PauseMenu",1600,900);
                 yield return Capture("PauseMenuPhone",848,477);
                 yield return Click(mouse,ScreenPoint("Settings"));
                 Assert.True(Object.FindFirstObjectByType<CoveHud>().SettingsShowing);
                 Assert.IsNull(GameObject.Find("Resume"), "one panel at a time");
                 Assert.NotNull(GameObject.Find("Sound"));
+                Assert.Greater(Face("Restart").r, Face("Restart").g + .15f, "Restart reads as a destructive action");
                 var privacy = GameObject.Find("Privacy Policy").GetComponent<Button>();
                 Assert.True(privacy.IsInteractable());
                 Assert.AreEqual("Privacy Policy", privacy.GetComponentInChildren<Text>().text);
@@ -759,20 +763,34 @@ namespace AquaHaven.Tests
             Assert.True(sim.Buy());
             Assert.True(sim.Buy());
             foreach (var f in State.fish) f.fullness = 1;
-            for (int i = 0; i < 10 && !hud.MissionCelebrating; i++) yield return null;
-            Assert.True(hud.MissionCelebrating, "the pill celebrates");
-            Assert.False(sim.Paused, "a coin goal never stops play");
-            Assert.False(hud.MissionShowing);
+            // #282: play pauses, and the coins come with the tap.
+            for (int i = 0; i < 30 && !hud.MissionShowing; i++) yield return null;
+            Assert.True(hud.MissionShowing);
+            Assert.True(sim.Paused, "play waits behind it");
+            Assert.AreEqual("Goal done! | Own 3 Goldies | +25 | Collect 25 coins", hud.MissionDoneText);
             yield return new WaitForSecondsRealtime(.3f);
             Assert.AreEqual("Goal done! | +25", hud.MissionPillText);
             yield return Capture("GoalCelebratePhone",848,477);
+            int before = State.balance;
+            game.ContinueMission();
+            Assert.AreEqual(before + 25, State.balance);
+            Assert.False(sim.Paused);
+            // With an enemy about, the reward waits on the gold pill, which opens it.
+            State.chomper.phase = (int)ChomperPhase.Active;
+            State.chomper.health = 8;
+            State.chomper.pos = new Vector2(7, 2.5f);
             var first = State.fish[0];
             first.meals = 99;
             first.age = 999;
-            for (int i = 0; i < 30 && !hud.MissionShowing; i++) yield return null;
+            for (int i = 0; i < 30 && !sim.Owed(1); i++) yield return null;
+            Assert.True(sim.Owed(1));
+            Assert.False(sim.LumiUnlocked, "she waits for the tap");
+            Assert.False(hud.MissionShowing);
+            State.chomper.phase = (int)ChomperPhase.Idle;
+            Assert.True(game.OpenReward());
             Assert.True(hud.MissionShowing, "a new creature gets its introduction");
             Assert.True(sim.Paused, "play waits behind it");
-            Assert.AreEqual("Grow one up | Lumi: Now in the shop | Goldies in her glow make coins faster",
+            Assert.AreEqual("Goal done! | Grow a Goldie up | Lumi: Now in the shop | Goldies in her glow make coins faster | Unlock Lumi",
                 hud.MissionDoneText);
             yield return Capture("MissionComplete",1600,900);
             yield return Capture("MissionCompletePhone",848,477);
@@ -802,7 +820,7 @@ namespace AquaHaven.Tests
                 hud.ShowMissionList(false);
                 // Two arrivals and coins share the window.
                 hud.ShowMission(2);
-                Assert.AreEqual("Feed in the glow | +40 | Bloo: Now in the shop | Chomper: Watch out! | Tap Chomper to drive him off",
+                Assert.AreEqual("Goal done! | Feed a grown Goldie inside Lumi's glow | +40 | Bloo: Now in the shop | Chomper: Watch out! | Tap Chomper to drive him off | Continue",
                     hud.MissionDoneText);
                 yield return Capture("MissionArrivalsPhone",848,477);
                 hud.ShowMission(-1);
@@ -1350,6 +1368,54 @@ namespace AquaHaven.Tests
             Assert.IsEmpty(english);
         }
 
+        // #277: a language chosen in the settings of a running game brings the player back to them.
+        [UnityTest] public IEnumerator TheLanguageChangesInTheSettings([ValueSource(nameof(Translations))] Language language)
+        {
+            CoveGame.Mode = GameMode.Forest;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            game.Pause(true);
+            hud.ShowSettings(true);
+            GameObject.Find("Change language").GetComponent<Button>().onClick.Invoke();
+            Assert.True(hud.LanguagesShowing);
+            GameObject.Find(Words.Name(language)).GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.AreEqual(language, Words.Language);
+            Assert.False(hud.AtStart);
+            Assert.True(hud.SettingsShowing && game.Simulation.Paused);
+            Assert.AreEqual(GameMode.Forest, game.Simulation.Mode);
+            Assert.AreEqual(Words.Name(language), GameObject.Find("Change language").GetComponentInChildren<Text>().text);
+            yield return Capture(language + "SettingsPhone",1067,480);
+            hud.ShowSettings(false);
+            yield return Capture(language + "MenuPhone",1067,480);
+        }
+
+        // #276: the last goal counts fish and reef apart, on its card and in the corner.
+        [UnityTest] public IEnumerator TheLastGoalCountsFishAndReefApart()
+        {
+            CoveGame.Mode = GameMode.Forest;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            State.fish[0].stage = 2;
+            State.reefLevel = 2;
+            int last = game.Simulation.Missions.Count - 1;
+            State.goals = (1 << last) - 1;
+            for (int i = 0; i < 3; i++) yield return null;
+            yield return new WaitForSecondsRealtime(.6f);
+            hud.ShowMission(-1);
+            yield return Capture("LastGoalPill",1067,480);
+            hud.ShowMissionList(true);
+            Assert.AreEqual("1/12 Â· 2/3", hud.GoalCards[last].Meter.Summary);
+            yield return Capture("LastGoalCard",1067,480);
+        }
+
         // #245: whoever has played before goes straight to the tank, and a player can say no.
         [UnityTest] public IEnumerator TheFirstStepsCanBeSkipped()
         {
@@ -1854,7 +1920,7 @@ namespace AquaHaven.Tests
             game = Object.FindFirstObjectByType<CoveGame>();
             view = Object.FindFirstObjectByType<TankView>();
             var sim = game.Simulation;
-            State.goals |= 3;
+            State.goals |= 7; // the restored palace too, so no goal window pauses the visit
             State.chomper.count = 1;
             State.chomper.nextIn = 1e6f;
             State.koro = true;
@@ -1982,6 +2048,45 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(visits == 0 ? "EelshadeCoil" : "StrongEelshadeCoil", view.EelPose);
                 StringAssert.StartsWith(visits == 0 ? "Reefcrab" : "StrongReefcrab", view.CrabPose);
             }
+        }
+
+        // #279: two Chompers, each with his own body, pips and loot badge; when one flees the other hunts on.
+        [UnityTest] public IEnumerator APairOfChompersIsDrawnApart()
+        {
+            CoveGame.Mode = GameMode.Forest;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var sim = game.Simulation;
+            sim.Paused = true;
+            State.fish[0].pos = new Vector2(0, 1);
+            State.chomper.count = 4;
+            var places = new[] { new Vector2(-3.5f, 0), new Vector2(3.5f, -.6f) };
+            var both = new[] { State.chomper, State.mate };
+            for (int i = 0; i < 2; i++)
+            {
+                both[i].phase = (int)ChomperPhase.Active;
+                both[i].full = both[i].health = 10 - i;
+                both[i].pos = places[i];
+                both[i].loot = 30 + 15 * i;
+            }
+            yield return null;
+            yield return null;
+            Assert.AreEqual(2, view.ChompersShown);
+            Assert.AreEqual(10, view.ChomperPipsFilled);
+            yield return Capture("ChomperPairPhone",1067,480);
+            sim.Paused = false;
+            both[0].health = 1;
+            Assert.True(sim.HitChomper(both[0].pos));
+            sim.Paused = true;
+            yield return null;
+            Assert.AreSame(both[1], sim.Chomper);
+            Assert.AreEqual(9, view.ChomperPipsFilled, "the pips of the one still here");
+            Assert.AreEqual("3", hud.LootBadgeText);
+            Assert.AreEqual("One down, one to go!", hud.Notice);
+            yield return Capture("ChomperOneLeftPhone",1067,480);
         }
 
         // #272: coins taken together each show what they paid, also from the same spot.

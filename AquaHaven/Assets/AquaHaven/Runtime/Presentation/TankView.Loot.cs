@@ -15,7 +15,8 @@ namespace AquaHaven
         readonly Vector2[] flightFrom = new Vector2[Flights];
         readonly float[] flightAge = new float[Flights];
         readonly bool[] flying = new bool[Flights];
-        float gulp;
+        // Who swallows each one (#279).
+        readonly Encounter[] flightTo = new Encounter[Flights];
 
         // Coins on their way into Chomper's mouth (test hook).
         public int CoinsInFlight
@@ -29,15 +30,16 @@ namespace AquaHaven
         }
 
         // 1 as a stolen coin reaches his mouth, falling to 0 (test hook).
-        public float ChomperGulp => gulp;
+        public float ChomperGulp => Lead.gulp;
 
-        public void CoinStolen(Vector2 from)
+        public void CoinStolen(Vector2 from, Encounter thief)
         {
             for (int i = 0; i < Flights; i++)
             {
                 if (flying[i]) continue;
                 flying[i] = true;
                 flightFrom[i] = from;
+                flightTo[i] = thief;
                 flightAge[i] = 0;
                 return;
             }
@@ -46,13 +48,12 @@ namespace AquaHaven
         // Screen point just above Chomper's head, for the HUD's loot badge.
         public Vector2 AboveChomper(Vector2 pos) => lens.WorldToScreenPoint(World(pos + Vector2.up * .95f));
 
-        Vector2 Mouth(Encounter c) => c.pos + new Vector2(chomperFacing * ChomperWidth * .36f, -.1f);
+        Vector2 Mouth(Encounter c) => c.pos + new Vector2(BodyOf(c).facing * ChomperWidth * .36f, -.1f);
 
         void DrawFlights(AquariumSimulation sim, float dt)
         {
-            gulp = Mathf.Max(0, gulp - dt * 5);
+            foreach (var b in chompers) b.gulp = Mathf.Max(0, b.gulp - dt * 5);
             float time = sim.State.reducedMotion ? CalmFlightTime : FlightTime;
-            var mouth = Mouth(sim.Chomper);
             for (int i = 0; i < Flights; i++)
             {
                 if (!flying[i])
@@ -72,12 +73,12 @@ namespace AquaHaven
                 {
                     flying[i] = false;
                     flights[i].enabled = false;
-                    gulp = 1;
+                    BodyOf(flightTo[i]).gulp = 1;
                     continue;
                 }
                 // Eases in toward the mouth with a small hop, shrinking as he swallows it.
                 float eased = k * k;
-                var p = Vector2.Lerp(flightFrom[i], mouth, eased) + Vector2.up * (sim.State.reducedMotion ? 0 : .5f * Mathf.Sin(k * Mathf.PI));
+                var p = Vector2.Lerp(flightFrom[i], Mouth(flightTo[i]), eased) + Vector2.up * (sim.State.reducedMotion ? 0 : .5f * Mathf.Sin(k * Mathf.PI));
                 var point = World(p);
                 point.z = -1;
                 flights[i].enabled = true;

@@ -6,9 +6,8 @@ using static AquaHaven.Words;
 namespace AquaHaven
 {
     // Adventure goals (#84, board since #109), told with pictures since #201. The pill under the fish counter shows the
-    // goal closest to done; tapping it opens the board, a card per goal, and tapping a card spells that goal out. A coin
-    // goal celebrates on the pill while play carries on; a goal that brings a new creature opens a window with its
-    // portrait, dismissed with one tap. In Adventure the pill replaces the old "Raise 3 Goldies" goal chip; the Cove
+    // goal closest to done; tapping it opens the board, a card per goal, and tapping a card spells that goal out. A
+    // finished goal opens a window with what was achieved and what it brings, and one tap takes it (#282). In Adventure the pill replaces the old "Raise 3 Goldies" goal chip; the Cove
     // keeps the chip.
     public sealed partial class CoveHud
     {
@@ -43,6 +42,9 @@ namespace AquaHaven
         Sprite regrow;
         float pillDrawnAt = -10, celebrateUntil = -10;
         int celebrated = -1;
+        // The goal in the window, or -1.
+        public int MissionShown { get; private set; } = -1;
+        Text doneWhat;
 
         public bool MissionShowing => missionDone && missionDone.activeSelf;
         public bool MissionListShowing => missionList && missionList.activeSelf;
@@ -57,11 +59,12 @@ namespace AquaHaven
         {
             get
             {
-                var said = new List<string> { doneGoal.text };
+                var said = new List<string> { doneGoal.text, doneWhat.text };
                 if (doneReward.gameObject.activeSelf) said.Add(doneReward.text);
                 for (int i = 0; i < doneNames.Length; i++)
                     if (doneNames[i].gameObject.activeSelf) said.Add(doneNames[i].text + ": " + doneNotes[i].text);
-                said.Add(doneTip.text);
+                if (doneTip.gameObject.activeSelf) said.Add(doneTip.text);
+                said.Add(continueMission.GetComponentInChildren<Text>(true).text);
                 return string.Join(" | ", said);
             }
         }
@@ -74,7 +77,11 @@ namespace AquaHaven
             pillFace = (Image)missionPill.targetGraphic;
             pillColor = pillFace.color;
             pillTextColor = pillLabel.color;
-            missionPill.onClick.AddListener(() => ShowMissionList(true));
+            missionPill.onClick.AddListener(() => { if (!game.OpenReward()) ShowMissionList(true); });
+            doneWhat = Instantiate(doneTip, doneTip.transform.parent);
+            doneWhat.name = "What was achieved";
+            Place(doneWhat, 0, 212);
+            Shape(continueMission, 460, 108, 0, -240);
             closeMissions.onClick.AddListener(() => ShowMissionList(false));
             continueMission.onClick.AddListener(game.ContinueMission);
             goalCard.gameObject.SetActive(false);
@@ -154,8 +161,12 @@ namespace AquaHaven
             if (missionPill.gameObject.activeSelf != show) missionPill.gameObject.SetActive(show);
             if (!show) return;
             float now = Time.unscaledTime;
-            bool party = now < celebrateUntil;
-            float glow = party ? Mathf.Clamp01((celebrateUntil - now) / .6f) : 0;
+            // Gold for a moment after a goal, and for as long as a reward waits (#282).
+            int owed = game.Simulation.FirstOwed;
+            if (owed >= 0 && celebrated != owed) pillDrawnAt = -10;
+            if (owed >= 0) celebrated = owed;
+            bool party = owed >= 0 || now < celebrateUntil;
+            float glow = owed >= 0 ? 1 : party ? Mathf.Clamp01((celebrateUntil - now) / .6f) : 0;
             pillFace.color = Color.Lerp(pillColor, Celebration, glow);
             // Dark text while the pill is gold, the usual cream otherwise.
             bool golden = glow > .5f;
@@ -188,9 +199,8 @@ namespace AquaHaven
                 pillPicture.sprite = main;
                 pillLabel.text = party ? Say("Goal done!") : GoalLabel(m);
                 if (coins) pillReward.text = "+" + m.reward;
-                var (have, steps) = sim.MissionSteps(m);
                 if (party) pillMeter.Hide();
-                else pillMeter.Show(have, steps, pip);
+                else Measure(pillMeter, m, pip);
             }
             // A label with nothing under it sits in the middle.
             var at = pillLabel.rectTransform.anchoredPosition;
@@ -231,14 +241,27 @@ namespace AquaHaven
                     (i % GoalsPerRow - (inRow - 1) * .5f) * GoalStep.x, top.y - row * GoalStep.y);
                 var m = list[i];
                 var (main, extra, pip) = GoalArt(m);
-                var (have, steps) = sim.MissionSteps(m);
                 var missing = First(sim.Missing(m));
                 card.Name(GoalLabel(m), main, extra);
-                card.Progress(sim.IsDone(i), missing == MissionUnlock.None ? null : Portrait(missing), NeedLabel(missing),
-                    have, steps, pip);
+                card.Progress(sim.IsDone(i), missing == MissionUnlock.None ? null : Portrait(missing), NeedLabel(missing));
+                if (!sim.IsDone(i) && missing == MissionUnlock.None) Measure(card.Meter, m, pip);
                 var helper = First(m.grants);
                 card.Reward(m.reward, helper == MissionUnlock.None ? null : Portrait(helper));
             }
+        }
+
+        // Fish and reef are two jobs, so the last goal counts them apart (#276).
+        void Measure(GoalMeter meter, Mission m, Sprite pip)
+        {
+            var sim = game.Simulation;
+            if (m.kind == MissionGoal.FullTank)
+            {
+                meter.ShowPair(Mathf.Min(sim.GrownCount, rules.Capacity), rules.Capacity, Picture(Pic.FullGrown),
+                    sim.ReefStages, AquariumSimulation.ReefStageCount, Regrow);
+                return;
+            }
+            var (have, steps) = sim.MissionSteps(m);
+            meter.Show(have, steps, pip);
         }
 
         // The whole sentence, for a card the pictures don't make clear.
@@ -256,14 +279,32 @@ namespace AquaHaven
         {
             if (!missionDone) return;
             missionDone.SetActive(index >= 0);
-            if (index < 0) return;
+            MissionShown = index;
+            if (index < 0)
+            {
+                pillDrawnAt = -10;
+                return;
+            }
             menu.SetActive(false);
             var m = game.Simulation.Missions[index];
-            doneGoal.text = GoalLabel(m);
+            doneGoal.text = Say("Goal done!");
+            doneWhat.text = Say(m.goal);
             doneCoin.gameObject.SetActive(m.reward > 0);
             doneReward.gameObject.SetActive(m.reward > 0);
             doneReward.text = "+" + m.reward;
             doneTip.text = Say(m.tip);
+            // Without a new creature the goal's own picture stands above its coins.
+            bool arrives = m.grants != MissionUnlock.None;
+            doneTip.gameObject.SetActive(arrives);
+            Place(doneTip, 0, m.reward > 0 ? -160 : -136);
+            float coinScale = arrives ? 1 : 1.7f, coinY = arrives ? -120 : -72;
+            doneCoin.rectTransform.localScale = doneReward.rectTransform.localScale = Vector3.one * coinScale;
+            Place(doneCoin, -30 * coinScale, coinY);
+            Place(doneReward, 26 * coinScale, coinY);
+            string helper = null;
+            foreach (var who in Arrivals) if (who != MissionUnlock.Chomper && (m.grants & who) != 0) helper ??= who.ToString();
+            continueMission.GetComponentInChildren<Text>(true).text = !game.Simulation.Owed(index) ? Say("Continue")
+                : helper != null ? Say("Unlock {0}", helper) : m.reward > 0 ? Say("Collect {0} coins", m.reward) : Say("Continue");
             int came = 0, slot = 0;
             foreach (var who in Arrivals) if ((m.grants & who) != 0) came++;
             foreach (var who in Arrivals)
@@ -283,6 +324,10 @@ namespace AquaHaven
                 doneNames[i].gameObject.SetActive(i < slot);
                 doneNotes[i].gameObject.SetActive(i < slot);
             }
+            if (arrives) return;
+            donePortraits[0].gameObject.SetActive(true);
+            donePortraits[0].sprite = GoalArt(m).main;
+            Place(donePortraits[0], 0, donePortraits[0].rectTransform.anchoredPosition.y);
         }
     }
 }

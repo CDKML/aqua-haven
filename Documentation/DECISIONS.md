@@ -1,5 +1,14 @@
 # Prototype decisions · 2026-12-13
 
+## A finished goal pauses, and a tap takes its reward (#282)
+
+The owner asked for this on 2026-12-23. It replaces "When play stops" of #109, where coin goals only turned the pill gold while play carried on.
+
+- **Every goal** opens a window: what was achieved, what it brings, and one button that says what the tap does ("Collect 25 coins", "Unlock Lumi"). Coins and unlocks come with the tap, not before.
+- **Never lost:** the reward is saved as owed (`owed`, a bit per goal) and is offered again when the aquarium is opened.
+- **Never in the way:** with an enemy in the tank or another window open, it waits. The pill stays gold meanwhile, and a tap on it opens the reward.
+- **Exceptions:** the first steps pay at once, because the lesson needs the coins and Lumi. The last goal has the win screen.
+
 ## The first steps are played, not read (#245)
 
 Each step waits for the player and shows one thing to touch. Free food, coins that stay and hidden buttons take away every way to fail or get lost while learning. Creatures are explained when they first matter, not all at the start. Starvation in Sunlit Cove begins with the goal that also brings Chomper, so the danger arrives once the player knows how to feed, collect and buy. A video was left out: it would teach less than doing, add size and need redoing for each language.

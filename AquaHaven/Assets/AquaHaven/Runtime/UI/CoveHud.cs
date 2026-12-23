@@ -73,7 +73,7 @@ namespace AquaHaven
             {
                 if (confirmRestart) game.Restart();
                 confirmRestart = true;
-                restart.GetComponentInChildren<Text>().text = Say("Confirm reset");
+                restart.GetComponentInChildren<Text>().text = Say("Erase it? Tap again");
             });
             motion.onClick.AddListener(() => { state.reducedMotion = !state.reducedMotion; MenuLabels(); });
             quit.onClick.AddListener(game.Quit);
@@ -180,7 +180,7 @@ namespace AquaHaven
         void VersionLabels()
         {
             Version(start.transform, new Vector2(.5f, 0), new Vector2(0, 26));
-            Version(restart.transform.parent, Vector2.one, new Vector2(-26, -18));
+            Version(mainPlate, Vector2.one, new Vector2(-26, -18));
         }
 
         void Version(Transform parent, Vector2 corner, Vector2 offset)
@@ -210,9 +210,7 @@ namespace AquaHaven
             // Without the play data row, for players under 16, the rows around it close up.
             bool offered = game.OffersSharing;
             share.gameObject.SetActive(offered);
-            Shape(sound, Wide, 92, 0, offered ? 178 : 136);
-            Shape(motion, Wide, 92, 0, offered ? -18 : 26);
-            Place(motionNote, 0, offered ? -84 : -40);
+            Shape(motion, offered ? HalfRow : Wide, 92, offered ? -RowX : 0, 66);
             share.GetComponentInChildren<Text>(true).text = game.SharesData ? Say("Share play data: On") : Say("Share play data: Off");
         }
 
@@ -307,8 +305,7 @@ namespace AquaHaven
                 mainPlate.gameObject.SetActive(true);
                 settingsPlate.gameObject.SetActive(false);
             }
-            confirmRestart = false;
-            restart.GetComponentInChildren<Text>().text = Say("Restart");
+            CalmRestart();
             MenuLabels();
         }
 

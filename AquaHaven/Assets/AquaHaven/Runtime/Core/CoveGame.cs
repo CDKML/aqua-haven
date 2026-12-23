@@ -111,6 +111,9 @@ namespace AquaHaven
             if (arrived) Simulation.State.balance += rules.ArrivalGift;
             Simulation.Missions = MissionsOf(Mode);
             Simulation.MissionCompleted += OnMissionCompleted;
+            Simulation.HoldRewards = true;
+            // Rewards still waiting when the game was closed.
+            for (int i = 0; Simulation.Missions != null && i < Simulation.Missions.Count; i++) if (Simulation.Owed(i)) introductions.Add(i);
             Simulation.GuideFinished += OnGuideFinished;
             if (store != null && Telemetry == null) Telemetry = new UnityTelemetry();
             if (Telemetry != null) metrics = new PlayMetrics(Telemetry, Simulation);
@@ -127,7 +130,8 @@ namespace AquaHaven
             // Chomper visits once his art and input exist (#43, #44, #45).
             Simulation.EncountersEnabled = true;
             Simulation.ChomperHit += OnChomperHit;
-            Simulation.Scared += _ => view.ChomperLunge();
+            Simulation.Scared += _ => view.ChomperLunge(Simulation.Acting);
+            Simulation.PairBroken += () => hud.Notify(Say("One down, one to go!"), 2.5f);
             Simulation.ChomperChanged += OnChomper;
             Simulation.EelHit += OnEelHit;
             Simulation.EelGlanced += OnEelGlanced;
@@ -141,7 +145,7 @@ namespace AquaHaven
             Simulation.CrabFreed += OnCrabFreed;
             Simulation.Crushed += OnCrushed;
             Simulation.BlooRepelled += OnBlooRepelled;
-            Simulation.CoinStolen += view.CoinStolen;
+            Simulation.CoinStolen += from => view.CoinStolen(from, Simulation.Acting);
             Simulation.LootSettled += OnLootSettled;
             Simulation.TreasureArrived += OnTreasureArrived;
             Simulation.TreasureCollected += OnTreasureCollected;
@@ -275,24 +279,30 @@ namespace AquaHaven
             sound.ApplyVolumes();
             if (retried) sound.Retry();
             retried = false;
+            if (!backToSettings) return;
+            backToSettings = false;
+            Pause(true);
+            hud.ShowSettings(true);
         }
 
         void Update()
         {
             view.Layout();
+            bool closed = false;
             if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing)
             {
-                bool closes = back.WasPressedThisFrame();
+                bool closes = closed = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
                 if (closes && hud.ShellShowing) hud.ShowShell(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
             else if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
-            if (!hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
+            if (!closed && !hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
             {
                 // Back closes the upgrade shop before it pauses.
                 if (Shopping) ShowUpgrades(false);
+                else if (hud.SettingsShowing) hud.ShowSettings(false);
                 else Pause(!Simulation.Paused);
             }
             float dt = Simulation.Paused || Shopping ? 0 : Mathf.Min(.1f, Time.unscaledDeltaTime);
@@ -364,7 +374,11 @@ namespace AquaHaven
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
-        // A language from the start screen's list (#244, #249). The scene loads again, so every text is written afresh.
+        // Set while the scene loads again for a language chosen in the settings of a running game (#277).
+        static bool backToSettings;
+
+        // A language from the list (#244, #249). The scene loads again, so every text is written afresh, and the player is
+        // back where they chose it.
         public void ChooseLanguage(Language language)
         {
             sound.Click();
@@ -381,7 +395,7 @@ namespace AquaHaven
                 PlayerPrefs.Save();
             }
             store = null;
-            Launched = false;
+            Launched = backToSettings = !hud.AtStart;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
@@ -469,22 +483,36 @@ namespace AquaHaven
             else hud.Notify(Say("Collect more coins"));
         }
 
-        // A goal done (#84, #109). A coin goal celebrates on the pill while play carries on; a goal that brings a new
-        // creature pauses play behind its introduction window, held back while Chomper is in the tank. The final goal
-        // completes the Adventure, which the win screen shows instead.
+        // A goal done (#84, #109, #282). Play pauses behind a window that says what was achieved, and a tap on it takes the
+        // coins or unlocks the new creature. It is held back while an enemy is in the tank; the pill stays gold meanwhile
+        // and opens it too. The final goal completes the Adventure, which the win screen shows instead.
         void OnMissionCompleted(int index)
         {
             dirty = true;
-            // The win screen, opened earlier in the same tick by a full tank, takes precedence.
-            if (Simulation.IsFinalMission(index) || hud.WinShowing) return;
-            if ((Simulation.Missions[index].grants & Introduced) == 0)
+            if (Simulation.IsFinalMission(index)) return;
+            // Paid already, during the first steps.
+            if (!Simulation.Owed(index) && (Simulation.Missions[index].grants & Introduced) == 0)
             {
                 sound.Purchase(true);
                 hud.CelebrateMission(index);
                 return;
             }
             if (CanIntroduce) Introduce(index);
-            else introductions.Add(index);
+            else
+            {
+                introductions.Add(index);
+                if (Simulation.Owed(index)) sound.Purchase(true);
+            }
+        }
+
+        // The gold pill: takes the player to the reward that waits.
+        public bool OpenReward()
+        {
+            int index = Simulation.FirstOwed;
+            if (index < 0) return false;
+            introductions.Remove(index);
+            Introduce(index);
+            return true;
         }
 
         const MissionUnlock Introduced = MissionUnlock.Lumi | MissionUnlock.Koro | MissionUnlock.Bloo;
@@ -508,8 +536,15 @@ namespace AquaHaven
         public void ContinueMission()
         {
             sound.Click();
+            int index = hud.MissionShown;
             hud.ShowMission(-1);
             Simulation.Paused = false;
+            if (Simulation.Claim(index))
+            {
+                sound.Purchase(true);
+                int coins = Simulation.Missions[index].reward;
+                if (coins > 0) hud.Reward(Vector2.zero, coins);
+            }
             Save();
         }
 
@@ -849,8 +884,8 @@ namespace AquaHaven
 
         void OnChomperHit()
         {
-            view.ChomperHit(Simulation.ChomperHitAt, Simulation.State.reducedMotion);
-            bool last = Simulation.Chomper.health <= 0;
+            view.ChomperHit(Simulation.Acting, Simulation.ChomperHitAt, Simulation.State.reducedMotion);
+            bool last = Simulation.Acting.health <= 0;
             Shake(last);
             Haptics.Pulse(last ? 70 : 28, last ? 255 : 140);
         }
@@ -859,7 +894,8 @@ namespace AquaHaven
         void OnChomper(ChomperPhase phase)
         {
             dirty = true;
-            if (phase == ChomperPhase.Warning) hud.Notify(Simulation.Fierce(Simulation.ChomperPower) ? Say("A stronger Chomper is coming! Keep tapping him")
+            if (phase == ChomperPhase.Warning) hud.Notify(Simulation.Paired ? Say("Two Chompers are coming! Tap them both")
+                : Simulation.Fierce(Simulation.ChomperPower) ? Say("A stronger Chomper is coming! Keep tapping him")
                 : Say("Chomper is coming! Tap him to drive him off"), 3);
             else if (phase == ChomperPhase.Retreating)
                 hud.Notify(Simulation.Chomper.health <= 0 ? Say("Chomper fled and dropped his loot!") : Say("Chomper swam off"));

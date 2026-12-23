@@ -10,13 +10,35 @@ namespace AquaHaven
     {
         int Power(int visits, int start) => Mode.IsAdventure() ? Mathf.Min(visits + start, rules.ThreatMax) : 0;
 
-        public int ChomperPower => Power(State.chomper.count, Mode == GameMode.Kingdom ? 2 : Mode == GameMode.Forest ? 1 : 0);
+        int ChomperStart => Mode == GameMode.Kingdom ? 2 : Mode == GameMode.Forest ? 1 : 0;
+        public int ChomperPower => Power(State.chomper.count, ChomperStart);
         public int EelPower => Power(State.eel.count, 0);
         public int CrabPower => Power(State.crab.count, 0);
         public bool Fierce(int power) => Mode.IsAdventure() && power >= rules.FierceFrom;
 
         public int ChomperHealth => rules.ChomperHealth + rules.PowerHealth * ChomperPower;
         float ChomperSpeed => rules.ChomperSpeed * (1 + rules.PowerSpeed * ChomperPower);
+        // Strong enough, he brings another on every other visit (#279): known from the visits, never from chance.
+        public bool PairDue
+        {
+            get
+            {
+                int over = State.chomper.count + ChomperStart - rules.PairFrom;
+                return Mode.IsAdventure() && over >= 0 && over % 2 == 0;
+            }
+        }
+
+        public Encounter Mate => State.mate;
+        // Two are on their way or hunting.
+        public bool Paired => State.mate.Phase == ChomperPhase.Warning || State.mate.Phase == ChomperPhase.Active;
+        public int HealthOf(Encounter c) => c.full > 0 ? c.full : ChomperHealth;
+        Encounter Other(Encounter c) => c == State.chomper ? State.mate : State.chomper;
+
+        // The hunting Chomper closest to a point; the first one when only he, or nobody, hunts.
+        Encounter NearestChomper(Vector2 p) => State.mate.Phase == ChomperPhase.Active &&
+            (State.chomper.Phase != ChomperPhase.Active ||
+             (State.mate.pos - p).sqrMagnitude < (State.chomper.pos - p).sqrMagnitude) ? State.mate : State.chomper;
+
         // Coins he drops on top of what he stole.
         int ChomperBounty => rules.PowerBounty * ChomperPower;
         float NextChomper() => Mode.IsAdventure() ? rules.AdventureChomperGap(RandomUnit(), ChomperPower) : rules.ChomperGap(RandomUnit());

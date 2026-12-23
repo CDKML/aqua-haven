@@ -33,7 +33,7 @@ namespace AquaHaven
         {
             State.blooCooldown = Mathf.Max(0, State.blooCooldown - Step);
             State.blooPos = Vector2.MoveTowards(State.blooPos, Guarded(), rules.BlooSpeed * Step);
-            var c = State.chomper;
+            var c = NearestChomper(State.blooPos);
             float r = BlooRadius, near = (c.pos - State.blooPos).sqrMagnitude;
             bool attack = c.Phase == ChomperPhase.Active && State.blooCooldown <= 0;
             if (attack && near <= r * r)
@@ -59,7 +59,7 @@ namespace AquaHaven
         // without hiding it (#49); otherwise it swims just above the school.
         Vector2 Guarded()
         {
-            var c = State.chomper;
+            var c = NearestChomper(State.blooPos);
             float gap = rules.BlooGuardGap;
             if (c.Phase == ChomperPhase.Active && c.target > 0 && c.target <= State.fish.Count)
             {
