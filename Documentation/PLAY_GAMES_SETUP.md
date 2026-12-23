@@ -6,7 +6,7 @@ Sources: Google's pages on [setup](https://developer.android.com/games/pgs/conso
 
 ## 1. In Play Console
 
-Done on 23 December 2026 with the owner's authorization, all as drafts. The icons, the Spanish and Italian names and the publishing steps are still open.
+Done on 23 December 2026 with the owner's authorization, all as drafts. The three icons were added the same day. The Spanish and Italian names and the publishing steps are still open.
 
 1. **Create the project.** Open AquaHaven, then Grow users > Play Games Services > Setup and management > Configuration. It needs a Google Cloud project: create one, reload the page if it is not in the list, and link it.
 2. **Consent screen.** In Google Cloud, choose external users and add the scopes `games` and `games_lite`. The support address must be the signed-in account or a group it manages. It is in test mode now; publish it before the public release.
@@ -39,14 +39,14 @@ The project number shown under the game's name in Configuration, and the id of e
 ## 3. Before any tester gets it
 
 - **Policy: done.** Both texts below were published on 23 December 2026 with the owner's authorization, in the [public policy](https://cdkml.github.io/aquahaven-privacy/).
-- **Data safety**, with the table below.
+- **Data safety: sent.** The answers below went to Google for review on 23 December 2026, with the owner's authorization. Google's answer is pending.
 - **Content rating**, checked again as described below.
 - **Finished build:** checked for 0.2.9 in a development build. No new permission, and the part that would start Google's library with the app is absent. Check the signed bundle too, and that nothing contacts Play Games before the player joins.
 - **From Google Play:** join, send a time, open the boards, leave, and join without a connection. A copy installed by hand has another signature and can't join.
 
-### Data safety, proposed
+### Data safety, as sent
 
-[Google's page](https://developer.android.com/games/pgs/data-collection) says its library handles the player name and avatar, scores, usage analytics and diagnostics. It does not mention an email address. Data is encrypted in transit, and players can delete it in their Play Games profile. Google leaves the form's answers to the developer, so this is our reading, for the owner to confirm.
+[Google's page](https://developer.android.com/games/pgs/data-collection) says its library handles the player name and avatar, scores, usage analytics and diagnostics. It does not mention an email address. Data is encrypted in transit, and players can delete it in their Play Games profile. Google leaves the form's answers to the developer, so this is our reading, approved by the owner.
 
 | Type in the form | Why | New for us? | Required? |
 | --- | --- | --- | --- |
@@ -55,10 +55,10 @@ The project number shown under the game's name in Configuration, and the id of e
 | App activity > Other actions | Best times. Google's own example for this row is gameplay | New | Optional |
 | App info > Diagnostics | Google's library, after joining. Add App functionality if the form allows it | Already declared | As it is now |
 
-**For the owner to decide:**
+**Decided with the owner:**
 
-- **Sharing.** Times go to Google and are shown to other players. The form exempts transfers the player starts and expects, and joining is one, but Google doesn't say that this covers leaderboards. Marking Name, User IDs and Other actions as shared is the cautious answer.
-- **Photos.** The avatar belongs to the Google profile and the game never reads it. Google doesn't say whether it counts as a photo. Our reading: no.
+- **Sharing.** Times go to Google and are shown to other players. The form exempts transfers the player starts and expects, and joining is one, but Google doesn't say that this covers leaderboards. Name, User IDs and Other actions are marked as shared, for app functionality, as the cautious answer. Diagnostics stayed shared for analytics only.
+- **Photos.** The avatar belongs to the Google profile and the game never reads it. Google doesn't say whether it counts as a photo. Our reading: no, so it is not declared.
 
 ### Content rating
 
