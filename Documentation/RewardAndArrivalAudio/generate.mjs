@@ -1,3 +1,4 @@
+import {master,report} from './master.mjs';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
@@ -22,12 +23,12 @@ let samples;
 function note(at,midi,volume,life,bend=0,kind='bell'){
   const hz=440*2**((midi-69)/12);
   const swell=kind==='swell', drum=kind==='drum';
-  const attack=swell?.13:drum?.006:.003;
+  const attack=swell ? .13 : drum ? .008 : .005;
   for(let i=Math.round(at*rate),j=0;i<samples.length;i++,j++){
     const t=j/rate;
     const phase=tau*hz*(t+bend*.08*(1-exp(-t/.08)))+.045*sin(tau*5*t);
-    const color=drum?.54*sin(2*phase)+.36*sin(3*phase)+.14*sin(5*phase):
-      swell?.25*sin(2*phase)+.12*sin(3*phase):.32*sin(2.003*phase)+.17*sin(3.98*phase)*exp(-18*t);
+    const color=drum?.49*sin(2*phase)+.27*sin(3*phase)+.065*sin(5*phase):
+      swell?.25*sin(2*phase)+.12*sin(3*phase):.27*sin(2.003*phase)+.095*sin(3.98*phase)*exp(-18*t);
     samples[i]+=volume*(1-exp(-t/attack))*exp(-t/life)*(sin(phase)+color);
   }
 }
@@ -40,14 +41,14 @@ function render(name,length,score){
     echo+=.25*((samples[i-2039]||0)+(samples[i-3331]||0)*.62-echo);
     samples[i]=(v+.16*echo)*min(1,(samples.length-i-1)/3600);
   });
-  const drive=1.7/peak(samples);
-  const a=samples.map(v=>Math.tanh(drive*v));
-  const gain=min(.82/peak(a),(name.startsWith('Strong') ? .158 : .115)/rms(a));
+  const a=master(samples,name.startsWith('Strong'));
   const b=Buffer.alloc(44+2*a.length);
   header.copy(b); b.writeUInt32LE(b.length-8,4); b.writeUInt32LE(b.length-44,40);
-  a.forEach((x,i)=>b.writeInt16LE(Math.round(x*gain*32767),44+i*2));
+  a.forEach((x,i)=>b.writeInt16LE(Math.round(x*32767),44+i*2));
   fs.writeFileSync(name+'.wav',b);
   measure(name+'.wav');
+  report('Original/'+name+'.wav');
+  report(name+'.wav');
 }
 const hinge=[[0,59,.55,.038,.65,'drum'],[.075,67,.4,.055,-.48]];
 render('DailyShell-A',1.5,[...hinge,[.17,74,.68,.22,-.13],[.29,78,.58,.21],[.44,85,.48,.32],[.445,69,.65,.36],[.6,90,.16,.17]]);

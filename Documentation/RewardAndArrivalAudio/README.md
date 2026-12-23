@@ -2,20 +2,18 @@
 
 Open [index.html](index.html) locally with all six WAVs beside it. Choose A or B independently for each event. My starting picks are A for the bright shell reveal, A for a slow change of scenery and B for the accelerating threat.
 
-| Cue | Peak dBFS | RMS dBFS | Filtered RMS dBFS |
-| --- | ---: | ---: | ---: |
-| [Daily shell A](DailyShell-A.wav) | -8.2 | -18.8 | -21.8 |
-| [Daily shell B](DailyShell-B.wav) | -9.9 | -18.8 | -22.4 |
-| [New aquarium A](NewAquarium-A.wav) | -9.6 | -18.8 | -23.0 |
-| [New aquarium B](NewAquarium-B.wav) | -9.7 | -18.8 | -23.0 |
-| [Strong enemy A](StrongEnemy-A.wav) | -6.9 | -16.0 | -23.0 |
-| [Strong enemy B](StrongEnemy-B.wav) | -6.9 | -16.0 | -21.5 |
-| ChomperWarning | -7.4 | -23.7 | -29.7 |
-| PearlCollect | -6.0 | -19.2 | -21.4 |
-| EncounterClear | -5.1 | -18.2 | -22.9 |
-| StarvationWarning | -2.4 | -12.8 | -15.7 |
+[Compare original and remastered](compare.html) locally. Matching is on by default and lowers the revised clips for a fairer tone comparison. Turn it off to hear the exported levels. Only the six WAVs in this folder are candidates for integration. Original/ is for comparison.
 
-Run node generate.mjs here to regenerate and measure mono 24 kHz PCM16 clips. Levels include tails. The last column subtracts two low-pass outputs (coefficients 0.59 and 0.10) to estimate midrange audibility. Both threats retain over 6 dB more midrange RMS than the ordinary warning. Physical phone listening remains pending.
+| Cue | Original LUFS | Revised LUFS | Revised RMS dBFS |
+| --- | ---: | ---: | ---: |
+| Daily shell A | -17.80 | -14.50 | -14.97 |
+| Daily shell B | -18.45 | -14.50 | -14.71 |
+| New aquarium A | -19.07 | -14.50 | -14.01 |
+| New aquarium B | -19.32 | -14.50 | -13.92 |
+| Strong enemy A | -16.84 | -13.54 | -12.65 |
+| Strong enemy B | -16.54 | -13.52 | -12.80 |
+
+Run node generate.mjs to render mono 24 kHz PCM16. The revised mix reduces upper harmonics and softens attacks. A high-pass filter, gentle compression and lookahead limiting replace the saturator. The sample peak ceiling is −2.2 dBFS. LUFS values are estimates from K-weighted gated 400 ms windows. Short effects still need listening checks in the game.
 
 ## Claude handoff after selection
 
