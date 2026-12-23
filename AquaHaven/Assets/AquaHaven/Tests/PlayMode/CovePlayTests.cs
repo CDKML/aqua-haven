@@ -2925,7 +2925,7 @@ namespace AquaHaven.Tests
             yield return null;
             yield return null;
             Assert.Less(fish.fullness, .25f, "her lesson needs a very hungry fish");
-            Assert.AreEqual("MomoCarry", view.MomoLook);
+            StringAssert.StartsWith("MomoCarry", view.MomoLook);
             for (float t = 0; t < 2.7f; t += Time.unscaledDeltaTime)
             {
                 fish.pos = fish.goal = new Vector2(-3, .5f);
@@ -2944,13 +2944,13 @@ namespace AquaHaven.Tests
                 yield return null;
                 if (flew || !view.MomoPelletFlying) continue;
                 flew = true;
-                yield return null;
+                Assert.AreEqual("MomoThrow2", view.MomoLook, "the real pellet leaves her open paws");
                 yield return Capture("MomoThrowPhone",1067,480);
             }
             Assert.True(flew, "the pellet is seen on its way");
             Assert.AreEqual(1, State.momoMeals);
             yield return null;
-            Assert.AreEqual("MomoDrop", view.MomoLook);
+            Assert.AreEqual("MomoThrow3", view.MomoLook);
             Assert.True(view.MomoLooping);
             for (int i = 0; i < 6; i++)
             {
@@ -2960,6 +2960,20 @@ namespace AquaHaven.Tests
             yield return new WaitForSecondsRealtime(1);
             Assert.AreEqual(Words.Say("Each meal costs {0} coins, the same as when you feed them", 5), hud.LessonText);
             yield return Capture("MomoCostsPhone",1067,480);
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (float t = 0; t < 5; t += Time.unscaledDeltaTime)
+            {
+                fish.fullness = 1;
+                seen.Add(view.MomoLook);
+                yield return null;
+            }
+            for (int i = 1; i <= 6; i++) Assert.True(seen.Contains("MomoPaddle" + i), "stroke " + i);
+            Assert.True(seen.Contains("MomoBlink"));
+            State.reducedMotion = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual("Momo", view.MomoLook, "one still picture");
+            State.reducedMotion = false;
             State.momoLesson = AquariumSimulation.MomoGrows;
             yield return null;
             yield return null;

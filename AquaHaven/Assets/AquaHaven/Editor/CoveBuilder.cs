@@ -755,7 +755,11 @@ namespace AquaHaven.Editor
             Object Cue(string name) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(Content+"Audio/"+name+".wav"),name);
             Object Pose(string name) => Need(SpriteOf(name),name);
             Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
-                "momoPoses",new[] { Pose("Momo"),Pose("MomoSwim"),Pose("MomoCarry"),Pose("MomoDrop"),Pose("MomoTuck") }));
+                "momoPoses",new[] { Pose("Momo"),Pose("MomoCarry"),Pose("MomoDrop"),Pose("MomoTuck") },
+                "momoPaddle",new[] { Pose("MomoPaddle1"),Pose("MomoPaddle2"),Pose("MomoPaddle3"),Pose("MomoPaddle4"),Pose("MomoPaddle5"),
+                    Pose("MomoPaddle6") },
+                "momoCarries",new[] { Pose("MomoCarry1"),Pose("MomoCarry2"),Pose("MomoCarry3"),Pose("MomoCarry4") },
+                "momoThrows",new[] { Pose("MomoThrow1"),Pose("MomoThrow2"),Pose("MomoThrow3") },"momoBlink",Pose("MomoBlink")));
             Edit(Prefabs+"HUD.prefab", root => Link(root.GetComponentInChildren<CoveHud>(true),
                 "tapHand",Pose("TapHand"),"tapRingPicture",Pose("TapRing")));
             Edit(CovePrefab, root => Link(root.GetComponentInChildren<CoveAudio>(true),"momoJoin",Cue("MomoJoin"),"momoDrop",Cue("MomoDrop")));
