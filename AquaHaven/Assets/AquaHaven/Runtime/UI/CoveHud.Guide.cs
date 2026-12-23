@@ -32,6 +32,7 @@ namespace AquaHaven
             foreach (Transform child in settingsPlate) if (!title) child.TryGetComponent(out title);
             BuildStory(title);
             BuildHelp(title);
+            BuildLanguages(title);
 
             var source = mainPlate.GetComponent<Image>();
             var plate = Picture("Lesson", transform, source.sprite, 0, 0, LessonWidth, LessonHeight);

@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.89 · Italian, and room for many languages (#249)
+
+**What changed.**
+- The game is also in Italian.
+- The language button on the start screen now has a globe and the language in use, and opens a list where each language is written in its own words.
+- Texts can change with their number, in as many forms as a language needs: "Manca 1 s", "Mancano 3 s".
+- Numbers are written as each language does, so the same balance no longer reads 8.850 in one place and 8,850 in another.
+- "ADVENTURE" on the "No fish left" window was still in English.
+
+**Why.** You asked for Italian and want many more languages later.
+
+**Adding a language.** A word list, its name, its phone setting, its plurals if they differ, and its way of writing numbers. Japanese, Korean and Chinese also need a font; Arabic and Hebrew need a right-to-left text system.
+
+**Checks.** 68 EditMode tests pass, and so do the affected PlayMode tests. The tour of every screen and the lesson now run in every language, and the tour also fails when a visible text is cut off. The full suites were not run.
+
+**Needs you.** An Italian speaker should read the texts before release. The privacy policy is only in English and Spanish.
+
 ## 0.1.88 · A guided start (#245)
 
 **What changed.**

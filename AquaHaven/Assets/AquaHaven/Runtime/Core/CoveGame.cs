@@ -241,9 +241,11 @@ namespace AquaHaven
         void Update()
         {
             view.Layout();
-            if (hud.HelpShowing || hud.StoryShowing)
+            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing)
             {
-                if (hud.HelpShowing && back.WasPressedThisFrame()) hud.ShowHelp(false);
+                bool closes = back.WasPressedThisFrame();
+                if (closes && hud.HelpShowing) hud.ShowHelp(false);
+                if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
             else if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
@@ -320,12 +322,17 @@ namespace AquaHaven
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
-        // The start screen's language button (#244). The scene loads again, so every text is written afresh.
-        public void NextLanguage()
+        // A language from the start screen's list (#244, #249). The scene loads again, so every text is written afresh.
+        public void ChooseLanguage(Language language)
         {
             sound.Click();
+            if (language == Words.Language)
+            {
+                hud.ShowLanguages(false);
+                return;
+            }
             Save();
-            Words.Language = Next(Words.Language);
+            Words.Language = language;
             if (store != null)
             {
                 PlayerPrefs.SetInt(LanguageKey, (int)Words.Language);

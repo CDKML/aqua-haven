@@ -1127,37 +1127,58 @@ namespace AquaHaven.Tests
             Assert.IsNull(GameObject.Find("Start screen"));
         }
 
-        // #244: the start screen's button changes the language, and every screen is in it.
-        [UnityTest] public IEnumerator TheGameCanBePlayedInSpanish()
+        static System.Collections.Generic.IEnumerable<Language> Translations()
+        {
+            for (int i = 1; i < Words.Count; i++) yield return (Language)i;
+        }
+
+        // #244, #249: the start screen's list changes the language, every screen is in it, and every text fits.
+        [UnityTest] public IEnumerator TheGameCanBePlayedInEveryLanguage([ValueSource(nameof(Translations))] Language language)
         {
             CoveGame.Mode = GameMode.Adventure;
             CoveGame.Launched = false;
             yield return SceneManager.LoadSceneAsync("SunlitCove");
             yield return null;
             var button = GameObject.Find("Language").GetComponent<Button>();
-            Assert.AreEqual("Español", button.GetComponentInChildren<Text>().text, "in the language it leads to");
+            Assert.AreEqual("English", button.GetComponentInChildren<Text>().text, "the language in use");
             button.onClick.Invoke();
+            Assert.True(Object.FindFirstObjectByType<CoveHud>().LanguagesShowing);
+            GameObject.Find(Words.Name(language)).GetComponent<Button>().onClick.Invoke();
             yield return null;
             yield return null;
-            Assert.AreEqual(Language.Spanish, Words.Language);
+            Assert.AreEqual(language, Words.Language);
             game = Object.FindFirstObjectByType<CoveGame>();
             view = Object.FindFirstObjectByType<TankView>();
             var hud = Object.FindFirstObjectByType<CoveHud>();
             Assert.True(hud.AtStart, "back on the start screen");
-            Assert.AreEqual("English", GameObject.Find("Language").GetComponentInChildren<Text>().text);
+            Assert.AreEqual(Words.Name(language), GameObject.Find("Language").GetComponentInChildren<Text>().text);
             var english = new System.Collections.Generic.List<string>();
+            var cut = new System.Collections.Generic.List<string>();
 
             IEnumerator Look(string screen)
             {
-                yield return Capture("Spanish" + screen, 1040, 480, () =>
+                yield return Capture(language + screen, 1040, 480, () =>
                 {
                     foreach (var text in Object.FindFirstObjectByType<Canvas>().GetComponentsInChildren<Text>())
-                        if (Words.Spanish.TryGetValue(text.text, out string said) && said != text.text) english.Add(screen + ": " + text.text);
+                    {
+                        if (Words.Has(language, text.text) && Words.Say(text.text) != text.text) english.Add(screen + ": " + text.text);
+                        if (!text.enabled || text.text == "" || text.canvasRenderer.GetInheritedAlpha() <= 0) continue;
+                        // Text that does not fit is cut off at the bottom, or runs past the button it is on.
+                        string plain = System.Text.RegularExpressions.Regex.Replace(text.text, "<[^>]*>", "");
+                        if (text.verticalOverflow == VerticalWrapMode.Truncate && plain == text.text &&
+                            text.cachedTextGenerator.characterCountVisible < plain.TrimEnd().Length) cut.Add(screen + ": " + plain);
+                        var button = text.GetComponentInParent<Button>();
+                        if (button && text.horizontalOverflow == HorizontalWrapMode.Overflow &&
+                            text.preferredWidth > ((RectTransform)button.transform).rect.width) cut.Add(screen + ": wide " + plain);
+                    }
                 });
             }
 
             Words.Untranslated.Clear();
             yield return Look("Start");
+            hud.ShowLanguages(true);
+            yield return Look("Languages");
+            hud.ShowLanguages(false);
             hud.ShowHelp(true);
             yield return Look("Help");
             hud.ShowHelp(false);
@@ -1208,14 +1229,15 @@ namespace AquaHaven.Tests
             hud.ShowStranded(true);
             yield return Look("Stranded");
             Assert.IsEmpty(english);
+            Assert.IsEmpty(string.Join("\n", cut));
         }
 
         // #245: a new player sees the story, then plays the first steps by touching what the arrow points at.
-        [UnityTest] public IEnumerator ANewPlayerIsTaughtStepByStep()
+        [UnityTest] public IEnumerator ANewPlayerIsTaughtStepByStep([ValueSource(nameof(Translations))] Language language)
         {
             CoveGame.Mode = GameMode.Adventure;
             CoveGame.Guided = false;
-            Words.Language = Language.Spanish;
+            Words.Language = language;
             Words.Untranslated.Clear();
             yield return SceneManager.LoadSceneAsync("SunlitCove");
             yield return null;
@@ -1230,7 +1252,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(GuideStep.Feed, sim.Guide);
             Assert.True(hud.LessonShowing && hud.ArrowShowing);
             Assert.IsNull(GameObject.Find("Buy"), "nothing to buy yet");
-            yield return Capture("GuideFeed", 1040, 480);
+            yield return Capture(language + "GuideFeed", 1040, 480);
             int coins = State.balance;
             game.QuickFeed();
             Assert.AreEqual(coins, State.balance, "food is free");
@@ -1244,7 +1266,7 @@ namespace AquaHaven.Tests
                     for (int t = 0; t < 30 && sim.Guide != GuideStep.Buy; t++) sim.Tick();
                     yield return null;
                     Assert.True(hud.LessonShowing, seen.ToString());
-                    yield return Capture("Guide" + seen, 1040, 480);
+                    yield return Capture(language + "Guide" + seen, 1040, 480);
                 }
                 if (sim.Guide == GuideStep.Buy && sim.CanBuy) game.Buy();
                 else if (sim.Guide == GuideStep.Grow && sim.FoodInWater == 0) game.QuickFeed();
@@ -1254,7 +1276,7 @@ namespace AquaHaven.Tests
             Assert.AreEqual(GuideStep.Goals, sim.Guide);
             Assert.AreEqual(2, State.fish.Count);
             yield return null;
-            yield return Capture("GuideGoals", 1040, 480);
+            yield return Capture(language + "GuideGoals", 1040, 480);
             coins = State.balance;
             hud.ShowMissionList(true);
             hud.ShowMissionList(false);
@@ -1267,7 +1289,7 @@ namespace AquaHaven.Tests
             State.fish[0].stage = 1;
             yield return null;
             yield return new WaitForSecondsRealtime(3.2f);
-            yield return Capture("GuideLumi", 1040, 480);
+            yield return Capture(language + "GuideLumi", 1040, 480);
             Assert.True(hud.LessonShowing, "Lumi is taught the first time");
             State.fish[0].fullness = 1;
             for (int i = 0; i < 5; i++)
@@ -1277,7 +1299,7 @@ namespace AquaHaven.Tests
             }
             yield return null;
             Assert.Greater(State.fish[0].boost, 0);
-            yield return Capture("GuideGlow", 1040, 480);
+            yield return Capture(language + "GuideGlow", 1040, 480);
             Assert.AreEqual(Words.Say("Now! Drop food for the Goldie inside Lumi's light"), hud.LessonText);
             State.linkSeen = true;
             yield return null;
@@ -1285,7 +1307,7 @@ namespace AquaHaven.Tests
             // Whole sentences only: numbers, names and the prefab's samples are said too.
             var english = new System.Collections.Generic.List<string>();
             foreach (string said in Words.Untranslated)
-                if (System.Text.RegularExpressions.Regex.IsMatch(said, "[a-z]{2,} [a-z]{2,}") && !Words.Spanish.ContainsValue(said) && !said.StartsWith("Choose how") &&
+                if (System.Text.RegularExpressions.Regex.IsMatch(said, "[a-z]{2,} [a-z]{2,}") && !Words.ListOf(language).ContainsValue(said) && !said.StartsWith("Choose how") &&
                     !said.StartsWith("Cozy and endless. Raise") && !said.StartsWith("The Sunlit Cove story") && !said.Contains("pellets in the water"))
                     english.Add(said);
             Assert.IsEmpty(english);

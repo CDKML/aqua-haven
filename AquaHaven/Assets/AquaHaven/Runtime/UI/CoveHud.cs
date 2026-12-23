@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using static AquaHaven.Words;
@@ -197,7 +196,7 @@ namespace AquaHaven
 
         void MenuLabels()
         {
-            speedLabel.text = Say("Speed  {0}x", game.Speed.ToString("0.#", CultureInfo.InvariantCulture));
+            speedLabel.text = Say("Speed  {0}x", game.Speed.ToString("0.#", Numbers));
             modelLabel.text = view.MeshMode ? "Goldie  3D" : "Goldie  2D";
             motionLabel.text = state.reducedMotion ? Say("Animations: Calm") : Say("Animations: Normal");
             motionNote.text = state.reducedMotion
@@ -345,7 +344,7 @@ namespace AquaHaven
             if (previousBalance != state.balance)
             {
                 if (previousBalance > state.balance) Spent(previousBalance - state.balance);
-                wallet.text = state.balance.ToString("N0");
+                wallet.text = state.balance.ToString("N0", Numbers);
                 previousBalance = state.balance;
             }
             if (previousCount != state.fish.Count)
