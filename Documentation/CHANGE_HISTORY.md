@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.0 · A tapping hand shows where to touch (#287)
+
+Asked for by the owner: the arrow did not say clearly enough that something has to be touched.
+
+**What changed.**
+- **A hand replaces the arrow** in the first steps, for Lumi's light and for Chomper's first visit. Its fingertip taps the exact spot, and a gold ring spreads from it with each tap.
+- **It covers nothing important.** For feeding it taps the water beside Goldie, not on him. On a button it touches the lower edge, so the words stay readable. Near the bottom of the screen it reaches in from above.
+- **One arrow stays:** the step that says to wait until a big Goldie swims into Lumi's light. There is nothing to touch there.
+- With Reduced motion on, hand and ring stay still.
+
+**Checks.** The guide test passes in Spanish and Italian. It now checks that the finger is on the coin, and that the waiting step has no hand. Every step was looked at in pictures, not yet on a phone.
+
+**Version.** 0.2.0 only follows 0.1.99: each part of the number has two digits at most. It marks no milestone.
+
 ## 0.1.99 · Painted keepsakes and two garbled Spanish lines (#274, #275)
 
 **What changed.**

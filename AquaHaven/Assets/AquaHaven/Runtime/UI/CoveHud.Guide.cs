@@ -5,7 +5,7 @@ using static AquaHaven.Words;
 namespace AquaHaven
 {
     // Teaches the game (#245). A new player first sees what the game is about in three pictures, then plays the first steps
-    // with a speech panel and an arrow on the thing to touch. Later the same panel teaches Lumi's glow and Chomper the first
+    // with a speech panel and a hand that taps the thing to touch (#287). Later the same panel teaches Lumi's glow and Chomper the first
     // time each one matters. "How to play" keeps it all on one page, open from the start screen and the pause menu.
     // Built from the pause menu's pieces, so the HUD prefab needs no rebuild.
     public sealed partial class CoveHud
@@ -17,6 +17,8 @@ namespace AquaHaven
         Text lessonText;
         Image lessonPicture;
         Button skipGuide;
+        // The spot is only for looking at, so an arrow points there instead of the hand.
+        bool lookOnly;
         // What the panel teaches now, or null when it is hidden.
         string lesson;
 
@@ -60,6 +62,7 @@ namespace AquaHaven
             arrow.pivot = new Vector2(.5f, 0);
             lessonPlate.gameObject.SetActive(false);
             arrow.gameObject.SetActive(false);
+            BuildHand();
         }
 
         Text Caption(Transform parent, string words, float x, float y, float width, float height, int size)
@@ -137,12 +140,15 @@ namespace AquaHaven
             Sprite who = null;
             Vector2? spot = null;
             RectTransform control = null;
+            lookOnly = false;
+            handSide = 1;
             lesson = AtStart || sim.Paused || game.Shopping || state.fish.Count == 0 ? null
                 : sim.Guiding ? FirstSteps(sim, out who, out spot, out control) : Meeting(sim, out who, out spot);
             bool speaks = lesson != null;
             if (lessonPlate.gameObject.activeSelf != speaks) lessonPlate.gameObject.SetActive(speaks);
             bool points = speaks && (spot.HasValue || control);
-            if (arrow.gameObject.activeSelf != points) arrow.gameObject.SetActive(points);
+            if (arrow.gameObject.activeSelf != (points && lookOnly)) arrow.gameObject.SetActive(points && lookOnly);
+            ShowHand(points && !lookOnly);
             if (!speaks) return;
             // Between the Feed and Upgrades buttons, smaller on narrow screens.
             lessonPlate.localScale = Vector3.one * Mathf.Clamp((safe.rect.width - 2 * LessonSides) / LessonWidth, .5f, 1);
@@ -155,19 +161,16 @@ namespace AquaHaven
             lessonText.rectTransform.sizeDelta = new Vector2(right - left, lessonText.rectTransform.sizeDelta.y);
             lessonText.rectTransform.anchoredPosition = new Vector2((left + right) * .5f, 0);
             if (!points) return;
-            float bob = state.reducedMotion ? 0 : 12 * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4));
             if (control)
             {
-                // Controls that are pointed at sit along the top, so the arrow comes from below.
+                // On the lower part of the control, so its words stay readable.
                 var box = control.rect;
-                Vector2 under = safe.InverseTransformPoint(control.TransformPoint(new Vector3(box.center.x, box.yMin)));
-                arrow.localPosition = under + Vector2.down * (8 + bob);
-                arrow.localRotation = Quaternion.Euler(0, 0, 180);
+                PlaceHand(safe.InverseTransformPoint(control.TransformPoint(new Vector3(box.center.x, Mathf.Lerp(box.yMin, box.yMax, .2f)))));
             }
             else if (RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, view.ToScreen(spot.Value), uiCamera, out var at))
             {
-                arrow.localPosition = at + Vector2.up * bob;
-                arrow.localRotation = Quaternion.identity;
+                if (lookOnly) arrow.localPosition = at + Vector2.up * (state.reducedMotion ? 0 : 12 * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4)));
+                else PlaceHand(at);
             }
         }
 
@@ -181,7 +184,7 @@ namespace AquaHaven
             if (sim.Guide == GuideStep.Collect || sim.Guide == GuideStep.Earn || (sim.Guide == GuideStep.Buy && !sim.CanBuy))
                 spot = LooseCoin();
             else if ((sim.Guide == GuideStep.Feed || sim.Guide == GuideStep.Grow) && !food)
-                spot = new Vector2(first.pos.x, Mathf.Min(2.4f, first.pos.y + 1.2f));
+                spot = BesideFish(first);
             switch (sim.Guide)
             {
                 case GuideStep.Feed:
@@ -217,7 +220,8 @@ namespace AquaHaven
             {
                 who = Picture(Pic.Chomper);
                 if (c.Phase == ChomperPhase.Warning) return Say("Chomper is coming! He scares your fish and steals coins");
-                spot = c.pos + Vector2.up * .8f;
+                spot = c.pos;
+                handSide = c.pos.x > 4 ? -1 : 1;
                 return Say("Tap Chomper again and again until he flees!");
             }
             if (!state.lumi || state.linkSeen || sim.Eel.Phase != EelPhase.Idle) return null;
@@ -229,17 +233,22 @@ namespace AquaHaven
                 grown = true;
                 if (f.boost <= 0) continue;
                 // A big fish is in the light right now: this is the moment.
-                spot = new Vector2(f.pos.x, Mathf.Min(2.4f, f.pos.y + .9f));
+                spot = BesideFish(f);
                 return Say("Now! Drop food for the Goldie inside Lumi's light");
             }
             if (!grown) return Say("Fish inside Lumi's light make coins faster. Grow a Goldie up first");
             spot = state.lumiPos + Vector2.up * .8f;
+            lookOnly = true;
             return Say("Fish inside Lumi's light make coins faster. Wait for a big Goldie to swim in");
         }
 
         Vector2? LooseCoin()
         {
-            foreach (var coin in state.coins) if (coin.active) return coin.pos + Vector2.up * .45f;
+            foreach (var coin in state.coins) if (coin.active)
+            {
+                handSide = coin.pos.x > 4 ? -1 : 1;
+                return coin.pos;
+            }
             return null;
         }
 
