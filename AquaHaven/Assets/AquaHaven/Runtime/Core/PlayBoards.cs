@@ -7,7 +7,8 @@ namespace AquaHaven
     public sealed class PlayBoards : IBoards
     {
         // From Play Console: Grow users > Play Games Services. Every installed copy contains them, so they are no secret.
-        public static readonly string ProjectId = "", CoveBoard = "", ForestBoard = "", KingdomBoard = "";
+        public static readonly string ProjectId = "320963480526", CoveBoard = "CgkIzpeo16sJEAIQAA",
+            ForestBoard = "CgkIzpeo16sJEAIQAQ", KingdomBoard = "CgkIzpeo16sJEAIQAg";
 
         public static bool SetUp => ProjectId != "" && CoveBoard != "" && ForestBoard != "" && KingdomBoard != "";
 

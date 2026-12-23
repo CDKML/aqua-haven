@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.9 · The leaderboard is switched on (#300)
+
+**What changed.**
+- The game now has the ids of the Google Play Games project and its three boards, so the leaderboard button appears in builds for Android. Nothing contacts Play Games until a player says they are 16 or over and joins.
+- The setup guide matches what Play Console really asks for: three signing keys to register, not one, and a content rating check.
+
+**Why.** You asked for a leaderboard, and approved the ids in this public repository.
+
+**Not for testers yet.** The privacy policy, Data safety and content rating come first. The steps are in `PLAY_GAMES_SETUP.md`.
+
+**Checks.** The leaderboard and translation tests pass. The full suites were not run. Joining only works in a copy installed from Google Play, so it has never been tried for real.
+
 ## 0.2.8 · Play the tutorial again, and clearer locked aquariums (#304, #306)
 
 You noticed that updating the game doesn't bring up the tutorial. It is only offered in an aquarium nobody has played, so the testers who found Lumi hard to understand would never have seen it.
