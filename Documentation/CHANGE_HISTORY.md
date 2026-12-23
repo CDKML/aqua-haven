@@ -10,7 +10,7 @@ Changes Claude merged into `develop` on its own, newest first, for the owner to 
 
 **Why.** You asked for a leaderboard, and approved the ids in this public repository.
 
-**Not for testers yet.** The privacy policy is published, at your request. Data safety and the content rating still come first. The steps are in `PLAY_GAMES_SETUP.md`.
+**Not for testers yet.** At your request, the privacy policy is published, Data safety is with Google for review, and the three boards have their icons. Google's answer and the content rating still come first. The steps are in `PLAY_GAMES_SETUP.md`.
 
 **Checks.** The leaderboard and translation tests pass. The full suites were not run. Joining only works in a copy installed from Google Play, so it has never been tried for real.
 
