@@ -101,3 +101,7 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-23 | 0.2.8 (208), #304, #306 | "Play the tutorial" in "How to play": a practice aquarium that is never saved and is left out of the opt-in play data. Locked aquariums show progress read from the save on the phone. | No declaration, policy or store asset change: nothing new is stored, sent or requested. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
+
+### Play Games leaderboard icons (#308)
+
+Three original vector designs drawn in PowerShell, with [upload mapping](PLAY_GAMES_SETUP.md). No external artwork or fonts. Console uploads pending. These files are outside the game and add no data collection, permissions or SDK. Reassess Play Games separately before enabling it.

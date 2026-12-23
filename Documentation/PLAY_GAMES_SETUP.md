@@ -19,11 +19,13 @@ Sources: Google's pages on [setup](https://developer.android.com/games/pgs/conso
    | Lower limit | 300000 (5 minutes). Our estimate: nobody restores an aquarium faster |
    | Icon | 512 × 512 PNG or JPEG |
 
-   | English | Spanish | Italian |
-   | --- | --- | --- |
-   | Sunlit Cove | Cala Soleada | Baia Assolata |
-   | Emerald Forest | Bosque Esmeralda | Foresta Smeraldo |
-   | Forgotten Kingdom | Reino Olvidado | Regno Perduto |
+   | English | Spanish | Italian | 512 px upload |
+   | --- | --- | --- | --- |
+   | Sunlit Cove | Cala Soleada | Baia Assolata | [![Pearl shell](PlayBoards/SunlitCove-preview.png)](PlayBoards/SunlitCove.png) |
+   | Emerald Forest | Bosque Esmeralda | Foresta Smeraldo | [![Leaves](PlayBoards/EmeraldForest-preview.png)](PlayBoards/EmeraldForest.png) |
+   | Forgotten Kingdom | Reino Olvidado | Regno Perduto | [![Crown](PlayBoards/ForgottenKingdom-preview.png)](PlayBoards/ForgottenKingdom.png) |
+
+   Click a preview for the full PNG. Use the same icon for all languages. Files ending in `-preview.png` are 48 px review samples only. These original AquaHaven drawings use no external assets. Rebuild them with [Draw.ps1](PlayBoards/Draw.ps1) in Windows PowerShell.
 
 5. **Testers.** In Testers > Release tracks, add the closed Alpha track. Its testers are **not** included by themselves. Access can take a couple of hours.
 6. **Do not publish the Play Games project yet.** Testers can use it before that.
