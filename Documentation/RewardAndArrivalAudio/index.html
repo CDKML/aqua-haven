@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaHaven · Sound auditions</title>
+<style>
+body{background:linear-gradient(155deg,#115663,#071e35 75%);color:#eafffa;font:17px/1.5 system-ui;margin:auto;max-width:820px;padding:4vw;min-height:100vh}
+small{color:#97e6d6;letter-spacing:.14em} h1,h2{margin:.4em 0} h2{color:#ffdc99;font-size:1.2em}
+section{padding:1em 0;border-top:1px solid #ffffff35}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:18px}
+audio{display:block;width:100%;margin-top:8px}p{color:#b9dbe0}
+</style>
+<small>AQUAHAVEN &nbsp; / &nbsp; SOUND DESIGN</small>
+<h1>Pick a sound for each moment</h1>
+<p>Keep the volume steady. Try the last pair with your eyes closed. Which one makes you look up?</p>
+<section><h2>Daily shell · 1.5 s</h2><div><label>A · Pearl chime<audio controls src="DailyShell-A.wav"></audio></label><label>B · Bubbles and glass<audio controls src="DailyShell-B.wav"></audio></label></div></section>
+<section><h2>New aquarium · 3 s</h2><div><label>A · Open water<audio controls src="NewAquarium-A.wav"></audio></label><label>B · Through the arch<audio controls src="NewAquarium-B.wav"></audio></label></div></section>
+<section><h2>Strong enemy · 1.5 s</h2><div><label>A · Two knocks and a drop<audio controls src="StrongEnemy-A.wav"></audio></label><label>B · Accelerating pursuit<audio controls src="StrongEnemy-B.wav"></audio></label></div></section>
+<script>
+document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{
+  if(a!==e.target){a.pause();a.currentTime=0}
+}),true)
+</script></html>

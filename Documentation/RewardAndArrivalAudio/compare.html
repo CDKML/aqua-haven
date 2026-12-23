@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaHaven · Sound auditions</title>
+<style>
+body{background:linear-gradient(155deg,#115663,#071e35 75%);color:#eafffa;font:17px/1.5 system-ui;margin:auto;max-width:820px;padding:4vw;min-height:100vh}
+small{color:#97e6d6;letter-spacing:.14em} h1,h2{margin:.4em 0} h2{color:#ffdc99;font-size:1.2em}
+section{padding:1em 0;border-top:1px solid #ffffff35}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:18px}
+audio{display:block;width:100%;margin-top:8px}p{color:#b9dbe0}
+</style>
+<small>AQUAHAVEN &nbsp; / &nbsp; SOUND DESIGN</small>
+<h1>Original vs. remastered</h1>
+<p>Compare tone at matched loudness, then uncheck to hear the final levels.</p><p><label><input id="match" type="checkbox" checked> Match loudness</label></p>
+<section><h2>Daily shell · 1.5 s</h2><div><article>A · Pearl chime<p>Original<audio controls src="Original/DailyShell-A.wav"></audio></p><p>Remastered<audio controls data-cut="3.3" src="DailyShell-A.wav"></audio></p></article><article>B · Bubbles and glass<p>Original<audio controls src="Original/DailyShell-B.wav"></audio></p><p>Remastered<audio controls data-cut="3.95" src="DailyShell-B.wav"></audio></p></article></div></section>
+<section><h2>New aquarium · 3 s</h2><div><article>A · Open water<p>Original<audio controls src="Original/NewAquarium-A.wav"></audio></p><p>Remastered<audio controls data-cut="4.57" src="NewAquarium-A.wav"></audio></p></article><article>B · Through the arch<p>Original<audio controls src="Original/NewAquarium-B.wav"></audio></p><p>Remastered<audio controls data-cut="4.82" src="NewAquarium-B.wav"></audio></p></article></div></section>
+<section><h2>Strong enemy · 1.5 s</h2><div><article>A · Two knocks and a drop<p>Original<audio controls src="Original/StrongEnemy-A.wav"></audio></p><p>Remastered<audio controls data-cut="3.3" src="StrongEnemy-A.wav"></audio></p></article><article>B · Accelerating pursuit<p>Original<audio controls src="Original/StrongEnemy-B.wav"></audio></p><p>Remastered<audio controls data-cut="3.02" src="StrongEnemy-B.wav"></audio></p></article></div></section>
+<script>
+const box=document.getElementById('match')
+function balance(){
+  document.querySelectorAll('[data-cut]').forEach(a=>a.volume=box.checked?10**(-Number(a.dataset.cut)/20):1)
+}
+box.onchange=balance
+balance()
+document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{
+  if(a!==e.target){a.pause();a.currentTime=0}
+}),true)
+</script></html>
