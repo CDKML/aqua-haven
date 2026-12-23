@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -25,7 +26,7 @@ namespace AquaHaven
         // Which tanks have a save, by GameMode, for the start screen.
         readonly bool[] tankSaved = new bool[GameModes.Count];
         const string LastMode = "AquaHaven.Mode", ForestKey = "AquaHaven.Forest", KingdomKey = "AquaHaven.Kingdom",
-            TestKey = "AquaHaven.TestAllTanks";
+            TestKey = "AquaHaven.TestAllTanks", LanguageKey = "AquaHaven.Language";
         // Emerald Forest opens once the Sunlit Cove Adventure is restored (#166), and stays open. Test builds keep the
         // locks too, and have a switch on the start screen that opens every tank (#217).
         public static bool ForestOpen { get; set; }
@@ -57,6 +58,10 @@ namespace AquaHaven
             QualitySettings.vSyncCount = 0;
             if (!Application.isBatchMode && !IsolateSaves)
             {
+                // The player's choice, or the phone's language until they make one (#244).
+                Words.Language = PlayerPrefs.HasKey(LanguageKey)
+                    ? (Language)Mathf.Clamp(PlayerPrefs.GetInt(LanguageKey), 0, Words.Count - 1)
+                    : FromSystem(Application.systemLanguage);
                 if (!Launched) Mode = (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(LastMode), 0, GameModes.Count - 1);
                 store = new TankStore(Application.persistentDataPath, rules.Variant, Mode);
             }
@@ -258,6 +263,22 @@ namespace AquaHaven
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        // The start screen's language button (#244). The scene loads again, so every text is written afresh.
+        public void NextLanguage()
+        {
+            sound.Click();
+            Save();
+            Words.Language = Next(Words.Language);
+            if (store != null)
+            {
+                PlayerPrefs.SetInt(LanguageKey, (int)Words.Language);
+                PlayerPrefs.Save();
+            }
+            store = null;
+            Launched = false;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         // Back to the start screen from the pause menu; the tank stays paused behind it.
         public void Home()
         {
@@ -282,11 +303,11 @@ namespace AquaHaven
             if (bought)
             {
                 metrics?.BoughtGoldie();
-                hud.Notify("Welcome, Goldie!");
+                hud.Notify(Say("Welcome, Goldie!"));
                 dirty = true;
             }
             else hud.Notify(Simulation.State.fish.Count >= rules.Capacity
-                ? $"Tank full ({rules.Capacity} Goldies). Evolve them for bigger coins" : "Collect more coins", 2.5f);
+                ? Say("Tank full ({0} Goldies). Evolve them for bigger coins", rules.Capacity) : Say("Collect more coins"), 2.5f);
         }
 
         bool ringNoticed;
@@ -297,7 +318,7 @@ namespace AquaHaven
             // Once per session until the first link: entering the ring no longer makes the link by itself (#149).
             if (f.boost <= 0 || Simulation.State.linkSeen || ringNoticed) return;
             ringNoticed = true;
-            hud.Notify($"Coins +{f.boost:0%} in the ring", 2.5f);
+            hud.Notify(Say("Coins +{0} in the ring", f.boost.ToString("0%")), 2.5f);
             dirty = true;
         }
 
@@ -308,7 +329,7 @@ namespace AquaHaven
             {
                 // One of each helper per tank (GAME_DESIGN: one strongest modifier of each type).
                 if (lumi) view.LumiArrived();
-                hud.Notify(lumi ? "One Lumi per tank" : "One Koro per tank");
+                hud.Notify(lumi ? Say("One Lumi per tank") : Say("One Koro per tank"));
                 return;
             }
             bool bought = lumi ? Simulation.BuyLumi() : Simulation.BuyKoro();
@@ -318,9 +339,9 @@ namespace AquaHaven
                 dirty = true;
                 metrics?.Bought(lumi ? "Lumi" : "Koro", 1);
                 if (lumi) view.LumiArrived();
-                hud.Notify(lumi ? "Lumi joined!" : "Koro joined!");
+                hud.Notify(lumi ? Say("Lumi joined!") : Say("Koro joined!"));
             }
-            else hud.Notify("Collect more coins");
+            else hud.Notify(Say("Collect more coins"));
         }
 
         // Bloo, the defender (#48, #49): offered once Chomper has appeared, one per tank.
@@ -328,7 +349,7 @@ namespace AquaHaven
         {
             if (Simulation.State.bloo)
             {
-                hud.Notify("One Bloo per tank");
+                hud.Notify(Say("One Bloo per tank"));
                 return;
             }
             bool bought = Simulation.BuyBloo();
@@ -337,9 +358,9 @@ namespace AquaHaven
             {
                 dirty = true;
                 metrics?.Bought("Bloo", 1);
-                hud.Notify("Bloo joined! It guards your fish from Chomper", 2.5f);
+                hud.Notify(Say("Bloo joined! It guards your fish from Chomper"), 2.5f);
             }
-            else hud.Notify("Collect more coins");
+            else hud.Notify(Say("Collect more coins"));
         }
 
         // A goal done (#84, #109). A coin goal celebrates on the pill while play carries on; a goal that brings a new
@@ -484,7 +505,7 @@ namespace AquaHaven
 
         void OnRescued(Goldie f)
         {
-            hud.Notify("Goldie ate and is safe", 2);
+            hud.Notify(Say("Goldie ate and is safe"), 2);
             dirty = true;
         }
 
@@ -493,7 +514,7 @@ namespace AquaHaven
             // The death plays out on the lost fish (#93), starting on the same frame as its sound.
             view.Remove(f, Simulation.State.reducedMotion);
             sound.FishLost();
-            Lost("A Goldie starved");
+            Lost(Say("A Goldie starved"));
         }
 
         void OnCrushed(Goldie f)
@@ -501,7 +522,7 @@ namespace AquaHaven
             Haptics.Pulse(90, 255);
             view.Crush(f, Simulation.CrabPos, Simulation.State.reducedMotion);
             sound.EnemyLoss();
-            Lost("Reefcrab got a Goldie");
+            Lost(Say("Reefcrab got a Goldie"));
         }
 
         void Lost(string message)
@@ -532,7 +553,7 @@ namespace AquaHaven
         // Sunken treasure (#28): a hint as it arrives, the reward where it was taken.
         void OnTreasureArrived(Vector2 point)
         {
-            hud.Notify("Treasure! Tap it before it fades", 3);
+            hud.Notify(Say("Treasure! Tap it before it fades"), 3);
             dirty = true;
         }
 
@@ -544,15 +565,15 @@ namespace AquaHaven
 
         void OnLootSettled(int coins, bool dropped)
         {
-            string count = coins == 1 ? "1 coin" : $"{coins} coins";
-            hud.Notify(dropped ? $"Chomper dropped {count}!" : $"Chomper got away with {count}", 2.5f);
+            hud.Notify(dropped ? coins == 1 ? Say("Chomper dropped 1 coin!") : Say("Chomper dropped {0} coins!", coins)
+                : coins == 1 ? Say("Chomper got away with 1 coin") : Say("Chomper got away with {0} coins", coins), 2.5f);
         }
 
         void OnBlooRepelled()
         {
             view.BlooRepel(Simulation);
             dirty = true;
-            if (Simulation.State.blooRepels == 1) hud.Notify("Bloo shoved Chomper away!", 2);
+            if (Simulation.State.blooRepels == 1) hud.Notify(Say("Bloo shoved Chomper away!"), 2);
         }
 
         public void QuickFeed()
@@ -575,13 +596,15 @@ namespace AquaHaven
                 dirty = true;
             }
             else if (Simulation.FoodFull) hud.Notify(FoodFullMessage(Simulation.FoodLimit, Simulation.UpgradeOnSale(Upgrade.Food)));
-            else hud.Notify(Simulation.State.balance < rules.Food ? "Wait for a meal or collect a coin" : "Wait for a free spot");
+            else hud.Notify(Simulation.State.balance < rules.Food ? Say("Wait for a meal or collect a coin") : Say("Wait for a free spot"));
         }
 
         // Why a drop was refused at the food limit (#114): the limit, then the way out.
         public static string FoodFullMessage(int limit, bool upgradeOnSale) =>
-            (limit == 1 ? "One pellet at a time. " : $"{limit} pellets at a time. ") +
-            (upgradeOnSale ? "Get more in Upgrades" : "Wait for it to be eaten");
+            limit == 1 ? upgradeOnSale ? Say("One pellet at a time. Get more in Upgrades")
+                : Say("One pellet at a time. Wait for it to be eaten")
+            : upgradeOnSale ? Say("{0} pellets at a time. Get more in Upgrades", limit)
+                : Say("{0} pellets at a time. Wait for it to be eaten", limit);
 
         // The upgrade shop (#114): the tank holds still while it is open, so shopping never costs a fish a meal.
         public bool Shopping { get; private set; }
@@ -629,30 +652,30 @@ namespace AquaHaven
             view.EelHit();
             int left = Simulation.Eel.health;
             bool last = left <= 0;
-            if (!last) hud.Notify($"Got him! {left} more", 1.5f);
+            if (!last) hud.Notify(Say("Got him! {0} more", left), 1.5f);
             Shake(last);
             Haptics.Pulse(last ? 50 : 28, last ? 220 : 140);
         }
 
-        void OnEelGlanced() => hud.Notify("Wait until he coils, then watch the ring", 1.5f);
+        void OnEelGlanced() => hud.Notify(Say("Wait until he coils, then watch the ring"), 1.5f);
 
         void OnEelMissed()
         {
             view.EelMissed();
             Haptics.Pulse(60, 90);
-            hud.Notify("Missed! He tightens his grip. Start again", 2);
+            hud.Notify(Say("Missed! He tightens his grip. Start again"), 2);
         }
 
         // Words back up the poses: what stopped, what to do and when it is over (#179).
         void OnEel(EelPhase from, EelPhase to)
         {
             dirty = true;
-            if (to == EelPhase.Approaching) hud.Notify("Eelshade is after Lumi!", 3);
-            else if (to == EelPhase.Coiled) hud.Notify("Tap when the dot is in the bright arc", 5);
+            if (to == EelPhase.Approaching) hud.Notify(Say("Eelshade is after Lumi!"), 3);
+            else if (to == EelPhase.Coiled) hud.Notify(Say("Tap when the dot is in the bright arc"), 5);
             else if (to == EelPhase.Leaving)
             {
                 if (from == EelPhase.Coiled) view.LumiArrived();
-                hud.Notify("Lumi is free! Her bonus is back", 2.5f);
+                hud.Notify(Say("Lumi is free! Her bonus is back"), 2.5f);
             }
         }
 
@@ -664,13 +687,13 @@ namespace AquaHaven
         }
 
         void OnCrabGlanced() => hud.Notify(Simulation.Crab.Phase == CrabPhase.Approaching
-            ? "Wait until he grabs the gate, then hit his claws" : "Aim for Reefcrab's claws!", 1.5f);
+            ? Say("Wait until he grabs the gate, then hit his claws") : Say("Aim for Reefcrab's claws!"), 1.5f);
 
         void OnCrabBroke()
         {
             Shake(true);
             Haptics.Pulse(50, 220);
-            if (!Simulation.Crab.beaten) hud.Notify("He's slipping! Both claws again", 1.5f);
+            if (!Simulation.Crab.beaten) hud.Notify(Say("He's slipping! Both claws again"), 1.5f);
         }
 
         // The catch (#209): the claw to hit, until it opens or the Goldie is lost.
@@ -679,23 +702,23 @@ namespace AquaHaven
             dirty = true;
             sound.StarveWarning();
             Haptics.Pulse(60, 220);
-            hud.Notify($"He's got a Goldie! Hit that claw {Simulation.PryHits} times", 4);
+            hud.Notify(Say("He's got a Goldie! Hit that claw {0} times", Simulation.PryHits), 4);
         }
 
         void OnCrabFreed(Goldie f)
         {
             dirty = true;
-            hud.Notify("Goldie is free!", 1.5f);
+            hud.Notify(Say("Goldie is free!"), 1.5f);
         }
 
         // Words back up the poses: what is shut, what to do and when it is over (#196).
         void OnCrab(CrabPhase from, CrabPhase to)
         {
             dirty = true;
-            if (to == CrabPhase.Approaching) hud.Notify("Reefcrab is after the shell gate!", 3);
-            else if (to == CrabPhase.Gripping) hud.Notify("He grabs fish! Knock both claws loose", 4);
+            if (to == CrabPhase.Approaching) hud.Notify(Say("Reefcrab is after the shell gate!"), 3);
+            else if (to == CrabPhase.Gripping) hud.Notify(Say("He grabs fish! Knock both claws loose"), 4);
             else if (to == CrabPhase.Leaving) hud.Notify(Simulation.Crab.beaten
-                ? "The gate is free! Koro's shortcut is back" : "Reefcrab let go. Koro's shortcut is back", 2.5f);
+                ? Say("The gate is free! Koro's shortcut is back") : Say("Reefcrab let go. Koro's shortcut is back"), 2.5f);
         }
 
         // Every hit bends him from the tap point and buzzes the phone; the hit that drives him off buzzes harder.
@@ -714,15 +737,15 @@ namespace AquaHaven
         void OnChomper(ChomperPhase phase)
         {
             dirty = true;
-            if (phase == ChomperPhase.Warning) hud.Notify("Chomper is coming! Tap him to drive him off", 3);
+            if (phase == ChomperPhase.Warning) hud.Notify(Say("Chomper is coming! Tap him to drive him off"), 3);
             else if (phase == ChomperPhase.Retreating)
-                hud.Notify(Simulation.Chomper.health <= 0 ? "Chomper fled and dropped his loot!" : "Chomper swam off");
+                hud.Notify(Simulation.Chomper.health <= 0 ? Say("Chomper fled and dropped his loot!") : Say("Chomper swam off"));
         }
 
         void OnGrowth(Goldie f)
         {
             view.Grow(f);
-            hud.Notify(f.stage == 1 ? "Goldie grew up!" : "Goldie evolved!");
+            hud.Notify(f.stage == 1 ? Say("Goldie grew up!") : Say("Goldie evolved!"));
             dirty = true;
         }
 
@@ -764,7 +787,7 @@ namespace AquaHaven
             fresh.State.reducedMotion = Simulation.State.reducedMotion;
             if (store != null && !store.Save(fresh.State))
             {
-                hud.Notify("Could not reset save");
+                hud.Notify(Say("Could not reset save"));
                 return;
             }
             metrics?.Leave("restarted");
@@ -776,7 +799,7 @@ namespace AquaHaven
         {
             saveIn = 0;
             dirty = false;
-            if (store != null && !store.Save(Simulation.State)) hud.Notify("Could not save");
+            if (store != null && !store.Save(Simulation.State)) hud.Notify(Say("Could not save"));
         }
 
         void OnApplicationPause(bool suspended)

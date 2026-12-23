@@ -29,6 +29,7 @@ namespace AquaHaven.Tests
             CoveGame.Launched = false;
             CoveGame.Mode = GameMode.Cove;
             CoveGame.Telemetry = null;
+            Words.Language = Language.English;
         }
 
         [UnitySetUp] public IEnumerator Load()
@@ -1123,6 +1124,82 @@ namespace AquaHaven.Tests
             Assert.False(game, "the Cove scene was replaced");
             Assert.NotNull(Object.FindFirstObjectByType<CoveGame>());
             Assert.IsNull(GameObject.Find("Start screen"));
+        }
+
+        // #244: the start screen's button changes the language, and every screen is in it.
+        [UnityTest] public IEnumerator TheGameCanBePlayedInSpanish()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            CoveGame.Launched = false;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            var button = GameObject.Find("Language").GetComponent<Button>();
+            Assert.AreEqual("Español", button.GetComponentInChildren<Text>().text, "in the language it leads to");
+            button.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(Language.Spanish, Words.Language);
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.True(hud.AtStart, "back on the start screen");
+            Assert.AreEqual("English", GameObject.Find("Language").GetComponentInChildren<Text>().text);
+            var english = new System.Collections.Generic.List<string>();
+
+            IEnumerator Look(string screen)
+            {
+                yield return Capture("Spanish" + screen, 1040, 480, () =>
+                {
+                    foreach (var text in Object.FindFirstObjectByType<Canvas>().GetComponentsInChildren<Text>())
+                        if (Words.Spanish.TryGetValue(text.text, out string said) && said != text.text) english.Add(screen + ": " + text.text);
+                });
+            }
+
+            yield return Look("Start");
+            hud.ShowAge(true);
+            yield return Look("Age");
+            hud.ShowAge(false);
+            hud.ShowShare(true);
+            yield return Look("Share");
+            hud.ShowShare(false);
+            game.Choose(GameMode.Adventure);
+            yield return null;
+            yield return null;
+            yield return Look("Tank");
+            game.Pause(true);
+            yield return Look("Pause");
+            GameObject.Find("Settings").GetComponent<Button>().onClick.Invoke();
+            yield return Look("Settings");
+            GameObject.Find("Sound").GetComponent<Button>().onClick.Invoke();
+            yield return Look("Sound");
+            game.Pause(false);
+            hud.ShowMissionList(true);
+            yield return Look("Goals");
+            hud.ExplainGoal(6);
+            yield return Look("Goal");
+            hud.ShowMissionList(false);
+            hud.ShowMission(2);
+            yield return Look("Arrival");
+            hud.ShowMission(-1);
+            game.Simulation.Paused = false;
+            State.balance = 9000;
+            State.lumi = State.koro = State.bloo = true;
+            State.reefLevel = 1;
+            while (State.fish.Count < 3) Assert.True(game.Simulation.Buy());
+            foreach (var f in State.fish) f.stage = 1;
+            hud.PressUpgrades();
+            for (int tab = 0; tab < 5; tab++)
+            {
+                hud.PressUpgradeTab(tab);
+                yield return Look("Shop" + tab);
+            }
+            hud.PressUpgradeClose();
+            hud.ShowWin(true);
+            yield return Look("Win");
+            hud.ShowWin(false);
+            hud.ShowStranded(true);
+            yield return Look("Stranded");
+            Assert.IsEmpty(english);
         }
 
         // #166: Emerald Forest shows its own painting, goals and restoration, and Lumi's ring grows with the kelp.

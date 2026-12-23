@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -112,16 +113,16 @@ namespace AquaHaven
         // A few words under the picture.
         public static string GoalLabel(Mission m) => m.kind switch
         {
-            MissionGoal.OwnGoldies => $"Own {m.count} Goldies",
-            MissionGoal.GrowGoldie => "Grow one up",
-            MissionGoal.GrownUp => $"Grow up {m.count}",
-            MissionGoal.FirstLink => "Feed in the glow",
-            MissionGoal.DriveOffChomper => "Chase him off",
-            MissionGoal.BlooShove => "Shove Chomper",
-            MissionGoal.KoroCatch => $"Koro gets {m.count}",
-            MissionGoal.Regrow => m.count > 1 ? $"Restore {m.count}" : "Restore one",
-            MissionGoal.FullTank => "Restore and fill",
-            _ => "Fill the tank",
+            MissionGoal.OwnGoldies => Say("Own {0} Goldies", m.count),
+            MissionGoal.GrowGoldie => Say("Grow one up"),
+            MissionGoal.GrownUp => Say("Grow up {0}", m.count),
+            MissionGoal.FirstLink => Say("Feed in the glow"),
+            MissionGoal.DriveOffChomper => Say("Chase him off"),
+            MissionGoal.BlooShove => Say("Shove Chomper"),
+            MissionGoal.KoroCatch => Say("Koro gets {0}", m.count),
+            MissionGoal.Regrow => m.count > 1 ? Say("Restore {0}", m.count) : Say("Restore one"),
+            MissionGoal.FullTank => Say("Restore and fill"),
+            _ => Say("Fill the tank"),
         };
 
         Sprite Portrait(MissionUnlock who) => Picture(who == MissionUnlock.Lumi ? Pic.Lumi : who == MissionUnlock.Koro
@@ -134,7 +135,7 @@ namespace AquaHaven
             return MissionUnlock.None;
         }
 
-        static string NeedLabel(MissionUnlock who) => who == MissionUnlock.Chomper ? "Later" : "First";
+        static string NeedLabel(MissionUnlock who) => who == MissionUnlock.Chomper ? Say("Later") : Say("First");
 
         // A coin goal done: the pill turns gold with its picture and reward, then returns to the closest goal.
         public void CelebrateMission(int index)
@@ -177,7 +178,7 @@ namespace AquaHaven
             if (index < 0)
             {
                 pillPicture.sprite = Picture(Pic.FullGrown);
-                pillLabel.text = "All goals done";
+                pillLabel.text = Say("All goals done");
                 pillMeter.Hide();
             }
             else
@@ -185,7 +186,7 @@ namespace AquaHaven
                 var m = list[index];
                 var (main, _, pip) = GoalArt(m);
                 pillPicture.sprite = main;
-                pillLabel.text = party ? "Goal done!" : GoalLabel(m);
+                pillLabel.text = party ? Say("Goal done!") : GoalLabel(m);
                 if (coins) pillReward.text = "+" + m.reward;
                 var (have, steps) = sim.MissionSteps(m);
                 if (party) pillMeter.Hide();
@@ -209,7 +210,7 @@ namespace AquaHaven
         {
             var sim = game.Simulation;
             var list = sim.Missions;
-            goalHeading.text = $"GOALS  {sim.DoneCount}/{list.Count}";
+            goalHeading.text = Say("GOALS  {0}/{1}", sim.DoneCount, list.Count);
             var top = ((RectTransform)goalCard.transform).anchoredPosition;
             for (int i = 0; i < list.Count; i++)
             {
@@ -246,7 +247,7 @@ namespace AquaHaven
             var m = sim.Missions[index];
             game.Sound.Click();
             bool waits = !sim.IsDone(index) && sim.Missing(m) != MissionUnlock.None;
-            goalHeading.text = waits ? $"{m.goal}  ·  {sim.MissionProgressText(m)}" : m.goal;
+            goalHeading.text = waits ? $"{Say(m.goal)}  ·  {sim.MissionProgressText(m)}" : Say(m.goal);
         }
 
         // The window for a goal that brought a new creature: who came, and one tip. index < 0 closes it.
@@ -261,7 +262,7 @@ namespace AquaHaven
             doneCoin.gameObject.SetActive(m.reward > 0);
             doneReward.gameObject.SetActive(m.reward > 0);
             doneReward.text = "+" + m.reward;
-            doneTip.text = m.tip;
+            doneTip.text = Say(m.tip);
             int came = 0, slot = 0;
             foreach (var who in Arrivals) if ((m.grants & who) != 0) came++;
             foreach (var who in Arrivals)
@@ -270,7 +271,7 @@ namespace AquaHaven
                 float x = (slot - (came - 1) * .5f) * 300;
                 donePortraits[slot].sprite = Portrait(who);
                 doneNames[slot].text = who.ToString();
-                doneNotes[slot].text = who == MissionUnlock.Chomper ? "Watch out!" : "Now in the shop";
+                doneNotes[slot].text = who == MissionUnlock.Chomper ? Say("Watch out!") : Say("Now in the shop");
                 foreach (var part in new Graphic[] { donePortraits[slot], doneNames[slot], doneNotes[slot] })
                     part.rectTransform.anchoredPosition = new Vector2(x, part.rectTransform.anchoredPosition.y);
                 slot++;

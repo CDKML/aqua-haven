@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -31,15 +32,15 @@ namespace AquaHaven
                 if (text.text == "PAUSED") paused = text;
                 else if (!title) title = text;
             }
-            if (InForest) title.text = "Emerald Forest";
-            else if (InKingdom) title.text = "Forgotten Kingdom";
+            if (InForest) title.text = Say("Emerald Forest");
+            else if (InKingdom) title.text = Say("Forgotten Kingdom");
             Place(title, 0, 272);
             Place(paused, 0, 206);
 
             settings = Instantiate(restart, mainPlate);
             settings.name = "Settings";
             settings.onClick = new Button.ButtonClickedEvent();
-            settings.GetComponentInChildren<Text>().text = "Settings";
+            settings.GetComponentInChildren<Text>().text = Say("Settings");
             settings.onClick.AddListener(() => ShowSettings(true));
 
             // The primary actions, stacked; Save & exit is absent on iOS, and Main menu moves up into its place.
@@ -67,7 +68,7 @@ namespace AquaHaven
             foreach (Transform child in settingsPlate)
                 if (child.name != title.name || child.GetSiblingIndex() != title.transform.GetSiblingIndex())
                     Destroy(child.gameObject);
-            settingsPlate.GetChild(title.transform.GetSiblingIndex()).GetComponent<Text>().text = "Settings";
+            settingsPlate.GetChild(title.transform.GetSiblingIndex()).GetComponent<Text>().text = Say("Settings");
 
             foreach (var moved in new Component[] { sound, motion, motionNote, speed, model })
                 moved.transform.SetParent(settingsPlate, false);
@@ -85,7 +86,7 @@ namespace AquaHaven
             {
                 developer = Instantiate(motionNote, settingsPlate);
                 developer.name = "Developer";
-                developer.text = "DEVELOPER";
+                developer.text = Say("DEVELOPER");
                 developer.fontStyle = FontStyle.Bold;
                 developer.color = new Color(.96f, .78f, .3f, 1);
                 Place(developer, 0, -122);
@@ -96,14 +97,14 @@ namespace AquaHaven
             var privacy = Instantiate(sound, settingsPlate);
             privacy.name = "Privacy Policy";
             privacy.onClick = new Button.ButtonClickedEvent();
-            privacy.GetComponentInChildren<Text>().text = "Privacy Policy";
+            privacy.GetComponentInChildren<Text>().text = Say("Privacy Policy");
             privacy.onClick.AddListener(OpenPrivacyPolicy);
             Shape(privacy, 340, 96, -110, footerY);
 
             back = Instantiate(resume, settingsPlate);
             back.name = "Back";
             back.onClick = new Button.ButtonClickedEvent();
-            back.GetComponentInChildren<Text>().text = "Back";
+            back.GetComponentInChildren<Text>().text = Say("Back");
             back.onClick.AddListener(() => ShowSettings(false));
             Shape(back, 200, 96, 180, footerY);
             settingsPlate.gameObject.SetActive(false);

@@ -1,3 +1,5 @@
+using static AquaHaven.Words;
+
 namespace AquaHaven
 {
     public enum CoachTarget { None, Goldie, Lumi, Koro, Bloo }
@@ -23,10 +25,10 @@ namespace AquaHaven
         {
             switch (target)
             {
-                case CoachTarget.Goldie: return "Buy another Goldie up here";
-                case CoachTarget.Lumi: return "You can afford Lumi: faster coins";
-                case CoachTarget.Koro: return "You can afford Koro: it collects coins";
-                case CoachTarget.Bloo: return "You can afford Bloo: it fights Chomper";
+                case CoachTarget.Goldie: return Say("Buy another Goldie up here");
+                case CoachTarget.Lumi: return Say("You can afford Lumi: faster coins");
+                case CoachTarget.Koro: return Say("You can afford Koro: it collects coins");
+                case CoachTarget.Bloo: return Say("You can afford Bloo: it fights Chomper");
                 default: return null;
             }
         }

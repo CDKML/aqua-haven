@@ -1,4 +1,5 @@
 using System;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -159,22 +160,26 @@ namespace AquaHaven
         public string MissionProgressText(Mission m)
         {
             var missing = Missing(m);
-            if ((missing & MissionUnlock.Lumi) != 0) return "Needs Lumi";
-            if ((missing & MissionUnlock.Koro) != 0) return "Needs Koro";
-            if ((missing & MissionUnlock.Bloo) != 0) return "Needs Bloo";
-            if ((missing & MissionUnlock.Chomper) != 0) return Mode == GameMode.Kingdom ? "After Koro's first sweep" : "After the first link";
+            if ((missing & MissionUnlock.Lumi) != 0) return Say("Needs Lumi");
+            if ((missing & MissionUnlock.Koro) != 0) return Say("Needs Koro");
+            if ((missing & MissionUnlock.Bloo) != 0) return Say("Needs Bloo");
+            if ((missing & MissionUnlock.Chomper) != 0) return Mode == GameMode.Kingdom ? Say("After Koro's first sweep") : Say("After the first link");
             switch (m.kind)
             {
                 case MissionGoal.OwnGoldies: return $"{Math.Min(State.fish.Count, m.count)} / {m.count}";
                 case MissionGoal.Thriving:
-                    return $"{Math.Min(State.fish.Count, m.count)}/{m.count} · {Math.Min(GrownCount, m.grown)}/{m.grown} grown";
+                    return Say("{0}/{1} · {2}/{3} grown", Math.Min(State.fish.Count, m.count), m.count,
+                        Math.Min(GrownCount, m.grown), m.grown);
                 case MissionGoal.FullTank:
-                    return TankComplete ? $"{(Mode == GameMode.Forest ? "Forest" : Mode == GameMode.Kingdom ? "Palace" : "Reef")} {ReefStages} / {ReefStageCount} restored" : $"{GrownCount} / {rules.Capacity} grown";
-                case MissionGoal.GrownUp: return $"{Math.Min(GrownUpCount, m.count)} / {m.count} grown up";
-                case MissionGoal.KoroCatch: return $"{Math.Min(State.koroPickups, m.count)} / {m.count} caught";
-                case MissionGoal.FirstLink: return "Drop food in Lumi's glow";
+                    return !TankComplete ? Say("{0} / {1} grown", GrownCount, rules.Capacity)
+                        : Mode == GameMode.Forest ? Say("Forest {0} / {1} restored", ReefStages, ReefStageCount)
+                        : Mode == GameMode.Kingdom ? Say("Palace {0} / {1} restored", ReefStages, ReefStageCount)
+                        : Say("Reef {0} / {1} restored", ReefStages, ReefStageCount);
+                case MissionGoal.GrownUp: return Say("{0} / {1} grown up", Math.Min(GrownUpCount, m.count), m.count);
+                case MissionGoal.KoroCatch: return Say("{0} / {1} caught", Math.Min(State.koroPickups, m.count), m.count);
+                case MissionGoal.FirstLink: return Say("Drop food in Lumi's glow");
                 case MissionGoal.DriveOffChomper:
-                    return m.count > 1 ? $"{Math.Min(State.drivenOff, m.count)} / {m.count} chased off" : "When he visits";
+                    return m.count > 1 ? Say("{0} / {1} chased off", Math.Min(State.drivenOff, m.count), m.count) : Say("When he visits");
                 default:
                     var (have, need) = MissionProgress(m);
                     return $"{have} / {need}";

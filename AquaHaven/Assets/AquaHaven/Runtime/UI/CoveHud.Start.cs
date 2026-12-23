@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using static AquaHaven.Words;
 
 namespace AquaHaven
 {
@@ -13,6 +14,7 @@ namespace AquaHaven
         const float CardMargin = 60, CardGap = 16;
         static readonly Color LockedTint = new Color(.3f, .36f, .42f);
         static Sprite padlock;
+        readonly System.Collections.Generic.List<Button> footer = new System.Collections.Generic.List<Button>();
         Button forest, kingdom, allTanks;
         Text forestAction, kingdomAction;
         float fittedTo;
@@ -26,17 +28,21 @@ namespace AquaHaven
             {
                 labels[0].rectTransform.anchoredPosition = new Vector2(0, 372);
                 labels[1].rectTransform.anchoredPosition = new Vector2(0, 298);
-                labels[1].text = "Choose your aquarium";
+                labels[1].text = Say("Choose your aquarium");
             }
             forest = TankCard("Forest mode", GameMode.Forest, out forestAction);
             kingdom = TankCard("Kingdom mode", GameMode.Kingdom, out kingdomAction);
-            PictureCard(adventure, "Sunlit Cove", GameMode.Adventure);
-            PictureCard(forest, "Emerald Forest", GameMode.Forest);
-            PictureCard(kingdom, "Forgotten Kingdom", GameMode.Kingdom);
+            PictureCard(adventure, Say("Sunlit Cove"), GameMode.Adventure);
+            PictureCard(forest, Say("Emerald Forest"), GameMode.Forest);
+            PictureCard(kingdom, Say("Forgotten Kingdom"), GameMode.Kingdom);
             CoveBar();
             bool test = Debug.isDebugBuild;
-            if (CanExit) StartButton("Exit", "Exit game", test ? -165 : 0, game.Quit);
-            if (test) allTanks = StartButton("All tanks", "Test: open all", CanExit ? 165 : 0, game.ToggleAllTanks);
+            if (CanExit) StartButton("Exit", Say("Exit game"), game.Quit);
+            if (test) allTanks = StartButton("All tanks", Say("Test: open all"), game.ToggleAllTanks);
+            // Each language under its own name, so it can be found from any other.
+            StartButton("Language", Words.Name(Next(Words.Language)), game.NextLanguage);
+            for (int i = 0; i < footer.Count; i++)
+                ((RectTransform)footer[i].transform).anchoredPosition = new Vector2((i - (footer.Count - 1) * .5f) * 330, -350);
         }
 
         Button TankCard(string name, GameMode mode, out Text action)
@@ -80,8 +86,8 @@ namespace AquaHaven
             const float width = 860;
             Shape(cove, width, 118, 0, -230);
             var texts = cove.GetComponentsInChildren<Text>(true);
-            texts[0].text = "Relaxed Cove";
-            texts[1].text = "Cozy and endless. No fish is ever lost.";
+            texts[0].text = Say("Relaxed Cove");
+            texts[1].text = Say("Cozy and endless. No fish is ever lost.");
             Place(texts[0], -120, 22, 540, 48, 36);
             Place(texts[1], -120, -22, 540, 36, 25);
             Place(texts[2], 270, 0, 250, 50, 30);
@@ -92,14 +98,15 @@ namespace AquaHaven
         // Leaves the game from the start screen (#164). Absent on iOS, like Save & exit.
         public bool CanExit => quit.gameObject.activeSelf;
 
-        Button StartButton(string name, string text, float x, UnityEngine.Events.UnityAction action)
+        Button StartButton(string name, string text, UnityEngine.Events.UnityAction action)
         {
             var button = Instantiate(restart, start.transform);
             button.name = name;
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(action);
             button.GetComponentInChildren<Text>().text = text;
-            Shape(button, 310, 80, x, -350);
+            Shape(button, 310, 80, 0, -350);
+            footer.Add(button);
             return button;
         }
 
