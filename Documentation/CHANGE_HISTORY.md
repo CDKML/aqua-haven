@@ -2,6 +2,22 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.6 · Best times (#300)
+
+Asked for by the owner: a leaderboard. This is its first step, on the phone only.
+
+**What changed.**
+- **The win screen celebrates a new best time,** or shows the time to beat.
+- **Each Adventure aquarium's card shows its best time** once you have restored it, for example "Continue · Best 1h 25m".
+- Pausing stops the clock, as before. Restarting an aquarium keeps its best time.
+- In test builds, an aquarium played at a faster speed sets no best time.
+
+**Good to know.** Aquariums restored before this version have no best time yet: the game did not save the moment of victory. They get one the next time you restore them.
+
+**Checks.** The affected tests pass, in the three languages. Captures of the win screen and the aquarium cards were looked at. Not yet seen on a phone.
+
+**Needs you.** Online boards with other players: the service and what is ranked, see [the plan](LEADERBOARD_PLAN.md).
+
 ## 0.2.5 · Momo's drawn strokes, throw and blink (#296)
 
 **What changed.**

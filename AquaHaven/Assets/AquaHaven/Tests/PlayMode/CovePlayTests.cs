@@ -1112,6 +1112,8 @@ namespace AquaHaven.Tests
             CollectionAssert.Contains(texts, "You win!");
             StringAssert.Contains("40m", string.Join("|", texts), "time played");
             StringAssert.Contains("2,900 coins earned", string.Join("|", texts));
+            StringAssert.Contains("New best time!", string.Join("|", texts), "the first victory (#300)");
+            Assert.AreEqual(40 * 60, game.Best.Of(GameMode.Cove), 5);
             var graphs = win.GetComponentsInChildren<LineGraph>();
             Assert.AreEqual(2, graphs.Length);
             foreach (var g in graphs) Assert.Greater(g.Points, 40, "every sample plus the present");
@@ -1324,6 +1326,7 @@ namespace AquaHaven.Tests
                 yield return Look("Shop" + tab);
             }
             hud.PressUpgradeClose();
+            game.Best.Record(game.Simulation.Mode, 3600 + 25 * 60);
             hud.ShowWin(true);
             yield return Look("Win");
             hud.ShowOnward(true);
@@ -2208,6 +2211,14 @@ namespace AquaHaven.Tests
             Assert.False(hud.ShellOffered, "not before the first aquarium");
             hud.ShowStart(true, new[] { true, true, false, false }, true, true);
             Assert.True(hud.ShellOffered);
+            // #300: the time to beat stands on the cards of restored aquariums.
+            game.Best.Record(GameMode.Adventure, 3600 + 25 * 60);
+            game.Best.Record(GameMode.Forest, 48 * 60 + 12);
+            hud.ShowStart(true, new[] { true, true, false, false }, true, true);
+            StringAssert.Contains("Continue    ·    Best 1h 25m", string.Join("|", System.Array.ConvertAll(
+                GameObject.Find("Adventure mode").GetComponentsInChildren<Text>(), t => t.text)));
+            yield return Capture("StartBestPhone",1067,480);
+            yield return Capture("StartBestNarrow",640,480);
             GameObject.Find("Daily shell").GetComponent<Button>().onClick.Invoke();
             Assert.True(hud.ShellShowing);
             int before = State.balance;
@@ -2277,6 +2288,9 @@ namespace AquaHaven.Tests
             yield return SceneManager.LoadSceneAsync("SunlitCove");
             yield return null;
             game = Object.FindFirstObjectByType<CoveGame>();
+            // #300: slower than the best time, so the win screen shows the time to beat instead.
+            State.playTime = 50 * 60;
+            game.Best.Record(GameMode.Adventure, 45 * 60);
             State.balance = 1000000;
             while (game.Simulation.Buy()) { }
             foreach (var f in State.fish) f.stage = 2;
@@ -2285,6 +2299,9 @@ namespace AquaHaven.Tests
             for (float t = 0; t < 2 && !hud.WinShowing; t += Time.unscaledDeltaTime) yield return null;
             Assert.True(hud.WinShowing);
             Assert.True(CoveGame.ForestOpen);
+            Assert.False(game.NewBest);
+            StringAssert.Contains("Best 45m 00s", string.Join("|", System.Array.ConvertAll(
+                GameObject.Find("You win").GetComponentsInChildren<Text>(), t => t.text)));
             yield return Capture("WinOpensForestPhone",848,477);
             GameObject.Find("Next tank").GetComponent<Button>().onClick.Invoke();
             GameObject.Find("Stay here").GetComponent<Button>().onClick.Invoke();
@@ -2305,8 +2322,11 @@ namespace AquaHaven.Tests
         {
             var hud = Object.FindFirstObjectByType<CoveHud>();
             Assert.AreEqual(1, game.Speed);
+            Assert.False(State.hurried);
             game.ToggleSpeed();
             Assert.AreEqual(2.5f, game.Speed);
+            yield return null;
+            Assert.True(State.hurried, "sets no best time (#300)");
             game.Pause(true);
             yield return null;
             StringAssert.Contains("Speed  2.5x", string.Join("|", System.Array.ConvertAll(hud.GetComponentInParent<Canvas>().GetComponentsInChildren<Text>(true), t => t.text)));

@@ -129,19 +129,27 @@ namespace AquaHaven
             if (!active) return;
             menu.SetActive(false);
             coveAction.text = saved[(int)GameMode.Cove] ? Say("Continue") : Say("New tank");
-            if (adventureAction) adventureAction.text = saved[(int)GameMode.Adventure] ? Say("Continue") : Say("New adventure");
+            if (adventureAction) adventureAction.text = Enter(GameMode.Adventure, saved);
             var (coveDone, coveGoals) = game.GoalsDone(GameMode.Adventure);
             var (forestDone, forestGoals) = game.GoalsDone(GameMode.Forest);
             forestAction.text = !forestOpen ? coveDone > 0 ? Say("Sunlit Cove: {0} of {1} goals", coveDone, coveGoals) : Say("Complete Sunlit Cove to unlock")
-                : saved[(int)GameMode.Forest] ? Say("Continue") : Say("New adventure");
+                : Enter(GameMode.Forest, saved);
             kingdomAction.text = !kingdomOpen ? forestDone > 0 ? Say("Emerald Forest: {0} of {1} goals", forestDone, forestGoals) : Say("Complete Emerald Forest to unlock")
-                : saved[(int)GameMode.Kingdom] ? Say("Continue") : Say("New adventure");
+                : Enter(GameMode.Kingdom, saved);
             Lock(forest, !forestOpen);
             Lock(kingdom, !kingdomOpen);
             if (allTanks) allTanks.GetComponentInChildren<Text>().text = game.AllTanksOpen ? Say("Test: lock tanks") : Say("Test: open all");
             tanksSaved = saved;
             fittedTo = -1;
             FitCards();
+        }
+
+        // What an open Adventure card does, with the time to beat once there is one (#300).
+        string Enter(GameMode mode, bool[] saved)
+        {
+            string action = saved[(int)mode] ? Say("Continue") : Say("New adventure");
+            float best = game.Best.Of(mode);
+            return best > 0 ? action + "    ·    " + Say("Best {0}", WinStats.Duration(best)) : action;
         }
 
         // The pause menu gains an exit button and a one-line motion explanation.

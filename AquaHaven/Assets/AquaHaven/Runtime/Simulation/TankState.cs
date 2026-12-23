@@ -73,6 +73,8 @@ namespace AquaHaven
         // How much of her lesson the player has seen (#295); older saves get it on their next visit.
         public int momoLesson;
         public bool missionsStarted;
+        // The clock ran faster than normal at some point (test builds only), so this tank sets no best time (#300).
+        public bool hurried;
         // The first steps (#245): the step a new player is on (0: none), and the coins collected when Earn began.
         public int guide, guideCoins;
 

@@ -390,6 +390,8 @@ namespace AquaHaven
 
             // You win
             ["You win!"] = "¡Has ganado!",
+            ["New best time!"] = "¡Nuevo récord!",
+            ["Best {0}"] = "Récord {0}",
             ["Keep playing"] = "Seguir jugando",
             ["Restart tank"] = "Reiniciar",
             ["Tap to confirm"] = "Toca para confirmar",
