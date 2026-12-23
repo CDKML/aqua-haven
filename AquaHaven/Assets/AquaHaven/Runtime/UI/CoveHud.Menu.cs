@@ -153,6 +153,7 @@ namespace AquaHaven
             Shape(back, HalfRow, 96, RowX, footerY);
             settingsPlate.gameObject.SetActive(false);
             BuildShare(title);
+            BuildUpdate(title);
         }
 
         public void ShowSettings(bool active)

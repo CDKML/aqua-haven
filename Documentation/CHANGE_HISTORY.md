@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.2 · The game says when there is a new version (#291)
+
+Asked for by the owner, because Google Play doesn't tell testers about a new version.
+
+**What changed.**
+- **"A new version is ready!"** appears on the start screen when Google Play has a newer version, with **Update now** and **Later**. Update now opens Google's own update screen.
+- **It never gets in the way:** at most once a day, never during play, never over another question.
+- **In English, Spanish and Italian.**
+
+**When it starts to work.** Only for updates that come after the first Play version with this change. Test APKs never show it, because only Google Play knows about updates.
+
+**Checks.** The affected tests pass (15 EditMode, 10 PlayMode). An Android build with Google's library works, grows by 0.14 MB and has the same permissions as before. Not yet tried with a real update from Google Play.
+
+**Before the next Play upload, for the owner:** the Data safety answer, one sentence for the privacy policy, and Google's Play Core terms ([drafts](PLAY_DATA_RELEASE.md#update-check-from-022-291)).
+
 ## 0.2.1 · Momo feeds the hungry fish (#280, #281)
 
 Asked for by the owner: a helper that feeds the fish by herself.

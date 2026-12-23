@@ -82,3 +82,27 @@ Cambiar la línea de versión a 0.1.85. Sustituir el párrafo que empieza por «
 Añadir a «Conservación y eliminación»:
 
 > Unity conserva los datos de juego un máximo de 13 meses, salvo que pidas que se borren antes. Desactiva Share play data **antes** de desinstalar, para que el juego pueda enviar la solicitud de borrado. También puedes escribirnos para solicitar el acceso a tus datos o su eliminación, y presentar una reclamación ante tu autoridad de protección de datos.
+
+## Update check, from 0.2.2 (#291)
+
+Drafts for the owner. **Nothing has been submitted or published.**
+
+The game now includes Google's in-app updates library, `com.google.android.play:app-update:2.1.0`. On the start screen it asks Google Play whether a newer version is out. This happens for every player, whatever they answered about age or play data. The game itself sends nothing and gets back only whether there is an update.
+
+[Google says](https://developer.android.com/guide/playcore/in-app-updates#data-safety) the library collects the application version and the list of installed modules and asset packs, to find out whether there is an update and how big it is. The data is encrypted, not passed to third parties, and deleted after a fixed time. Google leaves it to the developer to decide how to answer the form.
+
+**Owner decision, Data safety.** The careful answer is to declare it. Google's form has no row called "app version", so check the wording in Play Console. The closest row is likely the one already proposed for diagnostics and other app performance data:
+
+| Data type | Collected | Shared | Purpose | Required or optional |
+| --- | --- | --- | --- | --- |
+| Diagnostics, or other app performance data | Sí | See the note above | Add **App functionality** to Analytics | The update check can't be turned off, so this row would become **required** |
+
+**Owner decision, privacy policy.** The published text already says that Google Play handles updates. This sentence would make the check explicit, right after that one:
+
+> On the start screen, the game asks Google Play whether a newer version is available. For this, Google Play uses the version of the game you have installed. This happens even if you don't share play data.
+
+> En la pantalla de inicio, el juego pregunta a Google Play si hay una versión más reciente. Para ello, Google Play utiliza la versión del juego que tienes instalada. Esto ocurre aunque no compartas datos de juego.
+
+**Terms.** The library comes under the [Play Core SDK terms](https://developer.android.com/guide/playcore/license). Using it in a release accepts them on behalf of CDK Games, so read them before uploading.
+
+**How to test it for real.** Only Google Play can answer, so a test APK never shows the message. Use [internal app sharing](https://developer.android.com/guide/playcore/in-app-updates/test): install 0.2.2 or later from one link, open the link of a higher version without installing it, then open the game.

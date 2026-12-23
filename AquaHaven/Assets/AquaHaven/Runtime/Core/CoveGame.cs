@@ -192,6 +192,7 @@ namespace AquaHaven
             hud.ShowStart(true, tankSaved, ForestOpen, KingdomOpen);
             // Asked once, before the first tank (#216).
             if (Telemetry != null && Telemetry.Choice == ShareChoice.Unasked) AskToShare();
+            LookForUpdate();
         }
 
         // Only in a tank nobody has touched yet: whoever has played before is not sent back to school.
@@ -290,12 +291,13 @@ namespace AquaHaven
         {
             view.Layout();
             bool closed = false;
-            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing)
+            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing)
             {
                 bool closes = closed = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
                 if (closes && hud.ShellShowing) hud.ShowShell(false);
+                if (closes && hud.UpdateShowing) AnswerUpdate(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
             else if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
@@ -337,6 +339,7 @@ namespace AquaHaven
                 introductions.RemoveAt(0);
             }
             hud.Refresh();
+            OfferUpdate();
             saveIn += dt;
             if ((dirty && saveIn > 1) || saveIn > 20) Save();
         }
