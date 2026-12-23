@@ -29,7 +29,7 @@ Done on 23 December 2026 with the owner's authorization, all as drafts. The thre
 
    Click a preview for the full PNG. Use the same icon for all languages. Files ending in `-preview.png` are 48 px review samples only. These original AquaHaven drawings use no external assets. Rebuild them with [Draw.ps1](PlayBoards/Draw.ps1) in Windows PowerShell.
 
-5. **Testers.** In Testers > Release tracks, add the closed Alpha track. Its testers are **not** included by themselves. Access can take a couple of hours. The track is connected, but the page counted 0 testers right afterwards, although the track has an active list: look again before testing.
+5. **Testers.** In Testers > Release tracks, add the closed Alpha track. Its testers are **not** included by themselves. Access can take a couple of hours. The track is connected, but the page counted 0 testers right afterwards, although the track has an active list. It still counted 0 later that day, when 0.2.9 was sent. If a tester can't join, look here first.
 6. **Do not publish the Play Games project yet.** Testers can use it before that.
 
 ## 2. What the game needs
@@ -39,10 +39,10 @@ The project number shown under the game's name in Configuration, and the id of e
 ## 3. Before any tester gets it
 
 - **Policy: done.** Both texts below were published on 23 December 2026 with the owner's authorization, in the [public policy](https://cdkml.github.io/aquahaven-privacy/).
-- **Data safety: sent.** The answers below went to Google for review on 23 December 2026, with the owner's authorization. Google's answer is pending.
+- **Data safety: done.** The answers below were sent on 23 December 2026, with the owner's authorization, and Play Console lists them as published the same day.
 - **Content rating: checked, no change needed.** See below.
-- **Finished build:** checked for 0.2.9 in a development build. No new permission, and the part that would start Google's library with the app is absent. Check the signed bundle too, and that nothing contacts Play Games before the player joins.
-- **From Google Play:** join, send a time, open the boards, leave, and join without a connection. A copy installed by hand has another signature and can't join.
+- **Finished build:** checked for 0.2.9 in a development build. No new permission, and the part that would start Google's library with the app is absent. The signed bundle was checked too: same permissions, the ids inside, and that part absent. Still to check: that nothing contacts Play Games before the player joins.
+- **From Google Play, still to do:** 0.2.9 was sent for review on 23 December 2026 with the owner's authorization. Once it is installed from there: join, send a time, open the boards, leave, and join without a connection. A copy installed by hand has another signature and can't join.
 
 ### Data safety, as sent
 
