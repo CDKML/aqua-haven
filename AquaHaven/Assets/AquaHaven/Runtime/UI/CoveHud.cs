@@ -40,7 +40,7 @@ namespace AquaHaven
         TankView view;
         TankState state;
         float noticeUntil, laidOutWidth = -1, hintBaseY;
-        int previousBalance = -1, previousCount, previousMeals = -1, previousAge = -1;
+        int previousBalance = -1, walletShown = -1, previousCount, previousMeals = -1, previousAge = -1;
         string notice, growth;
         Image coachFrame;
         CanvasGroup controls;
@@ -341,8 +341,12 @@ namespace AquaHaven
             if (previousBalance != state.balance)
             {
                 if (previousBalance > state.balance) Spent(previousBalance - state.balance);
-                wallet.text = state.balance.ToString("N0", Numbers);
                 previousBalance = state.balance;
+            }
+            if (walletShown != WalletShown)
+            {
+                walletShown = WalletShown;
+                wallet.text = walletShown.ToString("N0", Numbers);
             }
             if (previousCount != state.fish.Count)
             {
@@ -375,6 +379,8 @@ namespace AquaHaven
             DrawFood();
             DrawMissionPill();
             DrawRewards();
+            DrawHeap();
+            DrawFlyingCoins();
         }
 
         // The shop row (Goldie, Lumi, Koro, Bloo, then Momo) stays centred between the balance and the pause button,

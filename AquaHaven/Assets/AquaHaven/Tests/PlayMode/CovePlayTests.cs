@@ -869,6 +869,7 @@ namespace AquaHaven.Tests
                 hud.ShowMission(2);
                 Assert.AreEqual("Goal done! | Feed a grown Goldie inside Lumi's glow | +40 | Bloo: Now in the shop | Chomper: Watch out! | Tap Chomper to drive him off | Continue",
                     hud.MissionDoneText);
+                yield return new WaitForSecondsRealtime(.7f);
                 yield return Capture("MissionArrivalsPhone",848,477);
                 hud.ShowMission(-1);
                 hud.ShowMissionList(true);
@@ -2950,6 +2951,63 @@ namespace AquaHaven.Tests
             yield return Capture("MomoHidesPhone",1067,480);
         }
 
+        // #292: a goal's coins lie in a heap, fly to the purse on the tap, and the purse counts up as they land.
+        [UnityTest] public IEnumerator GoalCoinsFlyToThePurse([Values(false, true)] bool calm)
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            CoveGame.Guided = true;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            State.guide = 0;
+            State.reducedMotion = calm;
+            State.balance = 1000;
+            State.chomper.nextIn = 1e6f;
+            Assert.True(game.Simulation.Buy());
+            Assert.True(game.Simulation.Buy());
+            foreach (var f in State.fish) f.fullness = 1;
+            for (int i = 0; i < 30 && !hud.MissionShowing; i++) yield return null;
+            Assert.True(hud.MissionShowing);
+            Assert.AreEqual(8, hud.HeapCoins, "25 coins");
+            yield return new WaitForSecondsRealtime(.7f);
+            if (!calm)
+            {
+                yield return Capture("GoalHeapPhone",1067,480);
+                // The largest prize fits too.
+                var goals = game.Simulation.Missions;
+                int largest = 0;
+                for (int i = 0; i < goals.Count; i++)
+                    if (goals[i].grants == MissionUnlock.None && goals[i].reward > goals[largest].reward) largest = i;
+                hud.ShowMission(largest);
+                yield return new WaitForSecondsRealtime(1.1f);
+                yield return Capture("GoalHeapFullPhone",1067,480);
+                hud.ShowMission(0);
+            }
+            int before = State.balance;
+            string shown = hud.WalletText;
+            game.ContinueMission();
+            Assert.AreEqual(before + 25, State.balance, "paid with the tap");
+            yield return null;
+            if (calm)
+            {
+                Assert.AreEqual(0, hud.CoinsFlying);
+                Assert.AreNotEqual(shown, hud.WalletText);
+                Assert.AreEqual("+25", hud.SpentText);
+                yield break;
+            }
+            Assert.AreEqual(8, hud.CoinsFlying);
+            Assert.AreEqual(shown, hud.WalletText, "none has landed yet");
+            yield return new WaitForSecondsRealtime(.42f);
+            yield return Capture("GoalCoinsFlyPhone",1067,480);
+            for (int i = 0; i < 300 && hud.CoinsFlying > 0; i++) yield return null;
+            Assert.AreEqual(0, hud.CoinsFlying);
+            yield return null;
+            Assert.AreEqual(State.balance.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), hud.WalletText.Replace(".", ","));
+            Assert.AreEqual("+25", hud.SpentText);
+            yield return Capture("GoalCoinsLandPhone",1067,480);
+        }
+
         // #280: in an Adventure a goal brings Momo to the shop, once its reward is taken.
         [UnityTest] public IEnumerator AGoalBringsMomo()
         {
@@ -2972,6 +3030,7 @@ namespace AquaHaven.Tests
             Assert.True(game.OpenReward());
             StringAssert.Contains("Momo: ", hud.MissionDoneText);
             StringAssert.Contains(Words.Say("Unlock {0}", "Momo"), hud.MissionDoneText);
+            yield return new WaitForSecondsRealtime(.7f);
             yield return Capture("MomoGoalPhone",1067,480);
             game.ContinueMission();
             yield return null;

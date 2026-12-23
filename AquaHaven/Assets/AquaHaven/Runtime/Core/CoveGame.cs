@@ -520,6 +520,7 @@ namespace AquaHaven
             {
                 sound.Purchase(true);
                 hud.CelebrateMission(index);
+                hud.FlyCoins(Simulation.Missions[index].reward, false);
                 return;
             }
             if (CanIntroduce) Introduce(index);
@@ -566,9 +567,10 @@ namespace AquaHaven
             Simulation.Paused = false;
             if (Simulation.Claim(index))
             {
-                sound.Purchase(true);
-                int coins = Simulation.Missions[index].reward;
-                if (coins > 0) hud.Reward(Vector2.zero, coins);
+                var goal = Simulation.Missions[index];
+                // Coins ring as they land (#292).
+                if (goal.reward <= 0 || (goal.grants & Introduced) != 0) sound.Purchase(true);
+                hud.FlyCoins(goal.reward, true);
             }
             Save();
         }

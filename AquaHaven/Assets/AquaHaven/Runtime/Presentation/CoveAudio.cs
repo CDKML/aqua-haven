@@ -366,7 +366,13 @@ namespace AquaHaven
         // Pickups in a row at the top of the chain, so the top note alternates (#152).
         int atTop;
 
-        void OnCoin(Vector2 position)
+        // A goal's coin reaching the purse (#292): the pickup note, climbing with each one.
+        public void CoinLands() => Chime(false);
+
+        // A rare pearl (#27) rings brighter: the coin note a fourth higher with a soft chime over it.
+        void OnCoin(Vector2 position) => Chime(simulation != null && simulation.LastPickupPearl);
+
+        void Chime(bool rare)
         {
             float now = Time.unscaledTime;
             if (now < nextCoin) return;
@@ -375,8 +381,6 @@ namespace AquaHaven
             chain = SoundRules.Chain(chain, now - lastCoin, chainWindow, chainCap);
             atTop = chain > 0 && chain == chainCap && before == chainCap ? atTop + 1 : 0;
             lastCoin = now;
-            // A rare pearl (#27) rings brighter: the coin note a fourth higher with a soft chime over it.
-            bool rare = simulation != null && simulation.LastPickupPearl;
             if (rare) effects.PlayOneShot(growth, .32f);
             if (voices == null || voices.Length == 0)
             {
