@@ -47,7 +47,8 @@ namespace AquaHaven
 
         void DrawWarnings()
         {
-            if (!warningTemplate) return;
+            // A frozen simulation can still show the tank. Sound replaces the pause menu (#241).
+            if (!warningTemplate || menu.activeSelf || soundPanel.activeSelf) return;
             var sim = game.Simulation;
             var area = (RectTransform)warningTemplate.parent;
             int shown = 0;
@@ -75,7 +76,12 @@ namespace AquaHaven
                 }
                 shown++;
             }
-            for (int i = shown; i < warnings.Count; i++)
+            HideWarningsFrom(shown);
+        }
+
+        void HideWarningsFrom(int first)
+        {
+            for (int i = first; i < warnings.Count; i++)
                 if (warnings[i].gameObject.activeSelf) warnings[i].gameObject.SetActive(false);
         }
 

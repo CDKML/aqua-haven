@@ -80,3 +80,5 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-23 | 0.1.90 (190), #229, #233 | Whole-fish menu pictures stacked from existing art, and three original synthesized alert sounds. No data, SDK or permission change. | No declaration change expected. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
+
+#241 changes only the visibility of the starvation countdown during pause. No data, consent, SDK, permission or listing changes.

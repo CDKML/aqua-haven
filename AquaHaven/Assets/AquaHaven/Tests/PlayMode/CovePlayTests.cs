@@ -650,7 +650,18 @@ namespace AquaHaven.Tests
             yield return Capture("StarveWarning",1600,900);
             yield return Capture("StarveWarningPhone",848,477);
 
-            sim.Paused = false;
+            float remaining = sim.TimeLeft(risk);
+            game.Pause(true);
+            Assert.AreEqual(0, hud.WarningsShown, "pause must hide the warning immediately");
+            yield return null;
+            hud.Refresh();
+            Assert.AreEqual(0, hud.WarningsShown, "refresh must not cover the pause menu");
+            Assert.AreEqual(remaining, sim.TimeLeft(risk));
+            game.Pause(false);
+            hud.Refresh();
+            Assert.AreEqual(1, hud.WarningsShown);
+            Assert.AreSame(pill, GameObject.Find("Starve warning"));
+            Assert.AreEqual("8 s left", pill.transform.Find("Time").GetComponent<Text>().text);
             game.Drop(view.ToScreen(risk.pos + Vector2.up * .6f));
             for (int i = 0; i < 240 && risk.warned; i++) yield return null;
             Assert.False(risk.warned, "fed in time");

@@ -292,6 +292,7 @@ namespace AquaHaven
                 game.Sound.SaveVolumes();
             }
             menu.SetActive(active);
+            if (active) HideWarningsFrom(0);
             sharePanel.SetActive(false);
             agePanel.SetActive(false);
             if (!active) return;
