@@ -85,3 +85,7 @@ pwsh -File Tools/Validate.ps1 -RebuildScene
 ```
 
 The Blender script starts from an empty factory file in a separate process. It saves [Goldie.blend](../ArtSource/Blender/Goldie.blend), [a transparent still](../ArtSource/Blender/Goldie.png) and the static [test FBX](../AquaHaven/Assets/AquaHaven/Content/Art/Goldie/Goldie.fbx). The vector script uses Windows WPF. Blender is unnecessary to run the committed Unity project.
+
+## Mobile Kit (#315)
+
+Added a [project map](PROJECT_MAP.md) and [standalone Unity package](../Reusable/README.md) with local records, daily gifts, layered music and optional Android vibration.

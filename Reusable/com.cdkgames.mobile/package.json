@@ -1,0 +1,11 @@
+{
+  "name": "com.cdkgames.mobile",
+  "displayName": "CDK Games Mobile Kit",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "Local time records, daily rewards, adaptive music and optional Android haptics.",
+  "dependencies": {
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
