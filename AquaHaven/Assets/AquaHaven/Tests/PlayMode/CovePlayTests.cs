@@ -1343,7 +1343,9 @@ namespace AquaHaven.Tests
             var english = new System.Collections.Generic.List<string>();
             foreach (string said in Words.Untranslated)
                 if (System.Text.RegularExpressions.Regex.IsMatch(said, "[a-z]{2,} [a-z]{2,}") && !Words.ListOf(language).ContainsValue(said) && !said.StartsWith("Choose how") &&
-                    !said.StartsWith("Cozy and endless. Raise") && !said.StartsWith("The Sunlit Cove story") && !said.Contains("pellets in the water"))
+                    !said.StartsWith("Cozy and endless. Raise") && !said.StartsWith("The Sunlit Cove story") && !said.Contains("pellets in the water") &&
+                    !System.Linq.Enumerable.Any(Words.ListOf(language).Values, form => form.Contains("{0}") && System.Text.RegularExpressions.Regex.IsMatch(said,
+                        "^" + System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Escape(form), @"\\\{\d}", ".+") + "$")))
                     english.Add(said);
             Assert.IsEmpty(english);
         }
@@ -1982,6 +1984,53 @@ namespace AquaHaven.Tests
             }
         }
 
+        // #272: coins taken together each show what they paid, also from the same spot.
+        [UnityTest] public IEnumerator EveryCoinShowsItsOwnReward()
+        {
+            CoveGame.Mode = GameMode.Cove;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var places = new[] { new Vector2(-1, 0), new Vector2(-1, 0), new Vector2(-.6f, .1f), new Vector2(2, 0) };
+            for (int i = 0; i < places.Length; i++)
+                State.coins[i] = new Drop { active = true, pos = places[i], pickupId = ++State.lastPickup };
+            Assert.True(game.Collect(view.ToScreen(new Vector2(-2, 0)), view.ToScreen(new Vector2(3, 0))));
+            Assert.AreEqual(places.Length, hud.RewardsShowing);
+            yield return Capture("RewardsPhone",1067,480);
+            yield return new WaitForSecondsRealtime(1);
+            Assert.AreEqual(0, hud.RewardsShowing);
+        }
+
+        // #274: every keepsake fits the light of the aquarium it stands in.
+        [UnityTest] public IEnumerator KeepsakesBelongInEveryAquarium()
+        {
+            foreach (var mode in new[] { GameMode.Forest, GameMode.Kingdom, GameMode.Adventure })
+            {
+                CoveGame.Mode = mode;
+                yield return SceneManager.LoadSceneAsync("SunlitCove");
+                yield return null;
+                game = Object.FindFirstObjectByType<CoveGame>();
+                view = Object.FindFirstObjectByType<TankView>();
+                game.Simulation.Paused = true;
+                State.fish[0].stage = 1;
+                foreach (int which in new[] { 0, 2, 5 })
+                {
+                    view.Keepsake = which;
+                    State.keepsakeIn = which == 2 ? 20 : 0;
+                    State.reefLevel = which == 5 ? AquariumSimulation.ReefStageCount : 0;
+                    yield return null;
+                    yield return null;
+                    // The restored plants grow back only while the game runs.
+                    game.Simulation.Paused = which != 5;
+                    if (which == 5) yield return new WaitForSecondsRealtime(2);
+                    Assert.AreEqual(which != 2, view.KeepsakeShines);
+                    yield return Capture("Keepsake" + mode + which,1067,480);
+                }
+            }
+        }
+
         // #254: the shell comes with the first aquarium, opens once a day, and its gift shows in the next aquarium entered.
         [UnityTest] public IEnumerator TheDailyShellGivesAKeepsakeAndCoins()
         {
@@ -1990,6 +2039,7 @@ namespace AquaHaven.Tests
             yield return SceneManager.LoadSceneAsync("SunlitCove");
             yield return null;
             game = Object.FindFirstObjectByType<CoveGame>();
+            view = Object.FindFirstObjectByType<TankView>();
             var hud = Object.FindFirstObjectByType<CoveHud>();
             Assert.False(hud.ShellOffered, "not before the first aquarium");
             hud.ShowStart(true, new[] { true, true, false, false }, true, true);
@@ -2011,7 +2061,25 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(before + DailyShell.Gift, State.balance);
             Assert.True(GameObject.Find("Keepsake").GetComponent<SpriteRenderer>().enabled);
+            // #271: it glows, a tap uses it, and it rests before the next one.
+            State.fish[0].stage = 1;
+            yield return null;
+            if (hud.MissionShowing) game.ContinueMission();
+            yield return null;
+            Assert.True(view.KeepsakeShines);
             yield return Capture("ShellTankPhone",1067,480);
+            yield return null;
+            Assert.False(game.TapKeepsake(view.ToScreen(new Vector2(-3, 0))), "a tap elsewhere is not for it");
+            Assert.True(game.TapKeepsake(view.ToScreen(view.KeepsakeAt)));
+            Assert.True(game.Simulation.LanternLit);
+            yield return null;
+            yield return Capture("KeepsakeLitPhone",1067,480);
+            yield return null;
+            State.lantern = 0;
+            yield return null;
+            Assert.False(view.KeepsakeShines);
+            Assert.True(game.TapKeepsake(view.ToScreen(view.KeepsakeAt)), "never food by accident");
+            yield return Capture("KeepsakeRestPhone",1067,480);
             game.Home();
             yield return null;
             game.ShowKeepsake(0);

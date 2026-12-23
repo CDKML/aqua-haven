@@ -45,7 +45,13 @@ namespace AquaHaven
             }
             if (State.chomper.Phase != ChomperPhase.Idle) return;
             if ((State.treasureIn -= Step) > 0) return;
+            DropTreasure();
+        }
+
+        void DropTreasure()
+        {
             State.treasureIn = 0;
+            ref Drop t = ref State.treasure;
             t = new Drop { active = true, pos = new Vector2((RandomUnit() * 2 - 1) * TreasureSpan, TreasureTop),
                 pickupId = ++State.lastPickup };
             TreasureArrived?.Invoke(t.pos);

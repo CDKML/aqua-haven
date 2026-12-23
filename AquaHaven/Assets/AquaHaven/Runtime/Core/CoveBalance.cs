@@ -31,7 +31,7 @@ namespace AquaHaven
         [Header("Goldie")]
         [SerializeField, Min(.1f)] float swimSpeed = 1.15f, chaseSpeed = 3.8f;
         [SerializeField, Min(1)] int adultMeals = 3, evolvedMeals = 6;
-        [SerializeField, Min(0)] float adultAge = 45, evolvedAge = 90;
+        [SerializeField, Min(0)] float adultAge = 0, evolvedAge = 0;
         [Header("Rewards")]
         [SerializeField, Min(1)] int coinValue = 15;
         [SerializeField, Min(.25f)] float productionPeriod = 8, floorLifetime = 10;

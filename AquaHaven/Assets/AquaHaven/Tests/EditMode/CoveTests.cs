@@ -83,25 +83,25 @@ namespace AquaHaven.Tests
             Assert.False(sim.Buy());
             Assert.AreEqual(35, State.balance);
         }
-        [Test] public void MealsAndTimeGateBothTransitions()
+        // #273: it grows at the meal that earns it, and never by itself.
+        [Test] public void GrowthComesWithTheMeal()
         {
-            // Growth gates, not appetite (#10): make the fish hungry enough before each pellet.
-            for (int i = 0; i < 6; i++)
+            int grew = 0, mealsThen = 0;
+            sim.Grew += f => { grew++; mealsThen = f.meals; };
+            for (int i = 1; i <= 6; i++)
             {
+                // Growth, not appetite (#10): make the fish hungry enough before each pellet.
                 First.fullness = .5f;
                 sim.Feed(First.pos);
                 Seconds(1);
+                Assert.AreEqual(i, First.meals);
+                Assert.AreEqual(i / 3, First.stage);
+                Assert.AreEqual(i / 3, grew);
+                if (i % 3 == 0) Assert.AreEqual(i, mealsThen);
+                int before = First.stage;
+                Seconds(20);
+                Assert.AreEqual(before, First.stage, "waiting changes nothing");
             }
-            Assert.AreEqual(6, First.meals);
-            First.fullness = 1;
-            Assert.Zero(First.stage);
-            Seconds(40);
-            Assert.AreEqual(1, First.stage);
-            Seconds(9);
-            Assert.True(State.coins[0].active);
-            Seconds(36);
-            Assert.AreEqual(2, First.stage);
-            Assert.True(First.Hungry);
         }
         [Test] public void OnlyOneFishEats()
         {

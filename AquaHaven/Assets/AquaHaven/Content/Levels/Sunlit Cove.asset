@@ -23,8 +23,8 @@ MonoBehaviour:
   chaseSpeed: 3.8
   adultMeals: 3
   evolvedMeals: 6
-  adultAge: 45
-  evolvedAge: 90
+  adultAge: 0
+  evolvedAge: 0
   coinValue: 15
   productionPeriod: 8
   floorLifetime: 10
