@@ -40,7 +40,7 @@ The project number shown under the game's name in Configuration, and the id of e
 
 - **Policy: done.** Both texts below were published on 23 December 2026 with the owner's authorization, in the [public policy](https://cdkml.github.io/aquahaven-privacy/).
 - **Data safety: sent.** The answers below went to Google for review on 23 December 2026, with the owner's authorization. Google's answer is pending.
-- **Content rating**, checked again as described below.
+- **Content rating: checked, no change needed.** See below.
 - **Finished build:** checked for 0.2.9 in a development build. No new permission, and the part that would start Google's library with the app is absent. Check the signed bundle too, and that nothing contacts Play Games before the player joins.
 - **From Google Play:** join, send a time, open the boards, leave, and join without a connection. A copy installed by hand has another signature and can't join.
 
@@ -62,7 +62,9 @@ The project number shown under the game's name in Configuration, and the id of e
 
 ### Content rating
 
-The recorded answers say players share nothing with each other. With the boards, a player's name and time can be seen by others. There is no chat and nothing to upload. Read the questions about interaction between players again and send the questionnaire once more if an answer changes.
+Checked on 23 December 2026 by filling in a new questionnaire, with the owner's authorization, up to the summary. It was **not submitted**: no answer changes, and all 11 ratings stay the same.
+
+The question is whether players can interact or exchange content through voice, text, images or audio. [Google's help](https://support.google.com/googleplay/android-developer/answer/536) means content players make and exchange freely, and says multiplayer without communication is a no. It doesn't mention leaderboards. Ours only shows the Play Games name, picture and best time, so our answer is **No**. Ask again if the game ever gets chat, comments or anything players can upload.
 
 ### Policy text, English
 
