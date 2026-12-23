@@ -40,8 +40,7 @@ namespace AquaHaven
             if (CanExit) StartButton("Exit", Say("Exit game"), game.Quit);
             if (test) allTanks = StartButton("All tanks", Say("Test: open all"), game.ToggleAllTanks);
             StartButton("How to play", Say("How to play"), OpenHelp);
-            // Each language under its own name, so it can be found from any other.
-            StartButton("Language", Words.Name(Next(Words.Language)), game.NextLanguage);
+            LanguageButton();
             for (int i = 0; i < footer.Count; i++)
                 ((RectTransform)footer[i].transform).anchoredPosition = new Vector2((i - (footer.Count - 1) * .5f) * 330, -350);
         }

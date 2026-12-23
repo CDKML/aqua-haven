@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using static AquaHaven.Words;
@@ -106,7 +105,7 @@ namespace AquaHaven
         void DrawShop()
         {
             var sim = game.Simulation;
-            upgradeWallet.text = state.balance.ToString("N0", CultureInfo.InvariantCulture);
+            upgradeWallet.text = state.balance.ToString("N0", Numbers);
             int shown = 0;
             for (int i = 0; i < upgradeTabs.Length; i++) if (TabOpen(i)) shown++;
             int slot = 0;
@@ -134,7 +133,7 @@ namespace AquaHaven
                     : palace ? KingdomStage(level, rules.PalacePath)
                     : InKingdom && upgrade == Upgrade.KoroSpeed ? SpeedDetail(level, price <= 0, sim.PalacePath) : InForest && upgrade == Upgrade.LumiRadius
                     ? GlowDetail(level, price <= 0, sim.KelpReach) : UpgradeDetail(rules, upgrade, level);
-                upgradePrices[row].text = price > 0 ? price.ToString(CultureInfo.InvariantCulture) : upgrade == Upgrade.Reef ? Say("Done") : Say("Max");
+                upgradePrices[row].text = price > 0 ? price.ToString(Numbers) : upgrade == Upgrade.Reef ? Say("Done") : Say("Max");
                 // The coin beside the price goes away at the top level.
                 upgradePrices[row].transform.parent.GetChild(0).gameObject.SetActive(price > 0);
                 bool affordable = sim.CanAffordUpgrade(upgrade);
@@ -230,7 +229,7 @@ namespace AquaHaven
             return top ? Say("Ring radius {0}", Number(now)) : Say("Ring radius {0} → {1}", Number(now), Number(next));
         }
 
-        static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-        static string Percent(float value) => Mathf.RoundToInt(value * 100).ToString(CultureInfo.InvariantCulture) + "%";
+        static string Number(float value) => value.ToString("0.##", Numbers);
+        static string Percent(float value) => Mathf.RoundToInt(value * 100).ToString(Numbers) + "%";
     }
 }

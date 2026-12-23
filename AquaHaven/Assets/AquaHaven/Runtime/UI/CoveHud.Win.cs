@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using static AquaHaven.Words;
@@ -60,11 +59,11 @@ namespace AquaHaven
             float end = WinStats.Series(state, sim.GrownCount, coinSeries, fishSeries, grownSeries);
             string played = WinStats.Duration(state.playTime);
             winSummary.text = Say("A full tank of {0} grown Goldies\nPlayed {1}    ·    {2} coins earned", state.fish.Count, played,
-                state.earned.ToString("N0", CultureInfo.InvariantCulture));
+                state.earned.ToString("N0", Numbers));
             string from = state.statStart > 1 ? WinStats.Duration(state.statStart) : "0";
             float coinMax = WinStats.NiceTop(state.earned);
             coinsGraph.Plot(coinSeries, null, coinMax);
-            coinsTop.text = coinMax.ToString("N0", CultureInfo.InvariantCulture);
+            coinsTop.text = coinMax.ToString("N0", Numbers);
             coinsFrom.text = tankFrom.text = from;
             coinsTo.text = tankTo.text = WinStats.Duration(end);
             float fishMax = Mathf.Max(1, rules.Capacity);

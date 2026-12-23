@@ -14,7 +14,7 @@ namespace AquaHaven.Tests
         // Samples the game overwrites before anyone sees them, and names that stay the same.
         static readonly HashSet<string> NotTranslated = new HashSet<string>
         {
-            "Goldie", "Goldies", "Lumi", "Koro", "Bloo", "Aqua Haven", "Goldie  2D", "X", "Adventure", "ADVENTURE", "Cove",
+            "Goldie", "Goldies", "Lumi", "Koro", "Bloo", "Aqua Haven", "Goldie  2D", "X", "Adventure", "Cove",
             "Choose how to play", "Motion", "Speed", "Raise 3 Goldies    1 / 3", "1 → 2 pellets in the water at once",
             "Cozy and endless. Raise your fish at your own pace; none is ever lost.",
             "The Sunlit Cove story: guard your fish from Chomper and restore the reef.",
@@ -63,19 +63,22 @@ namespace AquaHaven.Tests
             Assert.IsEmpty(missing);
         }
 
-        [Test] public void TranslationsKeepTheirNumbers()
+        [TestCaseSource(nameof(Translations))]
+        public void TranslationsKeepTheirNumbers(Language language)
         {
-            foreach (var pair in Words.Spanish)
+            foreach (var pair in Words.ListOf(language))
             {
                 Assert.IsNotEmpty(pair.Value, pair.Key);
+                foreach (string form in pair.Value.Split('|'))
                 foreach (string number in new[] { "{0}", "{1}", "{2}", "{3}" })
-                    Assert.AreEqual(pair.Key.Contains(number), pair.Value.Contains(number), pair.Key);
+                    Assert.AreEqual(pair.Key.Contains(number), form.Contains(number), pair.Key);
             }
         }
 
         [Test] public void TheGameSpeaksThePhonesLanguageOrEnglish()
         {
             Assert.AreEqual(Language.Spanish, Words.FromSystem(SystemLanguage.Spanish));
+            Assert.AreEqual(Language.Italian, Words.FromSystem(SystemLanguage.Italian));
             Assert.AreEqual(Language.English, Words.FromSystem(SystemLanguage.English));
             Assert.AreEqual(Language.English, Words.FromSystem(SystemLanguage.Japanese));
         }
@@ -86,7 +89,30 @@ namespace AquaHaven.Tests
             Words.Language = Language.Spanish;
             Assert.AreEqual("Quedan 4 s", Words.Say("{0} s left", 4));
             Assert.AreEqual("Not a text", Words.Say("Not a text"), "falls back to English");
-            Assert.AreEqual(Language.English, Words.Next(Language.Spanish), "the button comes back around");
+        }
+
+        [Test] public void OneAndManyReadDifferently()
+        {
+            Words.Language = Language.Italian;
+            Assert.AreEqual("Manca 1 s", Words.Say("{0} s left", 1));
+            Assert.AreEqual("Mancano 3 s", Words.Say("{0} s left", 3));
+            Assert.AreEqual("Ogni spinta vale 1 tocco", Words.Say("Each shove counts as {0} taps", "1"), "numbers already written out count too");
+            Assert.AreEqual("Ogni spinta vale 1,5 tocchi", Words.Say("Each shove counts as {0} taps", "1,5"));
+        }
+
+        [Test] public void NumbersAreWrittenAsEachLanguageDoes()
+        {
+            Assert.AreEqual("8,850", 8850.ToString("N0", Words.Numbers));
+            Words.Language = Language.Italian;
+            Assert.AreEqual("8.850", 8850.ToString("N0", Words.Numbers));
+            Assert.AreEqual("2,5", 2.5f.ToString("0.##", Words.Numbers));
+        }
+
+        // Every language says every text the others do, and nothing left over from an old version.
+        [TestCaseSource(nameof(Translations))]
+        public void LanguagesHaveTheSameTexts(Language language)
+        {
+            CollectionAssert.AreEquivalent(Words.Spanish.Keys, Words.ListOf(language).Keys);
         }
     }
 }

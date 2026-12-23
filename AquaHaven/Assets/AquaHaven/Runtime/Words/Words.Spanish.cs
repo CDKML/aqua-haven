@@ -71,6 +71,8 @@ namespace AquaHaven
             ["Test: open all"] = "Prueba: abrir todo",
             ["Test: lock tanks"] = "Prueba: cerrar",
 
+            ["Language"] = "Idioma",
+
             // Pause and settings
             ["PAUSED"] = "EN PAUSA",
             ["Resume"] = "Seguir jugando",
@@ -172,7 +174,8 @@ namespace AquaHaven
             ["Tap water above Goldie to feed"] = "Toca el agua encima de Goldie para darle de comer",
             ["Buy a Goldie to keep going"] = "Compra un Goldie para seguir",
             ["Collect coins to buy a Goldie"] = "Recoge monedas para comprar un Goldie",
-            ["{0} s left"] = "Quedan {0} s",
+            ["{0} s left"] = "Queda {0} s|Quedan {0} s",
+            ["ADVENTURE"] = "AVENTURA",
             ["No fish left"] = "No quedan peces",
             ["You don't have enough coins\nto buy another Goldie."] =
                 "No tienes monedas suficientes\npara comprar otro Goldie.",
@@ -190,7 +193,7 @@ namespace AquaHaven
             ["Eelshade is after Lumi!"] = "¡Eelshade va a por Lumi!",
             ["Tap when the dot is in the bright arc"] = "Toca cuando el punto pase por el arco brillante",
             ["Lumi is free! Her bonus is back"] = "¡Lumi está libre! Vuelve su ayuda",
-            ["Got him! {0} more"] = "¡Le has dado! Faltan {0}",
+            ["Got him! {0} more"] = "¡Le has dado! Falta {0}|¡Le has dado! Faltan {0}",
             ["Wait until he coils, then watch the ring"] = "Espera a que se enrosque y mira el anillo",
             ["Missed! He tightens his grip. Start again"] = "¡Fallaste! Aprieta más fuerte. Empieza de nuevo",
             ["Reefcrab is after the shell gate!"] = "¡Reefcrab va a por la puerta de concha!",
@@ -198,7 +201,7 @@ namespace AquaHaven
             ["Wait until he grabs the gate, then hit his claws"] = "Espera a que agarre la puerta y golpea sus pinzas",
             ["Aim for Reefcrab's claws!"] = "¡Apunta a las pinzas de Reefcrab!",
             ["He's slipping! Both claws again"] = "¡Se está soltando! Las dos pinzas otra vez",
-            ["He's got a Goldie! Hit that claw {0} times"] = "¡Tiene a un Goldie! Golpea esa pinza {0} veces",
+            ["He's got a Goldie! Hit that claw {0} times"] = "¡Tiene a un Goldie! Golpea esa pinza {0} vez|¡Tiene a un Goldie! Golpea esa pinza {0} veces",
             ["Goldie is free!"] = "¡Goldie está libre!",
             ["Reefcrab got a Goldie"] = "Reefcrab ha matado a un Goldie",
             ["The gate is free! Koro's shortcut is back"] = "¡La puerta está libre! Vuelve el atajo de Koro",
@@ -289,7 +292,7 @@ namespace AquaHaven
             ["Guard radius {0} → {1}"] = "Alcance {0} → {1}",
             ["{0} s between shoves"] = "{0} s entre empujones",
             ["{0} → {1} s between shoves"] = "{0} → {1} s entre empujones",
-            ["Each shove counts as {0} taps"] = "Cada empujón vale por {0} toques",
+            ["Each shove counts as {0} taps"] = "Cada empujón vale por {0} toque|Cada empujón vale por {0} toques",
             ["Each shove counts as {0} → {1} taps"] = "Cada empujón vale por {0} → {1} toques",
             ["Ring radius {0}"] = "Alcance de la luz {0}",
             ["Ring radius {0} → {1}"] = "Alcance de la luz {0} → {1}",
