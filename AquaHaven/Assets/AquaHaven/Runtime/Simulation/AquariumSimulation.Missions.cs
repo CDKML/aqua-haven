@@ -195,7 +195,7 @@ namespace AquaHaven
                     return Say("{0}/{1} · {2}/{3} grown", Math.Min(State.fish.Count, m.count), m.count,
                         Math.Min(GrownCount, m.grown), m.grown);
                 case MissionGoal.FullTank:
-                    return !TankComplete ? Say("{0} / {1} grown", GrownCount, rules.Capacity)
+                    return !TankComplete ? Say("{0} / {1} fully grown", GrownCount, rules.Capacity)
                         : Mode == GameMode.Forest ? Say("Forest {0} / {1} restored", ReefStages, ReefStageCount)
                         : Mode == GameMode.Kingdom ? Say("Palace {0} / {1} restored", ReefStages, ReefStageCount)
                         : Say("Reef {0} / {1} restored", ReefStages, ReefStageCount);

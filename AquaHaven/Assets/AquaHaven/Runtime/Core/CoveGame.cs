@@ -100,7 +100,7 @@ namespace AquaHaven
                 if (!Launched) Mode = (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(LastMode), 0, GameModes.Count - 1);
                 store = new TankStore(Application.persistentDataPath, rules.Variant, Mode);
             }
-            var saved = store?.Load();
+            var saved = Practicing ? null : store?.Load();
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
             // Windows derives the save path from both company and product names.
             if (store != null && saved == null && Mode == GameMode.Cove)
@@ -120,7 +120,7 @@ namespace AquaHaven
             for (int i = 0; Simulation.Missions != null && i < Simulation.Missions.Count; i++) if (Simulation.Owed(i)) introductions.Add(i);
             Simulation.GuideFinished += OnGuideFinished;
             if (store != null && Telemetry == null) Telemetry = new UnityTelemetry();
-            if (Telemetry != null) metrics = new PlayMetrics(Telemetry, Simulation);
+            if (Telemetry != null && !Practicing) metrics = new PlayMetrics(Telemetry, Simulation);
             Debug.Log($"Cove experiment {rules.Variant}, mode {Mode}");
             view.Configure(Simulation.Ecosystem, rules);
             view.Forest = Mode == GameMode.Forest;
@@ -180,6 +180,11 @@ namespace AquaHaven
             hud.Refresh();
             if (Launched)
             {
+                if (Practicing)
+                {
+                    BeginPractice();
+                    return;
+                }
                 WelcomeNewPlayer();
                 PayShell();
                 if (arrived)
@@ -225,6 +230,11 @@ namespace AquaHaven
 
         public void SkipGuide()
         {
+            if (Practicing)
+            {
+                EndPractice();
+                return;
+            }
             sound.Click();
             Simulation.SkipGuide();
             Save();
@@ -308,7 +318,7 @@ namespace AquaHaven
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
             else if (hud.AtStart && hud.CanExit && back.WasPressedThisFrame()) Quit();
-            if (!closed && !hud.AtStart && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
+            if (!closed && !hud.AtStart && !hud.PractisedShowing && !hud.WinShowing && !hud.StrandedShowing && !hud.MissionShowing && back.WasPressedThisFrame())
             {
                 // Back closes the upgrade shop before it pauses.
                 if (Shopping) ShowUpgrades(false);
@@ -346,6 +356,7 @@ namespace AquaHaven
                 Introduce(introductions[0]);
                 introductions.RemoveAt(0);
             }
+            LookAtPractice();
             hud.Refresh();
             OfferUpdate();
             LookAtLeaderboard();
@@ -416,6 +427,11 @@ namespace AquaHaven
         // Back to the start screen from the pause menu; the tank stays paused behind it.
         public void Home()
         {
+            if (Practicing)
+            {
+                EndPractice();
+                return;
+            }
             metrics?.Leave("home");
             water.Cancel();
             Simulation.Paused = true;
@@ -555,7 +571,7 @@ namespace AquaHaven
         readonly System.Collections.Generic.List<int> introductions = new System.Collections.Generic.List<int>(4);
 
         // Nothing else on screen and Chomper away, so the window interrupts nothing.
-        bool CanIntroduce => !Simulation.Paused && !Simulation.Guiding && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
+        bool CanIntroduce => !(Practicing && Simulation.State.linkSeen) && !Simulation.Paused && !Simulation.Guiding && !Shopping && !hud.AtStart && !hud.MissionShowing && !hud.WinShowing &&
             !hud.StrandedShowing && !strandedPending && Simulation.Chomper.Phase == ChomperPhase.Idle &&
             Simulation.Eel.Phase == EelPhase.Idle && Simulation.Crab.Phase == CrabPhase.Idle;
 
@@ -598,7 +614,11 @@ namespace AquaHaven
                 ForestOpen = KingdomOpen = true;
                 return;
             }
-            if (store == null) return;
+            if (store == null)
+            {
+                Look(Mode, Simulation.State);
+                return;
+            }
             if (!ForestOpen && IsOpen(ForestKey, GameMode.Adventure)) OpenNext(GameMode.Adventure);
             if (!KingdomOpen && IsOpen(KingdomKey, GameMode.Forest)) OpenNext(GameMode.Forest);
         }
@@ -626,23 +646,29 @@ namespace AquaHaven
         readonly int[] goalsDone = new int[GameModes.Count];
         public (int done, int all) GoalsDone(GameMode mode) => (goalsDone[(int)mode], MissionsOf(mode).Count);
 
+        // With only the last goal left, what it has so far: fully grown Goldies and restored stages (#306).
+        readonly (int grown, int stages)?[] lastGoal = new (int, int)?[GameModes.Count];
+        public (int grown, int stages)? LastGoal(GameMode mode) => lastGoal[(int)mode];
+        public int TankSize => rules.Capacity;
+
+        void Look(GameMode mode, TankState state)
+        {
+            if (!mode.IsAdventure()) return;
+            var goals = MissionsOf(mode);
+            goalsDone[(int)mode] = TankProgress.Done(state, goals);
+            lastGoal[(int)mode] = null;
+            if (TankProgress.OnlyLastLeft(state, goals))
+                lastGoal[(int)mode] = (TankProgress.FullyGrown(state), TankProgress.Regrown(state));
+        }
+
         bool IsOpen(string key, GameMode before)
         {
             if (PlayerPrefs.GetInt(key) == 1) return true;
             var state = Mode == before ? Simulation.State
                 : new TankStore(Application.persistentDataPath, rules.Variant, before).Load();
             if (state == null) return false;
-            bool restored = state.won;
-            int done = 0;
-            var goals = MissionsOf(before);
-            for (int i = 0; i < goals.Count && i < 31; i++)
-            {
-                if ((state.goals & (1 << i)) == 0) continue;
-                done++;
-                restored |= goals[i].kind == MissionGoal.FullTank;
-            }
-            goalsDone[(int)before] = done;
-            return restored;
+            Look(before, state);
+            return TankProgress.Restored(state, MissionsOf(before));
         }
 
         // The tank a restored one leads to, or null at the end of the line.
@@ -655,6 +681,7 @@ namespace AquaHaven
 
         void OpenNext(GameMode restored)
         {
+            if (Practicing) return;
             var next = NextTank(restored);
             if (next == null) return;
             if (next == GameMode.Forest) ForestOpen = true;
@@ -680,7 +707,7 @@ namespace AquaHaven
             Simulation.Paused = true;
             sound.Win();
             OpenNext(Mode);
-            NewBest = !Simulation.State.hurried && Best.Record(Simulation.Mode, Simulation.State.playTime);
+            NewBest = !Practicing && !Simulation.State.hurried && Best.Record(Simulation.Mode, Simulation.State.playTime);
             hud.ShowWin(true);
             Save();
         }
@@ -981,6 +1008,11 @@ namespace AquaHaven
 
         public void Restart()
         {
+            if (Practicing)
+            {
+                Practice();
+                return;
+            }
             var fresh = new AquariumSimulation(rules);
             fresh.State.reducedMotion = Simulation.State.reducedMotion;
             if (store != null && !store.Save(fresh.State))
@@ -997,6 +1029,7 @@ namespace AquaHaven
         {
             saveIn = 0;
             dirty = false;
+            if (Practicing) return;
             if (store != null && !store.Save(Simulation.State)) hud.Notify(Say("Could not save"));
         }
 
@@ -1004,7 +1037,7 @@ namespace AquaHaven
         {
             if (!suspended || Simulation == null) return;
             metrics?.Leave("hidden");
-            if (hud.AtStart || hud.StoryShowing || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
+            if (hud.AtStart || hud.PractisedShowing || hud.StoryShowing || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
             else Pause(true);
         }
 

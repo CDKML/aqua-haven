@@ -130,11 +130,9 @@ namespace AquaHaven
             menu.SetActive(false);
             coveAction.text = saved[(int)GameMode.Cove] ? Say("Continue") : Say("New tank");
             if (adventureAction) adventureAction.text = Enter(GameMode.Adventure, saved);
-            var (coveDone, coveGoals) = game.GoalsDone(GameMode.Adventure);
-            var (forestDone, forestGoals) = game.GoalsDone(GameMode.Forest);
-            forestAction.text = !forestOpen ? coveDone > 0 ? Say("Sunlit Cove: {0} of {1} goals", coveDone, coveGoals) : Say("Complete Sunlit Cove to unlock")
+            forestAction.text = !forestOpen ? ToOpen(GameMode.Adventure, "Sunlit Cove: {0} of {1} goals", "{0}/{1} fully grown · reef {2}/{3}", "Complete Sunlit Cove to unlock")
                 : Enter(GameMode.Forest, saved);
-            kingdomAction.text = !kingdomOpen ? forestDone > 0 ? Say("Emerald Forest: {0} of {1} goals", forestDone, forestGoals) : Say("Complete Emerald Forest to unlock")
+            kingdomAction.text = !kingdomOpen ? ToOpen(GameMode.Forest, "Emerald Forest: {0} of {1} goals", "{0}/{1} fully grown · forest {2}/{3}", "Complete Emerald Forest to unlock")
                 : Enter(GameMode.Kingdom, saved);
             Lock(forest, !forestOpen);
             Lock(kingdom, !kingdomOpen);
@@ -142,6 +140,15 @@ namespace AquaHaven
             tanksSaved = saved;
             fittedTo = -1;
             FitCards();
+        }
+
+        // What a locked card asks for: the goals so far and, with only the last one left, exactly what it needs (#306).
+        string ToOpen(GameMode before, string goals, string last, string none)
+        {
+            var left = game.LastGoal(before);
+            if (left.HasValue) return Say(last, left.Value.grown, game.TankSize, left.Value.stages, AquariumSimulation.ReefStageCount);
+            var (done, all) = game.GoalsDone(before);
+            return done > 0 ? Say(goals, done, all) : Say(none);
         }
 
         // What an open Adventure card does, with the time to beat once there is one (#300).

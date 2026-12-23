@@ -2,6 +2,23 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.8 · Play the tutorial again, and clearer locked aquariums (#304, #306)
+
+You noticed that updating the game doesn't bring up the tutorial. It is only offered in an aquarium nobody has played, so the testers who found Lumi hard to understand would never have seen it.
+
+**What changed.**
+- **"How to play" has a "Play the tutorial" button,** on the start screen and in the pause menu.
+- **It opens a practice aquarium:** the first steps, then bringing in Lumi and feeding a big Goldie in her light once. The coins for her are given, so nobody has to save up there.
+- **Nothing of the player's changes.** The practice aquarium is never saved, sets no best time and sends no play data.
+- **Leaving is easy.** Finishing, "Skip" and "Change aquarium" all go back to the start screen, with the aquarium the player came from.
+
+**Locked aquariums say what is missing.** Players coming from 0.1.86 told you Emerald Forest stays locked although their goals are done.
+- **Not reproduced.** The unlock rule is the same in both versions, and in the tests a finished aquarium in the 0.1.86 format still counts as restored.
+- **Most likely the last goal is still open:** 12 Goldies, all fully grown, and the reef restored 3 of 3. When only that goal is left, the locked card now says how far it is, for example "9/12 fully grown · reef 2/3". The goal list says "fully grown" too.
+- **Still open:** what the card says on their phones.
+
+**Checks.** 51 EditMode and 12 PlayMode tests passed: unlocks, goals, saves, tutorial, start screen and languages. Captures looked at in the three languages. Not seen on a phone.
+
 ## 0.2.7 · The online leaderboard, built and switched off (#300)
 
 You chose Google Play Games: one board per Adventure aquarium, fastest time first.

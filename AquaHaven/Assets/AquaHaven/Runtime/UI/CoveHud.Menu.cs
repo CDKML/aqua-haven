@@ -155,6 +155,7 @@ namespace AquaHaven
             BuildShare(title);
             BuildUpdate(title);
             BuildLeaderboard(title);
+            BuildPractised(title);
         }
 
         public void ShowSettings(bool active)

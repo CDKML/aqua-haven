@@ -10,7 +10,7 @@ namespace AquaHaven
     {
         public const int MaxSamples = 120;
         public const float FirstSampleEvery = 30;
-        const int FinalStage = 2;
+        public const int FinalStage = 2;
 
         // Raised once when the Cove tank is full of fully grown Goldies, until the player keeps playing.
         public event Action Won;
