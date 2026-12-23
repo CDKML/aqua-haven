@@ -821,6 +821,9 @@ MonoBehaviour:
   koroStepA: {fileID: 21300000, guid: 2a3b4be7ed7447019110bc24e0918928, type: 3}
   koroStepB: {fileID: 21300000, guid: 37db27f382064668884bab4dd8e5bffd, type: 3}
   koroGrab: {fileID: 21300000, guid: 0b8efb3f019e45ddb794bfe95845f409, type: 3}
+  koroBoth: {fileID: 21300000, guid: cd075e0ac16a468cb239372583e1afad, type: 3}
+  koroRightOut: {fileID: 21300000, guid: eb5440bf3ab94da68768710060214078, type: 3}
+  koroLeftUp: {fileID: 21300000, guid: 6d26822d620243cd94b1b83d2dced0df, type: 3}
   koroTuck: {fileID: 21300000, guid: 77ccc9e091ff4ed8bd03ee349559def3, type: 3}
   plate: {fileID: 21300000, guid: 7b0259eea95f4aec9b801e4f08a8c69c, type: 3}
   plants:

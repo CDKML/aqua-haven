@@ -759,7 +759,8 @@ namespace AquaHaven.Editor
                 AssetDatabase.CreateAsset(sway, path);
             }
             Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(), "sway",sway,
-                "koroStepA",Pose("KoroStepA"),"koroStepB",Pose("KoroStepB"),"koroGrab",Pose("KoroGrab"),"koroTuck",Pose("KoroTuck")));
+                "koroStepA",Pose("KoroStepA"),"koroStepB",Pose("KoroStepB"),"koroGrab",Pose("KoroGrab"),"koroTuck",Pose("KoroTuck"),
+                "koroLeftUp",Pose("KoroLeftUp"),"koroRightOut",Pose("KoroRightOut"),"koroBoth",Pose("KoroBoth")));
             AssetDatabase.SaveAssets();
             Debug.Log("Helper motion installed");
         }

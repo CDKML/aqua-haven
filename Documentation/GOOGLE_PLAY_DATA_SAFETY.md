@@ -86,3 +86,5 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-23 | 0.1.96 (196), #253, #255 | New pictures of stronger cartoon visitors and three AI-generated paintings of the way to the next aquarium. No data, SDK or permission change. | No declaration change expected. If a painting is used in the store listing, review the AI artwork disclosure first. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
+
+#226 adds local Koro poses and idle timing only. No new data, services, permissions, store claims or policy text.

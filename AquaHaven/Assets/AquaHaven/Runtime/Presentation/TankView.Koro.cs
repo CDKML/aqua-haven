@@ -14,6 +14,7 @@ namespace AquaHaven
         // Where the feet are, as a share of half the picture's height: squashing keeps them on the sand.
         const float KoroFeet = .82f;
         [SerializeField] Sprite koroStepA, koroStepB, koroGrab, koroTuck;
+        [SerializeField] Sprite koroLeftUp, koroRightOut, koroBoth;
         Sprite koroPlain;
         float koroLast, koroWalk, koroStep, koroLean, koroIdle;
         bool koroSeen;
@@ -57,6 +58,17 @@ namespace AquaHaven
                     tall += .17f * Mathf.Sin(t * 2 * Mathf.PI);
                 }
                 float still = 1 - koroWalk, beat = koroIdle % DuckEvery - (DuckEvery - DuckTime);
+                // One eye wanders, the other follows, then they settle separately before the tuck.
+                if (pose == koroPlain && koroLeftUp && koroRightOut && koroBoth)
+                {
+                    float idle = koroIdle % DuckEvery;
+                    if (idle >= 1.6f && idle < 2.85f)
+                    {
+                        bool leftFirst = koroIdle % (2 * DuckEvery) < DuckEvery;
+                        if (idle >= 1.9f && idle < 2.55f) pose = koroBoth;
+                        else pose = (idle < 1.9f) == leftFirst ? koroLeftUp : koroRightOut;
+                    }
+                }
                 tall += .025f * still * Mathf.Sin(clock * 2.4f);
                 if (beat > 0)
                 {

@@ -587,3 +587,7 @@ PowerShell 7 and Unity 6000.3.15f1 NDK llvm-readelf matched all six arm64-v8a bu
 ## Pause during starvation · #241
 
 Unity 6000.3.15f1 PlayMode AdventureStarvationWarnsRescuesAndRetries passed (1/1). A warning with eight seconds left disappears immediately on pause and stays hidden across a HUD refresh. The same warning returns with eight seconds left on resume. Rescue and retry still pass. Full suites and physical phone checks pending.
+
+## Koro glance · #226
+
+Unity 6000.3.15f1 PlayMode KoroWalksGrabsAndRests passed (1/1, D3D11) on the 0.1.96 base after #270. Covers the idle sequence, tuck, walk, catch and Reduced Motion pose. The initial headless graphics run crashed during RenderTexture capture. Pixel comparison found 507 changed pixels in the left eye, 713 in the right and none outside the eyes. Reviewed the [phone-size pose strip](Koro/GlancePhone.png). Device and full suites pending.

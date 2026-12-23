@@ -797,3 +797,7 @@ Compare the [sprite](Screenshots/SunlitCove.png) and [mesh](Screenshots/GoldieMe
 - Keep the proposed prices, 45-second adult minimum and 8-second production interval. Add **one** first-meal coin per tank to test the early reward hypothesis. Evolution requires six total meals and 90 seconds. Meals still count when full. Hunger below or at 22% throttles production to 35%. No deaths or offline drain. A player below food cost can drop one free pellet when no food or coin remains.
 - Three Goldies is a sandbox goal. The victory rule with a threat belongs to M2. Local JSON v1 includes currency, fish, active drops, reservations and timing. Save on pause and quit, every 20 seconds and after changes with a one-second write throttle. Invalid data falls back to a backup, then to a fresh tank. No accounts, cloud saves, backend, monetization or game analytics were added.
 - The package identifier `com.aquahaven.prototype` is temporary (superseded by `com.cdkgames.aquahaven` in #33). Keep the final name and store identifiers open. Android and iOS allow landscape rotations. The mobile URP preset uses 0.8 render scale. The 60 FPS frame-rate request and >40% D1 objective are targets only.
+
+## Koro’s wandering eyes · #226
+
+While he waits, one pupil slips out of line, then the other wanders too. They return separately and switch who leads on the next idle cycle. The 1.25-second glance fits between footsteps and the existing shell duck. The [close-up](Koro/Glance.gif) shortens the waits between glances. Reduced Motion keeps the original pose.

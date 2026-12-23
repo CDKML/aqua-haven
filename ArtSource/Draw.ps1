@@ -66,7 +66,7 @@ Save-Drawing Lumi 256 {
     Paint-Oval F49685 66 132 12 6
     Paint-Oval F49685 190 132 12 6
 }
-Save-Drawing Koro 256 {
+function Paint-KoroIdle($leftUp,$rightOut) {
     Paint-Oval F2B56C 136 107 88 89 612C23 8
     Paint-Shape '' 'M60 116 C36 12 214 -14 206 103 C203 176 95 153 113 90 Q134 57 161 89 Q168 111 145 109' B96542 13
     Paint-Shape '' 'M81 68 Q113 23 165 42' FFE4AC 12
@@ -74,11 +74,17 @@ Save-Drawing Koro 256 {
     Paint-Oval D95C59 125 168 75 41 612C23 7
     foreach ($x in 88,156) {
         Paint-Oval F9E3C2 $x 145 21 25 612C23 6
-        Paint-Oval 382226 ($x-5) 149 10 14
+        if ($x -eq 88 -and $leftUp) { Paint-Oval 382226 85 138 10 14 }
+        elseif ($x -eq 156 -and $rightOut) { Paint-Oval 382226 163 145 10 14 }
+        else { Paint-Oval 382226 ($x-5) 149 10 14 }
     }
     Paint-Shape '' 'M111 182 Q122 173 134 182' 612C23 6
     Paint-Shape EF7452 'M56 195 Q-1 178 15 125 L34 147 L46 118 Q84 151 56 195 M194 200 Q172 158 218 134 L219 160 L245 148 Q247 193 194 200' 612C23 7
 }
+Save-Drawing Koro 256 { Paint-KoroIdle $false $false }
+Save-Drawing KoroLeftUp 256 { Paint-KoroIdle $true $false }
+Save-Drawing KoroRightOut 256 { Paint-KoroIdle $false $true }
+Save-Drawing KoroBoth 256 { Paint-KoroIdle $true $true }
 Save-Drawing Boost 128 {
     Paint-Oval 154659 64 64 58 58 B7F7DA 6
     Paint-Shape '' 'M34 65 L64 36 L94 65 M34 94 L64 65 L94 94' 9FF1D7 12

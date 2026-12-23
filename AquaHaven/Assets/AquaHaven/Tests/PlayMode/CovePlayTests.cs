@@ -1671,15 +1671,20 @@ namespace AquaHaven.Tests
                 Assert.Greater(tallest, 1.1f);
                 Assert.Less(flattest, .9f);
                 bool tucked = false;
+                var glances = new System.Collections.Generic.List<string>();
                 for (float t = 0; t < 7.5f; t += Time.unscaledDeltaTime)
                 {
                     Calm();
                     yield return null;
+                    string idlePose = view.KoroPose;
+                    if (idlePose != "KoroTuck" && (glances.Count == 0 || glances[glances.Count - 1] != idlePose))
+                        glances.Add(idlePose);
                     if (tucked || view.KoroPose != "KoroTuck") continue;
                     tucked = true;
                     yield return Capture("KoroDuckPhone",848,477);
                 }
                 Assert.True(tucked, "now and then a tuck into the shell");
+                CollectionAssert.AreEqual(new[] { "Koro", "KoroLeftUp", "KoroBoth", "KoroRightOut", "Koro" }, glances);
                 Assert.Less(view.KoroWalking, .01f);
             }
         }
