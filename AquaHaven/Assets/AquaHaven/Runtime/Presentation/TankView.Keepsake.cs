@@ -10,6 +10,10 @@ namespace AquaHaven
         [SerializeField] Sprite[] shells;
         [Tooltip("In the order of DailyShell.Names")]
         [SerializeField] Sprite[] keepsakes;
+        [Tooltip("Sand in front of a keepsake, in Sunlit Cove")]
+        [SerializeField] Sprite keepsakeSand;
+        // How far each painting reaches below its middle, as a share of its size, so all of them stand on the ground.
+        static readonly float[] KeepsakeFoot = { .4f, .45f, .4125f, .4625f, .45f, .4f, .375f };
         // Where it stands in each painting, in plate pixels: on the sand, on the mossy boulder, on the terrace pillar (#274).
         static readonly Vector2 OnSand = new Vector2(1150, 822), OnMoss = new Vector2(1552, 652), OnPillar = new Vector2(1280, 702);
         // The colour of the water it stands in, and of the light it gives there.
@@ -17,7 +21,7 @@ namespace AquaHaven
         static readonly Color CoveLight = new Color(1, .93f, .66f), ForestLight = new Color(.86f, 1, .5f), KingdomLight = new Color(1, .8f, .72f);
         const float KeepsakeSize = 1.15f, KeepsakeTap = .85f, HopEvery = 4, KeepsakeHop = .7f;
         static readonly Color KeepsakeRest = new Color(.6f, .66f, .72f), KeepsakeShade = new Color(.02f, .06f, .05f, .5f);
-        SpriteRenderer keepsakeView, keepsakeGlow, keepsakePool, keepsakeShadow;
+        SpriteRenderer keepsakeView, keepsakeGlow, keepsakePool, keepsakeShadow, keepsakeGround;
         float keepsakeJolt;
 
         // The keepsake on show, or DailyShell.None.
@@ -50,12 +54,16 @@ namespace AquaHaven
                 keepsakeShadow.sprite = keepsakePool.sprite = glow;
                 keepsakeGlow.sprite = Glow(64, true);
                 keepsakeView = Layer("Keepsake", PlantOrder + 4);
+                keepsakeGround = Layer("Keepsake ground", PlantOrder + 5);
+                keepsakeGround.sprite = keepsakeSand;
             }
             keepsakeJolt = Mathf.Max(0, keepsakeJolt - dt * 3);
             keepsakeView.enabled = shows;
             bool ready = sim.KeepsakeReady, lit = sim.LanternLit, calm = sim.State.reducedMotion;
             keepsakeGlow.enabled = keepsakePool.enabled = shows && (ready || lit);
             keepsakeShadow.enabled = shows;
+            // The boulder and the pillar are too narrow for a strip in front.
+            keepsakeGround.enabled = shows && !Forest && !Kingdom;
             if (!shows) return;
             keepsakeView.sprite = keepsakes[Keepsake];
             float beat = Mathf.Repeat(clock, HopEvery) / KeepsakeHop;
@@ -64,7 +72,11 @@ namespace AquaHaven
             var water = Forest ? ForestWater : Kingdom ? KingdomWater : CoveWater;
             var at = background.transform.TransformPoint(PlateLocal(spot.x, spot.y));
             at.z = 0;
-            keepsakeView.transform.position = at + Vector3.up * (hop + KeepsakeSize * .5f);
+            keepsakeView.transform.position = at + Vector3.up * (hop + KeepsakeSize * KeepsakeFoot[Keepsake]);
+            // The sand in front of its foot stays put when the keepsake hops.
+            float wide = KeepsakeSize * 2 / keepsakeSand.bounds.size.x;
+            keepsakeGround.transform.localScale = new Vector3(wide, wide, 1);
+            keepsakeGround.transform.position = at + Vector3.up * (KeepsakeSize * .4f - keepsakeSand.bounds.size.y * wide * .5f);
             keepsakeShadow.transform.position = at + Vector3.up * .06f;
             keepsakeShadow.transform.localScale = new Vector3(1.35f - hop, .34f, 1) / glow.bounds.size.x;
             keepsakeShadow.color = KeepsakeShade;

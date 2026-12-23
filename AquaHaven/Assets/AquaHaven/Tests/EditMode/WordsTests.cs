@@ -75,6 +75,16 @@ namespace AquaHaven.Tests
             }
         }
 
+        // Text saved in the wrong encoding turns one accented letter into two odd ones.
+        [Test] public void NoTextIsGarbled()
+        {
+            var garbled = new List<string>();
+            foreach (string file in Directory.GetFiles("Assets/AquaHaven/Runtime", "*.cs", SearchOption.AllDirectories))
+                foreach (Match odd in Regex.Matches(File.ReadAllText(file), @"[\u00C2\u00C3][\u0080-\u00BF]|\u00E2[\u0080-\u00BF\u20AC\u2020]|\uFFFD"))
+                    garbled.Add(Path.GetFileName(file) + " at " + odd.Index);
+            Assert.IsEmpty(garbled);
+        }
+
         [Test] public void TheGameSpeaksThePhonesLanguageOrEnglish()
         {
             Assert.AreEqual(Language.Spanish, Words.FromSystem(SystemLanguage.Spanish));

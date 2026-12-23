@@ -2,6 +2,14 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.1.99 · Painted keepsakes and two garbled Spanish lines (#274, #275)
+
+**What changed.**
+- **The daily keepsakes are repainted by Codex (#275)** in the style of the aquarium paintings, without the thick outlines. Each one rests on its painted foot, and in Sunlit Cove a little sand lies in front of it. The strips of moss and stone were tried too, but they looked like a floating plate, so they stay out of the game. This answers the owner's note that the lantern looked out of place in Emerald Forest.
+- **Two Spanish messages about the pair of Chompers showed odd characters** ("Â¡Uno menos!"). The same mistake was in the two counts of "Restore and fill". It came in with 0.1.98, which was never handed out as an APK.
+
+**Checks.** A new test fails when any text in the code is garbled. The word, goal and keepsake tests pass, and the keepsakes were looked at in all three aquariums. Not yet seen on a phone.
+
 ## 0.1.98 · A clearer menu, goals you collect, and Chompers in pairs (#276, #277, #279, #282)
 
 All four come from the owner's test on a phone.
