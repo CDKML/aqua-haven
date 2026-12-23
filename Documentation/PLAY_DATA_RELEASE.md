@@ -1,6 +1,6 @@
 # Releasing play data: Play answers and policy drafts
 
-For the first build with play data, 0.1.85 (#216). The policy text is published. **Nothing has been submitted in Play Console.** This is not legal advice.
+For the first build with play data, 0.1.85 (#216). The policy text is published. The Data safety form is filled in, and its latest change was sent to Google on 23 December 2026 ([below](#update-check-from-022-291)). This is not legal advice.
 
 ## Before testers get the build
 
@@ -85,13 +85,13 @@ Añadir a «Conservación y eliminación»:
 
 ## Update check, from 0.2.2 (#291)
 
-**The policy sentence is published** (23 December 2026, authorized by the owner). **Nothing has been submitted in Play Console.**
+**The policy sentence is published and the Data safety change is sent for review** (both 23 December 2026, authorized by the owner). Google's answer is pending.
 
 The game now includes Google's in-app updates library, `com.google.android.play:app-update:2.1.0`. On the start screen it asks Google Play whether a newer version is out. This happens for every player, whatever they answered about age or play data. The game itself sends nothing and gets back only whether there is an update.
 
 [Google says](https://developer.android.com/guide/playcore/in-app-updates#data-safety) the library collects the application version and the list of installed modules and asset packs, to find out whether there is an update and how big it is. The data is encrypted, not passed to third parties, and deleted after a fixed time. Google leaves it to the developer to decide how to answer the form.
 
-**Owner decision, Data safety.** The careful answer is to declare it. Google's form has no row called "app version", so check the wording in Play Console. The closest row is likely the one already proposed for diagnostics and other app performance data:
+**Data safety, sent.** In Play Console, "Otros datos de rendimiento de la aplicación" is now required instead of optional, and its collection purposes are app functionality and analytics. Sharing stayed as it was, for analytics. The preview showed every other data type unchanged: optional, for analytics. The reasoning was: the careful answer is to declare it. Google's form has no row called "app version", so check the wording in Play Console. The closest row is likely the one already proposed for diagnostics and other app performance data:
 
 | Data type | Collected | Shared | Purpose | Required or optional |
 | --- | --- | --- | --- | --- |
