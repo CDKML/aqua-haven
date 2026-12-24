@@ -75,6 +75,12 @@ namespace AquaHaven
         [SerializeField, Min(0)] float kelpReach = .4f;
         [Tooltip("Forgotten Kingdom (#194): how much faster Koro moves for each stage restored, as a share of its speed")]
         [SerializeField, Min(0)] float palacePath = .2f;
+        [Tooltip("Sunlit Cove (#323): how much longer fish stay full once the sea grass is back, as a share")]
+        [SerializeField, Min(0)] float reefFull = .25f;
+        [Tooltip("Sunlit Cove (#323): how much faster Goldies make coins once the coral fan is back, as a share")]
+        [SerializeField, Min(0)] float reefCoins = .2f;
+        [Tooltip("Sunlit Cove (#323): how much slower Chomper swims once the kelp is back, as a share")]
+        [SerializeField, Range(0, .9f)] float reefDrag = .25f;
         [Header("Lumi drift")]
         [Tooltip("Half-width and half-height of Lumi's figure-eight drift; zero keeps Lumi still")]
         [SerializeField] Vector2 lumiRoam = new Vector2(3.2f, .55f);
@@ -383,6 +389,9 @@ namespace AquaHaven
         public int MomoPrice => momoPrice;
         public float KelpReach => kelpReach;
         public float PalacePath => palacePath;
+        public float ReefFull => reefFull;
+        public float ReefCoins => reefCoins;
+        public float ReefDrag => reefDrag;
         public float KoroPassage => koroPassage;
         public float CrabFirst => crabFirst;
         public float CrabApproach => crabApproach;

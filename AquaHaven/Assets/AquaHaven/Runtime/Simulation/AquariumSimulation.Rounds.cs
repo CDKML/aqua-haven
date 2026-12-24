@@ -96,7 +96,7 @@ namespace AquaHaven
         }
 
         int Worth(in Drop coin) => Mathf.RoundToInt(rules.ValueOf(coin) * (1 + ScalesWorth * BoonLevel(Boon.Scales)));
-        float FullFor => UpgradeValue(Upgrade.Meals) * (1 + BelliesLast * BoonLevel(Boon.Bellies));
+        float FullFor => UpgradeValue(Upgrade.Meals) * (1 + BelliesLast * BoonLevel(Boon.Bellies)) * GrassFull;
         int TapPower => 1 + BoonLevel(Boon.Taps);
         int RoundHealth => Mathf.Min(MostRoundHealth, rules.PowerHealth * State.round);
 

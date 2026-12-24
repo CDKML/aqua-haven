@@ -2,7 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.21 · The username stays above the keyboard (#351)
+## 0.2.22 · Every restored piece helps in every aquarium (#323)
+
+From the owner's feedback of 24 December 2026: restoring the Sunlit Cove reef gave nothing but its looks.
+
+**What changed.**
+- **Sunlit Cove**, one bonus per piece: with the sea grass fish stay full 25% longer, with the coral fan Goldies make coins 20% faster, and in the kelp Chomper swims 25% slower. Reefs restored before this version get them too.
+- **Emerald Forest and Forgotten Kingdom** keep theirs: Lumi's glow reaches further, and Koro is faster and gets a shortcut.
+- **The upgrade window** says in a short line what the next piece gives, and once all is restored, what it adds up to.
+- The Relaxed Cove is unchanged.
+
+**Checks.** Affected edit and play tests, with the balance runs that play whole aquariums. Not tried on a phone yet.## 0.2.21 · The username stays above the keyboard (#351)
 
 Found by the owner on a phone on 24 December 2026: the keyboard covered the username box, so nobody could see what they typed.
 

@@ -82,8 +82,8 @@ namespace AquaHaven.Tests
 
         [Test] public void RowsNameTheForestStages()
         {
-            Assert.AreEqual("Stage 1 of 3: jade fronds. Lumi's glow +0.4", CoveHud.ForestStage(0, .4f));
-            Assert.AreEqual("The forest is fully regrown", CoveHud.ForestStage(3, .4f));
+            Assert.AreEqual("1/3 Jade fronds: Lumi's glow +0.4", CoveHud.ForestStage(0, .4f));
+            Assert.AreEqual("Fully regrown: Lumi's glow +1.2", CoveHud.ForestStage(3, .4f));
         }
     }
 }

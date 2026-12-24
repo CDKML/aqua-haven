@@ -1230,7 +1230,8 @@ namespace AquaHaven.Tests
             hud.PressUpgradeTab(4);
             yield return null;
             Assert.AreEqual(1, hud.UpgradeRowsShown);
-            Assert.AreEqual("Restore the reef | Stage 1 of 3: grow sea grass on the sand | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Restore the reef | 1/3 Sea grass: fish stay full 25% longer | 120", hud.UpgradeRowText(0));
+            yield return new WaitForSecondsRealtime(1);
             yield return Capture("UpgradeShopReefPhone",848,477);
             hud.PressUpgradeBuy(0);
             yield return null;
@@ -1254,8 +1255,9 @@ namespace AquaHaven.Tests
             hud.PressUpgradeBuy(0);
             hud.PressUpgradeBuy(0);
             yield return null;
-            Assert.AreEqual("Restore the reef | The reef is fully restored | Done", hud.UpgradeRowText(0));
+            Assert.AreEqual("Restore the reef | Fullness +25%, coins +20%, Chomper -25% | Done", hud.UpgradeRowText(0));
             Assert.AreEqual(280, State.balance);
+            yield return Capture("UpgradeShopReefDone",848,477);
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
             Assert.AreEqual(6, view.PlantsShown, "the full reef: the three original plants and three painted pieces (#163)");
@@ -1826,9 +1828,9 @@ namespace AquaHaven.Tests
             hud.PressUpgrades();
             yield return null;
             hud.PressUpgradeTab(4);
-            Assert.AreEqual("Regrow the forest | Stage 1 of 3: jade fronds. Lumi's glow +0.4 | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Regrow the forest | 1/3 Jade fronds: Lumi's glow +0.4 | 120", hud.UpgradeRowText(0));
             for (int i = 0; i < 3; i++) hud.PressUpgradeBuy(0);
-            Assert.AreEqual("Regrow the forest | The forest is fully regrown | Done", hud.UpgradeRowText(0));
+            Assert.AreEqual("Regrow the forest | Fully regrown: Lumi's glow +1.2 | Done", hud.UpgradeRowText(0));
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
             Assert.AreEqual(3, view.PlantsShown, "the fronds, the rosette and the kelp (#168)");
@@ -2161,9 +2163,9 @@ namespace AquaHaven.Tests
             hud.PressUpgrades();
             yield return null;
             hud.PressUpgradeTab(4);
-            Assert.AreEqual("Restore the palace | Stage 1 of 3: shell gate. Koro +20% speed | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Restore the palace | 1/3 Shell gate: Koro +20% speed | 120", hud.UpgradeRowText(0));
             for (int i = 0; i < 3; i++) hud.PressUpgradeBuy(0);
-            Assert.AreEqual("Restore the palace | The palace is fully restored | Done", hud.UpgradeRowText(0));
+            Assert.AreEqual("Restore the palace | Fully restored: Koro +60% speed | Done", hud.UpgradeRowText(0));
             hud.PressUpgradeClose();
             for (float t = 0; t < 2.5f && (view.ReefGrowing || t < .1f); t += Time.unscaledDeltaTime) yield return null;
             Assert.AreEqual(3, view.PlantsShown);

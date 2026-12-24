@@ -117,8 +117,8 @@ namespace AquaHaven.Tests
 
         [Test] public void RowsNameThePalacePieces()
         {
-            Assert.AreEqual("Stage 1 of 3: shell gate. Koro +20% speed", CoveHud.KingdomStage(0, .2f));
-            Assert.AreEqual("The palace is fully restored", CoveHud.KingdomStage(3, .2f));
+            Assert.AreEqual("1/3 Shell gate: Koro +20% speed", CoveHud.KingdomStage(0, .2f));
+            Assert.AreEqual("Fully restored: Koro +60% speed", CoveHud.KingdomStage(3, .2f));
         }
     }
 }
