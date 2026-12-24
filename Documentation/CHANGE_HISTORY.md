@@ -2,6 +2,18 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.27 · Your phone tells you when research is finished (#366)
+
+**What changed.** When an investigation finishes and the game is closed or hidden, the phone shows "Research ready!" with the name of what was found. A tap opens the game.
+- **It works offline.** The phone plans the message itself when the investigation starts. No server, account or new data.
+- **Asked once.** Android 13 and later ask for permission right after the player starts an investigation, not when the game opens. Saying no changes nothing else.
+- **No repeats and no nagging.** One message for each investigation. Collecting the result removes it, and nothing appears while the game is on screen.
+- It comes in English, Spanish and Italian, with a white fish as its icon.
+
+**Good to know.** The phone picks the moment, so the message can come some minutes late, and later while the phone is asleep. An exact time would need another permission. After restarting the phone it comes only if the game was opened again. Whoever wants to silence it does so in the phone's settings.
+
+**Checks.** The 23 wording, research and version tests and the research play test pass. They cover when the message is planned, its text, the single question and its removal. On a Xiaomi with Android 14: the question came after starting an investigation; with the game closed by the system the message came 39 seconds after the end, in Spanish; a tap opened the game with the result ready and removed the message. The wait was shortened in the saved data for this test, so a long wait with the phone asleep is not tried yet. Xiaomi shows the game icon instead of the white fish. The phone's saves are back as they were.
+
 ## Store pictures for the next listing (#356)
 
 **What changed.** Seven new pictures in English and Spanish, staged in the real game at 0.2.26. Codex made the set. Claude finished it when Codex reached its usage limit:

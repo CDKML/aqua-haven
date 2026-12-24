@@ -30,6 +30,7 @@ namespace AquaHaven.Tests
             CoveGame.Mode = GameMode.Cove;
             CoveGame.Telemetry = null;
             CoveGame.Updates = null;
+            CoveGame.Notices = null;
             CoveGame.Boards = null;
             CoveGame.ForgetPractice();
             CoveGame.ForgetUpdateAsked();
@@ -2682,8 +2683,24 @@ namespace AquaHaven.Tests
         }
 
         // #326: research starts on the start screen, goes on by the clock, and what it finds joins the aquariums.
+        sealed class FakeNotices : INotices
+        {
+            public int Asked;
+            public string Planned;
+            public long Seconds;
+            public void Ask() => Asked++;
+            public void Plan(string channel, string title, string text, long seconds)
+            {
+                Planned = title + " | " + text;
+                Seconds = seconds;
+            }
+            public void Cancel() => Planned = null;
+        }
+
         [UnityTest] public IEnumerator ResearchBringsTulaAfterAWait()
         {
+            var phone = new FakeNotices();
+            CoveGame.Notices = phone;
             CoveGame.ClockAhead = 0;
             CoveGame.Mode = GameMode.Adventure;
             var hud = Object.FindFirstObjectByType<CoveHud>();
@@ -2701,6 +2718,8 @@ namespace AquaHaven.Tests
             hud.PressResearch();
             yield return null;
             Assert.False(game.Research.Running);
+            Assert.Zero(phone.Asked, "nothing started, nothing to ask");
+            Assert.Null(phone.Planned);
             Assert.AreEqual(149, State.balance);
             StringAssert.StartsWith("Not enough coins in Sunlit Cove", hud.ResearchWords);
             yield return Capture("ResearchDearPhone",848,477);
@@ -2746,6 +2765,9 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.False(hud.ResearchDotShowing);
             Assert.AreEqual(8850, State.balance, "paid by the aquarium played last, as it can");
+            Assert.AreEqual(1, phone.Asked);
+            Assert.AreEqual("Research ready! | Slow currents \u00b7 Tap to collect", phone.Planned);
+            Assert.That(phone.Seconds, Is.InRange(1190, 1200));
             Assert.Null(hud.StudyPrice(0), "already paid");
             StringAssert.IsMatch("^Slow currents .* (20:00|19:5\\d)$", hud.ResearchLabel);
             CoveGame.ClockAhead += 5;
@@ -2760,7 +2782,9 @@ namespace AquaHaven.Tests
                 yield return null;
                 Assert.True(hud.ResearchDotShowing);
                 if (i == 1) yield return Capture("ResearchReadyPhone",848,477);
+                Assert.NotNull(phone.Planned);
                 hud.PressResearch();
+                Assert.Null(phone.Planned, "collected");
             }
             Assert.AreEqual(3, game.Research.Done);
             Assert.AreEqual(3, game.Simulation.Studied);

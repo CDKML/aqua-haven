@@ -1,4 +1,4 @@
 {
     "name": "AquaHaven",
-    "references": ["Unity.InputSystem", "UnityEngine.UI", "Unity.Services.Core", "Unity.Services.Analytics", "Unity.Services.Authentication", "Unity.Services.Leaderboards"]
+    "references": ["Unity.InputSystem", "UnityEngine.UI", "Unity.Services.Core", "Unity.Services.Analytics", "Unity.Services.Authentication", "Unity.Services.Leaderboards", "Unity.Notifications.Android"]
 }

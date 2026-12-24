@@ -384,6 +384,7 @@ namespace AquaHaven
             ["With you from the start"] = "Con te dall'inizio",
             ["Already with you"] = "È già con te",
             ["Research"] = "Ricerca",
+            ["{0} \u00b7 Tap to collect"] = "{0} \u00b7 Tocca per ritirarla",
             ["Research ready!"] = "Ricerca pronta!",
             ["Works in all your aquariums. It goes on while the game is closed."] = "Funziona in tutti i tuoi acquari. Continua anche a gioco chiuso.",
             ["Works in all your aquariums. Choose which one pays:"] = "Funziona in tutti i tuoi acquari. Scegli quale paga:",
