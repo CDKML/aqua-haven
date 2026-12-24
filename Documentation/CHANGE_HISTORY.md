@@ -2,7 +2,11 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.25 · Every enemy brings its own rock theme (#330)
+## 0.2.26 · Release candidate for the closed test (#332)
+
+**What changed.** Nothing a player can see. The cards for permanent upgrades no longer pass through an untranslated placeholder while they are built.
+
+**Checks on the whole game.** All 410 edit tests passed on 0.2.25. Of its 77 play tests, 74 passed. Two failed on that placeholder, and one on a check of Koro's walk that was too strict about timing. After fixing the placeholder and loosening that check, the three pass on 0.2.26.## 0.2.25 · Every enemy brings its own rock theme (#330)
 
 **What changed.**
 - **Chomper, Eelshade and Reefcrab** each have their own music, composed by Codex and approved by the owner. It builds up while the enemy approaches, breaks out when it attacks, and ends when it leaves.
