@@ -312,10 +312,12 @@ namespace AquaHaven
         {
             view.Layout();
             bool closed = false;
-            if (hud.HelpShowing || hud.StoryShowing || hud.MomoIntroShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing ||
+            if (hud.HelpShowing || hud.StoryShowing || hud.MomoIntroShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing || hud.StartMenuShowing ||
                 hud.LeaderboardShowing)
             {
                 bool closes = closed = back.WasPressedThisFrame();
+                // It stays open under what was opened from it.
+                if (closes && hud.StartMenuShowing && !hud.HelpShowing && !hud.LanguagesShowing) hud.ShowStartMenu(false);
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
                 if (closes && hud.MomoIntroShowing) MetMomo();
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);

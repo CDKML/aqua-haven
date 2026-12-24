@@ -9,7 +9,7 @@ namespace AquaHaven
     // the shell, shows the keepsake and the coins, and the row below shows what has been found and what comes tomorrow.
     public sealed partial class CoveHud
     {
-        const float ShellCard = 670, CoveBarWidth = 860, OpenHalf = .15f, OpenFull = .75f, OpenDone = 1.35f;
+        const float OpenHalf = .15f, OpenFull = .75f, OpenDone = 1.35f;
         static readonly Color Silhouette = new Color(0, 0, 0, .55f);
         GameObject shellPanel;
         Button shellCard, shellOpen, shellDone;
@@ -25,20 +25,9 @@ namespace AquaHaven
 
         void BuildShell(Text title)
         {
-            shellCard = Instantiate(cove, start.transform);
-            shellCard.name = "Daily shell";
-            shellCard.onClick = new Button.ButtonClickedEvent();
-            shellCard.onClick.AddListener(() => { game.Sound.Click(); ShowShell(true); });
-            Shape(shellCard, ShellCard, 118, 0, -230);
-            var texts = shellCard.GetComponentsInChildren<Text>(true);
-            texts[0].text = Say("Daily shell");
-            Place(texts[0], 20, 22, 400, 48, 36);
-            shellNote = texts[1];
-            Place(shellNote, 20, -22, 400, 36, 25);
-            texts[2].gameObject.SetActive(false);
-            var face = shellCard.targetGraphic.transform;
-            shellPose = Picture("Shell", face, null, -258, 4, 122, 122);
-            shellNext = Picture("Next keepsake", face, null, 272, 0, 88, 88);
+            shellCard = SmallCard("Daily shell", Say("Daily shell"), () => { game.Sound.Click(); ShowShell(true); }, out shellNote, out shellPose);
+            Place(shellNote, 22, -24, 264, 68, 27);
+            shellNext = Picture("Next keepsake", shellCard.targetGraphic.transform, null, 196, -8, 74, 74);
             shellNext.color = Silhouette;
 
             var plate = Question("Daily shell window", title, "Daily shell", "", 850, 368, 0, 10);
@@ -86,18 +75,6 @@ namespace AquaHaven
             game.ShowKeepsake(keepsake);
             shellGift = 0;
             DrawShell();
-        }
-
-        // The Relaxed Cove bar makes room for the shell, and the two together are as wide as the cards above.
-        void PlaceShell(bool offered, float fit)
-        {
-            shellCard.gameObject.SetActive(offered);
-            var bar = (RectTransform)cove.transform;
-            var card = (RectTransform)shellCard.transform;
-            float row = 2 * CardStep + CardWidth;
-            bar.localScale = card.localScale = Vector3.one * (offered ? fit : 1);
-            bar.anchoredPosition = new Vector2(offered ? (CoveBarWidth - row) * .5f * fit : 0, bar.anchoredPosition.y);
-            card.anchoredPosition = new Vector2((row - ShellCard) * .5f * fit, bar.anchoredPosition.y);
         }
 
         void DrawShell()

@@ -11,6 +11,8 @@ namespace AquaHaven
     {
         // In the order of Study.
         public static readonly int[] Minutes = { 20, 3 * 60, 8 * 60, 16 * 60, 24 * 60 };
+        // What starting each one costs (#347).
+        public static readonly int[] Prices = { 150, 400, 1000, 2000, 4000 };
         const string DoneKey = "AquaHaven.Research.Done", EndKey = "AquaHaven.Research.End";
         const long Idle = 0;
         readonly bool remember;
@@ -21,6 +23,8 @@ namespace AquaHaven
         public int Done { get; private set; }
         public bool Complete => Done >= Minutes.Length;
         public bool Running => end != Idle;
+        // Of the next one; the game takes the coins.
+        public int Price => Complete ? 0 : Prices[Done];
 
         // Isolated runs (tests) keep it in memory only.
         public Research(bool remember)
@@ -71,6 +75,14 @@ namespace AquaHaven
         {
             long minutes = Math.Max(1, (seconds + 59) / 60);
             return minutes < 60 ? minutes + " min" : minutes % 60 == 0 ? minutes / 60 + " h" : minutes / 60 + " h " + minutes % 60 + " min";
+        }
+
+        // A countdown, the same in every language: "7:59:59", "19:59".
+        public static string Clock(long seconds)
+        {
+            seconds = Math.Max(0, seconds);
+            string rest = $"{seconds / 60 % 60:00}:{seconds % 60:00}";
+            return seconds < 3600 ? rest : seconds / 3600 + ":" + rest;
         }
 
         void Save()

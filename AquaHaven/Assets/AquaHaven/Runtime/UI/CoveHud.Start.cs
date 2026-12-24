@@ -5,16 +5,16 @@ using static AquaHaven.Words;
 namespace AquaHaven
 {
     // The start screen (#29, #217): the three Adventure tanks in a row, in the order they open, each with its painting.
-    // A tank still to be earned is dark and padlocked and says what opens it. The relaxed Cove sits on a line of its own
-    // below, then Exit. Built from the prefab's two mode cards, so older scenes need no rebuild.
+    // A tank still to be earned is dark and padlocked and says what opens it. Below them, three smaller cards: the relaxed
+    // Cove, the daily shell and research. The rest is in the corner (CoveHud.StartMenu). Built from the prefab's two mode
+    // cards, so older scenes need no rebuild.
     public sealed partial class CoveHud
     {
-        const float CardStep = 530, CardWidth = 500, CardHeight = 400, CardY = 54;
+        const float CardStep = 530, CardWidth = 500, CardHeight = 400, CardY = 46;
         // Kept free on each side of the row, and at least this far from a notch or camera hole.
         const float CardMargin = 60, CardGap = 16;
         static readonly Color LockedTint = new Color(.3f, .36f, .42f);
         static Sprite padlock;
-        readonly System.Collections.Generic.List<Button> footer = new System.Collections.Generic.List<Button>();
         Button forest, kingdom, allTanks;
         Text forestAction, kingdomAction;
         float fittedTo;
@@ -35,14 +35,8 @@ namespace AquaHaven
             PictureCard(adventure, Say("Sunlit Cove"), GameMode.Adventure);
             PictureCard(forest, Say("Emerald Forest"), GameMode.Forest);
             PictureCard(kingdom, Say("Forgotten Kingdom"), GameMode.Kingdom);
-            CoveBar();
-            bool test = Debug.isDebugBuild;
-            if (CanExit) StartButton("Exit", Say("Exit game"), game.Quit);
-            if (test) allTanks = StartButton("All tanks", Say("Test: open all"), game.ToggleAllTanks);
-            StartButton("How to play", Say("How to play"), OpenHelp);
-            leaderboard = StartButton("Leaderboard", Say("Leaderboard"), OpenLeaderboard);
-            ResearchButton();
-            LanguageButton();
+            CoveCard();
+            BuildCorner();
         }
 
         Button TankCard(string name, GameMode mode, out Text action)
@@ -80,34 +74,24 @@ namespace AquaHaven
             badge.gameObject.SetActive(false);
         }
 
-        // One wide line: what it is on the left, New tank or Continue on the right.
-        void CoveBar()
+        // The first of the smaller cards; the others are copies of it.
+        void CoveCard()
         {
-            Shape(cove, CoveBarWidth, 118, 0, -230);
+            Shape(cove, CardWidth, SmallHeight, 0, SmallY);
             var texts = cove.GetComponentsInChildren<Text>(true);
             texts[0].text = Say("Relaxed Cove");
-            texts[1].text = Say("Cozy and endless. No fish is ever lost.");
-            Place(texts[0], -120, 22, 540, 48, 36);
-            Place(texts[1], -120, -22, 540, 36, 25);
-            Place(texts[2], 270, 0, 250, 50, 30);
-            texts[0].alignment = texts[1].alignment = TextAnchor.MiddleLeft;
+            texts[1].text = Say("Cozy and endless");
+            Place(texts[0], 62, 42, 344, 48, 38);
+            Place(texts[1], 62, 0, 344, 38, 27);
+            Place(texts[2], 62, -41, 344, 40, 30);
+            texts[1].horizontalOverflow = HorizontalWrapMode.Wrap;
+            foreach (var text in texts) text.alignment = TextAnchor.MiddleLeft;
+            Picture("Picture", cove.targetGraphic.transform, Picture(Pic.Goldie), -178, 0, 112, 112).preserveAspect = true;
             cove.targetGraphic.color = adventure.targetGraphic.color;
         }
 
         // Leaves the game from the start screen (#164). Absent on iOS, like Save & exit.
         public bool CanExit => quit.gameObject.activeSelf;
-
-        Button StartButton(string name, string text, UnityEngine.Events.UnityAction action)
-        {
-            var button = Instantiate(restart, start.transform);
-            button.name = name;
-            button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(action);
-            button.GetComponentInChildren<Text>().text = text;
-            Shape(button, 310, 80, 0, -350);
-            footer.Add(button);
-            return button;
-        }
 
         static void Lock(Button card, bool locked)
         {
@@ -175,7 +159,7 @@ namespace AquaHaven
         {
             float screen = ((RectTransform)start.transform).rect.width;
             float width = screen - 2 * Mathf.Max(CardMargin, screen * view.SideInset + CardGap);
-            // The shell comes with the first aquarium, so a new player starts with the game itself (#254).
+            // The shell and research come with the first aquarium, so a new player starts with the game itself (#254).
             bool shell = false;
             foreach (bool saved in tanksSaved) shell |= saved;
             if (width == fittedTo) return;
@@ -189,8 +173,8 @@ namespace AquaHaven
                 box.localScale = Vector3.one * fit;
                 box.anchoredPosition = new Vector2((i - (cards.Length - 1) * .5f) * CardStep * fit, CardY);
             }
-            PlaceShell(shell, fit);
-            PlaceFooter(width);
+            PlaceSmallCards(shell, fit);
+            PlaceCorner(fit);
         }
     }
 }

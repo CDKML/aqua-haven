@@ -28,6 +28,10 @@ namespace AquaHaven
             view.CoinLife = Simulation.CoinLife;
         }
 
+        // Research is for all aquariums; the one played last, which waits behind the start screen, pays for it (#347).
+        public int ResearchPurse => Simulation.State.balance;
+        public bool CanResearch => !Research.Complete && !Research.Running && ResearchPurse >= Research.Price;
+
         // The window's one button: collects what is ready, or starts the next.
         public void Investigate()
         {
@@ -37,7 +41,19 @@ namespace AquaHaven
                 sound.Win();
                 ApplyResearch();
             }
-            else if (Research.Start(now)) sound.Purchase(true);
+            else if (!Research.Complete && !Research.Running)
+            {
+                int price = Research.Price;
+                bool paid = CanResearch && Research.Start(now);
+                sound.Purchase(paid);
+                if (!paid)
+                {
+                    hud.ResearchTooDear();
+                    return;
+                }
+                Simulation.State.balance -= price;
+                Save();
+            }
         }
 
         void WatchResearch(float dt)

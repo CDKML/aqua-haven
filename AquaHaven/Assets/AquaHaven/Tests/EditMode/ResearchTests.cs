@@ -58,6 +58,23 @@ namespace AquaHaven.Tests
             Assert.AreEqual("7 h 5 min", Research.Duration(7 * 3600 + 5 * 60));
         }
 
+        [Test] public void TheCountdownTicksInSeconds()
+        {
+            Assert.AreEqual("20:00", Research.Clock(1200));
+            Assert.AreEqual("19:59", Research.Clock(1199));
+            Assert.AreEqual("00:07", Research.Clock(7));
+            Assert.AreEqual("24:00:00", Research.Clock(24 * 3600));
+            Assert.AreEqual("2:05:09", Research.Clock(2 * 3600 + 5 * 60 + 9));
+            Assert.AreEqual("00:00", Research.Clock(-3));
+        }
+
+        [Test] public void EachInvestigationCostsMoreThanTheLast()
+        {
+            Assert.AreEqual(Research.Minutes.Length, Research.Prices.Length);
+            for (int i = 1; i < Research.Prices.Length; i++) Assert.Greater(Research.Prices[i], Research.Prices[i - 1]);
+            Assert.AreEqual(Research.Prices[0], new Research(false).Price);
+        }
+
         [Test] public void WhatIsFoundWorksInTheTank()
         {
             var rules = ScriptableObject.CreateInstance<CoveBalance>();

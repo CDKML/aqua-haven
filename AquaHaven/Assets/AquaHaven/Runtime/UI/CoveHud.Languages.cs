@@ -5,7 +5,7 @@ using static AquaHaven.Words;
 
 namespace AquaHaven
 {
-    // The list of languages (#249), opened from the start screen. The button carries a globe and the language in use, and
+    // The list of languages (#249), opened from the start screen's menu and the settings. The button carries a globe and the language in use, and
     // the list names each language in its own words, so it can be found from any other.
     public sealed partial class CoveHud
     {
@@ -39,15 +39,6 @@ namespace AquaHaven
         }
 
         public void ShowLanguages(bool active) => ShowQuestion(languages, active);
-
-        void LanguageButton()
-        {
-            var button = StartButton("Language", Words.Name(Words.Language), () => { game.Sound.Click(); ShowLanguages(true); });
-            Picture("Globe", button.transform, globe ? globe : globe = Globe(64), -112, 2, 44, 44);
-            var label = button.GetComponentInChildren<Text>().rectTransform;
-            label.sizeDelta = new Vector2(200, label.sizeDelta.y);
-            label.anchoredPosition += new Vector2(24, 0);
-        }
 
         // A circle with its equator, two parallels and two meridians.
         static Sprite Globe(int size)

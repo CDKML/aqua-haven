@@ -36,6 +36,7 @@ namespace AquaHaven
             BuildHelp(title);
             BuildMomoIntro(title);
             BuildLanguages(title);
+            BuildStartMenu(title);
             BuildOnward(title);
             BuildShell(title);
             BuildResearch(title);

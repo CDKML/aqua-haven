@@ -2,7 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.18 · The leaderboard in test builds (#324)
+## 0.2.19 · Research costs coins, and a tidier start screen (#347)
+
+From the owner's feedback of 24 December 2026.
+
+**What changed.**
+- **Starting research costs coins:** 150, 400, 1,000, 2,000 and 4,000. The aquarium played last pays; the window names it and shows its coins. Without enough coins, the counter shakes and a line says why. Research that was already running stays paid.
+- **The countdown runs in seconds**, on the start screen and in the window.
+- **The red dot** on Research only shows when something can be collected or paid for.
+- **The start screen has six cards**: the three aquariums, and under them Relaxed Cove, Daily shell and Research. The leaderboard is a trophy in the corner. One menu button beside it holds How to play, Language and Exit.
+
+**Checks.** Affected edit and play tests, with captures in English, Spanish and Italian. Not tried on a phone yet.## 0.2.18 · The leaderboard in test builds (#324)
 
 The owner asked for the two tables of scores to be created in Unity's dashboard.
 
