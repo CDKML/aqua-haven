@@ -1,10 +1,10 @@
 # The in-game leaderboard
 
-Built in 0.2.16 (#324), **switched off** until the steps below are done. While it is off the button is hidden and no build contacts the service.
+Built in 0.2.16 (#324). Since 0.2.18 **test builds have it, Play builds do not**: there the button is hidden and the service is never contacted, until the steps in section 2 are done.
 
 ## 1. Tables in Unity's dashboard
 
-In the AquaHaven project, open Leaderboards and create two, in the production environment:
+In the AquaHaven project, Leaderboards has two, in the production environment. Created on 24 December 2026, without buckets or tiers:
 
 | Setting | `scores` (Play builds) | `scores_test` (test APKs) |
 | --- | --- | --- |
@@ -12,7 +12,9 @@ In the AquaHaven project, open Leaderboards and create two, in the production en
 | Submission | Keep best | The same |
 | Reset | Never | Never |
 
-Then set `SetUp` to `true` in `UnityScoreboard.cs`.
+The check `RealLeaderboard` talks to the test table from the editor. It runs only when asked for by its full name, and leaves a score without a name there. The test table can be emptied from the dashboard at any time.
+
+When section 2 is done, set `OpenToPlayers` to `true` in `UnityScoreboard.cs`.
 
 ## 2. Before any player gets it
 

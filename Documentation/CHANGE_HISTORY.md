@@ -2,7 +2,15 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.17 · Locks, a real bite and Momo's introduction (#342, #343, #344)
+## 0.2.18 · The leaderboard in test builds (#324)
+
+The owner asked for the two tables of scores to be created in Unity's dashboard.
+
+**What changed.**
+- **Test builds show the leaderboard**, to players who said they are 16 or over. They use their own table, apart from the one for Play.
+- **Play builds still hide it** and never contact the service. That waits for the owner's approval of the privacy policy, Data safety and content rating.
+
+**Checks.** A new check talks to Unity's real service: it joins, sends a score, changes the name, leaves, and deletes its player. It passed. Not tried on a phone yet.## 0.2.17 · Locks, a real bite and Momo's introduction (#342, #343, #344)
 
 From the owner's feedback of 24 December 2026.
 
