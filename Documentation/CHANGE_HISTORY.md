@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.13 · Rounds: begin again with permanent upgrades (#332, #328)
+
+From the owner's request of 24 December 2026: a restart should not feel like starting over, and there should be more to do after 12 grown Goldies and a restored reef.
+
+**What changed.**
+- **A restored aquarium offers "Start round 2"** on the win screen, and later in Settings in place of Restart.
+- **The player picks one of three permanent upgrades** before anything restarts. Koro, Lumi, Bloo or Momo can live there from the start. The others are more starting coins, grown Goldies from the start, coins worth more, fish that stay full longer, and stronger taps on Chomper.
+- **They stay for every later round of that aquarium.** There are 19 to collect, and the window says what is kept and how many are left.
+- **Enemies start each round a little stronger.**
+- **An ordinary restart keeps the permanent upgrades,** but adds none.
+
+**Good to know.** Each aquarium has its own rounds. Best times come only from the first round, so they stay comparable. This also removes two stray backup files that 0.2.12 added by mistake.
+
+**Checks.** The affected EditMode tests pass, with new ones for saving, offers and every effect. A simulated slow player finishes rounds 1, 2, 4, 9 and 16 in all three aquariums in 5 to 8 minutes, without losing fish. PlayMode covers the win screen, the choice and the new round; captures reviewed. Not tried on a phone.
+
 ## 0.2.12 · Upgrades unlock one another, richer food, and what is still to come (#322, #333)
 
 From the owner's feedback of 24 December 2026.

@@ -72,6 +72,7 @@ namespace AquaHaven
             resume.onClick.AddListener(() => game.Pause(false));
             restart.onClick.AddListener(() =>
             {
+                if (OfferRound()) return;
                 if (confirmRestart) game.Restart();
                 confirmRestart = true;
                 restart.GetComponentInChildren<Text>().text = Say("Erase it? Tap again");

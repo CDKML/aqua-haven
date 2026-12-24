@@ -94,7 +94,7 @@ namespace AquaHaven
         void CalmRestart()
         {
             confirmRestart = false;
-            restart.GetComponentInChildren<Text>().text = Say("Restart aquarium");
+            restart.GetComponentInChildren<Text>().text = RestartWords("Restart aquarium");
         }
 
         void BuildSettings(Text title)
@@ -156,6 +156,7 @@ namespace AquaHaven
             BuildUpdate(title);
             BuildLeaderboard(title);
             BuildPractised(title);
+            BuildRound(title);
         }
 
         public void ShowSettings(bool active)

@@ -35,9 +35,15 @@ namespace AquaHaven.Tests
         }
 
         // every: ticks between actions, so a larger number is a slower player.
-        Run Play(GameMode mode, CoveBalance with, int every)
+        Run Play(GameMode mode, CoveBalance with, int every, int rounds = 0)
         {
             var sim = New(mode, with);
+            // Earlier rounds (#332), taking the first upgrade offered each time.
+            for (int i = 0; i < rounds; i++)
+            {
+                sim.State.won = true;
+                sim = new AquariumSimulation(with, sim.Again(sim.BoonOffer()[0]), Experiment.Ecosystem, mode) { Missions = sim.Missions, EncountersEnabled = true };
+            }
             var state = sim.State;
             var run = new Run();
             sim.Starved += _ => run.lost++;
@@ -96,6 +102,22 @@ namespace AquaHaven.Tests
             Assert.Less(now.done, was.done * 1.6f, "and it does not drag on");
             Assert.Greater(now.visits / now.done, 1.5f * was.visits / was.done, "visitors come clearly more often");
             Assert.Less(now.attacked, 40, "with quiet time in between");
+        }
+
+        // #332: with their permanent upgrades, later rounds go faster and can always be finished, stronger visitors or not.
+        [Test] public void LaterRoundsAreQuickerButStillAGame([Values(GameMode.Adventure, GameMode.Forest, GameMode.Kingdom)] GameMode mode)
+        {
+            var first = Play(mode, rules, 30);
+            string report = $"ROUNDS {mode} 1: {first}";
+            foreach (int rounds in new[] { 1, 3, 8, 15 })
+            {
+                var run = Play(mode, rules, 30, rounds);
+                report += $"\nROUNDS {mode} {rounds + 1}: {run}";
+                Assert.Greater(run.done, 0, report);
+                Assert.Less(run.done, first.done * 1.25f, report);
+                Assert.Greater(run.visits, 0, report);
+            }
+            Debug.Log(report);
         }
 
         [Test] public void EachGoldieCostsMoreThanTheLast()

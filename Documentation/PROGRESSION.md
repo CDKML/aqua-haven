@@ -90,6 +90,23 @@ The playtest found the base ring too big, so level 0 shrinks it and upgrades gro
 
 The three stages cost 120, 600 and 2,000 (2,720 in all) in every tank.
 
+## Permanent upgrades (#332)
+
+A restored adventure aquarium can begin again. The player picks one of three permanent upgrades, and all those chosen are there from the first second of every later round. Each aquarium has its own. The offer follows a fixed order, so nothing is left to chance, and what is passed over comes round again.
+
+| Upgrade | Levels | Each level |
+|---|---|---|
+| Koro, Lumi, Bloo, Momo | 1 each | In the aquarium from the start |
+| Savings | 3 | 250 more coins at the start |
+| First shoal | 3 | One more Goldie at the start, already grown |
+| Golden scales | 4 | Coins are worth 20% more |
+| Big bellies | 3 | Fish stay full 25% longer |
+| Strong taps | 2 | Each tap on Chomper counts as one more |
+
+That makes 19 rounds with something to choose. Visitors start each round one step stronger, up to their usual limit, and Chomper takes up to 10 more hits. A plain restart keeps every upgrade and adds none. Rounds after the first set no best time.
+
+`BalanceTests` plays them with a slow, tireless player: about 8 minutes for the first round, 7 for the fourth and 5 for the ninth, with no Goldie lost.
+
 ## Totals
 
 | Group | Levels | Total price |

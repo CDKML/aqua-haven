@@ -225,7 +225,7 @@ namespace AquaHaven
             if (Paused || c.Phase != ChomperPhase.Active || (p - c.pos).sqrMagnitude > r * r) return false;
             if (c.hitCooldown > 0) return true;
             c.hitCooldown = rules.ChomperTapCooldown;
-            c.health--;
+            c.health = Mathf.Max(0, c.health - TapPower);
             ChomperHitAt = p;
             Acting = c;
             ChomperHit?.Invoke();
