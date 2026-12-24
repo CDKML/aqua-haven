@@ -175,5 +175,106 @@ namespace AquaHaven.Tests
             State.balance = 760;
             yield return Shoot("06-adventure");
         }
+        [UnityTest] public IEnumerator Store356()
+        {
+            var previous = Words.Language;
+            bool guided = CoveGame.Guided;
+            int rate = Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate = 30;
+                CoveGame.Guided = true;
+                foreach (var language in new[] { Language.English, Language.Spanish })
+                {
+                    Words.Language = language;
+                    string tag = "Listing-" + language + "-";
+                    var fish = new[] { new Vector3(-3.55f, .75f, 2), new Vector3(5.5f, 1.4f, 1), new Vector3(-.45f, -1.2f, 1),
+                        new Vector3(5, -1, 2), new Vector3(-5.4f, -1.6f, 0) };
+                    yield return Open(GameMode.Adventure, fish);
+                    State.lumi = State.koro = State.linkSeen = true;
+                    State.balance = 945;
+                    State.reefLevel = 3;
+                    State.goals |= 1 << 1;
+                    yield return PassGoals(5);
+                    Place(fish);
+                    Coin(0, 3, -2, Drop.Pearl);
+                    Coin(1, -3, -2);
+                    State.balance = 945;
+                    yield return Shoot(tag + "1");
+
+                    yield return Open(GameMode.Cove, new Vector3(2.4f, 0, 1), new Vector3(-5, 1, 2), new Vector3(-3, -1, 0));
+                    State.fish[0].goal = new Vector2(6, 0);
+                    yield return new WaitForSeconds(.45f);
+                    sim.EncountersEnabled = true;
+                    State.drivenOff = 2;
+                    var c = sim.Chomper;
+                    c.phase = (int)ChomperPhase.Active;
+                    c.health = 3;
+                    c.pos = new Vector2(1.05f, 0);
+                    c.target = State.fish[0].id;
+                    c.retarget = c.lungeCooldown = 999;
+                    c.loot = 75;
+                    sim.Paused = true;
+                    yield return null;
+                    view.ChomperLunge(c, State.fish[0].pos);
+                    for (int i = 0; i < 4; i++)
+                        yield return CovePlayTests.Capture(tag + "2-" + i, 1920, 1080);
+
+                    yield return Open(GameMode.Cove, new Vector3(-5, 1.2f, 2), new Vector3(3, -.8f, 1), new Vector3(-.6f, .6f, 0));
+                    State.lumi = State.koro = State.bloo = State.linkSeen = State.momo = true;
+                    State.momoLesson = AquariumSimulation.MomoKnown;
+                    State.blooPos = new Vector2(4.5f, 1.45f);
+                    State.momoPos = new Vector2(-4, -1);
+                    State.balance = 740;
+                    Coin(0, 1.5f, -3);
+                    yield return new WaitForSeconds(.3f);
+                    yield return Shoot(tag + "3");
+
+                    yield return Open(GameMode.Kingdom, new Vector3(-3, .7f, 2), new Vector3(2, .5f, 1), new Vector3(-5, -1, 0));
+                    State.reefLevel = 3;
+                    State.koroPassages = 1;
+                    State.chomper.count = 1;
+                    State.chomper.nextIn = 1000;
+                    sim.EncountersEnabled = true;
+                    sim.Crab.phase = (int)CrabPhase.Gripping;
+                    sim.Crab.grabIn = 100;
+                    yield return PassGoals(.55f);
+                    yield return Shoot(tag + "4");
+
+                    yield return Open(GameMode.Adventure, fish);
+                    var hud = Object.FindFirstObjectByType<CoveHud>();
+                    State.balance = 860;
+                    hud.PressUpgrades();
+                    yield return new WaitForSecondsRealtime(.55f);
+                    yield return CovePlayTests.Capture(tag + "5", 1920, 1080);
+
+                    CoveGame.Launched = false;
+                    yield return SceneManager.LoadSceneAsync("SunlitCove");
+                    yield return null;
+                    game = Object.FindFirstObjectByType<CoveGame>();
+                    hud = Object.FindFirstObjectByType<CoveHud>();
+                    Assert.False(game.OffersLeaderboard);
+                    State.balance = 950;
+                    string folder = System.IO.Path.Combine(Application.temporaryCachePath, "Store356");
+                    System.IO.Directory.CreateDirectory(folder);
+                    foreach (var mode in new[] { GameMode.Cove, GameMode.Forest, GameMode.Kingdom })
+                        Assert.True(new TankStore(folder, Experiment.Ecosystem, mode).Save(new TankState { balance = 750 + 250 * (int)mode }));
+                    game.ReadPurses(folder);
+                    hud.ShowStart(true, new[] { true, true, true, true }, true, true);
+                    yield return new WaitForSecondsRealtime(.5f);
+                    yield return CovePlayTests.Capture(tag + "7", 1920, 1080);
+                    hud.ShowResearch(true);
+                    yield return new WaitForSecondsRealtime(.5f);
+                    yield return CovePlayTests.Capture(tag + "6", 1920, 1080);
+                }
+            }
+            finally
+            {
+                Time.captureFramerate = rate;
+                CoveGame.Guided = guided;
+                Words.Language = previous;
+            }
+        }
+
     }
 }

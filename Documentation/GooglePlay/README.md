@@ -1,5 +1,21 @@
 # AquaHaven · Google Play
 
+## Next release · owner review
+
+[Compare the seven English and Spanish pairs](Next/Contact.jpg). Each folder has seven 1920 × 1080 JPEGs in upload order. The four fields in each manifest are capture filename, upload filename, caption and alt text.
+
+- [English captions and alt text](Next/en-US/shots.txt)
+- [Spanish captions and alt text](Next/es-ES/shots.txt)
+
+Staged in Unity 6000.3.15f1 at bfb6d9a (0.2.24). Each language uses its own in-game UI. The border and caption sit outside the scaled capture. No paint-over or generated screenshot pixels. Existing aquarium artwork includes AI-assisted assets. Review all 14 for the same disclosure treatment as #318. No new Console declarations have been submitted.
+
+To recapture in an isolated checkout on Windows, run `powershell -Sta -File Tools/StoreShots.ps1 -NextRelease`. To redraw the captions only after capturing, run `powershell -Sta -File ArtSource/DrawListingShots.ps1 -NextRelease`. Inspect the contact sheet after any change. Recapture changed screens before release and verify the trophy stays hidden.
+
+## Submitted 0.2.5 · reference
+
+[English](Submitted-0.2.5/en-US) and [Spanish](Submitted-0.2.5/es-ES) contain the original local submission texts and pictures for #318. These files are a snapshot of the submission package. Play Console was not queried. The [icon](Submitted-0.2.5/graphics/icon.png) and [feature graphic](Submitted-0.2.5/graphics/feature.png) are AI-assisted. Keep both. Momo feeding Goldie under Lumi still represents the game and shows no outdated interface. #318 records AI labels for both graphics and all 14 earlier screenshots.
+
+## Earlier multilingual pack
 Open **Preview.html** locally to switch languages, copy the texts and check the screenshot order. It is generated: edit the locale files, then run `powershell -File Documentation/GooglePlay/BuildPreview.ps1`. This page is for review only.
 
 ## Check the pack before upload

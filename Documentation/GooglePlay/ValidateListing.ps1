@@ -38,7 +38,7 @@ $shots = for ($i = 0; $i -lt $source.Count; $i++) {
 }
 $expected = @('icon.png','feature.png') + $shots
 foreach ($dir in Get-ChildItem -LiteralPath $PSScriptRoot -Directory) {
-    if ($dir.Name -ne 'graphics' -and $dir.Name -cnotin $Locales) {
+    if ($dir.Name -notin @('graphics','Next','Submitted-0.2.5') -and $dir.Name -cnotin $Locales) {
         throw "Unexpected locale folder $($dir.Name). Check BuildPreview.ps1."
     }
 }
@@ -65,3 +65,31 @@ foreach ($locale in $Locales) {
     }
 }
 "Checked $($Locales.Count) locales, $($Locales.Count * $shots.Count) listing screenshots and 8 shared PNGs."
+
+# Keep the submitted snapshot and the review pack separate from the legacy locales.
+foreach ($locale in 'en-US','es-ES') {
+    $old = "Submitted-0.2.5/$locale"
+    [void](Read-ListingField "$old/title.txt" 30)
+    [void](Read-ListingField "$old/short-description.txt" 80)
+    [void](Read-ListingField "$old/full-description.txt" 4000)
+    $files = @(Get-ChildItem "$PSScriptRoot/$old/phone" -Filter '*.jpg')
+    $rows = (Read-ListingField "Next/$locale/shots.txt") -split "\r?\n"
+    if ($files.Count -ne 7 -or $rows.Count -ne 7) { throw "Expected seven images per set for $locale" }
+    foreach ($file in $files) {
+        Test-ListingImage "$old/phone/$($file.Name)" 1920 1080 ([Drawing.Imaging.ImageFormat]::Jpeg)
+    }
+    $i = 0
+    foreach ($row in $rows) {
+        $raw, $name, $caption, $alt = $row.Split('|')
+        $i++
+        $lang = if ($locale -eq 'es-ES') { 'Spanish' } else { 'English' }
+        if (!$caption -or !$alt -or $raw -notlike "*Listing-$lang-$i*.png" -or $name -notlike "0$i-*.jpg") {
+            throw "Check $locale row $i"
+        }
+        Test-ListingImage "Next/$locale/$name" 1920 1080 ([Drawing.Imaging.ImageFormat]::Jpeg)
+    }
+}
+Test-ListingImage 'Next/Contact.jpg' 960 1890 ([Drawing.Imaging.ImageFormat]::Jpeg)
+Test-ListingImage 'Submitted-0.2.5/graphics/icon.png' 512 512 ([Drawing.Imaging.ImageFormat]::Png)
+Test-ListingImage 'Submitted-0.2.5/graphics/feature.png' 1024 500 ([Drawing.Imaging.ImageFormat]::Png)
+'Checked the submitted 0.2.5 snapshot and 14 proposed screenshots.'

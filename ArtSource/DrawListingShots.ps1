@@ -1,4 +1,4 @@
-# Captioned Google Play screenshots from the staged gameplay captures. Run on Windows:
+﻿# Captioned Google Play screenshots from the staged gameplay captures. Run on Windows:
 #   powershell -Sta -File ArtSource/DrawListingShots.ps1
 # Reads Documentation/GooglePlay/<locale>/captions.txt ("capture.png|Caption" per line, in listing order)
 # and writes 1920 x 1080 JPEGs to Documentation/GooglePlay/graphics/listing/<locale>/<n>-<name>.jpg.
@@ -6,6 +6,7 @@
 using namespace System.Windows
 using namespace System.Windows.Media
 using namespace System.Windows.Media.Imaging
+param([switch]$NextRelease)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $play = (Resolve-Path (Join-Path $PSScriptRoot '../Documentation/GooglePlay')).Path
@@ -67,6 +68,36 @@ function Save-Shot($path, $capture, $caption) {
     try { $jpeg.Save($stream) } finally { $stream.Dispose() }
 }
 
+if ($NextRelease) {
+    $next = Join-Path $play 'Next'
+    $captures = (Resolve-Path "$play/../../Local").Path
+    $sheet = [DrawingVisual]::new()
+    $canvas = $sheet.RenderOpen()
+    $column = 0
+    foreach ($locale in 'en-US','es-ES') {
+        $out = Join-Path $next $locale
+        $row = 0
+        foreach ($line in [IO.File]::ReadAllLines("$out/shots.txt")) {
+            $file, $name, $caption, $alt = $line.Split('|')
+            if (!$alt) { throw "Missing description for $name" }
+            $capture = Load-Capture $file
+            Save-Shot "$out/$name" $capture $caption
+            $thumb = [BitmapImage]::new([Uri]::new("$out/$name"))
+            $canvas.DrawImage($thumb, [Rect]::new(480*$column,270*$row,480,270))
+            $row++
+        }
+        $column++
+    }
+    $canvas.Close()
+    $bitmap = [RenderTargetBitmap]::new(960,1890,96,96,[PixelFormats]::Pbgra32)
+    $bitmap.Render($sheet)
+    $jpeg = [JpegBitmapEncoder]::new()
+    $jpeg.QualityLevel = 92
+    $jpeg.Frames.Add([BitmapFrame]::Create($bitmap))
+    $stream = [IO.File]::Create("$next/Contact.jpg")
+    try { $jpeg.Save($stream) } finally { $stream.Dispose() }
+    return
+}
 foreach ($list in Get-ChildItem $play -Recurse -Filter 'captions.txt') {
     $locale = $list.Directory.Name
     $out = Join-Path $play "graphics/listing/$locale"
