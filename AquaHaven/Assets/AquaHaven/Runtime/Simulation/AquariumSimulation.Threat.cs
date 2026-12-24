@@ -39,13 +39,13 @@ namespace AquaHaven
             calm.lost = 0;
         }
 
-        int ChomperStart => Mode == GameMode.Kingdom ? 2 : Mode == GameMode.Forest ? 1 : 0;
+        int ChomperStart => (Mode == GameMode.Kingdom ? 2 : Mode == GameMode.Forest ? 1 : 0) + State.round;
         public int ChomperPower => Power(State.chomper.count, State.chomperCalm, ChomperStart);
-        public int EelPower => Power(State.eel.count, State.eelCalm, 0);
-        public int CrabPower => Power(State.crab.count, State.crabCalm, 0);
+        public int EelPower => Power(State.eel.count, State.eelCalm, State.round);
+        public int CrabPower => Power(State.crab.count, State.crabCalm, State.round);
         public bool Fierce(int power) => Mode.IsAdventure() && power >= rules.FierceFrom;
 
-        public int ChomperHealth => rules.ChomperHealth + rules.PowerHealth * ChomperPower;
+        public int ChomperHealth => rules.ChomperHealth + rules.PowerHealth * ChomperPower + RoundHealth;
         float ChomperSpeed => rules.ChomperSpeed * (1 + rules.PowerSpeed * ChomperPower);
         // Strong enough, he brings another on every other visit (#279): known from the visits, never from chance.
         public bool PairDue

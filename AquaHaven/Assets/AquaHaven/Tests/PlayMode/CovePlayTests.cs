@@ -2537,6 +2537,57 @@ namespace AquaHaven.Tests
             CoveGame.ForestOpen = false;
         }
 
+        // #332: from the win screen, a restored aquarium begins again with a permanent upgrade the player chooses.
+        [UnityTest] public IEnumerator ARestoredAquariumStartsTheNextRound()
+        {
+            CoveGame.Mode = GameMode.Adventure;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            State.balance = 1000000;
+            while (game.Simulation.Buy()) { }
+            foreach (var f in State.fish) f.stage = 2;
+            State.reefLevel = 3;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            for (float t = 0; t < 2 && !hud.WinShowing; t += Time.unscaledDeltaTime) yield return null;
+            Assert.True(hud.WinShowing);
+            var again = System.Array.Find(GameObject.Find("You win").GetComponentsInChildren<Button>(),
+                b => b.GetComponentInChildren<Text>().text == Words.Say("Start round {0}", 2));
+            Assert.NotNull(again);
+            yield return Capture("WinRoundPhone",848,477);
+            again.onClick.Invoke();
+            Assert.True(hud.RoundShowing);
+            Assert.AreEqual("Koro | With you from the start", hud.BoonText(0));
+            Assert.AreEqual("Savings 1 | Start with 250 more coins", hud.BoonText(1));
+            Assert.AreEqual("Golden scales 1 | Coins are worth 20% more", hud.BoonText(2));
+            yield return Capture("RoundPhone",848,477);
+            GameObject.Find("Not now").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.RoundShowing);
+            Assert.True(hud.WinShowing, "nothing happened yet");
+            Assert.AreEqual(12, State.fish.Count);
+            again.onClick.Invoke();
+            hud.PressBoon(0);
+            yield return null;
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            hud = Object.FindFirstObjectByType<CoveHud>();
+            Assert.AreEqual(1, State.round);
+            Assert.True(State.koro);
+            Assert.AreEqual(1, State.fish.Count);
+            Assert.Zero(State.reefLevel);
+            yield return Capture("RoundStartPhone",848,477);
+            State.won = true;
+            State.boons[(int)Boon.Shoal] = 2;
+            hud.ShowRound(true);
+            StringAssert.Contains("First shoal 2, Koro", hud.KeptText);
+            Words.Language = Language.Spanish;
+            hud.ShowRound(true);
+            yield return Capture("RoundKeptPhone",848,477);
+            Words.Language = Language.English;
+            // Restoring the Cove opened it.
+            CoveGame.ForestOpen = false;
+        }
+
         // #306: with only the last goal left, the locked card says what it still needs, in every language.
         [UnityTest] public IEnumerator ALockedCardSaysWhatIsMissing([ValueSource(nameof(Translations))] Language language)
         {

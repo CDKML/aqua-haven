@@ -135,6 +135,10 @@ namespace AquaHaven
         Sprite Portrait(MissionUnlock who) => Picture(who == MissionUnlock.Lumi ? Pic.Lumi : who == MissionUnlock.Koro
             ? Pic.Koro : who == MissionUnlock.Bloo ? Pic.Bloo : who == MissionUnlock.Momo ? Pic.Momo : Pic.Chomper);
 
+        // In the aquarium since the round began (#332).
+        bool Here(MissionUnlock who) => who == MissionUnlock.Lumi ? state.lumi : who == MissionUnlock.Koro ? state.koro
+            : who == MissionUnlock.Bloo ? state.bloo : who == MissionUnlock.Momo && state.momo;
+
         // The first thing a goal waits for: buying a helper, or Chomper's visits.
         static MissionUnlock First(MissionUnlock some)
         {
@@ -303,7 +307,7 @@ namespace AquaHaven
             Place(doneReward, arrives ? 76 : 158, arrives ? -120 : -96);
             BuildHeap(m.reward, arrives, arrives ? new Vector2(-60, -120) : new Vector2(-80, -138));
             string helper = null;
-            foreach (var who in Arrivals) if (who != MissionUnlock.Chomper && (m.grants & who) != 0) helper ??= who.ToString();
+            foreach (var who in Arrivals) if (who != MissionUnlock.Chomper && (m.grants & who) != 0 && !Here(who)) helper ??= who.ToString();
             continueMission.GetComponentInChildren<Text>(true).text = !game.Simulation.Owed(index) ? Say("Continue")
                 : helper != null ? Say("Unlock {0}", helper) : m.reward > 0 ? Say("Collect {0} coins", m.reward) : Say("Continue");
             int came = 0, slot = 0;
@@ -314,7 +318,7 @@ namespace AquaHaven
                 float x = (slot - (came - 1) * .5f) * 300;
                 donePortraits[slot].sprite = Portrait(who);
                 doneNames[slot].text = who.ToString();
-                doneNotes[slot].text = who == MissionUnlock.Chomper ? Say("Watch out!") : Say("Now in the shop");
+                doneNotes[slot].text = who == MissionUnlock.Chomper ? Say("Watch out!") : Here(who) ? Say("Already with you") : Say("Now in the shop");
                 foreach (var part in new Graphic[] { donePortraits[slot], doneNames[slot], doneNotes[slot] })
                     part.rectTransform.anchoredPosition = new Vector2(x, part.rectTransform.anchoredPosition.y);
                 slot++;

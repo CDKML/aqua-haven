@@ -26,6 +26,7 @@ namespace AquaHaven
             keepPlaying.onClick.AddListener(game.KeepPlaying);
             restartTank.onClick.AddListener(() =>
             {
+                if (OfferRound()) return;
                 if (confirmRestartTank) game.Restart();
                 confirmRestartTank = true;
                 restartTank.GetComponentInChildren<Text>().text = Say("Tap to confirm");
@@ -46,7 +47,7 @@ namespace AquaHaven
             if (!active) return;
             menu.SetActive(false);
             confirmRestartTank = false;
-            restartTank.GetComponentInChildren<Text>().text = Say("Restart tank");
+            restartTank.GetComponentInChildren<Text>().text = RestartWords("Restart tank");
             var sim = game.Simulation;
             var next = CoveGame.NextTank(sim.Mode);
             bool onward = sim.Mode.IsAdventure();

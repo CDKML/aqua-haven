@@ -78,6 +78,9 @@ namespace AquaHaven
         // How much of her lesson the player has seen (#295); older saves get it on their next visit.
         public int momoLesson;
         public bool missionsStarted;
+        // Rounds finished in this aquarium and the permanent upgrades chosen (#332), one level per Boon.
+        public int round;
+        public int[] boons = new int[AquariumSimulation.BoonCount];
         // The clock ran faster than normal at some point (test builds only), so this tank sets no best time (#300).
         public bool hurried;
         // The first steps (#245): the step a new player is on (0: none), and the coins collected when Earn began.
@@ -103,6 +106,8 @@ namespace AquaHaven
                 crabCalm == null || !crabCalm.Valid()) return false;
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0 || owed < 0) return false;
+            if (round < 0 || boons == null) return false;
+            foreach (int level in boons) if (!LevelValid(level)) return false;
             if (guide < 0 || guide > (int)GuideStep.Goals || guideCoins < 0) return false;
             if (!LevelValid(foodLevel) || !LevelValid(mealsLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||

@@ -100,7 +100,8 @@ namespace AquaHaven
                 if (!Launched) Mode = (GameMode)Mathf.Clamp(PlayerPrefs.GetInt(LastMode), 0, GameModes.Count - 1);
                 store = new TankStore(Application.persistentDataPath, rules.Variant, Mode);
             }
-            var saved = Practicing ? null : store?.Load();
+            var saved = Practicing ? null : store == null ? handedOver : store.Load();
+            handedOver = null;
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
             // Windows derives the save path from both company and product names.
             if (store != null && saved == null && Mode == GameMode.Cove)
@@ -187,6 +188,8 @@ namespace AquaHaven
                 }
                 WelcomeNewPlayer();
                 PayShell();
+                if (Simulation.State.round > 0 && Simulation.State.playTime <= 0)
+                    hud.Notify(Say("Round {0}! Your permanent upgrades are with you", Simulation.Round), 5);
                 if (arrived)
                 {
                     sound.Arrive();
@@ -308,12 +311,13 @@ namespace AquaHaven
         {
             view.Layout();
             bool closed = false;
-            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing)
+            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing)
             {
                 bool closes = closed = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
                 if (closes && hud.ShellShowing) hud.ShowShell(false);
+                if (closes && hud.RoundShowing) hud.ShowRound(false);
                 if (closes && hud.UpdateShowing) AnswerUpdate(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
@@ -707,7 +711,7 @@ namespace AquaHaven
             Simulation.Paused = true;
             sound.Win();
             OpenNext(Mode);
-            NewBest = !Practicing && !Simulation.State.hurried && Best.Record(Simulation.Mode, Simulation.State.playTime);
+            NewBest = !Practicing && !Simulation.State.hurried && Simulation.State.round == 0 && Best.Record(Simulation.Mode, Simulation.State.playTime);
             hud.ShowWin(true);
             Save();
         }
@@ -1006,16 +1010,28 @@ namespace AquaHaven
             Restart();
         }
 
-        public void Restart()
+        // Test runs keep no files, so the next aquarium is handed over here.
+        static TankState handedOver;
+
+        // The next round (#332), with the permanent upgrade the player chose.
+        public void StartRound(Boon chosen)
+        {
+            sound.Purchase(true);
+            Restart(chosen);
+        }
+
+        public void Restart() => Restart(null);
+
+        void Restart(Boon? chosen)
         {
             if (Practicing)
             {
                 Practice();
                 return;
             }
-            var fresh = new AquariumSimulation(rules);
-            fresh.State.reducedMotion = Simulation.State.reducedMotion;
-            if (store != null && !store.Save(fresh.State))
+            var fresh = Simulation.Again(chosen);
+            if (store == null) handedOver = fresh;
+            else if (!store.Save(fresh))
             {
                 hud.Notify(Say("Could not reset save"));
                 return;

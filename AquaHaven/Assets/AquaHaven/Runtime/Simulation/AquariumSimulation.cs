@@ -139,7 +139,7 @@ namespace AquaHaven
             ref Drop d = ref State.coins[slot];
             if (!d.active || d.pickupId != id) return false;
             d.active = false;
-            int value = rules.ValueOf(d);
+            int value = Worth(d);
             LastPickupValue = value;
             LastPickupPearl = d.tier == Drop.Pearl;
             State.balance = (int)Math.Min(int.MaxValue, (long)State.balance + value);
@@ -308,7 +308,7 @@ namespace AquaHaven
         void UpdateFish(Goldie f)
         {
             f.age += Step;
-            f.fullness = Mathf.Max(0, f.fullness - Step / UpgradeValue(Upgrade.Meals));
+            f.fullness = Mathf.Max(0, f.fullness - Step / FullFor);
             f.empty = f.fullness > 0 ? 0 : Gentle && f.empty >= GentleEmpty ? f.empty : Mathf.Min(f.empty + Step, 1e6f);
             f.chew = Mathf.Max(0, f.chew - Step);
             f.scared = Mathf.Max(0, f.scared - Step);
