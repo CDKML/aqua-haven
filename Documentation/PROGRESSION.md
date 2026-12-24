@@ -7,7 +7,8 @@
 - **Per tank, per mode.** Upgrades are bought with coins in that tank and saved with it. The Cove and Adventure (#29) each keep their own.
 - **One level at a time,** in order. Each row shows the value *after* buying that level. Level 0 is what you get with the purchase or at the start.
 - **First levels are cheap, later ones climb steeply** (#200), later levels cost about two to seven times the level before, so the shop lasts beyond one sitting. For scale, one adult Goldie makes 15 coins every 8 s, about 2 coins a second, and six adults make about 11 coins a second.
-- **Unlocks:** an upgrade appears only once its helper is owned and the earlier level is bought. Nothing is shown before it can be bought.
+- **Each upgrade unlocks the next** (#322): level n of the second one in a tab needs level n of the first, and so on (`CoveBalance.UpgradeNeeds`). Food limit, then Richer food. Koro: Swim speed, Pickup time, then Landing sense (needs Pickup time 2). Lumi: Ring radius, then Coin boost. Bloo: Guard range, Recharge, then Shove power (needs Recharge 2). Momo: Notices hunger, Swim speed, then Rest between meals. Where the one before has fewer levels, its top level is enough. Levels bought before this rule stay.
+- **What is still to come shows** (#333): tabs of helpers not owned yet are dim with a padlock, and their rows say what opens them.
 - **Ceilings:** a fully upgraded helper must not play the tank for the player (#25). The last level is the ceiling.
 - **No timers, no premium currency.** All upgrades cost coins earned in the tank.
 
@@ -47,6 +48,8 @@ The player can only have a limited number of pellets in the water at once, one a
 | | 4 | 5 | 600 | Food 3 |
 | | 5 | 6 | 1,500 | Food 4 |
 | | 6 | 8 | 3,500 | Food 5 |
+
+**Richer food** (#322) keeps a Goldie full 1, 1.2, 1.45, 1.75, then 2.1 times as long, for 100, 450, 1,800 and 5,000. It needs fewer meals to grow, so growing up takes about as long.
 
 Free food when the player has no coins still works at every level.
 
@@ -92,15 +95,14 @@ The three stages cost 120, 600 and 2,000 (2,720 in all) in every tank.
 | Group | Levels | Total price |
 |---|---|---|
 | Koro | 11 | 32,300 |
-| Food | 6 | 5,875 |
+| Food | 10 | 13,225 |
 | Lumi | 8 | 19,540 |
 | Bloo | 7 | 13,300 |
-| **All** | **32** | **71,015** |
+| **All** | **36** | **78,365** |
 
-The old prices came to 7,615 for 26 levels. `CurveTests` plays a steady, tireless player in the Cove: the whole shop takes 37 minutes, against under 10 before, while the first upgrade still comes in the first minutes (2.5). Real players are slower. Levels already bought keep their value.
+The old prices came to 7,615 for 26 levels. `CurveTests` plays a steady, tireless player in the Cove: the whole shop takes 42 minutes (37 before #322), against under 10 before, while the first upgrade still comes in the first minutes (2.5). Real players are slower. Levels already bought keep their value.
 
 ## Later (not priced)
 
 - Koro: prefers coins that are about to vanish over the nearest one.
-- Food: richer pellets that fill a fish more (`nutrition`).
 - Tank: more room for Goldies, depending on #8.

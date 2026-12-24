@@ -2,6 +2,19 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.12 · Upgrades unlock one another, richer food, and what is still to come (#322, #333)
+
+From the owner's feedback of 24 December 2026.
+
+**What changed.**
+- **Each upgrade unlocks the next one in its tab.** Koro's Swim speed opens Pickup time, which opens Landing sense, and so on, level by level. A locked row says what to buy first, and every row shows its level ("Level 2 / 5").
+- **Richer food, a new upgrade in four levels.** Goldies stay full up to 2.1 times as long, so they ask for food less often. They also need fewer meals, so they still grow up in about the same time.
+- **Upgrades still to come are on show.** Helpers the player does not have yet, and the reef, appear as dim tabs with a padlock. Their rows say what opens them, such as a goal or buying the helper.
+
+**Good to know.** Levels already bought stay, even where the new order would not have allowed them yet.
+
+**Checks.** The affected EditMode tests pass, and so do 5 PlayMode tests. New ones prove that every upgrade can still reach its top. A simulated tireless player buys the whole shop in 42 minutes, 37 before. Captures reviewed. Not tried on a phone.
+
 ## 0.2.11 · Dots on the upgrade tabs, and Reefcrab comes early (#320, #321)
 
 From the owner's feedback of 24 December 2026.

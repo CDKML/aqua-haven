@@ -4,10 +4,11 @@ using UnityEngine;
 namespace AquaHaven
 {
     // The upgrade shop (#114): one level at a time, bought with the tank's coins and saved with it. Food opens once
-    // the tank needs more than one pellet; a helper's upgrades open once that helper is owned (PROGRESSION.md).
+    // the tank needs more than one pellet; a helper's upgrades open once that helper is owned (PROGRESSION.md). Within a
+    // tab each upgrade unlocks the next (#322). Levels bought before that rule stay.
     public sealed partial class AquariumSimulation
     {
-        public const int UpgradeCount = (int)Upgrade.MomoSense + 1;
+        public const int UpgradeCount = (int)Upgrade.Meals + 1;
 
         public int Level(Upgrade upgrade) => LevelSlot(upgrade);
 
@@ -18,7 +19,7 @@ namespace AquaHaven
 
         public bool UpgradeOpen(Upgrade upgrade) => upgrade switch
         {
-            Upgrade.Food => FoodUpgradeOpen,
+            Upgrade.Food or Upgrade.Meals => FoodUpgradeOpen,
             Upgrade.LumiRadius or Upgrade.LumiBoost => Ecosystem && State.lumi,
             Upgrade.Reef => Mode.IsAdventure() && Granted(MissionUnlock.Chomper),
             Upgrade.BlooRange or Upgrade.BlooRecharge or Upgrade.BlooPower => BlooOwned,
@@ -29,7 +30,18 @@ namespace AquaHaven
         // Open and not yet at its top level.
         public bool UpgradeOnSale(Upgrade upgrade) => UpgradeOpen(upgrade) && UpgradePrice(upgrade) > 0;
 
-        public bool CanAffordUpgrade(Upgrade upgrade) => UpgradeOnSale(upgrade) && State.balance >= UpgradePrice(upgrade);
+        // The upgrade and level to buy first, before the next level of this one can be bought; null when it is free to buy.
+        public (Upgrade upgrade, int level)? UpgradeLock(Upgrade upgrade)
+        {
+            if (UpgradePrice(upgrade) <= 0) return null;
+            var need = rules.UpgradeNeeds(upgrade, Level(upgrade) + 1);
+            return Level(need.upgrade) >= need.level ? null : need;
+        }
+
+        // Meals a fish needs in all to reach a stage.
+        public int MealsToGrow(int stage) => rules.Meals(stage, State.mealsLevel);
+
+        public bool CanAffordUpgrade(Upgrade upgrade) => UpgradeOnSale(upgrade) && UpgradeLock(upgrade) == null && State.balance >= UpgradePrice(upgrade);
 
         public bool BuyUpgrade(Upgrade upgrade)
         {
@@ -75,6 +87,7 @@ namespace AquaHaven
                 case Upgrade.MomoSpeed: return ref State.momoSpeedLevel;
                 case Upgrade.MomoRest: return ref State.momoRestLevel;
                 case Upgrade.MomoSense: return ref State.momoSenseLevel;
+                case Upgrade.Meals: return ref State.mealsLevel;
                 default: return ref State.foodLevel;
             }
         }

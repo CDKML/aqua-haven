@@ -62,6 +62,8 @@ namespace AquaHaven
         public int keepsakeUses;
         // Food limit level (#54): how many upgrades were bought.
         public int foodLevel;
+        // Richer food (#322); older saves start at 0.
+        public int mealsLevel;
         // Helper upgrade levels (#25, #114); older saves start them at 0.
         public int koroSpeedLevel, koroPickupLevel, koroSenseLevel, lumiRadiusLevel, lumiBoostLevel;
         // Reef stages restored in Adventure (#13); older saves start bare.
@@ -102,7 +104,7 @@ namespace AquaHaven
             if (!Inside(blooPos) || !TimeValid(blooCooldown) || blooRepels < 0) return false;
             if (mission < 0 || mission > 64 || drivenOff < 0 || goals < 0 || goalVersion < 0 || owed < 0) return false;
             if (guide < 0 || guide > (int)GuideStep.Goals || guideCoins < 0) return false;
-            if (!LevelValid(foodLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
+            if (!LevelValid(foodLevel) || !LevelValid(mealsLevel) || !LevelValid(koroSpeedLevel) || !LevelValid(koroPickupLevel) ||
                 !LevelValid(koroSenseLevel) || !LevelValid(lumiRadiusLevel) || !LevelValid(lumiBoostLevel) ||
                 !LevelValid(reefLevel) || !LevelValid(blooRangeLevel) || !LevelValid(blooRechargeLevel) ||
                 !LevelValid(blooPowerLevel) || !LevelValid(momoSpeedLevel) || !LevelValid(momoRestLevel) || !LevelValid(momoSenseLevel)) return false;

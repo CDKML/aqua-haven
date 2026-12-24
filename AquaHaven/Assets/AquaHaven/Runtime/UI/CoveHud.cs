@@ -377,8 +377,8 @@ namespace AquaHaven
             {
                 previousMeals = first.meals;
                 previousAge = age;
-                if (first.stage == 0) growth = first.meals >= rules.Meals(1)
-                    ? Say("Growing up in {0}s", Mathf.Max(0, age)) : Say("Feed Goldie    {0} / {1}", first.meals, rules.Meals(1));
+                if (first.stage == 0) growth = first.meals >= game.Simulation.MealsToGrow(1)
+                    ? Say("Growing up in {0}s", Mathf.Max(0, age)) : Say("Feed Goldie    {0} / {1}", first.meals, game.Simulation.MealsToGrow(1));
             }
             bool free = game.Simulation.Recovery || game.Simulation.Guiding;
             if (free) foodCost.text = Say("Free");

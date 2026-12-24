@@ -118,12 +118,14 @@ namespace AquaHaven.Tests
         [Test] public void PickupTimeShortensTheWaitBetweenCoins()
         {
             State.koro = true;
+            State.koroSpeedLevel = 1;
             State.koroX = 2;
             State.coins[0] = new Drop { active = true, pos = new Vector2(2, -3), floor = .1f, pickupId = ++State.lastPickup };
             sim.Tick();
             Assert.AreEqual(1, State.koroPickups);
             Assert.AreEqual(60, State.cooldownTicks);
             sim.BuyUpgrade(Upgrade.KoroPickup);
+            Assert.AreEqual(1, sim.Level(Upgrade.KoroPickup));
             State.cooldownTicks = 0;
             State.coins[1] = new Drop { active = true, pos = new Vector2(2, -3), floor = .1f, pickupId = ++State.lastPickup };
             sim.Tick();
@@ -134,6 +136,7 @@ namespace AquaHaven.Tests
         [Test] public void LandingSenseWaitsUnderAFallingCoin()
         {
             State.koro = true;
+            State.koroPickupLevel = 2;
             var falling = new Drop { active = true, pos = new Vector2(3, 2.5f), pickupId = ++State.lastPickup };
             State.coins[0] = falling;
             for (int i = 0; i < 60; i++) sim.Tick();
@@ -152,7 +155,8 @@ namespace AquaHaven.Tests
         [Test] public void LandingSenseTakesCoinsOnTheSandFirst()
         {
             State.koro = true;
-            sim.BuyUpgrade(Upgrade.KoroSense);
+            State.koroPickupLevel = 2;
+            Assert.True(sim.BuyUpgrade(Upgrade.KoroSense));
             State.coins[0] = new Drop { active = true, pos = new Vector2(1, 2.5f), pickupId = ++State.lastPickup };
             State.coins[1] = new Drop { active = true, pos = new Vector2(-4, -3), floor = .1f, pickupId = ++State.lastPickup };
             sim.Tick();
@@ -185,6 +189,7 @@ namespace AquaHaven.Tests
         [Test] public void CoinBoostRaisesTheBonusInTheRing()
         {
             State.lumi = true;
+            State.lumiRadiusLevel = 1;
             Assert.AreEqual(.2f, BoostAt(1), .001f);
             Assert.True(sim.BuyUpgrade(Upgrade.LumiBoost));
             Assert.AreEqual(.25f, BoostAt(1), .001f);
@@ -209,8 +214,9 @@ namespace AquaHaven.Tests
             foreach (var upgrade in new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower })
                 Assert.False(sim.BuyUpgrade(upgrade), upgrade.ToString());
             State.bloo = true;
-            foreach (var upgrade in new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower })
-                Assert.True(sim.BuyUpgrade(upgrade), upgrade.ToString());
+            Assert.True(sim.BuyUpgrade(Upgrade.BlooRange));
+            Assert.True(sim.BuyUpgrade(Upgrade.BlooRecharge));
+            Assert.AreEqual((Upgrade.BlooRecharge, 2), sim.UpgradeLock(Upgrade.BlooPower));
         }
 
         [Test] public void GuardRangeLetsBlooShoveFromFartherAway()
@@ -225,17 +231,24 @@ namespace AquaHaven.Tests
         [Test] public void RechargeAndPowerChangeTheShove()
         {
             State.bloo = true;
+            State.blooRangeLevel = 1;
             sim.EncountersEnabled = true;
             Assert.True(Shoved(1));
             Assert.AreEqual(4, State.blooCooldown, .001f);
             Assert.AreEqual(rules.ChomperHealth - 2, State.chomper.health);
             Assert.True(sim.BuyUpgrade(Upgrade.BlooRecharge));
             Assert.LessOrEqual(sim.BlooRecharge, 1, "bought mid-recharge, the cue stays in range");
-            Assert.True(sim.BuyUpgrade(Upgrade.BlooPower));
+            State.blooPowerLevel = 1;
             State.blooCooldown = 0;
             Assert.True(Shoved(1));
             Assert.AreEqual(3.4f, State.blooCooldown, .001f);
             Assert.AreEqual(rules.ChomperHealth - 3, State.chomper.health);
+        }
+
+        void BuyWithNeeds(Upgrade upgrade)
+        {
+            for (int tries = 0; tries < 20 && sim.UpgradeLock(upgrade) is { } need; tries++) BuyWithNeeds(need.upgrade);
+            Assert.True(sim.BuyUpgrade(upgrade), upgrade.ToString());
         }
 
         [Test] public void LevelsAreSavedAndChecked()
@@ -243,16 +256,79 @@ namespace AquaHaven.Tests
             State.koro = State.lumi = State.bloo = true;
             foreach (var upgrade in new[] { Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense, Upgrade.LumiRadius, Upgrade.LumiBoost,
                 Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower })
-                Assert.True(sim.BuyUpgrade(upgrade), upgrade.ToString());
+            {
+                // Each unlocks the next, so the one before it may need more levels.
+                BuyWithNeeds(upgrade);
+            }
             var copy = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(State));
             Assert.True(copy.Valid());
-            Assert.AreEqual(new[] { 1, 1, 1, 1, 1, 1, 1, 1 },
+            Assert.AreEqual(new[] { 2, 2, 1, 1, 1, 2, 2, 1 },
                 new[] { copy.koroSpeedLevel, copy.koroPickupLevel, copy.koroSenseLevel, copy.lumiRadiusLevel, copy.lumiBoostLevel,
                     copy.blooRangeLevel, copy.blooRechargeLevel, copy.blooPowerLevel });
             copy.lumiBoostLevel = -1;
             Assert.False(copy.Valid());
             copy.lumiBoostLevel = 17;
             Assert.False(copy.Valid());
+        }
+
+        // #322: each upgrade opens the next one, level by level.
+        [Test] public void EachUpgradeUnlocksTheNext()
+        {
+            State.koro = true;
+            Assert.IsNull(sim.UpgradeLock(Upgrade.KoroSpeed), "the first one is free to buy");
+            Assert.AreEqual((Upgrade.KoroSpeed, 1), sim.UpgradeLock(Upgrade.KoroPickup));
+            Assert.True(sim.UpgradeOpen(Upgrade.KoroPickup), "it shows what comes next");
+            Assert.False(sim.CanAffordUpgrade(Upgrade.KoroPickup), "so no dot for it");
+            Assert.False(sim.BuyUpgrade(Upgrade.KoroPickup));
+            Assert.True(sim.BuyUpgrade(Upgrade.KoroSpeed));
+            Assert.True(sim.BuyUpgrade(Upgrade.KoroPickup));
+            Assert.AreEqual((Upgrade.KoroSpeed, 2), sim.UpgradeLock(Upgrade.KoroPickup));
+            // An older save that went another way keeps its levels and catches up.
+            State.koroSpeedLevel = 0;
+            State.koroPickupLevel = 3;
+            Assert.AreEqual(.3f, sim.UpgradeValue(Upgrade.KoroPickup));
+            Assert.False(sim.BuyUpgrade(Upgrade.KoroPickup));
+        }
+
+        // Nothing is ever out of reach: buying whatever is free to buy ends with every upgrade at its top.
+        [Test] public void EveryUpgradeCanReachItsTop()
+        {
+            State.fish[0].stage = 1;
+            State.koro = State.lumi = State.bloo = State.momo = true;
+            for (bool more = true; more;)
+            {
+                more = false;
+                for (int i = 0; i < AquariumSimulation.UpgradeCount; i++)
+                {
+                    State.balance = 10000;
+                    more |= sim.BuyUpgrade((Upgrade)i);
+                }
+            }
+            for (int i = 0; i < AquariumSimulation.UpgradeCount; i++)
+                if ((Upgrade)i != Upgrade.Reef) Assert.AreEqual(rules.UpgradeLevels((Upgrade)i) - 1, sim.Level((Upgrade)i), ((Upgrade)i).ToString());
+        }
+
+        // #322: hungry less often, and growing up takes about as long as before.
+        [Test] public void RicherFoodKeepsFishFullLonger()
+        {
+            float Empties(int level)
+            {
+                var tank = new AquariumSimulation(rules, null, Experiment.Ecosystem);
+                tank.State.mealsLevel = level;
+                tank.State.fish[0].fullness = 1;
+                int ticks = 0;
+                while (tank.State.fish[0].fullness > 0 && ticks < 60 * 600) { tank.Tick(); ticks++; }
+                return ticks / 60f;
+            }
+            Assert.AreEqual(rules.DrainTime, Empties(0), .5f);
+            Assert.AreEqual(rules.DrainTime * 2.1f, Empties(4), .5f);
+            for (int level = 0; level < rules.UpgradeLevels(Upgrade.Meals); level++)
+            {
+                Assert.Greater(rules.Meals(2, level), rules.Meals(1, level));
+                float before = rules.Meals(2) * rules.UpgradeValue(Upgrade.Meals, 0), now = rules.Meals(2, level) * rules.UpgradeValue(Upgrade.Meals, level);
+                Assert.That(now / before, Is.InRange(.8f, 1.1f), "level " + level);
+            }
+            Assert.AreEqual("Full for 75 → 90 s, fewer meals to grow", CoveHud.UpgradeDetail(rules, Upgrade.Meals, 0));
         }
 
         [Test] public void OlderSavesStartAtLevelZero()

@@ -308,7 +308,7 @@ namespace AquaHaven
         void UpdateFish(Goldie f)
         {
             f.age += Step;
-            f.fullness = Mathf.Max(0, f.fullness - Step / rules.DrainTime);
+            f.fullness = Mathf.Max(0, f.fullness - Step / UpgradeValue(Upgrade.Meals));
             f.empty = f.fullness > 0 ? 0 : Gentle && f.empty >= GentleEmpty ? f.empty : Mathf.Min(f.empty + Step, 1e6f);
             f.chew = Mathf.Max(0, f.chew - Step);
             f.scared = Mathf.Max(0, f.scared - Step);
@@ -332,7 +332,7 @@ namespace AquaHaven
                 float pace = f.scared > 0 ? rules.Chase : rules.Speed * (Starving(f) ? rules.StarvingSwim : 1);
                 f.pos = Vector2.MoveTowards(f.pos, f.goal, pace * Step);
             }
-            if (f.stage < 2 && f.meals >= rules.Meals(f.stage + 1) && f.age >= rules.Age(f.stage + 1))
+            if (f.stage < 2 && f.meals >= MealsToGrow(f.stage + 1) && f.age >= rules.Age(f.stage + 1))
             {
                 f.stage++;
                 Grew?.Invoke(f);

@@ -11,7 +11,7 @@ namespace AquaHaven.Tests
         // The fields that 0.1.86 did not write.
         static readonly string[] Newer = { "mate", "owed", "keepsakeIn", "lantern", "keepsakeUses", "momo", "momoPos", "momoRest",
             "momoMeals", "momoSpeedLevel", "momoRestLevel", "momoSenseLevel", "momoLesson", "hurried", "guide", "guideCoins", "full",
-            "chomperCalm", "eelCalm", "crabCalm", "threatVersion" };
+            "chomperCalm", "eelCalm", "crabCalm", "threatVersion", "mealsLevel" };
         CoveBalance rules;
         MissionList list;
         string dir;

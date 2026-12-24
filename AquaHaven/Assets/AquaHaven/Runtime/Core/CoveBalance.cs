@@ -22,6 +22,8 @@ namespace AquaHaven
         [SerializeField] int[] foodLimits = { 1, 2, 3, 4, 5, 6, 8 };
         [Tooltip("Coins for each upgrade, from level 0 to 1, 1 to 2 and so on")]
         [SerializeField] int[] foodUpgradePrices = { 25, 50, 200, 600, 1500, 3500 };
+        [Tooltip("Richer food (#322): how many times longer a fish stays full at each level. It also needs that many times fewer meals to grow")]
+        [SerializeField] UpgradeTrack meals = new UpgradeTrack(new[] { 1, 1.2f, 1.45f, 1.75f, 2.1f }, new[] { 100, 450, 1800, 5000 });
         [Header("Food and hunger")]
         [SerializeField, Min(1)] float foodLifetime = 12, fullBellySeconds = 75;
         [SerializeField, Range(.01f, 1)] float nutrition = .35f;
@@ -291,6 +293,7 @@ namespace AquaHaven
         public float UpgradeValue(Upgrade upgrade, int level) => upgrade switch
         {
             Upgrade.Food => FoodLimit(level),
+            Upgrade.Meals => fullBellySeconds * MealFactor(level),
             Upgrade.LumiRadius => Mathf.Max(.1f, lumiRadius.Value(level, 2.5f)),
             Upgrade.LumiBoost => Mathf.Clamp01(lumiBoost.Value(level, .25f)),
             Upgrade.KoroSpeed => Mathf.Max(.1f, koroSpeed.Value(level, 4)),
@@ -305,6 +308,27 @@ namespace AquaHaven
             _ => koroSense.Value(level, 0),
         };
 
+        float MealFactor(int level) => Mathf.Max(1, meals.Value(level, 1));
+
+        // The progression (#322): each upgrade follows the one before it in its tab. The upgrade it follows, and the level
+        // that one has to reach before this level can be bought; Food is its own start.
+        public (Upgrade upgrade, int level) UpgradeNeeds(Upgrade upgrade, int level)
+        {
+            var (leader, ahead) = upgrade switch
+            {
+                Upgrade.Meals => (Upgrade.Food, 0),
+                Upgrade.KoroPickup => (Upgrade.KoroSpeed, 0),
+                Upgrade.KoroSense => (Upgrade.KoroPickup, 1),
+                Upgrade.LumiBoost => (Upgrade.LumiRadius, 0),
+                Upgrade.BlooRecharge => (Upgrade.BlooRange, 0),
+                Upgrade.BlooPower => (Upgrade.BlooRecharge, 1),
+                Upgrade.MomoSpeed => (Upgrade.MomoSense, 0),
+                Upgrade.MomoRest => (Upgrade.MomoSpeed, 0),
+                _ => (upgrade, 0),
+            };
+            return leader == upgrade ? (upgrade, 0) : (leader, Mathf.Min(level + ahead, UpgradeLevels(leader) - 1));
+        }
+
         UpgradeTrack Track(Upgrade upgrade) => upgrade switch
         {
             Upgrade.LumiRadius => lumiRadius,
@@ -318,6 +342,7 @@ namespace AquaHaven
             Upgrade.MomoSpeed => momoSpeed,
             Upgrade.MomoRest => momoRest,
             Upgrade.MomoSense => momoSense,
+            Upgrade.Meals => meals,
             _ => koroSense,
         };
         public int Price => goldiePrice;
@@ -400,6 +425,9 @@ namespace AquaHaven
         public float Speed => swimSpeed;
         public float Chase => chaseSpeed;
         public int Meals(int stage) => stage == 1 ? adultMeals : Mathf.Max(adultMeals + 1, evolvedMeals);
+        // With richer food fish eat less often, so they also grow with fewer meals and take no longer (#322).
+        public int Meals(int stage, int level) => level <= 0 ? Meals(stage)
+            : Mathf.Max(stage, Mathf.RoundToInt(Meals(stage) / MealFactor(level)));
         public float Age(int stage) => stage == 1 ? adultAge : Mathf.Max(adultAge, evolvedAge);
         public int Value => coinValue;
         public float PearlChance => pearlChance;
