@@ -645,6 +645,22 @@ namespace AquaHaven.Tests
 
         // #324: the leaderboard is offered to players of 16 or over, runs nothing before they join, shows its table inside
         // the game, and can be left again.
+        // The upper 45% of the screen is what a landscape keyboard leaves free.
+        IEnumerator AboveKeyboard(string button, string capture)
+        {
+            foreach (string name in new[] { "Username field", button })
+            {
+                var corners = new Vector3[4];
+                var box = (RectTransform)GameObject.Find(name).transform;
+                box.GetWorldCorners(corners);
+                var canvas = (RectTransform)box.GetComponentInParent<Canvas>().rootCanvas.transform;
+                float bottom = canvas.InverseTransformPoint(corners[0]).y, top = canvas.InverseTransformPoint(corners[1]).y;
+                Assert.Greater(bottom, canvas.rect.yMin + canvas.rect.height * .55f, name);
+                Assert.Less(top, canvas.rect.yMax, name);
+            }
+            yield return Capture(capture,1067,480);
+        }
+
         [UnityTest] public IEnumerator TheLeaderboardIsJoinedAndLeft()
         {
             var boards = new FakeBoards();
@@ -673,6 +689,14 @@ namespace AquaHaven.Tests
 
             Press("Leaderboard");
             var field = GameObject.Find("Username field").GetComponent<InputField>();
+            // #351: with a keyboard on screen the window moves up, and comes back after.
+            CoveHud.ScreenKeyboard = true;
+            field.ActivateInputField();
+            yield return settle;
+            yield return AboveKeyboard("Join", "LeaderboardTypingPhone");
+            field.DeactivateInputField();
+            yield return settle;
+            Assert.AreEqual(0, ((RectTransform)field.transform.parent).anchoredPosition.y, .1f);
             field.text = "ab";
             Press("Join");
             Assert.Zero(boards.joins, "too short");
@@ -700,7 +724,12 @@ namespace AquaHaven.Tests
             Assert.AreEqual("1 | Player 10101 | 60,000", hud.RowText(0));
             Press("Username");
             yield return Capture("LeaderboardNamePhone",1067,480);
-            GameObject.Find("Username field").GetComponent<InputField>().text = "Nemo";
+            field = GameObject.Find("Username field").GetComponent<InputField>();
+            field.ActivateInputField();
+            yield return settle;
+            yield return AboveKeyboard("Save", "LeaderboardRenamingPhone");
+            CoveHud.ScreenKeyboard = null;
+            field.text = "Nemo";
             Press("Save");
             yield return settle;
             Assert.AreEqual("Nemo", boards.name);
