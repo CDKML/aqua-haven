@@ -64,8 +64,46 @@ namespace AquaHaven.Tests
             Assert.AreEqual(0, sim.UpgradePrice(Upgrade.Reef));
             Assert.False(sim.BuyUpgrade(Upgrade.Reef), "three stages in all");
             Assert.AreEqual("Restore the reef", CoveHud.UpgradeName(Upgrade.Reef));
-            Assert.AreEqual("Stage 1 of 3: grow sea grass on the sand", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 0));
-            Assert.AreEqual("The reef is fully restored", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 3));
+            Assert.AreEqual("1/3 Sea grass: fish stay full 25% longer", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 0));
+            Assert.AreEqual("Fullness +25%, coins +20%, Chomper -25%", CoveHud.UpgradeDetail(rules, Upgrade.Reef, 3));
+        }
+
+        // #323: every piece changes the play, one after the other, and only in Sunlit Cove's Adventure.
+        [Test] public void EachPieceOfTheReefHelps()
+        {
+            var sim = New(GameMode.Adventure);
+            for (int stage = 0; stage <= 3; stage++)
+            {
+                sim.State.reefLevel = stage;
+                Assert.AreEqual(stage >= 1 ? 1 + rules.ReefFull : 1, sim.GrassFull, 1e-4f);
+                Assert.AreEqual(stage >= 2 ? 1 + rules.ReefCoins : 1, sim.CoralCoins, 1e-4f);
+                Assert.AreEqual(stage >= 3 ? 1 - rules.ReefDrag : 1, sim.KelpDrag, 1e-4f);
+            }
+            foreach (var mode in new[] { GameMode.Cove, GameMode.Forest, GameMode.Kingdom })
+            {
+                var other = New(mode);
+                other.State.reefLevel = 3;
+                Assert.AreEqual(3, other.GrassFull + other.CoralCoins + other.KelpDrag, 1e-4f, mode.ToString());
+            }
+        }
+
+        [Test] public void FishStayFullLongerAndMakeCoinsFasterInARestoredReef()
+        {
+            var bare = New(GameMode.Adventure);
+            var restored = New(GameMode.Adventure);
+            restored.State.reefLevel = 3;
+            foreach (var sim in new[] { bare, restored })
+            {
+                sim.State.goals = 1 << FirstLink;
+                var f = sim.State.fish[0];
+                f.stage = 1;
+                f.fullness = 1;
+                f.production = 0;
+                for (int i = 0; i < 60; i++) sim.Tick();
+            }
+            Goldie a = bare.State.fish[0], b = restored.State.fish[0];
+            Assert.AreEqual((1 - a.fullness) / (1 + rules.ReefFull), 1 - b.fullness, 1e-3f, "gets hungry more slowly");
+            Assert.AreEqual(a.production * (1 + rules.ReefCoins), b.production, 1e-3f, "and makes coins faster");
         }
 
         [Test] public void SanctuaryAndTheWinNeedTheWholeReef()

@@ -46,7 +46,7 @@ namespace AquaHaven
         public bool Fierce(int power) => Mode.IsAdventure() && power >= rules.FierceFrom;
 
         public int ChomperHealth => rules.ChomperHealth + rules.PowerHealth * ChomperPower + RoundHealth;
-        float ChomperSpeed => rules.ChomperSpeed * (1 + rules.PowerSpeed * ChomperPower);
+        float ChomperSpeed => rules.ChomperSpeed * (1 + rules.PowerSpeed * ChomperPower) * KelpDrag;
         // Strong enough, he brings another on every other visit (#279): known from the visits, never from chance.
         public bool PairDue
         {

@@ -65,6 +65,12 @@ namespace AquaHaven
         public float KelpReach => Mode == GameMode.Forest ? rules.KelpReach * ReefStages : 0;
         // In the Forgotten Kingdom each restored piece clears Koro's way along the floor (#194): 1 is its usual speed.
         public float PalacePath => Mode == GameMode.Kingdom ? 1 + rules.PalacePath * ReefStages : 1;
+        // In Sunlit Cove each piece does something of its own (#323): the sea grass is a snack between meals, Goldies thrive
+        // around the coral fan, and the kelp gets in Chomper's way. The Relaxed Cove keeps its usual pace. 1 is no change.
+        bool CoveReef(int stage) => Mode == GameMode.Adventure && ReefStages >= stage;
+        public float GrassFull => CoveReef(1) ? 1 + rules.ReefFull : 1;
+        public float CoralCoins => CoveReef(2) ? 1 + rules.ReefCoins : 1;
+        public float KelpDrag => CoveReef(3) ? 1 - rules.ReefDrag : 1;
         public float LumiRadius => UpgradeValue(Upgrade.LumiRadius) + KelpReach;
         public float LumiBoost => UpgradeValue(Upgrade.LumiBoost);
         public float BlooRadius => UpgradeValue(Upgrade.BlooRange);

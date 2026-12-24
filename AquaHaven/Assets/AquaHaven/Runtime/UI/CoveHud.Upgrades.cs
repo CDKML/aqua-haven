@@ -296,7 +296,7 @@ namespace AquaHaven
                 case Upgrade.KoroSense:
                     return top ? Say("Waits where each coin will land") : Say("Moves before the coin lands");
                 case Upgrade.Reef:
-                    return ReefStage(level);
+                    return ReefStage(level, rules);
                 case Upgrade.BlooRange:
                     return top ? Say("Guard radius {0}", Number(now)) : Say("Guard radius {0} → {1}", Number(now), Number(next));
                 case Upgrade.BlooRecharge:
@@ -310,31 +310,32 @@ namespace AquaHaven
             }
         }
 
-        // The next stage to regrow, in the order the tank shows them (TankView.Plants).
-        static string ReefStage(int restored) => restored switch
+        // The next stage to regrow, in the order the tank shows them (TankView.Plants), and what it does (#323). Once all
+        // is back, the row sums it up.
+        static string ReefStage(int restored, CoveBalance rules) => restored switch
         {
-            0 => Say("Stage 1 of 3: grow sea grass on the sand"),
-            1 => Say("Stage 2 of 3: grow a coral fan by the arch"),
-            2 => Say("Stage 3 of 3: grow the kelp and sponges"),
-            _ => Say("The reef is fully restored"),
+            0 => Say("1/3 Sea grass: fish stay full {0} longer", Percent(rules.ReefFull)),
+            1 => Say("2/3 Coral fan: coins come {0} faster", Percent(rules.ReefCoins)),
+            2 => Say("3/3 Kelp: Chomper swims {0} slower", Percent(rules.ReefDrag)),
+            _ => Say("Fullness +{0}, coins +{1}, Chomper -{2}", Percent(rules.ReefFull), Percent(rules.ReefCoins), Percent(rules.ReefDrag)),
         };
 
         // Emerald Forest (#166): every stage also carries Lumi's glow further.
         public static string ForestStage(int restored, float reach) => restored switch
         {
-            0 => Say("Stage 1 of 3: jade fronds. Lumi's glow +{0}", Number(reach)),
-            1 => Say("Stage 2 of 3: amber rosette. Lumi's glow +{0}", Number(reach)),
-            2 => Say("Stage 3 of 3: sun kelp. Lumi's glow +{0}", Number(reach)),
-            _ => Say("The forest is fully regrown"),
+            0 => Say("1/3 Jade fronds: Lumi's glow +{0}", Number(reach)),
+            1 => Say("2/3 Amber rosette: Lumi's glow +{0}", Number(reach)),
+            2 => Say("3/3 Sun kelp: Lumi's glow +{0}", Number(reach)),
+            _ => Say("Fully regrown: Lumi's glow +{0}", Number(reach * restored)),
         };
 
         // Forgotten Kingdom (#194): every piece also speeds Koro up.
         public static string KingdomStage(int restored, float path) => restored switch
         {
-            0 => Say("Stage 1 of 3: shell gate. Koro +{0} speed", Percent(path)),
-            1 => Say("Stage 2 of 3: royal mosaic. Koro +{0}, a shortcut", Percent(path)),
-            2 => Say("Stage 3 of 3: rose coral. Koro +{0} speed", Percent(path)),
-            _ => Say("The palace is fully restored"),
+            0 => Say("1/3 Shell gate: Koro +{0} speed", Percent(path)),
+            1 => Say("2/3 Royal mosaic: Koro +{0} and a shortcut", Percent(path)),
+            2 => Say("3/3 Rose coral: Koro +{0} speed", Percent(path)),
+            _ => Say("Fully restored: Koro +{0} speed", Percent(path * restored)),
         };
 
         // Koro's speed as it is in this tank, with what the restored palace adds.

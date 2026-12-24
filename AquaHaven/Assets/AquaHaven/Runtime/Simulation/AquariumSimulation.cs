@@ -346,7 +346,7 @@ namespace AquaHaven
                 AuraChanged?.Invoke(f);
             }
             // A scared fish makes no coins until it calms down (#43).
-            float rate = f.scared > 0 ? 0 : Step * (f.Hungry ? .35f : 1);
+            float rate = f.scared > 0 ? 0 : Step * (f.Hungry ? .35f : 1) * CoralCoins;
             f.production += rate * (1 + boost) * (LanternLit ? 1 + LanternBoost : 1);
             // Coins' worth of production that Lumi added, shown in the HUD.
             State.lumiBonus += rate * boost / rules.Period;
