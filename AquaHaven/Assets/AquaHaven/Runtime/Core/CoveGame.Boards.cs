@@ -2,44 +2,42 @@ using UnityEngine;
 
 namespace AquaHaven
 {
-    // The leaderboard (#300) is offered on the start screen and the win screen, to players who said they are 16 or over:
+    // The leaderboard (#324) is offered on the start screen and the win screen, to players who said they are 16 or over:
     // the same limit as for play data (#216).
     public sealed partial class CoveGame
     {
-        const float BoardLook = .5f;
-        public static IBoards Boards;
+        const float BoardLook = .25f;
+        public static IScoreboard Boards;
         float boardLookIn;
 
+        public PlayerPoints Points { get; private set; }
         public Leaderboard Leaderboard { get; private set; }
         public bool OffersLeaderboard => Leaderboard.Available && Telemetry != null && Telemetry.Age == AgeAnswer.SixteenOrOver;
 
         void OpenLeaderboard()
         {
-            if (store != null) Boards ??= new PlayBoards();
-            Leaderboard = new Leaderboard(Boards, Best, store != null);
+            if (store != null) Boards ??= new UnityScoreboard();
+            Points = new PlayerPoints(Best, store != null);
+            Leaderboard = new Leaderboard(Boards, Points, store != null);
             if (OffersLeaderboard) Leaderboard.Resume();
+        }
+
+        void CountRound()
+        {
+            if (Practicing || Simulation.State.hurried) return;
+            Points.Finished(Simulation.Mode, Simulation.State.round + 1);
+            if (OffersLeaderboard) Leaderboard.ScoreMayHaveGrown();
         }
 
         void LookAtLeaderboard()
         {
-            if ((boardLookIn -= Time.unscaledDeltaTime) > 0 || !OffersLeaderboard) return;
+            if ((boardLookIn -= Time.unscaledDeltaTime) > 0) return;
             boardLookIn = BoardLook;
-            bool joined = Leaderboard.Joined;
-            Leaderboard.Look();
-            if (Leaderboard.Joined != joined && hud.LeaderboardShowing) hud.ShowLeaderboard(true);
-            hud.DrawLeaderboard();
-        }
-
-        public void JoinLeaderboard()
-        {
-            sound.Click();
-            Leaderboard.Show();
             hud.DrawLeaderboard();
         }
 
         public void LeaveLeaderboard()
         {
-            sound.Click();
             Leaderboard.Leave();
             hud.ShowLeaderboard(false);
         }

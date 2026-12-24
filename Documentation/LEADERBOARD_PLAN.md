@@ -1,5 +1,7 @@
 # Leaderboard plan
 
+> **Replaced on 24 December 2026 (#324).** The owner chose a table inside the game with Unity Leaderboards. See [LEADERBOARD_SETUP.md](LEADERBOARD_SETUP.md).
+
 Proposal from 23 December 2026, asked for by the owner. Step 1 is built in 0.2.6. The owner chose Google Play Games, built in 0.2.7 and switched on in 0.2.9: see [PLAY_GAMES_SETUP.md](PLAY_GAMES_SETUP.md).
 
 ## What to rank

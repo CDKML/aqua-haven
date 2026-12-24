@@ -458,17 +458,29 @@ namespace AquaHaven
             ["Join the leaderboard?"] = "Vuoi entrare in classifica?",
             ["Join"] = "Partecipa",
             ["Leave"] = "Esci",
-            ["See the times"] = "Vedi i tempi",
             ["Connecting…"] = "Connessione…",
             [CoveHud.JoinText] =
-                "Confronta i tuoi record con quelli di altri giocatori in ogni acquario che ripristini.\n\n" +
-                "Il tuo nome giocatore, la tua immagine e i tuoi record vanno a Google Play Giochi. Il tuo profilo decide chi li vede. " +
-                "Google raccoglie anche come viene usato il suo servizio e dati tecnici.\n\n" +
-                "Il gioco è uguale in entrambi i casi. Puoi uscire da qui quando vuoi.",
-            [CoveHud.JoinedText] =
-                "Quando batti il tuo record, viene inviato a Google Play Giochi.\n\n" +
-                "Se esci, non vengono inviati altri tempi. Quelli già presenti restano finché non li elimini nel tuo profilo di Google Play Giochi.",
-            [CoveHud.BoardProblem] = "Al momento Google Play Giochi non è raggiungibile. Riprova più tardi.",
+                "Confronta il tuo punteggio con quello degli altri. Se partecipi, il tuo punteggio, un numero giocatore casuale e il tuo nome utente, se " +
+                "ne scrivi uno, vanno a Unity, che gestisce la classifica per noi, e li vedono tutti i partecipanti. Unity riceve anche il tuo indirizzo IP.\n" +
+                "Puoi uscire quando vuoi. Così il tuo nome viene tolto; scrivici per eliminare anche il punteggio.",
+            [CoveHud.ScoreText] = "{0} punti per round completato e fino a {0} in più per la velocità",
+            [CoveHud.NameText] = "Da {0} a {1} lettere o numeri. Non usare il tuo vero nome. Lascialo vuoto per restare anonimo.",
+            [CoveHud.NameRefused] = "Scegli un altro nome utente.",
+            [CoveHud.ReportText] = "Non vedrai più il nome di questo giocatore. Se lo segnali, il suo numero giocatore viene copiato e si apre " +
+                "la nostra pagina dei contatti, così puoi incollarlo in un messaggio.",
+            [CoveHud.BoardProblem] = "Al momento la classifica non è raggiungibile. Riprova più tardi.",
+            ["Username (optional)"] = "Nome utente (facoltativo)",
+            ["Username"] = "Nome",
+            ["Your username"] = "Il tuo nome utente",
+            ["Your player number: {0}"] = "Il tuo numero giocatore: {0}",
+            ["Save"] = "Salva",
+            ["Report"] = "Segnala",
+            ["Hide this username?"] = "Nascondere questo nome?",
+            ["Hide"] = "Nascondi",
+            ["Hide and report"] = "Nascondi e segnala",
+            ["Player {0}"] = "Giocatore {0}",
+            ["You"] = "Tu",
+            ["No scores yet. Finish a round to be the first!"] = "Ancora nessun punteggio. Completa un round per essere il primo!",
 
             // You win
             ["You win!"] = "Hai vinto!",

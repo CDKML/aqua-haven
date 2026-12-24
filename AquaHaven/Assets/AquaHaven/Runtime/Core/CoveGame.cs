@@ -312,7 +312,8 @@ namespace AquaHaven
         {
             view.Layout();
             bool closed = false;
-            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing)
+            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing ||
+                hud.LeaderboardShowing)
             {
                 bool closes = closed = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
@@ -320,6 +321,7 @@ namespace AquaHaven
                 if (closes && hud.ShellShowing) hud.ShowShell(false);
                 if (closes && hud.RoundShowing) hud.ShowRound(false);
                 if (closes && hud.ResearchShowing) hud.ShowResearch(false);
+                if (closes && hud.LeaderboardShowing) hud.BackFromLeaderboard();
                 if (closes && hud.UpdateShowing) AnswerUpdate(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
@@ -716,6 +718,7 @@ namespace AquaHaven
             sound.Win();
             OpenNext(Mode);
             NewBest = !Practicing && !Simulation.State.hurried && Simulation.State.round == 0 && Best.Record(Simulation.Mode, Simulation.State.playTime);
+            CountRound();
             hud.ShowWin(true);
             Save();
         }

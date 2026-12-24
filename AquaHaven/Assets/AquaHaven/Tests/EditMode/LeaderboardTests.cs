@@ -1,133 +1,162 @@
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 namespace AquaHaven.Tests
 {
-    public sealed class FakeBoards : IBoards
+    public sealed class FakeScoreboard : IScoreboard
     {
-        public readonly List<(GameMode mode, long time)> sent = new List<(GameMode, long)>();
-        readonly Dictionary<GameMode, long> accepted = new Dictionary<GameMode, long>();
-        public int asked, quiet, opened;
+        public readonly List<long> sent = new List<long>();
+        public readonly List<string> names = new List<string>();
+        public int joins, reads;
         public bool online = true;
+        // Set to keep the player waiting for the sign-in.
+        public TaskCompletionSource<string> wait;
         public bool Available { get; set; } = true;
-        public BoardStatus Status { get; set; }
-        public void Join(bool ask)
+        public Task<string> Join()
         {
-            if (ask) asked++;
-            else quiet++;
-            Status = BoardStatus.Joining;
+            joins++;
+            return wait != null ? wait.Task : online ? Task.FromResult("me") : Task.FromException<string>(new Exception("offline"));
         }
-        public void Send(GameMode mode, long milliseconds)
+        public Task Rename(string name) { names.Add(name); return Task.CompletedTask; }
+        public Task Send(long score) { sent.Add(score); return Task.CompletedTask; }
+        public Task<List<ScoreRow>> Top(int count)
         {
-            sent.Add((mode, milliseconds));
-            if (online) accepted[mode] = milliseconds;
+            reads++;
+            return Task.FromResult(new List<ScoreRow> { new ScoreRow(1, "a", "Reef_Fan#12345", 9000), new ScoreRow(2, "b", "Sh1t#777", 10) });
         }
-        public long Accepted(GameMode mode) => accepted.TryGetValue(mode, out long time) ? time : 0;
-        public void Open() => opened++;
+        public Task<ScoreRow?> Mine() => Task.FromResult<ScoreRow?>(sent.Count == 0 ? (ScoreRow?)null : new ScoreRow(3, "me", "Player#1", sent[sent.Count - 1]));
     }
 
-    // The leaderboard's rules (#300), without Google.
+    // The leaderboard's rules (#324), without Unity's service.
     public sealed class LeaderboardTests
     {
-        FakeBoards boards;
+        FakeScoreboard service;
         BestTimes best;
+        PlayerPoints points;
         Leaderboard board;
 
         [SetUp] public void Make()
         {
-            boards = new FakeBoards();
+            service = new FakeScoreboard();
             best = new BestTimes(false);
-            board = new Leaderboard(boards, best, false);
-        }
-
-        void Join()
-        {
-            board.Show();
-            boards.Status = BoardStatus.Ready;
-            board.Look();
+            points = new PlayerPoints(best, false);
+            board = new Leaderboard(service, points, false);
         }
 
         [Test] public void NothingRunsBeforeThePlayerJoins()
         {
-            best.Record(GameMode.Adventure, 2400);
+            points.Finished(GameMode.Adventure, 2);
             board.Resume();
-            board.Look();
-            boards.Status = BoardStatus.Ready;
-            board.Look();
-            Assert.Zero(boards.asked + boards.quiet + boards.opened + boards.sent.Count);
+            board.Open();
+            board.ScoreMayHaveGrown();
+            Assert.Zero(service.joins + service.sent.Count + service.names.Count + service.reads);
         }
 
-        [Test] public void JoiningSendsTheBestTimesOnceAndOpensTheBoards()
+        [Test] public void JoiningSendsNameAndScoreAndReadsTheTable()
         {
-            best.Record(GameMode.Adventure, 2400.5f);
-            best.Record(GameMode.Cove, 100);
-            board.Show();
-            Assert.True(board.Waiting);
-            board.Look();
-            Assert.False(board.Joined, "Google has not answered yet");
-            boards.Status = BoardStatus.Ready;
-            board.Look();
+            points.Finished(GameMode.Adventure, 2);
+            Assert.True(board.Join("  Coral   King "));
             Assert.True(board.Joined);
-            Assert.AreEqual(1, boards.opened);
-            board.Look();
-            board.Look();
-            CollectionAssert.AreEqual(new[] { (GameMode.Adventure, 2400500L) }, boards.sent, "in milliseconds, without the relaxed Cove");
-            best.Record(GameMode.Adventure, 2000);
-            board.Look();
-            Assert.AreEqual((GameMode.Adventure, 2000000L), boards.sent[1], "a better time follows by itself");
+            Assert.AreEqual("Coral King", board.Name);
+            CollectionAssert.AreEqual(new[] { "Coral_King" }, service.names, "the service takes no spaces");
+            CollectionAssert.AreEqual(new[] { 2000L }, service.sent);
+            Assert.AreEqual(2, board.Rows.Count);
+            Assert.AreEqual(3, board.Mine.Value.Rank);
+            board.Open();
+            Assert.AreEqual(1, service.sent.Count, "the same score goes out once");
+            points.Finished(GameMode.Forest, 1);
+            board.ScoreMayHaveGrown();
+            Assert.AreEqual(3000, service.sent[1]);
         }
 
-        [Test] public void ARefusalJoinsNothingAndCanBeTriedAgain()
+        [Test] public void ANameIsOptionalAndCanChange()
         {
-            best.Record(GameMode.Forest, 900);
-            board.Show();
-            boards.Status = BoardStatus.Failed;
-            board.Look();
-            Assert.False(board.Joined || board.Waiting);
+            Assert.True(board.Join(""));
+            Assert.AreEqual(PlayerNames.Nobody, service.names[0]);
+            Assert.False(board.Rename("ab"));
+            Assert.False(board.Rename("puta madre"));
+            Assert.True(board.Rename("Nemo"));
+            Assert.AreEqual("Nemo", service.names[1]);
+            Assert.AreEqual(2, service.names.Count);
+        }
+
+        [Test] public void WithoutAConnectionNobodyJoinsAndItCanBeTriedAgain()
+        {
+            service.online = false;
+            points.Finished(GameMode.Adventure, 1);
+            Assert.True(board.Join("Nemo"));
+            Assert.False(board.Joined || board.Busy);
             Assert.True(board.Problem);
-            Assert.Zero(boards.sent.Count + boards.opened);
-            Join();
+            service.online = true;
+            Assert.True(board.Join("Nemo"));
             Assert.True(board.Joined);
             Assert.False(board.Problem);
         }
 
-        [Test] public void WithoutAConnectionATimeIsTriedOncePerRun()
+        [Test] public void LeavingTakesTheNameAwayAndSendsNothingMore()
         {
-            boards.online = false;
-            best.Record(GameMode.Kingdom, 1800);
-            Join();
-            for (int i = 0; i < 20; i++) board.Look();
-            Assert.AreEqual(1, boards.sent.Count);
-        }
-
-        [Test] public void NothingIsSentAfterLeaving()
-        {
-            Join();
+            points.Finished(GameMode.Adventure, 1);
+            board.Join("Nemo");
             board.Leave();
-            best.Record(GameMode.Adventure, 2400);
-            board.Look();
-            Assert.Zero(boards.sent.Count);
-            Join();
-            Assert.AreEqual(1, boards.sent.Count, "joining again sends it");
+            Assert.False(board.Joined);
+            Assert.AreEqual(PlayerNames.Nobody, service.names[1]);
+            points.Finished(GameMode.Adventure, 5);
+            board.ScoreMayHaveGrown();
+            board.Open();
+            Assert.AreEqual(1, service.sent.Count);
+            Assert.Zero(board.Rows.Count);
         }
 
         [Test] public void LeavingWhileJoiningCancelsIt()
         {
-            board.Show();
+            points.Finished(GameMode.Adventure, 1);
+            service.wait = new TaskCompletionSource<string>();
+            board.Join("Nemo");
+            Assert.True(board.Busy);
             board.Leave();
-            boards.Status = BoardStatus.Ready;
-            board.Look();
-            Assert.False(board.Joined);
-            Assert.Zero(boards.opened);
+            service.wait.SetResult("me");
+            Assert.False(board.Joined || board.Busy);
+            Assert.Zero(service.sent.Count);
+            CollectionAssert.DoesNotContain(service.names, "Nemo");
+        }
+
+        [Test] public void OtherNamesAreCheckedAndCanBeHidden()
+        {
+            board.Join("");
+            Assert.AreEqual("Reef Fan", board.NameOf(board.Rows[0]));
+            Assert.AreEqual("", board.NameOf(board.Rows[1]), "never shown, wherever it came from");
+            board.Hide("a");
+            Assert.AreEqual("", board.NameOf(board.Rows[0]));
         }
 
         [Test] public void WithoutTheServiceNothingHappens()
         {
-            boards.Available = false;
-            board.Show();
-            Assert.False(board.Waiting);
-            Assert.Zero(boards.asked);
-            Assert.False(new Leaderboard(null, best, false).Available);
+            service.Available = false;
+            Assert.False(board.Join("Nemo"));
+            Assert.Zero(service.joins);
+            Assert.False(new Leaderboard(null, points, false).Available);
+        }
+
+        [TestCase("Nemo", true)] [TestCase("Reef Fan 7", true)] [TestCase("Señor Pez", true)] [TestCase("Bass Player", true)] [TestCase("Class-A", true)]
+        [TestCase("ab", false)] [TestCase("a name that is too long", false)] [TestCase("<b>Nemo", false)] [TestCase("F u c k", false)]
+        [TestCase("5h1t", false)] [TestCase("Cabrón", false)] [TestCase("big ass", false)]
+        public void NamesOthersCanRead(string name, bool fine) => Assert.AreEqual(fine, PlayerNames.Suitable(name));
+
+        [Test] public void TheScoreGrowsWithRoundsAndSpeed()
+        {
+            Assert.Zero(points.Total);
+            best.Record(GameMode.Adventure, 600);
+            Assert.AreEqual(1500, points.Total, "a best time from an older version counts as a round");
+            points.Finished(GameMode.Adventure, 3);
+            points.Finished(GameMode.Adventure, 2);
+            Assert.AreEqual(3500, points.Total, "it never goes down");
+            best.Record(GameMode.Adventure, 300);
+            Assert.AreEqual(3667, points.Total);
+            points.Finished(GameMode.Kingdom, 1);
+            points.Finished(GameMode.Cove, 1);
+            Assert.AreEqual(4667, points.Total, "the relaxed Cove has no rounds");
         }
     }
 }
