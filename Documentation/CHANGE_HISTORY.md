@@ -2,6 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## Store pictures for the next listing (#356)
+
+**What changed.** Seven new pictures in English and Spanish, staged in the real game at 0.2.26. Codex made the set. Claude finished it when Codex reached its usage limit:
+- **Reef:** the coins are no longer red from a purchase.
+- **Research:** Tula herself swims in the aquarium, instead of her locked icon in a menu.
+- **Aquariums:** the footer reads v0.2.26, as in the signed build. The editor adds "dev", so the capture script removes it.
+
+**Checks.** The capture run and the listing checks passed, and every picture was looked at. The app is unchanged, so the version stays 0.2.26.
+
+**For you to look at.** Approve the pictures in `Documentation/GooglePlay/Next/Contact.jpg`. Nothing was uploaded to Play Console.
+
 ## 0.2.26 · Release candidate for the closed test (#332)
 
 **What changed.** Nothing a player can see. The cards for permanent upgrades no longer pass through an untranslated placeholder while they are built.

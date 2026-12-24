@@ -7,7 +7,7 @@
 - [English captions and alt text](Next/en-US/shots.txt)
 - [Spanish captions and alt text](Next/es-ES/shots.txt)
 
-Staged in Unity 6000.3.15f1 at bfb6d9a (0.2.24). Each language uses its own in-game UI. The border and caption sit outside the scaled capture. No paint-over or generated screenshot pixels. Existing aquarium artwork includes AI-assisted assets. Review all 14 for the same disclosure treatment as #318. No new Console declarations have been submitted.
+Staged in Unity 6000.3.15f1 at 0.2.26, the version sent to the closed test. The start screen footer reads as in the signed build: the script removes the "dev" the editor adds. Each language uses its own in-game UI. The border and caption sit outside the scaled capture. No paint-over or generated screenshot pixels. Existing aquarium artwork includes AI-assisted assets. Review all 14 for the same disclosure treatment as #318. No new Console declarations have been submitted.
 
 To recapture in an isolated checkout on Windows, run `powershell -Sta -File Tools/StoreShots.ps1 -NextRelease`. To redraw the captions only after capturing, run `powershell -Sta -File ArtSource/DrawListingShots.ps1 -NextRelease`. Inspect the contact sheet after any change. Recapture changed screens before release and verify the trophy stays hidden.
 

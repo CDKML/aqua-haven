@@ -3,5 +3,5 @@ Listing-English-2-0.png|02-bite.jpg|Drive Chomper away|Chomper opens his jaws as
 Store-Listing-English-3.png|03-helpers.jpg|Meet your helpers|Lumi, Koro, Bloo and Momo share the cove with three Goldies.
 Store-Listing-English-4.png|04-claws.jpg|Tap both claws|Rings and dots above Reefcrab’s claws show where to tap in the Forgotten Kingdom.
 Listing-English-5.png|05-upgrades.jpg|Choose your next upgrade|The upgrade shop shows the next benefit and which upgrades are still locked.
-Listing-English-6.png|06-research.jpg|Discover Tula through research|The research window shows Tula and the aquariums that can pay for a study.
+Store-Listing-English-6.png|06-research.jpg|Discover Tula through research|Tula the turtle, found through research, swims among Goldies beside the restored reef.
 Listing-English-7.png|07-aquariums.jpg|Explore three aquariums|The start screen offers Sunlit Cove, Emerald Forest and the Forgotten Kingdom.

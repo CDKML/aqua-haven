@@ -1,4 +1,4 @@
-# Rebuilds Preview.html from the listing text files. Run after editing any locale:
+﻿# Rebuilds Preview.html from the listing text files. Run after editing any locale:
 #   powershell -File Documentation/GooglePlay/BuildPreview.ps1
 # Locales appear in this order; the first is the Play Console default language.
 param([switch]$Check)

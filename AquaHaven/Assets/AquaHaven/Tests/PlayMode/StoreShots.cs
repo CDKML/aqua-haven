@@ -196,6 +196,9 @@ namespace AquaHaven.Tests
                     State.reefLevel = 3;
                     State.goals |= 1 << 1;
                     yield return PassGoals(5);
+                    // The balance turns coral for a moment after coins are spent.
+                    State.balance = 945;
+                    yield return PassGoals(1.6f);
                     Place(fish);
                     Coin(0, 3, -2, Drop.Pearl);
                     Coin(1, -3, -2);
@@ -241,6 +244,22 @@ namespace AquaHaven.Tests
                     yield return PassGoals(.55f);
                     yield return Shoot(tag + "4");
 
+                    var friends = new[] { new Vector3(-2.7f, 1.2f, 2), new Vector3(5, 1.5f, 1), new Vector3(-3.1f, -1.5f, 0), new Vector3(5.2f, -1.3f, 2) };
+                    yield return Open(GameMode.Adventure, friends);
+                    State.koro = State.linkSeen = true;
+                    State.reefLevel = 3;
+                    State.goals |= 1 << 1;
+                    sim.Studied = (int)Study.Tula + 1;
+                    State.balance = 1120;
+                    yield return PassGoals(5);
+                    State.balance = 1120;
+                    yield return PassGoals(1.6f);
+                    Place(friends);
+                    typeof(AquariumSimulation).GetProperty(nameof(sim.TulaPos)).SetValue(sim, new Vector2(1.1f, -.4f));
+                    Coin(0, 2.3f, -3, Drop.Pearl);
+                    yield return Shoot(tag + "6");
+                    Assert.True(view.TulaShowing);
+
                     yield return Open(GameMode.Adventure, fish);
                     var hud = Object.FindFirstObjectByType<CoveHud>();
                     State.balance = 860;
@@ -262,10 +281,10 @@ namespace AquaHaven.Tests
                     game.ReadPurses(folder);
                     hud.ShowStart(true, new[] { true, true, true, true }, true, true);
                     yield return new WaitForSecondsRealtime(.5f);
+                    // The footer of the signed build: the editor adds " dev".
+                    foreach (var label in Object.FindObjectsByType<UnityEngine.UI.Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (label.text == CoveHud.VersionText) label.text = "v" + Application.version;
                     yield return CovePlayTests.Capture(tag + "7", 1920, 1080);
-                    hud.ShowResearch(true);
-                    yield return new WaitForSecondsRealtime(.5f);
-                    yield return CovePlayTests.Capture(tag + "6", 1920, 1080);
                 }
             }
             finally

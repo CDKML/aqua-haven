@@ -3,5 +3,5 @@ Listing-Spanish-2-0.png|02-bite.jpg|Ahuyenta a Chomper|Chomper abre las fauces y
 Store-Listing-Spanish-3.png|03-helpers.jpg|Conoce a tus ayudantes|Lumi, Koro, Bloo y Momo comparten la cala con tres Goldies.
 Store-Listing-Spanish-4.png|04-claws.jpg|Toca las dos pinzas|Los círculos y puntos sobre las pinzas de Reefcrab indican dónde tocar en el Reino Olvidado.
 Listing-Spanish-5.png|05-upgrades.jpg|Elige tu próxima mejora|La tienda muestra qué aporta la siguiente mejora y cuáles siguen bloqueadas.
-Listing-Spanish-6.png|06-research.jpg|Investiga para descubrir a Tula|El panel de investigación muestra a Tula y los acuarios que pueden pagar un estudio.
+Store-Listing-Spanish-6.png|06-research.jpg|Investiga para descubrir a Tula|La tortuga Tula, descubierta con la investigación, nada entre Goldies junto al arrecife restaurado.
 Listing-Spanish-7.png|07-aquariums.jpg|Explora tres acuarios|La pantalla de inicio ofrece la Cala Soleada, el Bosque Esmeralda y el Reino Olvidado.
