@@ -1,9 +1,9 @@
-﻿# Rebuilds Preview.html from the listing text files. Run after editing any locale:
+# Rebuilds Preview.html from the listing text files. Run after editing any locale:
 #   powershell -File Documentation/GooglePlay/BuildPreview.ps1
 # Locales appear in this order; the first is the Play Console default language.
 param([switch]$Check)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Web.Extensions
+if ($PSVersionTable.PSVersion.Major -lt 6) { Add-Type -AssemblyName System.Web.Extensions }
 $locales = [ordered]@{
     'en-US' = 'English (United States)'; 'es-ES' = 'Español (España)'; 'pt-BR' = 'Português (Brasil)'; 'de-DE' = 'Deutsch'
     'fr-FR' = 'Français (France)'; 'ja-JP' = '日本語'; 'ko-KR' = '한국어'; 'id' = 'Bahasa Indonesia'
@@ -23,7 +23,11 @@ foreach ($locale in $locales.Keys) {
         short = Read-Text $locale 'short-description.txt'; full = Read-Text $locale 'full-description.txt'; shots = @($shots)
     }
 }
-$json = [Web.Script.Serialization.JavaScriptSerializer]::new().Serialize($data)
+if ($PSVersionTable.PSVersion.Major -ge 6) {
+    $json = (ConvertTo-Json -InputObject $data -Depth 8 -Compress).Replace("'", '\u0027').Replace('<', '\u003c').Replace('>', '\u003e')
+} else {
+    $json = [Web.Script.Serialization.JavaScriptSerializer]::new().Serialize($data)
+}
 $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Preview.template.html'), $utf8)
 $path = Join-Path $PSScriptRoot 'Preview.html'
 $html = $template.Replace('/*DATA*/{}', $json)
