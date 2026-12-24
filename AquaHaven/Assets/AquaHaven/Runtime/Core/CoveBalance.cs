@@ -311,8 +311,8 @@ namespace AquaHaven
         float MealFactor(int level) => Mathf.Max(1, meals.Value(level, 1));
 
         // The progression (#322): each upgrade follows the one before it in its tab. The upgrade it follows, and the level
-        // that one has to reach before this level can be bought; Food is its own start.
-        public (Upgrade upgrade, int level) UpgradeNeeds(Upgrade upgrade, int level)
+        // that one has to reach first. Once open it stays open (#342). Food is its own start.
+        public (Upgrade upgrade, int level) UpgradeNeeds(Upgrade upgrade)
         {
             var (leader, ahead) = upgrade switch
             {
@@ -326,7 +326,7 @@ namespace AquaHaven
                 Upgrade.MomoRest => (Upgrade.MomoSpeed, 0),
                 _ => (upgrade, 0),
             };
-            return leader == upgrade ? (upgrade, 0) : (leader, Mathf.Min(level + ahead, UpgradeLevels(leader) - 1));
+            return leader == upgrade ? (upgrade, 0) : (leader, Mathf.Min(1 + ahead, UpgradeLevels(leader) - 1));
         }
 
         UpgradeTrack Track(Upgrade upgrade) => upgrade switch

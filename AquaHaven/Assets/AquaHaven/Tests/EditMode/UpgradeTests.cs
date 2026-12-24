@@ -262,7 +262,7 @@ namespace AquaHaven.Tests
             }
             var copy = JsonUtility.FromJson<TankState>(JsonUtility.ToJson(State));
             Assert.True(copy.Valid());
-            Assert.AreEqual(new[] { 2, 2, 1, 1, 1, 2, 2, 1 },
+            Assert.AreEqual(new[] { 1, 2, 1, 1, 1, 1, 2, 1 },
                 new[] { copy.koroSpeedLevel, copy.koroPickupLevel, copy.koroSenseLevel, copy.lumiRadiusLevel, copy.lumiBoostLevel,
                     copy.blooRangeLevel, copy.blooRechargeLevel, copy.blooPowerLevel });
             copy.lumiBoostLevel = -1;
@@ -271,7 +271,7 @@ namespace AquaHaven.Tests
             Assert.False(copy.Valid());
         }
 
-        // #322: each upgrade opens the next one, level by level.
+        // #322, #342: each upgrade opens the next one, which then stays open.
         [Test] public void EachUpgradeUnlocksTheNext()
         {
             State.koro = true;
@@ -282,7 +282,7 @@ namespace AquaHaven.Tests
             Assert.False(sim.BuyUpgrade(Upgrade.KoroPickup));
             Assert.True(sim.BuyUpgrade(Upgrade.KoroSpeed));
             Assert.True(sim.BuyUpgrade(Upgrade.KoroPickup));
-            Assert.AreEqual((Upgrade.KoroSpeed, 2), sim.UpgradeLock(Upgrade.KoroPickup));
+            Assert.IsNull(sim.UpgradeLock(Upgrade.KoroPickup), "open for good");
             // An older save that went another way keeps its levels and catches up.
             State.koroSpeedLevel = 0;
             State.koroPickupLevel = 3;

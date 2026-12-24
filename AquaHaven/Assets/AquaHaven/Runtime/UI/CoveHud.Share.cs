@@ -62,8 +62,9 @@ namespace AquaHaven
             body.name = "Explanation";
             body.text = Say(words);
             body.rectTransform.sizeDelta = new Vector2(880, bodyHeight);
-            body.resizeTextForBestFit = false;
-            body.fontSize = 29;
+            body.fontSize = body.resizeTextMaxSize = 29;
+            body.resizeTextMinSize = 20;
+            body.resizeTextForBestFit = true;
             body.color = Cream;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(body, 0, bodyY);

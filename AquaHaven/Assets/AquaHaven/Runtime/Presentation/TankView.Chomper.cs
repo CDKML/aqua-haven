@@ -16,6 +16,9 @@ namespace AquaHaven
             public Encounter who;
             public SpriteRenderer body, ripple;
             public MaterialPropertyBlock block;
+            public float strike = StrikeEnd, draw;
+            public bool snapped;
+            public Vector2 aim, offset;
             public float hitFlash, lunge, facing = 1, tilt, gulp, recoil, windup, waveAge = WaveTime, ringAge = RingTime;
             public Vector2 last, waveUv, ringAt;
             public SpriteRenderer[] pips = System.Array.Empty<SpriteRenderer>();
@@ -74,7 +77,6 @@ namespace AquaHaven
         // 1 at the moment of a hit, falling to 0 as the wave finishes; 0 with reduced motion.
         public float ChomperWave => Wave(Lead);
         float Wave(ChomperBody b) => waveCalm ? 0 : 1 - Mathf.Clamp01(b.waveAge / WaveTime);
-        public void ChomperLunge(Encounter who) => BodyOf(who).lunge = 1;
 
         // 0 to 1 as Chomper closes from just beyond his lunge reach to inside it, while his lunge is ready (test hook).
         public float ChomperWindup => Lead.windup;
@@ -108,6 +110,7 @@ namespace AquaHaven
                 DrawChomperBody(sim, dt, b.who, b);
                 DrawChomperPips(sim, dt, b.who, b);
             }
+            DrawBiteBits(dt);
             DrawFlights(sim, dt);
         }
 
@@ -251,20 +254,21 @@ namespace AquaHaven
             float shoved = calm ? 0 : knock;
             b.recoil = knock;
             float swim = calm ? 0 : Mathf.Sin(clock * 5);
-            float stretch = calm ? 0 : .22f * Mathf.Sin(b.lunge * Mathf.PI);
-            // Anticipation (#85): closing on a fish with his b.lunge ready, he draws back and warms in tint, so the
-            // strike that follows is telegraphed. The squash eases out as the b.lunge stretch takes over.
+            // Anticipation (#85): closing on a fish with his bite ready, he draws back, opens his mouth and warms in tint, so
+            // the strike that follows is telegraphed (TankView.Strike).
             float windup = Windup(sim, c);
             b.windup = windup;
-            float coil = calm ? 0 : .14f * windup * (1 - b.lunge);
+            float stretch = Strike(sim, c, b, windup, calm, dt);
+            b.body.sprite = Mouth(b, sim.Fierce(sim.ChomperPower), b.body.sprite);
+            if (knock <= 0 && (b.strike < StrikeEnd || b.draw > .3f) && Mathf.Abs(b.aim.x) > .15f) b.facing = Mathf.Sign(b.aim.x);
             float recoil = calm ? 0 : .12f * b.hitFlash + .16f * shoved;
             // A small puff as he swallows a stolen coin (#95).
             float puff = calm ? 0 : .1f * b.gulp;
-            b.body.transform.position = World(c.pos) + Vector3.back * .5f;
-            b.body.transform.localScale = new Vector3(b.facing * scale * (1 + stretch - recoil + puff - coil),
-                scale * (1 - stretch * .5f + recoil + .03f * swim + puff + coil * .6f), 1);
+            b.body.transform.position = World(c.pos + b.offset) + Vector3.back * .5f;
+            b.body.transform.localScale = new Vector3(b.facing * scale * (1 + stretch - recoil + puff),
+                scale * (1 - stretch * .5f + recoil + .03f * swim + puff), 1);
             b.tilt = Mathf.MoveTowards(b.tilt, calm ? 0 : 6 * swim, 40 * dt);
-            b.body.transform.localRotation = Quaternion.Euler(0, 0, b.tilt + b.facing * KnockTilt * shoved);
+            b.body.transform.localRotation = Quaternion.Euler(0, 0, b.tilt + b.facing * (KnockTilt * shoved + (calm ? 0 : Pitch(b))));
             // Restrained hit flash toward cream; while the tap cooldown runs he stays slightly dimmed,
             // so a tap that cannot land yet reads differently. Reduced motion keeps the dim, without the flash.
             var color = Color.Lerp(Color.white, new Color(1, .93f, .8f), calm ? 0 : b.hitFlash * .6f);

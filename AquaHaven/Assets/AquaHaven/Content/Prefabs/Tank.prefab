@@ -796,6 +796,11 @@ MonoBehaviour:
   eelSwim: {fileID: 21300000, guid: fb361f9ea31d45e5bd30c12566382b57, type: 3}
   eelCoil: {fileID: 21300000, guid: 890e631c470a46d08d0dcdf035ac61ee, type: 3}
   eelStartled: {fileID: 21300000, guid: 1fa07a0d7d424f81a87682243fd44abc, type: 3}
+  bites:
+  - {fileID: 21300000, guid: c5b1e0a7d2f64b8e9a3d6f1027c84e51, type: 3}
+  - {fileID: 21300000, guid: d7a2f3b84c9e4d10b6e58f2a91d03c62, type: 3}
+  - {fileID: 21300000, guid: e8c4b5d96fa14e23a7f1906b3ce25d73, type: 3}
+  - {fileID: 21300000, guid: f9d6c7ea81b34f54b8a2017c4df36e84, type: 3}
   strong:
   - {fileID: 21300000, guid: f086580463ac43bcb67a4e31de35e2b4, type: 3}
   - {fileID: 21300000, guid: 8c8f7f5a5ce9479cb3716f4cd366695e, type: 3}
