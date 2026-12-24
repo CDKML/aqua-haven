@@ -57,7 +57,7 @@ namespace AquaHaven
             TreasureArrived?.Invoke(t.pos);
         }
 
-        void ScheduleTreasure() => State.treasureIn = Mathf.Max(Step, rules.TreasureGap(RandomUnit()));
+        void ScheduleTreasure() => State.treasureIn = Mathf.Max(Step, rules.TreasureGap(RandomUnit()) * TreasureWait);
 
         // A tap or swipe that passes near the shell takes it; the shell is larger than a coin, so the reach is too.
         bool SweepTreasure(Vector2 from, Vector2 line, float length2, float radius)

@@ -83,6 +83,8 @@ namespace AquaHaven
         {
             const float step = 330;
             leaderboard.gameObject.SetActive(game.OffersLeaderboard);
+            // With the first aquarium, like the daily shell.
+            research.gameObject.SetActive(System.Array.IndexOf(tanksSaved, true) >= 0);
             int shown = 0, at = 0;
             foreach (var button in footer) if (button.gameObject.activeSelf) shown++;
             float fit = width > 0 ? Mathf.Min(1, width / (shown * step - 20)) : 1;

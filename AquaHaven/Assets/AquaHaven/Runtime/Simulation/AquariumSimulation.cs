@@ -212,7 +212,7 @@ namespace AquaHaven
                 }
                 // It waits for a new player (#245).
                 if (Guiding && d.floor > 0) continue;
-                if (d.pos.y <= -3 && (d.floor += Step) >= rules.FloorLife)
+                if (d.pos.y <= -3 && (d.floor += Step) >= CoinLife)
                 {
                     d.active = false;
                     CoinFaded?.Invoke();
@@ -244,6 +244,7 @@ namespace AquaHaven
             sources[0] = new AuraSystem.Source(State.lumiPos, LumiRadius, LumiCaught ? 0 : LumiBoost);
             foreach (var fish in State.fish) UpdateFish(fish);
             UpdateKeepsake();
+            UpdateTula();
             UpdateStarvation();
             UpdateStats();
             if (!Guiding) UpdateTreasure();
@@ -360,7 +361,7 @@ namespace AquaHaven
             int slot = SpawnAt(State.coins, f.pos);
             if (slot < 0) return false;
             // A fully grown, content Goldie now and then makes a pearl instead (#27); Lumi speeds coins, not pearls.
-            if (f.stage >= FinalStage && Content(f) && RandomUnit() < rules.PearlChance) State.coins[slot].tier = Drop.Pearl;
+            if (f.stage >= FinalStage && Content(f) && RandomUnit() < PearlChance) State.coins[slot].tier = Drop.Pearl;
             // A coin made right by Chomper pops out of his reach, away from him (#95).
             var c = NearestChomper(f.pos);
             float near = rules.ChomperStealRadius * 2;
