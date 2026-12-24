@@ -1,5 +1,14 @@
 # Prototype decisions · 2026-12-13
 
+## The phone says when research is finished (#366)
+
+Asked for by the owner on 2026-12-24. It is the only notification in the game.
+
+- **Only for research.** The player started it and chose to wait. No reminders to come back, no offers, no hungry fish.
+- **Planned on the phone.** No push service or server, and it works offline.
+- **Asked once, after starting an investigation,** where it is clear what it is for. A no is final and changes nothing else.
+- **Not to the second.** An exact alarm needs a permission that Google keeps for clocks and calendars.
+
 ## The leaderboard is a table inside the game (#324)
 
 Chosen by the owner on 2026-12-24. It replaces the Google Play Games boards of #300, which open in portrait over a landscape game and which few players use.

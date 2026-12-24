@@ -11,6 +11,8 @@ namespace AquaHaven
         // Tests move the clock on.
         public static long ClockAhead { get; set; }
         public static long ResearchNow => Research.SecondsOf(DateTime.UtcNow) + ClockAhead;
+        // The phone says when one is finished, also with the game closed (#366).
+        public static INotices Notices;
         float researchLook = 5;
         bool researchTold;
 
@@ -19,6 +21,8 @@ namespace AquaHaven
             Research = new Research(store != null);
             ReadPurses(store != null ? Application.persistentDataPath : null);
             ApplyResearch();
+            if (store != null) Notices ??= new PhoneNotices();
+            PlanNotice();
             Simulation.TulaFound += _ => sound.ShellOpens();
         }
 
@@ -93,9 +97,25 @@ namespace AquaHaven
             {
                 bool paid = PayResearch(Research.Price);
                 sound.Purchase(paid);
-                if (paid) Research.Start(now);
+                if (paid)
+                {
+                    Research.Start(now);
+                    // Asked here, where it is clear what it is for.
+                    Notices?.Ask();
+                }
                 else hud.ResearchTooDear();
             }
+            PlanNotice();
+        }
+
+        // Also on every launch: the language, the clock or a restarted phone may have changed it.
+        void PlanNotice()
+        {
+            if (Notices == null) return;
+            long left = Research.Left(ResearchNow);
+            if (left > 0) Notices.Plan(Say("Research"), Say("Research ready!"),
+                Say("{0} \u00b7 Tap to collect", CoveHud.StudyName((Study)Research.Done)), left);
+            else Notices.Cancel();
         }
 
         void WatchResearch(float dt)

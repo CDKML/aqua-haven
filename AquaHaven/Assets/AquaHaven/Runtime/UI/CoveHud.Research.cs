@@ -117,7 +117,7 @@ namespace AquaHaven
             _ => view.KeepsakeSprite((int)Keepsake.Lantern),
         };
 
-        static string StudyName(Study study) => study switch
+        public static string StudyName(Study study) => study switch
         {
             Study.Currents => Say("Slow currents"),
             Study.Pearls => Say("Pearl lore"),
