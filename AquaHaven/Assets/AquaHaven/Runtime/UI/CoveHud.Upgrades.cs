@@ -5,7 +5,7 @@ using static AquaHaven.Words;
 namespace AquaHaven
 {
     // The upgrade shop (#114): a panel over the frozen tank with the balance, a tab per group that has something open
-    // (Food, Koro, Lumi, Bloo, Reef) and a row per upgrade. Each row says what the next level changes, now → next, and its price
+    // (Food, Koro, Lumi, Bloo, Reef, Momo) and a row per upgrade. Groups still to come show dimmed with a padlock (#333). Each row says what the next level changes, now → next, and its price
     // pill buys it; a dim pill can't be afforded yet, and "Max" means the top level. Text changes only on open, on a
     // tab press and on a purchase.
     public sealed partial class CoveHud
@@ -26,7 +26,7 @@ namespace AquaHaven
 
         static readonly Upgrade[][] TabUpgrades =
         {
-            new[] { Upgrade.Food },
+            new[] { Upgrade.Food, Upgrade.Meals },
             new[] { Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense },
             new[] { Upgrade.LumiRadius, Upgrade.LumiBoost },
             new[] { Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower },
@@ -38,15 +38,22 @@ namespace AquaHaven
         static readonly Color PriceReady = new Color(.07f, .22f, .29f), PriceShort = new Color(.07f, .22f, .29f, .45f);
         // Matches the builder's tab spacing.
         const float TabStep = 236;
+        const int ReefTab = 4;
         int upgradeTab;
         // A dot on every tab that has something to buy right now (#320).
         GameObject[] tabDots;
+        // What is still to come (#333): a padlock on the tab, and rows that say what opens them.
+        GameObject[] tabLocks;
+        static readonly Color TabAhead = new Color(.45f, .55f, .6f);
+        // The level each row is on (#322), at the right of its name.
+        Text[] upgradeLevels;
         static readonly Color TabDot = new Color(.93f, .33f, .27f);
         public bool UpgradeTabDot(int tab) => tabDots != null && tabDots[tab].activeSelf;
 
         public bool UpgradesShowing => upgradeShop && upgradeShop.activeSelf;
         public int UpgradeTab => upgradeTab;
         public bool UpgradeTabShowing(int tab) => upgradeTabs[tab].gameObject.activeSelf;
+        public bool UpgradeTabLocked(int tab) => tabLocks != null && tabLocks[tab].activeSelf;
         public int UpgradeRowsShown
         {
             get
@@ -98,7 +105,7 @@ namespace AquaHaven
 
         void ChooseTab(int tab)
         {
-            if (!TabOpen(tab)) return;
+            if (!TabOpen(tab) && !TabComing(tab)) return;
             upgradeTab = tab;
             DrawShop();
         }
@@ -107,6 +114,61 @@ namespace AquaHaven
         {
             foreach (var upgrade in TabUpgrades[tab]) if (game.Simulation.UpgradeOpen(upgrade)) return true;
             return false;
+        }
+
+        // Not open yet, but this aquarium will have it.
+        bool TabComing(int tab) => game.Simulation.Ecosystem && !TabOpen(tab) && tab > 0 && (tab != ReefTab || game.Simulation.Mode.IsAdventure());
+
+        // What opens a tab still to come: a goal, or buying the helper it belongs to.
+        string Opener(int tab)
+        {
+            var sim = game.Simulation;
+            var (unlock, ready, name) = tab switch
+            {
+                1 => (MissionUnlock.Koro, sim.KoroUnlocked, "Koro"),
+                2 => (MissionUnlock.Lumi, sim.LumiUnlocked, "Lumi"),
+                3 => (MissionUnlock.Bloo, sim.BlooUnlocked, "Bloo"),
+                ReefTab => (MissionUnlock.Chomper, false, ""),
+                _ => (MissionUnlock.Momo, sim.MomoUnlocked, "Momo"),
+            };
+            if (ready) return Say("First: buy {0}", name);
+            for (int i = 0; sim.Missions != null && i < sim.Missions.Count; i++)
+                if ((sim.Missions[i].grants & unlock) != 0) return Say("First: {0}", Say(sim.Missions[i].goal));
+            return Say("Comes later, as your aquarium grows");
+        }
+
+        void DrawTabLocks()
+        {
+            if (tabLocks == null)
+            {
+                tabLocks = new GameObject[upgradeTabs.Length];
+                for (int i = 0; i < tabLocks.Length; i++)
+                {
+                    var badge = Picture("Lock", upgradeTabs[i].transform, padlock ? padlock : padlock = Padlock(128), 0, 0, 46, 46);
+                    badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = Vector2.one;
+                    badge.rectTransform.anchoredPosition = new Vector2(-14, -12);
+                    tabLocks[i] = badge.gameObject;
+                }
+            }
+            for (int i = 0; i < tabLocks.Length; i++) tabLocks[i].SetActive(TabComing(i));
+        }
+
+        void DrawLevel(int row, Upgrade upgrade, int level)
+        {
+            if (upgradeLevels == null)
+            {
+                upgradeLevels = new Text[upgradeRows.Length];
+                for (int i = 0; i < upgradeLevels.Length; i++)
+                {
+                    var text = upgradeLevels[i] = Instantiate(upgradeNames[i], upgradeNames[i].transform.parent);
+                    text.name = "Level";
+                    text.alignment = TextAnchor.MiddleRight;
+                    text.fontSize = text.resizeTextMaxSize = Mathf.RoundToInt(upgradeNames[i].fontSize * .75f);
+                    text.color = new Color(text.color.r, text.color.g, text.color.b, .75f);
+                }
+            }
+            // Restoring already says its stage.
+            upgradeLevels[row].text = upgrade == Upgrade.Reef ? "" : Say("Level {0} / {1}", level, rules.UpgradeLevels(upgrade) - 1);
         }
 
         bool TabAffordable(int tab)
@@ -141,27 +203,29 @@ namespace AquaHaven
         void DrawShop()
         {
             DrawTabDots();
+            DrawTabLocks();
             var sim = game.Simulation;
             upgradeWallet.text = state.balance.ToString("N0", Numbers);
             int shown = 0;
-            for (int i = 0; i < upgradeTabs.Length; i++) if (TabOpen(i)) shown++;
+            for (int i = 0; i < upgradeTabs.Length; i++) if (TabOpen(i) || TabComing(i)) shown++;
             int slot = 0;
             // Six tabs only fit a little closer together (#280).
             float step = shown > 5 ? 200 : TabStep;
             for (int i = 0; i < upgradeTabs.Length; i++)
             {
-                bool open = TabOpen(i);
-                upgradeTabs[i].gameObject.SetActive(open);
-                if (!open) continue;
+                bool open = TabOpen(i), coming = TabComing(i);
+                upgradeTabs[i].gameObject.SetActive(open || coming);
+                if (!open && !coming) continue;
                 var rect = (RectTransform)upgradeTabs[i].transform;
                 rect.anchoredPosition = new Vector2((slot++ - (shown - 1) * .5f) * step, rect.anchoredPosition.y);
                 rect.localScale = Vector3.one * (step / TabStep);
-                upgradeTabs[i].targetGraphic.color = i == upgradeTab ? TabChosen : TabOther;
+                upgradeTabs[i].targetGraphic.color = i == upgradeTab ? TabChosen : open ? TabOther : TabAhead;
             }
             var list = TabUpgrades[upgradeTab];
+            string opener = TabComing(upgradeTab) ? Opener(upgradeTab) : null;
             for (int row = 0; row < upgradeRows.Length; row++)
             {
-                bool used = row < list.Length && sim.UpgradeOpen(list[row]);
+                bool used = row < list.Length && (opener != null || sim.UpgradeOpen(list[row]));
                 upgradeRows[row].SetActive(used);
                 if (!used) continue;
                 var upgrade = list[row];
@@ -173,6 +237,10 @@ namespace AquaHaven
                     : palace ? KingdomStage(level, rules.PalacePath)
                     : InKingdom && upgrade == Upgrade.KoroSpeed ? SpeedDetail(level, price <= 0, sim.PalacePath) : InForest && upgrade == Upgrade.LumiRadius
                     ? GlowDetail(level, price <= 0, sim.KelpReach) : UpgradeDetail(rules, upgrade, level);
+                // Locked, the row says what opens it (#322).
+                if (sim.UpgradeLock(upgrade) is { } need) upgradeDetails[row].text = Say("First: {0}, level {1}", UpgradeName(need.upgrade), need.level);
+                if (opener != null) upgradeDetails[row].text = opener;
+                DrawLevel(row, upgrade, level);
                 upgradePrices[row].text = price > 0 ? price.ToString(Numbers) : upgrade == Upgrade.Reef ? Say("Done") : Say("Max");
                 // The coin beside the price goes away at the top level.
                 upgradePrices[row].transform.parent.GetChild(0).gameObject.SetActive(price > 0);
@@ -185,6 +253,7 @@ namespace AquaHaven
         public static string UpgradeName(Upgrade upgrade) => upgrade switch
         {
             Upgrade.Food => Say("Food limit"),
+            Upgrade.Meals => Say("Richer food"),
             Upgrade.KoroSpeed or Upgrade.MomoSpeed => Say("Swim speed"),
             Upgrade.MomoRest => Say("Rest between meals"),
             Upgrade.MomoSense => Say("Notices hunger"),
@@ -209,6 +278,9 @@ namespace AquaHaven
                     return !top ? Say("{0} → {1} pellets in the water at once", Number(now), Number(next))
                         : now == 1 ? Say("{0} pellet in the water at once", Number(now))
                         : Say("{0} pellets in the water at once", Number(now));
+                case Upgrade.Meals:
+                    return top ? Say("Full for {0} s, fewer meals to grow", Number(now))
+                        : Say("Full for {0} → {1} s, fewer meals to grow", Number(now), Number(next));
                 case Upgrade.MomoRest:
                     return top ? Say("{0} s between meals", Number(now)) : Say("{0} → {1} s between meals", Number(now), Number(next));
                 case Upgrade.MomoSense:

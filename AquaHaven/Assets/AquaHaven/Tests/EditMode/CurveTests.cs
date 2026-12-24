@@ -21,7 +21,7 @@ namespace AquaHaven.Tests
         static readonly Upgrade[] All =
         {
             Upgrade.Food, Upgrade.KoroSpeed, Upgrade.KoroPickup, Upgrade.KoroSense, Upgrade.LumiRadius, Upgrade.LumiBoost,
-            Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower,
+            Upgrade.BlooRange, Upgrade.BlooRecharge, Upgrade.BlooPower, Upgrade.Meals,
         };
 
         // Minutes until the first upgrade, half of them, and all of them.
@@ -53,7 +53,7 @@ namespace AquaHaven.Tests
                 var next = Upgrade.Food;
                 int price = int.MaxValue;
                 foreach (var u in All)
-                    if (sim.UpgradeOpen(u) && sim.UpgradePrice(u) > 0 && sim.UpgradePrice(u) < price) price = sim.UpgradePrice(next = u);
+                    if (sim.UpgradeOpen(u) && sim.UpgradeLock(u) == null && sim.UpgradePrice(u) > 0 && sim.UpgradePrice(u) < price) price = sim.UpgradePrice(next = u);
                 if (price == int.MaxValue || state.balance < price + 20 || !sim.BuyUpgrade(next)) continue;
                 bought++;
                 if (bought == 1) first = tick / 3600f;

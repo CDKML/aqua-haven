@@ -43,7 +43,7 @@ namespace AquaHaven
 
         // Meals still to go before the first Goldie grows, and coins to take in the Earn step.
         public int GuideLeft => Guide == GuideStep.Grow && State.fish.Count > 0
-            ? Mathf.Max(1, rules.Meals(1) - State.fish[0].meals) : Mathf.Max(0, State.guideCoins + GuideCoins - State.collected);
+            ? Mathf.Max(1, MealsToGrow(1) - State.fish[0].meals) : Mathf.Max(0, State.guideCoins + GuideCoins - State.collected);
 
         void UpdateGuide()
         {
@@ -68,7 +68,7 @@ namespace AquaHaven
                     }
                     first.fullness = Mathf.Min(first.fullness, GuideFullness);
                     // It grows with its last meal, without the usual wait.
-                    if (first.meals >= rules.Meals(1)) first.age = Mathf.Max(first.age, rules.Age(1));
+                    if (first.meals >= MealsToGrow(1)) first.age = Mathf.Max(first.age, rules.Age(1));
                     return;
                 case GuideStep.Earn:
                     if (GuideLeft == 0) Next();

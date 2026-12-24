@@ -32,8 +32,9 @@ namespace AquaHaven
             tab.onClick = new Button.ButtonClickedEvent();
             tab.GetComponentInChildren<Text>(true).text = "Momo";
             Redraw(tab);
-            System.Array.Resize(ref upgradeSprites, (int)Upgrade.MomoSense + 1);
+            System.Array.Resize(ref upgradeSprites, (int)Upgrade.Meals + 1);
             upgradeSprites[(int)Upgrade.MomoSpeed] = upgradeSprites[(int)Upgrade.MomoRest] = upgradeSprites[(int)Upgrade.MomoSense] = view.MomoPortrait;
+            upgradeSprites[(int)Upgrade.Meals] = Picture(Pic.Grown);
         }
 
         // Her lesson (#295): she shows whom she feeds, then what it costs, then how she can help more.
