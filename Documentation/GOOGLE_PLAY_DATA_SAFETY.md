@@ -136,3 +136,9 @@ Reusable is outside AquaHaven and changes no declarations, player data, permissi
 ## Research art (#336)
 
 Original local vector sprites only. No permissions, data use, SDK, ratings or listing changes. Review new screenshots if these creatures appear in a later listing.
+
+### Store artwork review · #356
+
+| Scope | Evidence | Before upload |
+| --- | --- | --- |
+| English and Spanish screenshots | [14 localized Unity captures](GooglePlay/Next/Contact.jpg) with separate caption frames. Existing AI-assisted in-game artwork appears throughout. No new data flows, SDK or permissions. | Owner reviews captions, alt text and per-image AI labels. Captured at 0.2.26, the version sent for review. Retain the existing icon and feature graphic. No upload or label change made here. |
