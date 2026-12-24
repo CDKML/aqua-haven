@@ -309,24 +309,5 @@ namespace AquaHaven
             // Nothing to report about a player without a name.
             row.report.gameObject.SetActive(!own && name != "");
         }
-
-        // The buttons under the aquariums, side by side; narrow screens shrink them together.
-        void PlaceFooter(float width)
-        {
-            const float step = 330;
-            leaderboard.gameObject.SetActive(game.OffersLeaderboard);
-            // With the first aquarium, like the daily shell.
-            research.gameObject.SetActive(System.Array.IndexOf(tanksSaved, true) >= 0);
-            int shown = 0, at = 0;
-            foreach (var button in footer) if (button.gameObject.activeSelf) shown++;
-            float fit = width > 0 ? Mathf.Min(1, width / (shown * step - 20)) : 1;
-            foreach (var button in footer)
-            {
-                if (!button.gameObject.activeSelf) continue;
-                var box = (RectTransform)button.transform;
-                box.localScale = Vector3.one * fit;
-                box.anchoredPosition = new Vector2((at++ - (shown - 1) * .5f) * step * fit, -350);
-            }
-        }
     }
 }

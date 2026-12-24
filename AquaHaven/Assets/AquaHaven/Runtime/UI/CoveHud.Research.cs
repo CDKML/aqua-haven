@@ -4,20 +4,27 @@ using static AquaHaven.Words;
 
 namespace AquaHaven
 {
-    // The research window (#326), from a button on the start screen that says how long is left and carries a dot when
-    // there is something to do. One row per investigation: finished, running, next, or still locked further down the road.
+    // The research window (#326), from a card on the start screen that says how long is left and carries a dot when
+    // there is something to do. Starting one costs coins (#347). One row per investigation: finished, running, next, or still locked further down the road.
     public sealed partial class CoveHud
     {
-        const float StudyTop = 206, StudyStep = 110;
+        const float StudyTop = 200, StudyStep = 110, DearTime = 4;
+        static readonly Color StudyDear = new Color(.66f, .68f, .62f);
         GameObject researchPanel, researchDot;
         Button research, researchGo;
-        Image[] studyPictures, studyLocks;
-        Text[] studyNames, studyNotes, studyStates;
+        Image researchPicture, researchFace;
+        Color researchGold;
+        Text researchNote, researchWords, researchWallet;
+        Image[] studyPictures, studyLocks, studyCoins;
+        Text[] studyNames, studyNotes, studyStates, studyPrices;
+        float researchDearAt = -9;
 
         public bool ResearchShowing => researchPanel && researchPanel.activeSelf;
         public bool ResearchOffered => research && research.gameObject.activeSelf;
         public bool ResearchDotShowing => researchDot && researchDot.activeSelf;
-        public string ResearchLabel => research.GetComponentInChildren<Text>().text;
+        public string ResearchLabel => researchNote.text;
+        public string ResearchWords => researchWords.text;
+        public string StudyPrice(int row) => studyPrices[row].enabled ? studyPrices[row].text : null;
         public string StudyText(int row) => $"{studyNames[row].text} | {studyNotes[row].text} | {StudyState(row)}";
         string StudyState(int row) => row == game.Research.Done && researchGo.gameObject.activeSelf
             ? researchGo.GetComponentInChildren<Text>().text : studyStates[row].text;
@@ -25,16 +32,21 @@ namespace AquaHaven
 
         void BuildResearch(Text title)
         {
-            var plate = Question("Research window", title, "Research", "Start an investigation and come back later. It goes on while the game is closed.",
-                870, 372, 304, 44);
+            var plate = Question("Research window", title, "Research", "", 880, 380, 304, 66);
             researchPanel = plate.parent.gameObject;
-            plate.Find("Explanation").GetComponent<Text>().fontSize = 26;
+            researchWords = plate.Find("Explanation").GetComponent<Text>();
+            researchWords.fontSize = researchWords.resizeTextMaxSize = 26;
+            Picture("Coin", plate, Picture(Pic.Coin), 312, 384, 46, 46);
+            researchWallet = Caption(plate, "", 404, 382, 130, 50, 34);
+            researchWallet.alignment = TextAnchor.MiddleLeft;
             int rows = Research.Minutes.Length;
             studyPictures = new Image[rows];
             studyLocks = new Image[rows];
             studyNames = new Text[rows];
             studyNotes = new Text[rows];
             studyStates = new Text[rows];
+            studyPrices = new Text[rows];
+            studyCoins = new Image[rows];
             for (int i = 0; i < rows; i++)
             {
                 float y = StudyTop - i * StudyStep;
@@ -46,11 +58,23 @@ namespace AquaHaven
                 studyNames[i].alignment = studyNotes[i].alignment = TextAnchor.MiddleLeft;
                 studyStates[i] = Caption(plate, "", 365, y, 220, 48, 30);
             }
-            ShareButton(plate, "Start", 220, 88, 365, StudyTop, PressResearch);
+            ShareButton(plate, "Start", 236, 104, 365, StudyTop, PressResearch);
             Gold(plate);
             researchGo = plate.GetChild(plate.childCount - 1).GetComponent<Button>();
-            ShareButton(plate, "Got it", 300, 88, 0, -368, () => { game.Sound.Click(); ShowResearch(false); });
+            researchFace = researchGo.transform.Find("Face").GetComponent<Image>();
+            researchGold = researchFace.color;
+            // After the button, so the price is readable on it.
+            for (int i = 0; i < rows; i++)
+            {
+                float y = StudyTop - i * StudyStep - 22;
+                studyCoins[i] = Picture("Price coin", plate, Picture(Pic.Coin), 322, y, 34, 34);
+                studyPrices[i] = Caption(plate, "", 396, y, 104, 40, 29);
+                studyPrices[i].alignment = TextAnchor.MiddleLeft;
+                studyPrices[i].fontStyle = FontStyle.Bold;
+            }
+            ShareButton(plate, "Got it", 300, 88, 0, -376, () => { game.Sound.Click(); ShowResearch(false); });
 
+            research = SmallCard("Research", Say("Research"), () => { game.Sound.Click(); ShowResearch(true); }, out researchNote, out researchPicture);
             if (!upgradeBadge) return;
             researchDot = Instantiate(upgradeBadge, research.transform);
             var box = (RectTransform)researchDot.transform;
@@ -61,11 +85,20 @@ namespace AquaHaven
             if (researchDot.TryGetComponent(out Image image)) image.color = TabDot;
         }
 
-        // Made with the start screen, before the button it copies turns red.
-        void ResearchButton() => research = StartButton("Research", Say("Research"), () => { game.Sound.Click(); ShowResearch(true); });
+        // The coins do not reach: say so where the player is looking.
+        public void ResearchTooDear() => researchDearAt = Time.unscaledTime;
+
+        static string TankName(GameMode mode) => mode switch
+        {
+            GameMode.Adventure => Say("Sunlit Cove"),
+            GameMode.Forest => Say("Emerald Forest"),
+            GameMode.Kingdom => Say("Forgotten Kingdom"),
+            _ => Say("Relaxed Cove"),
+        };
 
         public void ShowResearch(bool active)
         {
+            researchDearAt = -9;
             ShowQuestion(researchPanel, active);
             DrawResearch();
         }
@@ -103,14 +136,30 @@ namespace AquaHaven
             var known = game.Research;
             long now = CoveGame.ResearchNow, left = known.Left(now);
             bool ready = known.Ready(now), go = ready || (!known.Running && !known.Complete);
-            string label = ready ? Say("Research ready!") : known.Running ? Say("Research: {0}", Research.Duration(left)) : Say("Research");
-            var text = research.GetComponentInChildren<Text>();
-            if (text.text != label) text.text = label;
-            if (researchDot && researchDot.activeSelf != go) researchDot.SetActive(go);
+            var study = (Study)Mathf.Min(known.Done, Research.Minutes.Length - 1);
+            Set(researchNote, ready ? Say("Research ready!") : known.Complete ? Say("Done")
+                : known.Running ? StudyName(study) + "  \u00b7  " + Research.Clock(left) : StudyName(study));
+            researchPicture.sprite = StudyPicture(study);
+            // Only when a tap would do something.
+            bool dot = ready || game.CanResearch;
+            if (researchDot && researchDot.activeSelf != dot) researchDot.SetActive(dot);
             if (!ResearchShowing) return;
+            float dear = Time.unscaledTime - researchDearAt;
+            Set(researchWallet, game.ResearchPurse.ToString("N0", Numbers));
+            Set(researchWords, Say(dear < DearTime ? "Not enough coins in {0} yet. Play a little more and come back!"
+                : "Paid with the coins of {0}. It goes on while the game is closed.", TankName(CoveGame.Mode)));
+            researchWords.color = dear < DearTime ? WalletShort : Cream;
+            float lacking = 1 - Mathf.Clamp01(dear / WalletShakes);
+            researchWallet.color = Color.Lerp(Cream, WalletShort, lacking * 2);
+            researchWallet.rectTransform.anchoredPosition = new Vector2(404 + (state.reducedMotion ? 0 : 9 * lacking * Mathf.Sin(Time.unscaledTime * 55)), 382);
             for (int i = 0; i < studyNames.Length; i++)
             {
-                bool ahead = i > known.Done;
+                bool ahead = i > known.Done, priced = ahead || (i == known.Done && !known.Running);
+                studyPrices[i].enabled = studyCoins[i].enabled = priced;
+                if (priced) Set(studyPrices[i], Research.Prices[i].ToString("N0", Numbers));
+                studyPrices[i].color = ahead ? new Color(Cream.r, Cream.g, Cream.b, .6f) : researchGo.GetComponentInChildren<Text>(true).color;
+                studyCoins[i].color = ahead ? new Color(1, 1, 1, .6f) : Color.white;
+                studyStates[i].rectTransform.anchoredPosition = new Vector2(365, StudyTop - i * StudyStep + (priced ? 20 : 0));
                 studyLocks[i].enabled = ahead;
                 studyPictures[i].color = ahead ? LockedTint : Color.white;
                 studyNames[i].color = new Color(Cream.r, Cream.g, Cream.b, ahead ? .6f : 1);
@@ -118,12 +167,16 @@ namespace AquaHaven
                 Set(studyNames[i], StudyName((Study)i));
                 Set(studyNotes[i], StudyNote((Study)i));
                 Set(studyStates[i], i < known.Done ? Say("Done") : ahead ? Research.Duration(Research.Minutes[i] * 60L)
-                    : go ? "" : Research.Duration(left));
+                    : go ? "" : Research.Clock(left));
             }
             if (researchGo.gameObject.activeSelf != go) researchGo.gameObject.SetActive(go);
             if (!go) return;
             ((RectTransform)researchGo.transform).anchoredPosition = new Vector2(365, StudyTop - known.Done * StudyStep);
-            Set(researchGo.GetComponentInChildren<Text>(), ready ? Say("Collect") : Say("Start: {0}", Research.Duration(Research.Minutes[known.Done] * 60L)));
+            researchFace.color = ready || game.CanResearch ? researchGold : StudyDear;
+            var label = researchGo.GetComponentInChildren<Text>();
+            label.rectTransform.anchoredPosition = new Vector2(0, ready ? 2 : 18);
+            label.fontSize = label.resizeTextMaxSize = ready ? 32 : 26;
+            Set(label, ready ? Say("Collect") : Say("Start: {0}", Research.Duration(Research.Minutes[known.Done] * 60L)));
         }
 
         static void Set(Text text, string words)

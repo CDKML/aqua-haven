@@ -1376,16 +1376,25 @@ namespace AquaHaven.Tests
             CollectionAssert.Contains(System.Array.ConvertAll(forestCard.GetComponentsInChildren<Text>(), t => t.text), "Complete Sunlit Cove to unlock");
             Assert.True(forestCard.transform.Find("Face/Lock").gameObject.activeSelf, "a padlock (#217)");
             Assert.False(adventureCard.transform.Find("Face/Lock").gameObject.activeSelf);
-            // #164: leaving the game from the mode choice; pressing it would end the test run, so only its place is checked.
+            // #347: six cards at most, and everything else behind one button.
+            var hudNow = Object.FindFirstObjectByType<CoveHud>();
+            Assert.Null(GameObject.Find("Exit"));
+            Press("Start menu");
+            Assert.True(hudNow.StartMenuShowing);
+            Assert.False(hudNow.StartIsQuiet);
+            Assert.NotNull(GameObject.Find("How to play"));
+            Assert.NotNull(GameObject.Find("Language"));
+            yield return Capture("StartMenuPhone",848,477);
+            // #164: leaving the game from here; pressing it would end the test run.
             var exit = GameObject.Find("Exit");
             Assert.NotNull(exit, "the start screen has an exit button");
             Assert.AreEqual("Exit game", exit.GetComponentInChildren<Text>().text);
             Assert.True(exit.GetComponent<Button>().IsInteractable());
-            Assert.Less(exit.transform.position.y, coveCard.transform.position.y, "below the mode cards");
+            Press("Close");
+            Assert.False(hudNow.StartMenuShowing);
             yield return Capture("Start",1600,900);
             yield return Capture("StartPhone",848,477);
             // #217: a test build can open every tank, and lock them again.
-            var hudNow = Object.FindFirstObjectByType<CoveHud>();
             game.ToggleAllTanks();
             Assert.True(forestCard.GetComponent<Button>().interactable && CoveGame.KingdomOpen);
             Assert.False(forestCard.transform.Find("Face/Lock").gameObject.activeSelf);
@@ -1441,6 +1450,7 @@ namespace AquaHaven.Tests
             CoveGame.Launched = false;
             yield return SceneManager.LoadSceneAsync("SunlitCove");
             yield return null;
+            Object.FindFirstObjectByType<CoveHud>().ShowStartMenu(true);
             var button = GameObject.Find("Language").GetComponent<Button>();
             Assert.AreEqual("English", button.GetComponentInChildren<Text>().text, "the language in use");
             button.onClick.Invoke();
@@ -1453,7 +1463,9 @@ namespace AquaHaven.Tests
             view = Object.FindFirstObjectByType<TankView>();
             var hud = Object.FindFirstObjectByType<CoveHud>();
             Assert.True(hud.AtStart, "back on the start screen");
+            hud.ShowStartMenu(true);
             Assert.AreEqual(Words.Name(language), GameObject.Find("Language").GetComponentInChildren<Text>().text);
+            hud.ShowStartMenu(false);
             var english = new System.Collections.Generic.List<string>();
             var cut = new System.Collections.Generic.List<string>();
 
@@ -1486,6 +1498,9 @@ namespace AquaHaven.Tests
 
             Words.Untranslated.Clear();
             yield return Look("Start");
+            hud.ShowStartMenu(true);
+            yield return Look("StartMenu");
+            hud.ShowStartMenu(false);
             hud.ShowLanguages(true);
             yield return Look("Languages");
             hud.ShowLanguages(false);
@@ -1500,6 +1515,11 @@ namespace AquaHaven.Tests
             hud.ShowStory(false);
             hud.ShowStart(true, new[] { true, true, false, false }, false, false);
             yield return Look("StartShell");
+            hud.ShowResearch(true);
+            yield return Look("Research");
+            hud.PressResearch();
+            yield return Look("ResearchDear");
+            hud.ShowResearch(false);
             hud.ShowShell(true);
             yield return Look("ShellReady");
             GameObject.Find("Open it!").GetComponent<Button>().onClick.Invoke();
@@ -2614,19 +2634,41 @@ namespace AquaHaven.Tests
             yield return null;
             yield return null;
             Assert.True(hud.ResearchOffered);
+            State.balance = 149;
+            yield return null;
+            Assert.False(hud.ResearchDotShowing, "nothing it can pay for");
+            hud.ShowResearch(true);
+            hud.PressResearch();
+            yield return null;
+            Assert.False(game.Research.Running);
+            Assert.AreEqual(149, State.balance);
+            StringAssert.StartsWith("Not enough coins in Sunlit Cove", hud.ResearchWords);
+            yield return Capture("ResearchDearPhone",848,477);
+            hud.ShowResearch(false);
+            State.balance = 9000;
+            yield return null;
             Assert.True(hud.ResearchDotShowing, "something to start");
-            Assert.AreEqual(GameObject.Find("How to play").transform.Find("Face").GetComponent<Image>().color,
+            Assert.AreEqual(GameObject.Find("Cove mode").transform.Find("Face").GetComponent<Image>().color,
                 GameObject.Find("Research").transform.Find("Face").GetComponent<Image>().color, "like its neighbours");
             yield return Capture("StartResearchPhone",848,477);
             hud.ShowResearch(true);
             yield return null;
             Assert.AreEqual("Slow currents | Coins stay on the sand 50% longer | Start: 20 min", hud.StudyText(0));
             StringAssert.EndsWith("| 8 h", hud.StudyText(2));
+            Assert.AreEqual("150", hud.StudyPrice(0));
+            Assert.AreEqual("1,000", hud.StudyPrice(2));
             yield return Capture("ResearchPhone",848,477);
             hud.PressResearch();
             yield return null;
             Assert.False(hud.ResearchDotShowing);
-            Assert.AreEqual("Research: 20 min", hud.ResearchLabel);
+            Assert.AreEqual(8850, State.balance, "paid by the aquarium played last");
+            Assert.Null(hud.StudyPrice(0), "already paid");
+            StringAssert.IsMatch("^Slow currents .* (20:00|19:5\\d)$", hud.ResearchLabel);
+            CoveGame.ClockAhead += 5;
+            yield return null;
+            StringAssert.IsMatch("^Slow currents .* 19:5\\d$", hud.ResearchLabel);
+            StringAssert.IsMatch("19:5\\d$", hud.StudyText(0));
+            yield return Capture("ResearchRunningPhone",848,477);
             for (int i = 0; i < 3; i++)
             {
                 if (!game.Research.Running) hud.PressResearch();

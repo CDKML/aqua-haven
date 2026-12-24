@@ -14,7 +14,7 @@ namespace AquaHaven
 
         // The start screen with nothing open over it.
         public bool StartIsQuiet => AtStart && !UpdateShowing && !AgeShowing && !ShareShowing && !HelpShowing && !StoryShowing
-            && !LanguagesShowing && !ShellShowing && !LeaderboardShowing;
+            && !LanguagesShowing && !ShellShowing && !ResearchShowing && !StartMenuShowing && !LeaderboardShowing;
 
         void BuildUpdate(Text title)
         {

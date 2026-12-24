@@ -34,6 +34,19 @@ namespace AquaHaven
                 new Vector2(.14f, .07f), new Vector2(0, -.02f), new Vector2(0, -.15f)),
             (p - new Vector2(0, -.35f)).magnitude - .07f));
 
+        public static Sprite Bars => Get("Bars", p => Mathf.Min(Lines(p, new Vector2(-.34f, 0), new Vector2(.34f, 0)),
+            Mathf.Min(Lines(p, new Vector2(-.34f, .26f), new Vector2(.34f, .26f)), Lines(p, new Vector2(-.34f, -.26f), new Vector2(.34f, -.26f)))));
+
+        // A cup with two handles on a foot.
+        public static Sprite Trophy => Get("Trophy", p =>
+        {
+            float x = Mathf.Abs(p.x), side = p.y > .12f ? .23f : .23f * Mathf.Sqrt(Mathf.Clamp01((p.y + .12f) / .24f));
+            float cup = Mathf.Max(Mathf.Max(p.y - .4f, -.12f - p.y), x - side);
+            float handle = Mathf.Max(Mathf.Abs((new Vector2(x, p.y) - new Vector2(.24f, .2f)).magnitude - .15f) - .035f, .2f - x);
+            float stem = Mathf.Max(x - .045f, Mathf.Abs(p.y + .2f) - .12f), foot = Mathf.Max(x - .2f, Mathf.Abs(p.y + .36f) - .05f);
+            return Mathf.Min(Mathf.Min(cup, handle), Mathf.Min(stem, foot));
+        });
+
         static float Lines(Vector2 p, params Vector2[] points)
         {
             float near = 1;
