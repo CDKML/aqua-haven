@@ -2,6 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.15 · A lighter app (#329)
+
+From the owner's request of 24 December 2026.
+
+**What changed.**
+- **The test APK went from 86.2 MB (0.2.9) to 51.5 MB,** 40% smaller, although 0.2.10 to 0.2.14 added content. The size of the Play download is not measured yet; it needs a signed bundle.
+- **Pictures use ASTC,** the phone's own compressed format. They also take a quarter of the graphics memory they used before, or less.
+- **Music loops are stored as Vorbis.** Sound effects stay uncompressed, so they stay clean.
+- **The game's native code is built for size.**
+- **Three unused Unity packages are gone:** AI Navigation, Timeline and Visual Scripting.
+- **A build over 70 MB now fails,** instead of 100 MB.
+
+**Checks.** New tests check that every picture is compressed, and that each loop keeps its length and does not click where it starts again. The Android build succeeds. Not tried on a phone: picture sharpness, music and smoothness there still need a look and a listen.
+
 ## 0.2.14 · Research: start it, come back later, and meet Tula (#326)
 
 From the owner's request of 24 December 2026: a research system with a countdown, as the reason to come back.

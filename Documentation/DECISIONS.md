@@ -139,7 +139,7 @@ This replaces two choices from #196: that a miss never costs more than time, and
 
 ## One calm loop per tank, loaded on demand (#198)
 
-The calm loops stay uncompressed, so their loop points remain exact and in step with Undertow. They do not preload: `CoveAudio` loads the open tank's loop and releases the others. The 8 MB limit in `AudioTests` now counts what one tank holds in memory. Vorbis remains the option if the download size becomes a problem.
+The calm loops are stored as Vorbis since #329. `AudioTests` checks that their length still matches, so they stay in step with Undertow. They do not preload: `CoveAudio` loads the open tank's loop and releases the others. The 8 MB limit in `AudioTests` now counts what one tank holds in memory. Vorbis remains the option if the download size becomes a problem.
 
 ## Centred screens and camera holes (#214)
 
@@ -685,12 +685,12 @@ The owner approved the Cove audio audition on 2026-12-13. This is the first pass
 The old clips stay in the project for comparison. Unity packs only referenced clips, so they add nothing to the APK.
 
 **Performance:**
-- **Format:** every clip is PCM, *Decompress on load*, as the hand-off asks. Playback costs no decoding CPU, soft tonal chimes stay clean (ADPCM would add hiss), and the music loop seam is exact. Effects are mono; the two loops are stereo and load in the background.
-- **Size:** the Cove's referenced clips total about 4.2 MB at source size, most of it the two stereo loops. `AudioTests` fails above 8 MB. When the music grows past about a minute or more tracks arrive, move the loops to Vorbis and recheck the seam on Android.
+- **Format:** every clip is *Decompress on load*, so playback costs no decoding CPU. Effects are PCM, which keeps soft tonal chimes clean (ADPCM would add hiss). Loops are Vorbis since #329; `AudioTests` checks their length and seam. Effects are mono; the two loops are stereo and load in the background.
+- **Size:** the Cove's referenced clips total about 4.2 MB at source size, most of it the two stereo loops. `AudioTests` fails above 8 MB.
 - **Applied automatically:** `AudioImportRules` sets all of this on import. *AquaHaven → Reimport Cove Audio* re-applies it.
 - **Voice pool:** the builder creates three coin voices once and they're used in turn, so the game creates no audio objects while running. `CoveAudio.Update` runs only while the music is ducked.
 
-**Size budget:** an APK or AAB over **100 MB** fails the build (`AndroidBuild.SizeBudgetMB`), so the game stays installable over mobile data without a Wi-Fi prompt.
+**Size budget:** an APK or AAB over **70 MB** fails the build (`AndroidBuild.SizeBudgetMB`), so the game stays installable over mobile data without a Wi-Fi prompt.
 
 Player volume controls arrived in #9 (see "Sound settings").
 

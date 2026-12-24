@@ -1,8 +1,10 @@
+using System.Collections;
 using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace AquaHaven.Tests
 {
@@ -19,8 +21,7 @@ namespace AquaHaven.Tests
         static bool IsTankLoop(string path) =>
             Path.GetFileNameWithoutExtension(path) is "Afterglow" or "Canopy" or "Terrace";
 
-        // PCM decompressed on load: no decoding while playing, clean chimes, exact loop seam.
-        // Effects mono, loops stereo.
+        // Decompressed on load: no decoding while playing. Effects PCM and mono, loops Vorbis and stereo (#329).
         [Test] public void EveryClipUsesTheMobileImportRules()
         {
             var guids = AssetDatabase.FindAssets("t:AudioClip", new[] { Folder });
@@ -31,10 +32,35 @@ namespace AquaHaven.Tests
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path);
                 var settings = importer.defaultSampleSettings;
                 Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, settings.loadType, path);
-                Assert.AreEqual(AudioCompressionFormat.PCM, settings.compressionFormat, path);
+                Assert.AreEqual(IsLoop(path) ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM, settings.compressionFormat, path);
                 Assert.AreEqual(!IsLoop(path), importer.forceToMono, path);
                 Assert.AreEqual(!IsTankLoop(path), settings.preloadAudioData, path);
             }
+        }
+
+        // Compression must not shorten a loop or leave a click where it starts again (#329): the step across the seam is no
+        // larger than the steps the music makes anyway.
+        [UnityTest] public IEnumerator CompressedLoopsKeepTheirLengthAndSeam([Values("Afterglow", "Canopy", "Terrace", "Undertow", "Shallows")] string name)
+        {
+            string path = Folder + "/" + name + ".wav";
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            // 44 bytes of header, 16-bit samples.
+            Assert.AreEqual((new FileInfo(path).Length - 44) / 2 / clip.channels, clip.samples);
+            clip.LoadAudioData();
+            // Shallows loads in the background.
+            double limit = EditorApplication.timeSinceStartup + 20;
+            while (clip.loadState != AudioDataLoadState.Loaded && EditorApplication.timeSinceStartup < limit) yield return null;
+            var data = new float[clip.samples * clip.channels];
+            Assert.True(clip.GetData(data, 0));
+            float largest = 0;
+            for (int channel = 0; channel < clip.channels; channel++)
+            {
+                float seam = Mathf.Abs(data[channel] - data[data.Length - clip.channels + channel]), step = 0;
+                for (int i = channel + clip.channels; i < data.Length; i += clip.channels) step = Mathf.Max(step, Mathf.Abs(data[i] - data[i - clip.channels]));
+                Assert.LessOrEqual(seam, step, name + " clicks");
+                largest = Mathf.Max(largest, step);
+            }
+            Assert.Greater(largest, 0, "there is sound");
         }
 
         // What one tank holds in memory, at source size: every clip the prefab references, but only one calm loop.

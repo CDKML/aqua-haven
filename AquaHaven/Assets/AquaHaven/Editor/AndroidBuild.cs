@@ -107,6 +107,8 @@ namespace AquaHaven.Editor
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = code;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)TargetApi;
+            // Smaller native code; the game is far from needing the faster kind (#329).
+            PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
             ApplyIcons();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Builds");
@@ -151,7 +153,7 @@ namespace AquaHaven.Editor
         }
 
         // Download budget: small enough to install over mobile data without a Wi-Fi prompt.
-        public const int SizeBudgetMB = 100;
+        public const int SizeBudgetMB = 70;
         public static bool WithinBudget(long bytes) => bytes <= SizeBudgetMB * 1048576L;
 
         // Icons drawn by ArtSource/DrawIcon.ps1. They are saved in ProjectSettings (#39), so Unity's own
