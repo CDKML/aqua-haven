@@ -196,6 +196,14 @@ namespace AquaHaven
         // Back leads out of the window on top.
         public void BackFromLeaderboard()
         {
+            // The first one only closes the keyboard (#351).
+            if (typingLeft > 0)
+            {
+                typingLeft = 0;
+                joinName.DeactivateInputField();
+                newName.DeactivateInputField();
+                return;
+            }
             if (Shows(reportPanel)) ShowQuestion(reportPanel, false);
             else if (Shows(namePanel)) ShowName(false);
             else ShowLeaderboard(false);

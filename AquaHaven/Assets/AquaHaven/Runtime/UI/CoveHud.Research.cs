@@ -8,13 +8,13 @@ namespace AquaHaven
     // there is something to do. Starting one costs coins (#347). One row per investigation: finished, running, next, or still locked further down the road.
     public sealed partial class CoveHud
     {
-        const float StudyTop = 200, StudyStep = 110, DearTime = 4;
+        const float StudyTop = 150, StudyStep = 100, DearTime = 4;
         static readonly Color StudyDear = new Color(.66f, .68f, .62f);
         GameObject researchPanel, researchDot;
         Button research, researchGo;
         Image researchPicture, researchFace;
         Color researchGold;
-        Text researchNote, researchWords, researchWallet;
+        Text researchNote, researchWords;
         Image[] studyPictures, studyLocks, studyCoins;
         Text[] studyNames, studyNotes, studyStates, studyPrices;
         float researchDearAt = -9;
@@ -32,13 +32,11 @@ namespace AquaHaven
 
         void BuildResearch(Text title)
         {
-            var plate = Question("Research window", title, "Research", "", 880, 380, 304, 66);
+            var plate = Question("Research window", title, "Research", "", 880, 380, 312, 44);
             researchPanel = plate.parent.gameObject;
             researchWords = plate.Find("Explanation").GetComponent<Text>();
             researchWords.fontSize = researchWords.resizeTextMaxSize = 26;
-            Picture("Coin", plate, Picture(Pic.Coin), 312, 384, 46, 46);
-            researchWallet = Caption(plate, "", 404, 382, 130, 50, 34);
-            researchWallet.alignment = TextAnchor.MiddleLeft;
+            BuildPayers(plate);
             int rows = Research.Minutes.Length;
             studyPictures = new Image[rows];
             studyLocks = new Image[rows];
@@ -50,7 +48,7 @@ namespace AquaHaven
             for (int i = 0; i < rows; i++)
             {
                 float y = StudyTop - i * StudyStep;
-                studyPictures[i] = Picture("Study", plate, StudyPicture((Study)i), -415, y, 88, 88);
+                studyPictures[i] = Picture("Study", plate, StudyPicture((Study)i), -415, y, 82, 82);
                 studyPictures[i].preserveAspect = true;
                 studyLocks[i] = Picture("Lock", plate, padlock ? padlock : padlock = Padlock(128), -378, y - 26, 44, 44);
                 studyNames[i] = Caption(plate, "", -65, y + 19, 580, 42, 32);
@@ -58,7 +56,7 @@ namespace AquaHaven
                 studyNames[i].alignment = studyNotes[i].alignment = TextAnchor.MiddleLeft;
                 studyStates[i] = Caption(plate, "", 365, y, 220, 48, 30);
             }
-            ShareButton(plate, "Start", 236, 104, 365, StudyTop, PressResearch);
+            ShareButton(plate, "Start", 236, 96, 365, StudyTop, PressResearch);
             Gold(plate);
             researchGo = plate.GetChild(plate.childCount - 1).GetComponent<Button>();
             researchFace = researchGo.transform.Find("Face").GetComponent<Image>();
@@ -88,6 +86,12 @@ namespace AquaHaven
         // The coins do not reach: say so where the player is looking.
         public void ResearchTooDear() => researchDearAt = Time.unscaledTime;
 
+        public void PayerChosen()
+        {
+            researchDearAt = -9;
+            DrawResearch();
+        }
+
         static string TankName(GameMode mode) => mode switch
         {
             GameMode.Adventure => Say("Sunlit Cove"),
@@ -99,6 +103,7 @@ namespace AquaHaven
         public void ShowResearch(bool active)
         {
             researchDearAt = -9;
+            if (active) game.SuggestPayer();
             ShowQuestion(researchPanel, active);
             DrawResearch();
         }
@@ -145,13 +150,14 @@ namespace AquaHaven
             if (researchDot && researchDot.activeSelf != dot) researchDot.SetActive(dot);
             if (!ResearchShowing) return;
             float dear = Time.unscaledTime - researchDearAt;
-            Set(researchWallet, game.ResearchPurse.ToString("N0", Numbers));
-            Set(researchWords, Say(dear < DearTime ? "Not enough coins in {0} yet. Play a little more and come back!"
-                : "Paid with the coins of {0}. It goes on while the game is closed.", TankName(CoveGame.Mode)));
+            bool paying = !known.Running && !known.Complete;
+            DrawPayers(paying, 1 - Mathf.Clamp01(dear / WalletShakes));
+            Set(researchWords, dear < DearTime ? Say("Not enough coins in {0} yet. Play a little more and come back!", TankName(game.Payer))
+                : Say(paying && PayersShown > 1 ? "Works in all your aquariums. Choose which one pays:"
+                    : "Works in all your aquariums. It goes on while the game is closed."));
+            // With nothing to pay, the words take the middle of the free space.
+            researchWords.rectTransform.anchoredPosition = new Vector2(0, paying ? 312 : 270);
             researchWords.color = dear < DearTime ? WalletShort : Cream;
-            float lacking = 1 - Mathf.Clamp01(dear / WalletShakes);
-            researchWallet.color = Color.Lerp(Cream, WalletShort, lacking * 2);
-            researchWallet.rectTransform.anchoredPosition = new Vector2(404 + (state.reducedMotion ? 0 : 9 * lacking * Mathf.Sin(Time.unscaledTime * 55)), 382);
             for (int i = 0; i < studyNames.Length; i++)
             {
                 bool ahead = i > known.Done, priced = ahead || (i == known.Done && !known.Running);
@@ -172,7 +178,7 @@ namespace AquaHaven
             if (researchGo.gameObject.activeSelf != go) researchGo.gameObject.SetActive(go);
             if (!go) return;
             ((RectTransform)researchGo.transform).anchoredPosition = new Vector2(365, StudyTop - known.Done * StudyStep);
-            researchFace.color = ready || game.CanResearch ? researchGold : StudyDear;
+            researchFace.color = ready || game.CanPay ? researchGold : StudyDear;
             var label = researchGo.GetComponentInChildren<Text>();
             label.rectTransform.anchoredPosition = new Vector2(0, ready ? 2 : 18);
             label.fontSize = label.resizeTextMaxSize = ready ? 32 : 26;
