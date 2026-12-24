@@ -113,3 +113,7 @@ Google exempts apps distributed exclusively through internal testing from the [D
 ### Play Games leaderboard icons (#308)
 
 Three original vector designs drawn in PowerShell, with [upload mapping](PLAY_GAMES_SETUP.md). No external artwork or fonts. Uploaded to the three draft boards on 23 December 2026, at the owner's request; nothing is published. These files are outside the game and add no data collection, permissions or SDK. Reassess Play Games separately before enabling it.
+
+## Research art (#336)
+
+Original local vector sprites only. No permissions, data use, SDK, ratings or listing changes. Review new screenshots if these creatures appear in a later listing.

@@ -587,3 +587,7 @@ PowerShell 7 and Unity 6000.3.15f1 NDK llvm-readelf matched all six arm64-v8a bu
 ## Pause during starvation · #241
 
 Unity 6000.3.15f1 PlayMode AdventureStarvationWarnsRescuesAndRetries passed (1/1). A warning with eight seconds left disappears immediately on pause and stays hidden across a HUD refresh. The same warning returns with eight seconds left on resume. Rescue and retry still pass. Full suites and physical phone checks pending.
+
+## Research art (#336)
+
+Eleven distinct 512 px RGBA renders, transparent perimeter and identical repeated hashes. Compared at 848 × 477 across three aquarium paintings. Unity import and device playback pending.
