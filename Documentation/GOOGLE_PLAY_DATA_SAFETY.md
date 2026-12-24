@@ -126,3 +126,6 @@ Three original vector designs drawn in PowerShell, with [upload mapping](PLAY_GA
 ## Mobile Kit (#315)
 
 Reusable is outside AquaHaven and changes no declarations, player data, permissions or store assets. Each adopting game should review local storage and check its Android manifest for VIBRATE if CDK_MOBILE_HAPTICS is enabled.
+## Research art (#336)
+
+Original local vector sprites only. No permissions, data use, SDK, ratings or listing changes. Review new screenshots if these creatures appear in a later listing.

@@ -21,3 +21,7 @@ Idle/swim, turn, seek/anticipation, eat, happy, hungry, alarmed/flee, role actio
 Chomper: dark coral angler with single luminous lure and asymmetrical jaws. Eelshade: long plum eel, sharp silhouette. Reefcrab: broad armored boss with contrasting joints. Only Chomper placeholder in M3. Threats should contrast with friendly characters without horror or gore.
 
 See `References/OriginalCast.png` and `References/CharacterDesign.png`. Generated sheets are conceptual; redraw for consistency and verify palette against written values.
+
+## Research creatures (#336)
+
+[Moonfin growth and seahorse animation](ResearchArt/README.md) use a silver sail silhouette and an upright curled tail. Gameplay integration pending.

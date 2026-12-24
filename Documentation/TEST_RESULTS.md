@@ -591,3 +591,6 @@ Unity 6000.3.15f1 PlayMode AdventureStarvationWarnsRescuesAndRetries passed (1/1
 ## Mobile Kit (#315)
 
 Unity 6000.3.15f1 imported the embedded package in a clean project. All 15 checks passed, including repeated claims, best times, fade interruption, source volume and editor haptics. Repeated from the extracted archive with the RaceFeedback example compiled. Android hardware and physical audio output remain unchecked.
+## Research art (#336)
+
+Eleven distinct 512 px RGBA renders, transparent perimeter and identical repeated hashes. Compared at 848 × 477 across three aquarium paintings. Unity import and device playback pending.
