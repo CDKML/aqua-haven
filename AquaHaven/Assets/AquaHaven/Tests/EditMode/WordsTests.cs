@@ -59,7 +59,8 @@ namespace AquaHaven.Tests
                         if (!string.IsNullOrEmpty(words) && !Words.Has(language, words)) missing.Add(goals.name + ": " + words);
             }
             foreach (string words in new[] { CoveHud.AgeText, CoveHud.ShareText, CoveHud.UpdateTitle, CoveHud.UpdateText, "Update now", "Later",
-                CoveHud.JoinText, CoveHud.JoinedText, CoveHud.BoardProblem })
+                CoveHud.JoinText, CoveHud.ScoreText, CoveHud.NameText, CoveHud.NameRefused, CoveHud.ReportText, CoveHud.BoardProblem,
+                "Username (optional)", "Username", "Your username", "Save", "Report", "Hide this username?", "Hide", "Hide and report", "You" })
                 if (!Words.Has(language, words)) missing.Add(words);
             Assert.IsEmpty(missing);
         }

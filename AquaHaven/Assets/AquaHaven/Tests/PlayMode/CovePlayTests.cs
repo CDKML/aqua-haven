@@ -618,28 +618,38 @@ namespace AquaHaven.Tests
             Assert.True(Object.FindFirstObjectByType<CoveHud>().AtStart);
         }
 
-        sealed class FakeBoards : IBoards
+        sealed class FakeBoards : IScoreboard
         {
-            public int joins, opened, sent;
+            public int joins, sent;
+            public bool online = true, slow;
+            public string name = "";
+            long score;
             public bool Available => true;
-            public BoardStatus Status { get; set; }
-            public void Join(bool ask)
+            public System.Threading.Tasks.Task<string> Join()
             {
                 joins++;
-                Status = BoardStatus.Joining;
+                return slow ? new System.Threading.Tasks.TaskCompletionSource<string>().Task : online ? System.Threading.Tasks.Task.FromResult("me") :
+                    System.Threading.Tasks.Task.FromException<string>(new System.Exception("offline"));
             }
-            public void Send(GameMode mode, long milliseconds) => sent++;
-            public long Accepted(GameMode mode) => 0;
-            public void Open() => opened++;
+            public System.Threading.Tasks.Task Rename(string wanted) { name = wanted; return System.Threading.Tasks.Task.CompletedTask; }
+            public System.Threading.Tasks.Task Send(long points) { sent++; score = points; return System.Threading.Tasks.Task.CompletedTask; }
+            public System.Threading.Tasks.Task<System.Collections.Generic.List<ScoreRow>> Top(int count)
+            {
+                var rows = new System.Collections.Generic.List<ScoreRow>();
+                for (int i = 0; i < 24; i++) rows.Add(i == 4 ? new ScoreRow(5, "me", name + "#40404", score) :
+                    new ScoreRow(i + 1, "p" + i, (i % 5 == 3 ? "Player" : new[] { "Reef_Fan", "Marina", "WWWWWWWWWWWWWWWW", "Luca", "Pez_Volador" }[i % 5]) + "#" + (10101 + i), 60000 / (i + 1)));
+                return System.Threading.Tasks.Task.FromResult(rows);
+            }
+            public System.Threading.Tasks.Task<ScoreRow?> Mine() => System.Threading.Tasks.Task.FromResult<ScoreRow?>(sent == 0 ? (ScoreRow?)null : new ScoreRow(5, "me", name + "#40404", score));
         }
 
-        // #300: the leaderboard is offered to players of 16 or over, runs nothing before they join, and can be left again.
+        // #324: the leaderboard is offered to players of 16 or over, runs nothing before they join, shows its table inside
+        // the game, and can be left again.
         [UnityTest] public IEnumerator TheLeaderboardIsJoinedAndLeft()
         {
             var boards = new FakeBoards();
             CoveGame.Boards = boards;
             yield return LoadStart(new FakeTelemetry());
-            var hud = Object.FindFirstObjectByType<CoveHud>();
             var settle = new WaitForSecondsRealtime(.7f);
             game.AnswerAge(false);
             yield return settle;
@@ -647,41 +657,75 @@ namespace AquaHaven.Tests
 
             CoveGame.Mode = GameMode.Adventure;
             yield return LoadStart(new FakeTelemetry { Age = AgeAnswer.SixteenOrOver, Choice = ShareChoice.No });
-            hud = Object.FindFirstObjectByType<CoveHud>();
-            game.Best.Record(GameMode.Adventure, 2400);
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            game.Best.Record(GameMode.Adventure, 600);
             yield return settle;
             yield return Capture("StartLeaderboardPhone",1067,480);
             yield return Capture("StartLeaderboardNarrow",640,480);
-            GameObject.Find("Leaderboard").GetComponent<Button>().onClick.Invoke();
+            Press("Leaderboard");
             Assert.True(hud.LeaderboardShowing);
             Assert.False(hud.StartIsQuiet);
             yield return Capture("LeaderboardJoinPhone",1067,480);
-            GameObject.Find("No thanks").GetComponent<Button>().onClick.Invoke();
+            Press("No thanks");
             yield return settle;
             Assert.False(hud.LeaderboardShowing);
-            Assert.Zero(boards.joins + boards.sent + boards.opened, "nothing runs without a yes");
+            Assert.Zero(boards.joins + boards.sent, "nothing runs without a yes");
 
-            GameObject.Find("Leaderboard").GetComponent<Button>().onClick.Invoke();
-            GameObject.Find("Join").GetComponent<Button>().onClick.Invoke();
-            Assert.False(GameObject.Find("Join").GetComponent<Button>().interactable, "once is enough");
-            boards.Status = BoardStatus.Ready;
+            Press("Leaderboard");
+            var field = GameObject.Find("Username field").GetComponent<InputField>();
+            field.text = "ab";
+            Press("Join");
+            Assert.Zero(boards.joins, "too short");
+            boards.online = false;
+            field.text = "Coral King";
+            Press("Join");
+            yield return settle;
+            Assert.False(game.Leaderboard.Joined);
+            yield return Capture("LeaderboardProblemPhone",1067,480);
+            boards.online = true;
+            Press("Join");
             yield return settle;
             Assert.True(game.Leaderboard.Joined);
-            Assert.AreEqual(1, boards.opened);
             Assert.AreEqual(1, boards.sent);
+            Assert.AreEqual(24, hud.RowsShown);
+            Assert.AreEqual("1 | Reef Fan | 60,000", hud.RowText(0));
+            Assert.AreEqual("4 | Player 10104 | 15,000", hud.RowText(3));
+            Assert.AreEqual("5 | Coral King  ·  You | 1,500", hud.OwnRowText);
             yield return Capture("LeaderboardPhone",1067,480);
-            GameObject.Find("Back").GetComponent<Button>().onClick.Invoke();
+            yield return Capture("LeaderboardNarrow",640,480);
+            hud.PressReport(0);
+            yield return Capture("LeaderboardReportPhone",1067,480);
+            Press("Hide");
+            yield return settle;
+            Assert.AreEqual("1 | Player 10101 | 60,000", hud.RowText(0));
+            Press("Username");
+            yield return Capture("LeaderboardNamePhone",1067,480);
+            GameObject.Find("Username field").GetComponent<InputField>().text = "Nemo";
+            Press("Save");
+            yield return settle;
+            Assert.AreEqual("Nemo", boards.name);
+            Object.FindFirstObjectByType<ScrollRect>().verticalNormalizedPosition = 0;
+            yield return settle;
+            yield return Capture("LeaderboardScrolledPhone",1067,480);
+            Press("Back");
             Assert.False(hud.LeaderboardShowing);
 
             hud.ShowWin(true);
             yield return Capture("WinLeaderboardPhone",1067,480);
-            GameObject.Find("Win leaderboard").GetComponent<Button>().onClick.Invoke();
-            GameObject.Find("Leave").GetComponent<Button>().onClick.Invoke();
+            Press("Win leaderboard");
+            Press("Leave");
+            Assert.True(game.Leaderboard.Joined, "asks first");
+            Press("Leave");
             Assert.False(hud.LeaderboardShowing || game.Leaderboard.Joined);
-            game.Best.Record(GameMode.Adventure, 2000);
+            Assert.AreEqual("Player", boards.name, "the name is gone");
+            int before = boards.sent;
+            game.Points.Finished(GameMode.Adventure, 4);
+            game.Leaderboard.ScoreMayHaveGrown();
             yield return settle;
-            Assert.AreEqual(1, boards.sent, "nothing is sent after leaving");
+            Assert.AreEqual(before, boards.sent, "nothing is sent after leaving");
         }
+
+        static void Press(string button) => GameObject.Find(button).GetComponent<Button>().onClick.Invoke();
 
         // #216: asked once before the first tank, off until a yes, and changed from Settings, where turning it on asks again.
         [UnityTest] public IEnumerator PlayDataIsAskedOnceAndChangedInSettings()
@@ -1420,7 +1464,7 @@ namespace AquaHaven.Tests
                     foreach (var text in Object.FindFirstObjectByType<Canvas>().GetComponentsInChildren<Text>())
                     {
                         if (Words.Has(language, text.text) && Words.Say(text.text) != text.text) english.Add(screen + ": " + text.text);
-                        if (!text.enabled || text.text == "" || text.canvasRenderer.GetInheritedAlpha() <= 0) continue;
+                        if (!text.enabled || text.text == "" || text.canvasRenderer.GetInheritedAlpha() <= 0 || text.canvasRenderer.cull) continue;
                         // Text that does not fit is cut off at the bottom, or runs past the button it is on.
                         string plain = System.Text.RegularExpressions.Regex.Replace(text.text, "<[^>]*>", "");
                         if (text.verticalOverflow == VerticalWrapMode.Truncate && plain == text.text &&
@@ -1465,14 +1509,20 @@ namespace AquaHaven.Tests
             hud.ShowUpdate(false);
             hud.ShowLeaderboard(true);
             yield return Look("JoinLeaderboard");
-            game.JoinLeaderboard();
-            boards.Status = BoardStatus.Failed;
+            boards.online = false;
+            GameObject.Find("Join").GetComponent<Button>().onClick.Invoke();
             yield return new WaitForSecondsRealtime(.7f);
             yield return Look("LeaderboardProblem");
-            game.JoinLeaderboard();
-            boards.Status = BoardStatus.Ready;
+            boards.online = true;
+            game.Best.Record(GameMode.Adventure, 600);
+            GameObject.Find("Join").GetComponent<Button>().onClick.Invoke();
             yield return new WaitForSecondsRealtime(.7f);
             yield return Look("Leaderboard");
+            hud.PressReport(0);
+            yield return Look("LeaderboardReport");
+            GameObject.Find("Hide").GetComponent<Button>().onClick.Invoke();
+            GameObject.Find("Username").GetComponent<Button>().onClick.Invoke();
+            yield return Look("LeaderboardName");
             hud.ShowLeaderboard(false);
             game.Choose(GameMode.Adventure);
             yield return null;

@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.16 · A leaderboard inside the game (#324)
+
+From the owner's request of 24 December 2026. It replaces the Google Play Games boards (#300).
+
+**What changed.**
+- **One table in the game,** made for landscape: place, username and score for the best 50, with your own row always in sight.
+- **One score:** 1,000 points for each finished round, plus up to 1,000 for the best first-round time in each aquarium.
+- **A username is optional.** Without one you are "Player" and a number. It can be changed or removed at any time.
+- **Other players' usernames can be hidden and reported.**
+- **Google Play Games is gone** from the game, with its library.
+
+**Still switched off.** The button stays hidden until the tables exist at Unity and the owner has approved the privacy text: see `LEADERBOARD_SETUP.md`.
+
+**Checks.** Tests cover the score, usernames, joining, leaving, hiding and all three languages, with a stand-in service. The real service has not been contacted yet, and nothing was tried on a phone.
+
 ## 0.2.15 · A lighter app (#329)
 
 From the owner's request of 24 December 2026.

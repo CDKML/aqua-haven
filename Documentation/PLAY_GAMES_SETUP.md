@@ -1,5 +1,7 @@
 # Setting up the Google Play leaderboards
 
+> **No longer used since 0.2.16 (#324).** The game has its own table now and does not contain Google's library. The Play Games project stays an unpublished draft; the owner decides whether to delete it. Kept for reference.
+
 The owner chose Google Play Games on 23 December 2026 (#300): one board per Adventure aquarium, fastest time first. The four ids are in `PlayBoards.cs` since 0.2.9, so every build from then on contains Google's library and shows the button. **No build from 0.2.9 on may reach a tester before section 3 is done.** To release something else first, empty the ids for that build: the library and the button go away with them.
 
 Sources: Google's pages on [setup](https://developer.android.com/games/pgs/console/setup), [leaderboards](https://developer.android.com/games/pgs/leaderboards), [publishing](https://developer.android.com/games/pgs/console/publish) and [data collection](https://developer.android.com/games/pgs/data-collection), read on 23 December 2026. Menu names can differ a little in Spanish.

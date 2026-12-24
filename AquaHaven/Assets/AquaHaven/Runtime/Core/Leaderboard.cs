@@ -1,123 +1,227 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace AquaHaven
 {
-    // PlayBoards.java uses the same numbers.
-    public enum BoardStatus { Idle, Joining, Ready, Failed }
-
-    // An online service with one board of best times per Adventure aquarium (#300). Tests use their own.
-    public interface IBoards
+    public readonly struct ScoreRow
     {
-        // False where there is no such service, and until its boards are set up.
-        bool Available { get; }
-        BoardStatus Status { get; }
-        // ask: the player is waiting for it, so the service may show its own sign-in.
-        void Join(bool ask);
-        void Send(GameMode mode, long milliseconds);
-        // The last time the service took for this aquarium in this run, or 0.
-        long Accepted(GameMode mode);
-        void Open();
+        public readonly int Rank;
+        public readonly string Id, Name;
+        public readonly long Score;
+
+        public ScoreRow(int rank, string id, string name, long score)
+        {
+            Rank = rank;
+            Id = id;
+            Name = name;
+            Score = score;
+        }
     }
 
-    // The player's place in it. Nothing of the service runs until the player joins, and nothing is sent after leaving.
+    // The online table of scores (#324). Tests use their own. Every call may fail, for example without a connection.
+    public interface IScoreboard
+    {
+        // False where there is no such service, and until its table is set up.
+        bool Available { get; }
+        // Signs in without an account of any kind; the answer is the player's id.
+        Task<string> Join();
+        Task Rename(string name);
+        Task Send(long score);
+        Task<List<ScoreRow>> Top(int count);
+        // Null while the player has no score.
+        Task<ScoreRow?> Mine();
+    }
+
+    // The player's place in it. Nothing of the service runs until the player joins, and nothing is sent after leaving,
+    // except to take the name away.
     public sealed class Leaderboard
     {
-        const string JoinedKey = "AquaHaven.Boards.Joined", SentKey = "AquaHaven.Boards.Sent.";
-        readonly IBoards boards;
-        readonly BestTimes best;
+        public const int Shown = 50;
+        const string JoinedKey = "AquaHaven.Scores.Joined", NameKey = "AquaHaven.Scores.Name", SentKey = "AquaHaven.Scores.Sent",
+            NamedKey = "AquaHaven.Scores.Named", HiddenKey = "AquaHaven.Scores.Hidden", LeavingKey = "AquaHaven.Scores.Leaving";
+        readonly IScoreboard board;
+        readonly PlayerPoints points;
         readonly bool remember;
-        // The best time the service has, and the last one tried in this run, by GameMode.
-        readonly long[] sent = new long[GameModes.Count], tried = new long[GameModes.Count];
-        bool opening;
+        readonly List<string> hidden = new List<string>();
+        long sent;
+        // Whether the service has the current name, and whether it still has one it should forget.
+        bool named, leaving;
+        // Raised by leaving, so an answer that comes later changes nothing.
+        int turn;
 
-        public bool Available => boards != null && boards.Available;
+        public bool Available => board != null && board.Available;
         public bool Joined { get; private set; }
-        public bool Waiting => opening;
-        // The last attempt to join or to open the boards failed.
+        public bool Busy { get; private set; }
+        // The last attempt failed.
         public bool Problem { get; private set; }
+        // Empty for a player who gave none.
+        public string Name { get; private set; } = "";
+        public string Id { get; private set; } = "";
+        public IReadOnlyList<ScoreRow> Rows { get; private set; } = new List<ScoreRow>();
+        public ScoreRow? Mine { get; private set; }
 
         // Isolated runs (tests) keep it in memory only.
-        public Leaderboard(IBoards boards, BestTimes best, bool remember)
+        public Leaderboard(IScoreboard board, PlayerPoints points, bool remember)
         {
-            this.boards = boards;
-            this.best = best;
+            this.board = board;
+            this.points = points;
             this.remember = remember;
             if (!remember) return;
             Joined = PlayerPrefs.GetInt(JoinedKey) == 1;
-            for (int i = 0; i < sent.Length; i++) long.TryParse(PlayerPrefs.GetString(SentKey + i), out sent[i]);
+            leaving = PlayerPrefs.GetInt(LeavingKey) == 1;
+            named = PlayerPrefs.GetInt(NamedKey) == 1;
+            Name = PlayerPrefs.GetString(NameKey);
+            long.TryParse(PlayerPrefs.GetString(SentKey), out sent);
+            foreach (string id in PlayerPrefs.GetString(HiddenKey).Split(',')) if (id != "") hidden.Add(id);
         }
 
-        // At launch, for players who joined earlier: a time earned offline can go out now.
+        // At launch: a score or a name that could not go out earlier can go now.
         public void Resume()
         {
-            if (Available && Joined && boards.Status == BoardStatus.Idle) boards.Join(false);
+            if (!Available) return;
+            if (leaving) Forget();
+            else if (Joined && (!named || points.Total > sent)) Refresh(false);
         }
 
-        // Joins if needed, then opens the boards.
-        public void Show()
+        // An empty name is fine; an unsuitable one is refused.
+        public bool Join(string typed)
         {
-            if (!Available || opening) return;
-            Problem = false;
-            opening = true;
-            // Perhaps another profile than last time, so it gets every time again.
-            if (!Joined) System.Array.Clear(sent, 0, sent.Length);
-            if (!Joined || boards.Status != BoardStatus.Ready) boards.Join(true);
+            string name = PlayerNames.Tidy(typed);
+            if (!Available || Joined || Busy || !Accepts(name)) return false;
+            Name = name;
+            named = false;
+            // Perhaps another player id than last time.
+            sent = 0;
+            Refresh(true);
+            return true;
         }
 
-        // The player closed the window; an answer that comes later changes nothing.
-        public void Cancel() => opening = Problem = false;
+        public bool Rename(string typed)
+        {
+            string name = PlayerNames.Tidy(typed);
+            if (!Joined || Busy || !Accepts(name)) return false;
+            if (name != Name)
+            {
+                Name = name;
+                named = false;
+                Save();
+            }
+            Refresh(true);
+            return true;
+        }
+
+        static bool Accepts(string name) => name == "" || PlayerNames.Suitable(name);
+
+        // After a finished round.
+        public void ScoreMayHaveGrown()
+        {
+            if (Available && Joined && points.Total > sent) Refresh(false);
+        }
+
+        public void Open()
+        {
+            if (Available && Joined) Refresh(true);
+        }
+
+        // Signs in, sends what the service does not have yet, and fetches the table when someone looks at it.
+        async void Refresh(bool table)
+        {
+            if (Busy) return;
+            Busy = true;
+            Problem = false;
+            int mine = turn;
+            try
+            {
+                string id = await board.Join();
+                if (mine != turn) return;
+                Id = id;
+                Joined = true;
+                leaving = false;
+                Save();
+                if (!named)
+                {
+                    await board.Rename(PlayerNames.ToService(Name));
+                    if (mine != turn) return;
+                    named = true;
+                    Save();
+                }
+                long total = points.Total;
+                if (total > sent)
+                {
+                    await board.Send(total);
+                    if (mine != turn) return;
+                    sent = total;
+                    Save();
+                }
+                if (!table) return;
+                var rows = await board.Top(Shown);
+                var own = await board.Mine();
+                if (mine != turn) return;
+                Rows = rows;
+                Mine = own;
+            }
+            catch (Exception e)
+            {
+                // Never stops the game. Unity's own errors come as exceptions of several kinds.
+                Debug.Log("Leaderboard: " + e.Message);
+                if (mine == turn) Problem = true;
+            }
+            finally
+            {
+                if (mine == turn) Busy = false;
+            }
+        }
 
         public void Leave()
         {
-            Joined = opening = Problem = false;
+            bool had = Joined || Busy;
+            turn++;
+            Joined = Busy = Problem = named = false;
+            Name = "";
+            Rows = new List<ScoreRow>();
+            Mine = null;
+            leaving = had;
             Save();
+            if (had && Available) Forget();
         }
 
-        // Called now and then, because the service answers in its own time.
-        public void Look()
+        // Takes the name off the table. Without a connection the next launch tries again.
+        async void Forget()
         {
-            if (!Available || (!Joined && !opening)) return;
-            var status = boards.Status;
-            if (opening && status == BoardStatus.Failed)
+            int mine = turn;
+            try
             {
-                opening = false;
-                Problem = true;
-            }
-            if (status != BoardStatus.Ready) return;
-            if (opening)
-            {
-                opening = false;
-                Joined = true;
-                System.Array.Clear(tried, 0, tried.Length);
+                await board.Join();
+                if (mine != turn || Joined) return;
+                await board.Rename(PlayerNames.Nobody);
+                if (mine != turn || Joined) return;
+                leaving = false;
                 Save();
-                boards.Open();
             }
-            for (int i = 0; i < sent.Length; i++) Send((GameMode)i);
+            catch (Exception e) { Debug.Log("Leaderboard: " + e.Message); }
         }
 
-        void Send(GameMode mode)
+        // What to show for a row: empty for a player without a name, and for one this player has hidden.
+        public string NameOf(ScoreRow row) => row.Id == Id ? Name : hidden.Contains(row.Id) ? "" : PlayerNames.FromService(row.Name);
+
+        public void Hide(string id)
         {
-            long time = (long)(best.Of(mode) * 1000.0);
-            int i = (int)mode;
-            if (!mode.IsAdventure() || time <= 0 || time == sent[i]) return;
-            if (boards.Accepted(mode) == time)
-            {
-                sent[i] = time;
-                Save();
-            }
-            // Once per run; without a connection the next launch tries again.
-            else if (tried[i] != time)
-            {
-                tried[i] = time;
-                boards.Send(mode, time);
-            }
+            if (string.IsNullOrEmpty(id) || hidden.Contains(id)) return;
+            hidden.Add(id);
+            Save();
         }
 
         void Save()
         {
             if (!remember) return;
             PlayerPrefs.SetInt(JoinedKey, Joined ? 1 : 0);
-            for (int i = 0; i < sent.Length; i++) PlayerPrefs.SetString(SentKey + i, sent[i].ToString());
+            PlayerPrefs.SetInt(LeavingKey, leaving ? 1 : 0);
+            PlayerPrefs.SetInt(NamedKey, named ? 1 : 0);
+            PlayerPrefs.SetString(NameKey, Name);
+            PlayerPrefs.SetString(SentKey, sent.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            PlayerPrefs.SetString(HiddenKey, string.Join(",", hidden));
             PlayerPrefs.Save();
         }
     }

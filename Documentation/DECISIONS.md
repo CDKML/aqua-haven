@@ -1,13 +1,14 @@
 # Prototype decisions · 2026-12-13
 
-## The leaderboard runs on Google Play Games (#300)
+## The leaderboard is a table inside the game (#324)
 
-Chosen by the owner on 2026-12-23: the fastest time for each Adventure aquarium.
+Chosen by the owner on 2026-12-24. It replaces the Google Play Games boards of #300, which open in portrait over a landscape game and which few players use.
 
-- **Nothing before a yes.** Google's library normally starts with the app. Here it starts only after the player joins, and the build leaves out the part that would start it earlier.
-- **16 or over,** like play data. The default until the owner says otherwise.
-- **One Java file** calls Google's library, as for the update check, instead of Google's larger Unity package.
-- **The relaxed Cove has no board.** It is meant to be endless.
+- **One table, one score.** 1,000 points for each finished round, plus up to 1,000 for the best first-round time in each aquarium. More play and better play both count.
+- **Unity Leaderboards** keeps it. No account: the player gets a random number. A username is optional.
+- **Nothing before a yes.** The service is contacted only after the player joins, and joining is offered from 16, like play data.
+- **Usernames are other people's words.** They are filtered, can be hidden and reported, and hold at most 16 letters, digits, spaces, - or _.
+- **The relaxed Cove gives no points.** It is meant to be endless.
 
 ## Momo starts with the very hungry fish (#295)
 
