@@ -2,6 +2,8 @@
 
 AquaHaven is a cozy aquarium arcade game for landscape mobile play. Feed Goldie, collect coins, and build a tank where creatures work together. Android is the first target.
 
+[Project map](Documentation/PROJECT_MAP.md) · [Reusable Unity features](Reusable/README.md)
+
 ![Sunlit Cove gameplay with Goldie inside Lumi’s boost ring while Koro collects a coin on the sand](Documentation/Screenshots/Ecosystem.png)
 
 *Unity prototype capture. Lumi boosts nearby Goldies’ coin production, and Koro collects coins that settle on the sand.*

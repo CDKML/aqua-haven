@@ -30,3 +30,7 @@ Pick one of 1–2 before M4. Item 3 is already M3.
 ## Adventure mode starvation (approved rule, not built)
 
 Starvation death applies only in adventure mode and only to adventure-scoped fish. It comes after a longer, telegraphed grace period than the Cove's 10-second starving threshold. Persistent favourite fish are never lost. Build it with the M3 bounded encounter, with its own config values and EditMode tests for the warning-to-death timing.
+
+## Mobile Kit (#315)
+
+Proposed next step when a second game needs it — separate safe-area geometry and language fallback from the HUD. Verify Android vibration on hardware before adopting it.
