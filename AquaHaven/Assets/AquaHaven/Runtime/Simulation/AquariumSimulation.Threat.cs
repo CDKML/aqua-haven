@@ -75,7 +75,8 @@ namespace AquaHaven
         // Fierce, Eelshade needs one more well-timed tap and Reefcrab one more broken grip.
         public int EelHits => rules.EelHits + (Fierce(EelPower) ? 1 : 0);
         public int CrabGrips => rules.CrabGrips + (Fierce(CrabPower) ? 1 : 0);
-        public float CrabCrush => rules.CrabCrush * (1 - rules.PowerCrush * CrabPower);
+        // On his first visit there is twice the time to free a Goldie, while the lesson is read (#321).
+        public float CrabCrush => rules.CrabCrush * (1 - rules.PowerCrush * CrabPower) * (State.crab.count == 0 ? 2 : 1);
 
         // The next Goldie's price (#256).
         public int GoldiePrice => rules.PriceFor(State.fish.Count);

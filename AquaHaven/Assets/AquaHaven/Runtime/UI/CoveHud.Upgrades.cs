@@ -39,6 +39,10 @@ namespace AquaHaven
         // Matches the builder's tab spacing.
         const float TabStep = 236;
         int upgradeTab;
+        // A dot on every tab that has something to buy right now (#320).
+        GameObject[] tabDots;
+        static readonly Color TabDot = new Color(.93f, .33f, .27f);
+        public bool UpgradeTabDot(int tab) => tabDots != null && tabDots[tab].activeSelf;
 
         public bool UpgradesShowing => upgradeShop && upgradeShop.activeSelf;
         public int UpgradeTab => upgradeTab;
@@ -105,8 +109,38 @@ namespace AquaHaven
             return false;
         }
 
+        bool TabAffordable(int tab)
+        {
+            foreach (var upgrade in TabUpgrades[tab]) if (game.Simulation.CanAffordUpgrade(upgrade)) return true;
+            return false;
+        }
+
+        void DrawTabDots()
+        {
+            if (!upgradeBadge) return;
+            if (tabDots == null)
+            {
+                tabDots = new GameObject[upgradeTabs.Length];
+                for (int i = 0; i < tabDots.Length; i++)
+                {
+                    var dot = tabDots[i] = Instantiate(upgradeBadge, upgradeTabs[i].transform);
+                    dot.name = "Affordable";
+                    var box = (RectTransform)dot.transform;
+                    box.anchorMin = box.anchorMax = Vector2.one;
+                    box.pivot = new Vector2(.5f, .5f);
+                    box.anchoredPosition = new Vector2(-14, -12);
+                    box.sizeDelta = new Vector2(34, 34);
+                    if (!dot.TryGetComponent(out Image image)) continue;
+                    image.color = TabDot;
+                    image.raycastTarget = false;
+                }
+            }
+            for (int i = 0; i < tabDots.Length; i++) tabDots[i].SetActive(TabAffordable(i));
+        }
+
         void DrawShop()
         {
+            DrawTabDots();
             var sim = game.Simulation;
             upgradeWallet.text = state.balance.ToString("N0", Numbers);
             int shown = 0;
@@ -222,9 +256,9 @@ namespace AquaHaven
         // Forgotten Kingdom (#194): every piece also speeds Koro up.
         public static string KingdomStage(int restored, float path) => restored switch
         {
-            0 => Say("Stage 1 of 3: royal mosaic. Koro +{0} speed", Percent(path)),
-            1 => Say("Stage 2 of 3: rose coral. Koro +{0} speed", Percent(path)),
-            2 => Say("Stage 3 of 3: shell gate. Koro +{0}, a shortcut", Percent(path)),
+            0 => Say("Stage 1 of 3: shell gate. Koro +{0} speed", Percent(path)),
+            1 => Say("Stage 2 of 3: royal mosaic. Koro +{0}, a shortcut", Percent(path)),
+            2 => Say("Stage 3 of 3: rose coral. Koro +{0} speed", Percent(path)),
             _ => Say("The palace is fully restored"),
         };
 

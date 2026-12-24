@@ -152,7 +152,7 @@ namespace AquaHaven
         [Header("The shell gate and Reefcrab, Forgotten Kingdom (#196)")]
         [Tooltip("Seconds Koro spends inside the passage between the gate and the mosaic")]
         [SerializeField, Min(0)] float koroPassage = .4f;
-        [Tooltip("Seconds of play before his first visit, once Koro has used the passage")]
+        [Tooltip("Seconds of play before his first visit, once the gate is restored")]
         [SerializeField, Min(0)] float crabFirst = 20;
         [Tooltip("Seconds from his arrival until he grips the gate, and the last part of it spent winding up")]
         [SerializeField, Min(.1f)] float crabApproach = 5, crabWindup = 1.2f;

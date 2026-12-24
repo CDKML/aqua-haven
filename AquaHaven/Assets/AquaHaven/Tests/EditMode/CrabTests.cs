@@ -109,22 +109,30 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(1, sim.State.koroPassages, mode + " has no gate");
             }
             sim = New();
+            sim.State.reefLevel = 1;
+            Fetch(sim, sim.MosaicDoor, sim.GateDoor);
+            Assert.AreEqual(1, sim.State.koroPassages, "the mosaic is still in ruins");
             sim.State.reefLevel = 2;
             Fetch(sim, sim.MosaicDoor, sim.GateDoor);
-            Assert.AreEqual(1, sim.State.koroPassages, "the gate is still in ruins");
+            Assert.AreEqual(2, sim.State.koroPassages, "gate and mosaic make the shortcut");
         }
 
-        [Test] public void ComesOnceKoroHasUsedTheShortcut()
+        [Test] public void ComesSoonAfterTheGateIsRestored()
         {
             var sim = New();
             sim.State.koroPassages = 0;
+            sim.State.reefLevel = 0;
             Run(sim, rules.CrabFirst + 5);
-            Assert.AreEqual(CrabPhase.Idle, sim.Crab.Phase);
-            sim.State.koroPassages = 1;
+            Assert.AreEqual(CrabPhase.Idle, sim.Crab.Phase, "nothing to grab in the ruins");
+            sim.State.reefLevel = 1;
             Run(sim, rules.CrabFirst - 1);
             Assert.AreEqual(CrabPhase.Idle, sim.Crab.Phase);
             Run(sim, 2);
             Assert.AreEqual(CrabPhase.Approaching, sim.Crab.Phase);
+            float first = sim.CrabCrush;
+            sim.Crab.count = 1;
+            Assert.Greater(first, 1.5f * sim.CrabCrush, "more time to free a Goldie on his first visit");
+            sim.State.reefLevel = 2;
             Assert.True(sim.ShortcutOpen);
             RunTo(sim, CrabPhase.Gripping);
             Assert.False(sim.ShortcutOpen);
@@ -180,7 +188,7 @@ namespace AquaHaven.Tests
             sim.Starved += _ => starved++;
             for (int i = 1; i < rules.CrabPry; i++) sim.HitCrab(sim.CrabClaw(-1));
             sim.HitCrab(sim.CrabClaw(1));
-            Run(sim, rules.CrabCrush - .1f);
+            Run(sim, sim.CrabCrush - .1f);
             Assert.AreEqual(4, sim.State.fish.Count);
             Run(sim, .2f);
             Assert.AreEqual(1, lost);

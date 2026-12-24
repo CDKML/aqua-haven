@@ -102,7 +102,8 @@ namespace AquaHaven
         {
             var plate = Question("How to play page", title, "How to play", "", 830, 358, 0, 10);
             help = plate.parent.gameObject;
-            var rows = new[]
+            // Reefcrab's picture comes from the tank (#321).
+            var rows = new (Pic? picture, string words)[]
             {
                 (Pic.Pellet, "Tap the water to drop food. Fish swim to it by themselves, but only when they are hungry: a bubble shows it."),
                 (Pic.Grown, "Fish grow as they eat. Once grown, they make coins."),
@@ -113,12 +114,14 @@ namespace AquaHaven
                 (Pic.Bloo, "Bloo: pushes Chomper away from your fish."),
                 (Pic.Momo, "Momo: feeds fish that are very hungry. Each meal costs the usual price."),
                 (Pic.Chomper, "Chomper scares your fish and steals coins. Tap him again and again to drive him off."),
+                (null, "Reefcrab holds a gate with two claws. Hit one, then the other right away, until he flees. If he has a fish, hit that claw first."),
             };
             for (int i = 0; i < rows.Length; i++)
             {
-                float x = i < 4 ? -245 : 245, y = i < 4 ? 236 - i * 138 : 244 - (i - 4) * 114;
-                Picture("Picture", plate, Picture(rows[i].Item1), x - 180, y, i < 4 ? 100 : 88, i < 4 ? 100 : 88).preserveAspect = true;
-                var words = Caption(plate, rows[i].Item2, x + 56, y, 350, i < 4 ? 128 : 112, i < 4 ? 26 : 24);
+                float x = i < 5 ? -245 : 245, y = 244 - i % 5 * 114;
+                var picture = rows[i].picture.HasValue ? Picture(rows[i].picture.Value) : view.Visitor(GameMode.Kingdom);
+                Picture("Picture", plate, picture, x - 180, y, 88, 88).preserveAspect = true;
+                var words = Caption(plate, rows[i].words, x + 56, y, 350, 112, 24);
                 words.alignment = TextAnchor.MiddleLeft;
             }
             bool again = !CoveGame.Practicing;
@@ -228,6 +231,19 @@ namespace AquaHaven
                 spot = c.pos;
                 handSide = c.pos.x > 4 ? -1 : 1;
                 return Say("Tap Chomper again and again until he flees!");
+            }
+            // Reefcrab on his first visit (#321).
+            var crab = sim.Crab;
+            if (crab.count == 0 && (crab.Phase == CrabPhase.Approaching || crab.Phase == CrabPhase.Gripping))
+            {
+                who = view.Visitor(GameMode.Kingdom);
+                if (crab.Phase == CrabPhase.Approaching) return Say("Reefcrab wants the shell gate! Once he grabs it, he catches fish that swim by");
+                if (crab.stagger > 0) return Say("Both claws are off! He grabs on again, so get ready");
+                spot = sim.CrabClaw(crab.held > 0 ? crab.heldBy : crab.LeftHolds ? -1 : 1);
+                handSide = -1;
+                return crab.held > 0 ? Say("He has a Goldie! Keep hitting that claw until it opens")
+                    : crab.LeftHolds && crab.RightHolds ? Say("Hit one claw, then the other right away. {0} more times and he flees", sim.CrabGrips - crab.broken)
+                    : Say("Quick, the other claw, before the first one grabs again!");
             }
             if (state.momo && state.momoLesson < AquariumSimulation.MomoKnown && sim.MomoLessonQuiet)
             {

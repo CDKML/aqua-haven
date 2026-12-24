@@ -2,7 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.10 Â· Old aquariums no longer meet the strongest enemies at once (#306)
+## 0.2.11 · Dots on the upgrade tabs, and Reefcrab comes early (#320, #321)
+
+From the owner's feedback of 24 December 2026.
+
+**What changed.**
+- **A red dot marks every upgrade tab with something you can buy right now,** so there is no need to open them one by one.
+- **Reefcrab comes for the first piece of the palace, not the last.** The shell gate is now restored first, and he arrives about 20 seconds of play later. The mosaic comes second and opens Koro's shortcut, and the rose coral third. Prices and Koro's speed bonus are the same.
+- **His first visit is taught.** The speech panel and the hand show which claw to hit: one, then the other right away, three times. If he holds a Goldie, they point at that claw. On that first visit there is twice the time to free it.
+- **"How to play" explains him** next to Chomper.
+
+**Good to know.** In an aquarium with one or two pieces already restored, the pieces on show change to the new order: the gate first. The number restored stays the same.
+
+**Checks.** 83 EditMode and 5 PlayMode tests pass, with new ones for the dots, his earlier arrival and his lesson. A simulated player still finishes the Kingdom in about 8 minutes without losing fish. Captures reviewed. Not tried on a phone.
+
+## 0.2.10 · Old aquariums no longer meet the strongest enemies at once (#306)
 
 A tester coming from 0.1.86 could only open Emerald Forest after using "Restart aquarium". The unlock rule itself checks out. Most likely the aquarium had become too hard to finish.
 

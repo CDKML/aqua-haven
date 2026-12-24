@@ -46,7 +46,7 @@ namespace AquaHaven
         }
 
         bool PlayerNeeded => CoveGame.Practicing || !state.firstMeal || game.Simulation.Guiding ||
-            (LessonShowing && game.Simulation.Chomper.Phase != ChomperPhase.Idle) || state.fish.Count == 0 ||
+            (LessonShowing && (game.Simulation.Chomper.Phase != ChomperPhase.Idle || game.Simulation.Crab.Phase != CrabPhase.Idle)) || state.fish.Count == 0 ||
             state.crab.held > 0 || StarveHint(out _) || state.fish.TrueForAll(f => f.Hungry);
 
         void DrawQuiet(string standing)

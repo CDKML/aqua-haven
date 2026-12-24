@@ -281,6 +281,15 @@ namespace AquaHaven
             ["He's got a Goldie! Hit that claw {0} times"] = "¡Tiene a un Goldie! Golpea esa pinza {0} vez|¡Tiene a un Goldie! Golpea esa pinza {0} veces",
             ["Goldie is free!"] = "¡Goldie está libre!",
             ["Reefcrab got a Goldie"] = "Reefcrab ha matado a un Goldie",
+            ["Reefcrab wants the shell gate! Once he grabs it, he catches fish that swim by"] = "¡Reefcrab quiere la puerta de concha! Desde ahí atrapa a los peces que pasan",
+            ["Both claws are off! He grabs on again, so get ready"] = "¡Las dos pinzas sueltas! Volverá a agarrarse, prepárate",
+            ["He has a Goldie! Keep hitting that claw until it opens"] = "¡Tiene a un Goldie! Golpea esa pinza hasta que se abra",
+            ["Hit one claw, then the other right away. {0} more times and he flees"] =
+                "Golpea una pinza y enseguida la otra. {0} vez más y huye|Golpea una pinza y enseguida la otra. {0} veces más y huye",
+            ["Quick, the other claw, before the first one grabs again!"] = "¡Rápido, la otra pinza, antes de que la primera se agarre!",
+            ["The gate is free!"] = "¡La puerta está libre!",
+            ["Reefcrab holds a gate with two claws. Hit one, then the other right away, until he flees. If he has a fish, hit that claw first."] =
+                "Reefcrab agarra una puerta con dos pinzas. Golpea una y enseguida la otra, hasta que huya. Si tiene un pez, golpea antes esa pinza.",
             ["The gate is free! Koro's shortcut is back"] = "¡La puerta está libre! Vuelve el atajo de Koro",
             ["Reefcrab let go. Koro's shortcut is back"] = "Reefcrab se ha soltado. Vuelve el atajo de Koro",
 
@@ -329,7 +338,7 @@ namespace AquaHaven
             ["Bonus: chase Chomper away 3 times"] = "Extra: echa a Chomper 3 veces",
             ["Koro catches 10 coins"] = "Koro recoge 10 monedas",
             ["Koro catches 25 coins"] = "Koro recoge 25 monedas",
-            ["Restore the first piece of the palace"] = "Restaura la primera pieza del palacio",
+            ["Restore the shell gate"] = "Restaura la puerta de concha",
             ["Regrow the first stage of the forest"] = "Haz crecer la primera parte del bosque",
             ["Restore the reef and fill the tank with grown Goldies"] =
                 "Restaura el arrecife y llena el acuario de Goldies al máximo",
@@ -385,9 +394,9 @@ namespace AquaHaven
             ["Stage 2 of 3: amber rosette. Lumi's glow +{0}"] = "Parte 2 de 3: roseta de ámbar. Luz de Lumi +{0}",
             ["Stage 3 of 3: sun kelp. Lumi's glow +{0}"] = "Parte 3 de 3: algas de sol. Luz de Lumi +{0}",
             ["The forest is fully regrown"] = "El bosque ha vuelto a crecer",
-            ["Stage 1 of 3: royal mosaic. Koro +{0} speed"] = "Parte 1 de 3: mosaico real. Koro, +{0} de velocidad",
-            ["Stage 2 of 3: rose coral. Koro +{0} speed"] = "Parte 2 de 3: coral rosa. Koro, +{0} de velocidad",
-            ["Stage 3 of 3: shell gate. Koro +{0}, a shortcut"] = "Parte 3 de 3: puerta de concha. Koro, +{0} y un atajo",
+            ["Stage 1 of 3: shell gate. Koro +{0} speed"] = "Parte 1 de 3: puerta de concha. Koro, +{0} de velocidad",
+            ["Stage 2 of 3: royal mosaic. Koro +{0}, a shortcut"] = "Parte 2 de 3: mosaico real. Koro, +{0} y un atajo",
+            ["Stage 3 of 3: rose coral. Koro +{0} speed"] = "Parte 3 de 3: coral rosa. Koro, +{0} de velocidad",
             ["The palace is fully restored"] = "El palacio está restaurado",
 
             // The practice aquarium
