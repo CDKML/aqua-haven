@@ -2,7 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.22 · Every restored piece helps in every aquarium (#323)
+## 0.2.23 · You choose which aquarium pays for research (#353)
+
+From the owner's feedback of 24 December 2026: it was not clear which aquarium's coins paid for research, or where it works.
+
+**What changed.**
+- The research window says that it **works in all your aquariums**.
+- It shows every aquarium you have played, with its picture and coins. The gold one pays; tap another to change it. It opens on the aquarium played last, or on the richest one when that one cannot pay.
+- The dot on the start screen shows when any aquarium can pay.
+- In the leaderboard, the phone's Back button first closes the keyboard and then the window (#351).
+
+**Checks.** Edit tests for paying from a saved aquarium, and the play tests of research, the leaderboard, the start screen and the three languages. Not tried on a phone yet.## 0.2.22 · Every restored piece helps in every aquarium (#323)
 
 From the owner's feedback of 24 December 2026: restoring the Sunlit Cove reef gave nothing but its looks.
 

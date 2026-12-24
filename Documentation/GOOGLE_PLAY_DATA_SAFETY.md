@@ -115,6 +115,7 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-24 | 0.2.20 (220), #349 | Dots and rings over Reefcrab's claws show how many hits are left. Presentation only; no SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. Check store captures that show Reefcrab before the next listing update. |
 | 2026-12-24 | 0.2.21 (221), #351 | The leaderboard's username windows move up while the keyboard is open. The leaderboard is still in test builds only. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected from this fix. The approvals the leaderboard itself needs before it opens to Play players stay pending. |
 | 2026-12-24 | 0.2.22 (222), #323 | Restored pieces of the Sunlit Cove reef give gameplay bonuses, bought with coins earned in the game. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
+| 2026-12-24 | 0.2.23 (223), #353 | The player chooses which saved aquarium pays for research, with coins earned in the game. The saves stay on the device. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
 

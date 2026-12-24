@@ -694,8 +694,10 @@ namespace AquaHaven.Tests
             field.ActivateInputField();
             yield return settle;
             yield return AboveKeyboard("Join", "LeaderboardTypingPhone");
-            field.DeactivateInputField();
+            hud.BackFromLeaderboard();
             yield return settle;
+            Assert.True(hud.LeaderboardShowing, "Back closes the keyboard first");
+            Assert.False(field.isFocused);
             Assert.AreEqual(0, ((RectTransform)field.transform.parent).anchoredPosition.y, .1f);
             field.text = "ab";
             Press("Join");
@@ -2700,6 +2702,30 @@ namespace AquaHaven.Tests
             StringAssert.StartsWith("Not enough coins in Sunlit Cove", hud.ResearchWords);
             yield return Capture("ResearchDearPhone",848,477);
             hud.ShowResearch(false);
+            // #353: another aquarium can pay, and the window says so.
+            string folder = System.IO.Path.Combine(Application.temporaryCachePath, "payers");
+            System.IO.Directory.CreateDirectory(folder);
+            foreach (var (tank, coins) in new[] { (GameMode.Cove, 80), (GameMode.Forest, 1240), (GameMode.Kingdom, 12500) })
+                Assert.True(new TankStore(folder, Experiment.Ecosystem, tank).Save(new TankState { balance = coins }));
+            game.ReadPurses(folder);
+            yield return null;
+            Assert.True(hud.ResearchDotShowing, "some aquarium can pay");
+            hud.ShowResearch(true);
+            yield return null;
+            Assert.AreEqual(4, hud.PayersShown);
+            Assert.AreEqual(GameMode.Kingdom, game.Payer, "the richest, when the last one played cannot pay");
+            StringAssert.StartsWith("Works in all your aquariums", hud.ResearchWords);
+            yield return Capture("ResearchPayersPhone",848,477);
+            hud.PressPayer(GameMode.Cove);
+            hud.PressResearch();
+            yield return null;
+            Assert.False(game.Research.Running);
+            StringAssert.StartsWith("Not enough coins in Relaxed Cove", hud.ResearchWords);
+            hud.PressPayer(GameMode.Forest);
+            Assert.AreEqual(GameMode.Forest, game.Payer);
+            hud.ShowResearch(false);
+            System.IO.Directory.Delete(folder, true);
+            game.ReadPurses(null);
             State.balance = 9000;
             yield return null;
             Assert.True(hud.ResearchDotShowing, "something to start");
@@ -2716,7 +2742,7 @@ namespace AquaHaven.Tests
             hud.PressResearch();
             yield return null;
             Assert.False(hud.ResearchDotShowing);
-            Assert.AreEqual(8850, State.balance, "paid by the aquarium played last");
+            Assert.AreEqual(8850, State.balance, "paid by the aquarium played last, as it can");
             Assert.Null(hud.StudyPrice(0), "already paid");
             StringAssert.IsMatch("^Slow currents .* (20:00|19:5\\d)$", hud.ResearchLabel);
             CoveGame.ClockAhead += 5;

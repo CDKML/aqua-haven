@@ -17,6 +17,7 @@ namespace AquaHaven
         void OpenResearch()
         {
             Research = new Research(store != null);
+            ReadPurses(store != null ? Application.persistentDataPath : null);
             ApplyResearch();
             Simulation.TulaFound += _ => sound.ShellOpens();
         }
@@ -28,9 +29,56 @@ namespace AquaHaven
             view.CoinLife = Simulation.CoinLife;
         }
 
-        // Research is for all aquariums; the one played last, which waits behind the start screen, pays for it (#347).
-        public int ResearchPurse => Simulation.State.balance;
-        public bool CanResearch => !Research.Complete && !Research.Running && ResearchPurse >= Research.Price;
+        // Research works in every aquarium, and the player chooses which one pays (#353).
+        public GameMode Payer { get; private set; }
+        Purses purses;
+
+        public void ReadPurses(string folder)
+        {
+            purses = new Purses(folder, rules.Variant);
+            Payer = Mode;
+        }
+
+        // An aquarium's coins, or Purses.None when it was never played.
+        public int Purse(GameMode mode) => mode != Mode ? purses.Coins(mode)
+            : store != null && !tankSaved[(int)mode] ? Purses.None : Simulation.State.balance;
+
+        bool ResearchWaits => !Research.Complete && !Research.Running;
+        public bool CanPay => ResearchWaits && Purse(Payer) >= Research.Price;
+
+        public bool CanResearch
+        {
+            get
+            {
+                if (!ResearchWaits) return false;
+                for (int i = 0; i < GameModes.Count; i++) if (Purse((GameMode)i) >= Research.Price) return true;
+                return false;
+            }
+        }
+
+        // The window opens on the aquarium played last, or on the richest when that one cannot pay.
+        public void SuggestPayer()
+        {
+            Payer = Mode;
+            if (CanPay) return;
+            for (int i = 0; i < GameModes.Count; i++) if (Purse((GameMode)i) > Purse(Payer)) Payer = (GameMode)i;
+        }
+
+        public void ChoosePayer(GameMode mode)
+        {
+            sound.Click();
+            Payer = mode;
+            hud.PayerChosen();
+        }
+
+        bool PayResearch(int price)
+        {
+            if (!CanPay) return false;
+            if (Payer != Mode) return purses.Pay(Payer, price);
+            Simulation.State.balance -= price;
+            Save();
+            return true;
+        }
 
         // The window's one button: collects what is ready, or starts the next.
         public void Investigate()
@@ -43,16 +91,10 @@ namespace AquaHaven
             }
             else if (!Research.Complete && !Research.Running)
             {
-                int price = Research.Price;
-                bool paid = CanResearch && Research.Start(now);
+                bool paid = PayResearch(Research.Price);
                 sound.Purchase(paid);
-                if (!paid)
-                {
-                    hud.ResearchTooDear();
-                    return;
-                }
-                Simulation.State.balance -= price;
-                Save();
+                if (paid) Research.Start(now);
+                else hud.ResearchTooDear();
             }
         }
 
