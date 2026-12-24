@@ -4,10 +4,10 @@ using UnityEngine;
 namespace AquaHaven.Editor
 {
     // Import settings for every clip in Content/Audio, applied automatically so a re-import can't drift.
-    // Everything is PCM, decompressed on load: playback costs no decoding CPU, soft tonal chimes stay clean
-    // (ADPCM adds hiss) and the music loop seam is exact. Effects are mono, loops stereo. Each tank's
-    // calm loop loads only when its tank opens (#198), so more tanks cost storage but no extra memory. If the
-    // download grows too large, move loops to Vorbis and recheck the seam on Android.
+    // Everything is decompressed on load, so playback costs no decoding CPU. Effects are PCM and mono: soft tonal chimes
+    // stay clean (ADPCM adds hiss). Loops are stereo and stored as Vorbis (#329), a tenth of the size; AudioTests checks
+    // that their length and seam are unharmed. Each tank's
+    // calm loop loads only when its tank opens (#198), so more tanks cost storage but no extra memory.
     public sealed class AudioImportRules : AssetPostprocessor
     {
         public const string Folder = "Assets/AquaHaven/Content/Audio/";
@@ -20,6 +20,12 @@ namespace AquaHaven.Editor
 
         public static bool IsTankLoop(string path) =>
             System.Array.IndexOf(TankLoops, System.IO.Path.GetFileNameWithoutExtension(path)) >= 0;
+
+        // Raise when a rule changes, so every clip is imported again.
+        public override uint GetVersion() => 2;
+
+        // High enough that the soft pads keep their air.
+        const float LoopQuality = .7f;
 
         void OnPreprocessAudio()
         {
@@ -35,7 +41,8 @@ namespace AquaHaven.Editor
             importer.loadInBackground = loop && System.IO.Path.GetFileNameWithoutExtension(path) == "Shallows";
             var settings = importer.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.DecompressOnLoad;
-            settings.compressionFormat = AudioCompressionFormat.PCM;
+            settings.compressionFormat = loop ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM;
+            settings.quality = loop ? LoopQuality : 1;
             settings.preloadAudioData = !IsTankLoop(path);
             settings.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
             importer.defaultSampleSettings = settings;

@@ -4,7 +4,7 @@ Development APKs are signed with Unity's debug key, which belongs to one machine
 
 ## Development APK for your own phone
 
-In Unity, use **AquaHaven → Build Android APK**, not File → Build. It writes `Builds/AquaHaven-v<version>.apk` with the version from `VERSION` and the Goldie icons reapplied, checks the 100 MB budget, and opens the folder. Unity's own Build button only uses whatever Player Settings hold at that moment, which once produced an APK with Unity's default icon (#57).
+In Unity, use **AquaHaven → Build Android APK**, not File → Build. It writes `Builds/AquaHaven-v<version>.apk` with the version from `VERSION` and the Goldie icons reapplied, checks the 70 MB budget, and opens the folder. Unity's own Build button only uses whatever Player Settings hold at that moment, which once produced an APK with Unity's default icon (#57).
 
 If the phone still shows an old icon after installing, uninstall the app first: many launchers keep the cached icon when an app is reinstalled over itself.
 
