@@ -36,8 +36,8 @@ Recommendations from the recorded sources. The label is the owner's decision.
 | Asset | Recommendation | Why |
 | --- | --- | --- |
 | Feature graphic | Label as AI-generated | Made with ImageGen |
-| All 48 screenshots | Label as AI-generated or AI-edited, whichever is offered | Real gameplay, but the painted backgrounds are AI-generated |
-| Trailer | Same as the screenshots | It shows the same backgrounds |
+| Screenshots | **Owner's decision, 24 December 2026: no label** | Real captures of the game. The art inside them is partly AI-generated; Google's guidance doesn't cover that case |
+| Trailer | Owner decides when it is linked | It shows the same backgrounds as the screenshots |
 | Icon | Check first | It combines Goldie artwork with a drawn background. Label it if the Goldie artwork came from an AI tool |
 
 ## Closed test
