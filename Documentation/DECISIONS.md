@@ -842,6 +842,7 @@ Compare the [sprite](Screenshots/SunlitCove.png) and [mesh](Screenshots/GoldieMe
 ## Mobile Kit (#315)
 
 Keep Mobile Kit 0.1.0 outside the live Unity project. Its new save keys require explicit migration before AquaHaven can adopt it.
+
 ## Koro’s wandering eyes · #226
 
 While he waits, one pupil slips out of line, then the other wanders too. They return separately and switch who leads on the next idle cycle. The 1.25-second glance fits between footsteps and the existing shell duck. The [close-up](Koro/Glance.gif) shortens the waits between glances. Reduced Motion keeps the original pose.
