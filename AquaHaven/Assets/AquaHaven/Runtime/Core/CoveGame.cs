@@ -27,7 +27,7 @@ namespace AquaHaven
         readonly bool[] tankSaved = new bool[GameModes.Count];
         const string LastMode = "AquaHaven.Mode", ForestKey = "AquaHaven.Forest", KingdomKey = "AquaHaven.Kingdom",
             TestKey = "AquaHaven.TestAllTanks", LanguageKey = "AquaHaven.Language",
-            GuidedKey = "AquaHaven.Guided";
+            GuidedKey = "AquaHaven.Guided", MomoMetKey = "AquaHaven.MomoMet";
         // Emerald Forest opens once the Sunlit Cove Adventure is restored (#166), and stays open. Test builds keep the
         // locks too, and have a switch on the start screen that opens every tank (#217).
         public static bool ForestOpen { get; set; }
@@ -135,7 +135,7 @@ namespace AquaHaven
             // Chomper visits once his art and input exist (#43, #44, #45).
             Simulation.EncountersEnabled = true;
             Simulation.ChomperHit += OnChomperHit;
-            Simulation.Scared += _ => view.ChomperLunge(Simulation.Acting);
+            Simulation.Scared += fish => view.ChomperLunge(Simulation.Acting, fish.pos);
             Simulation.PairBroken += () => hud.Notify(Say("One down, one to go!"), 2.5f);
             Simulation.ChomperChanged += OnChomper;
             Simulation.EelHit += OnEelHit;
@@ -312,11 +312,12 @@ namespace AquaHaven
         {
             view.Layout();
             bool closed = false;
-            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing ||
+            if (hud.HelpShowing || hud.StoryShowing || hud.MomoIntroShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing ||
                 hud.LeaderboardShowing)
             {
                 bool closes = closed = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
+                if (closes && hud.MomoIntroShowing) MetMomo();
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
                 if (closes && hud.ShellShowing) hud.ShowShell(false);
                 if (closes && hud.RoundShowing) hud.ShowRound(false);
@@ -518,11 +519,27 @@ namespace AquaHaven
                 view.MomoJoined();
                 dirty = true;
                 metrics?.Bought("Momo", 1);
-                hud.Notify(Say("Momo joined! She feeds very hungry fish"), 2.5f);
+                // The first time ever, a window shows what she does (#344).
+                if (PlayerPrefs.GetInt(MomoMetKey) == 0 && Simulation.State.momoLesson == AquariumSimulation.MomoShows)
+                {
+                    water.Cancel();
+                    Simulation.Paused = true;
+                    hud.ShowMomoIntro(true);
+                }
+                else hud.Notify(Say("Momo joined! She feeds very hungry fish"), 2.5f);
                 return;
             }
             sound.Purchase(false);
             hud.Notify(Say("Collect more coins"));
+        }
+
+        public void MetMomo()
+        {
+            sound.Click();
+            PlayerPrefs.SetInt(MomoMetKey, 1);
+            hud.ShowMomoIntro(false);
+            Simulation.Paused = false;
+            Save();
         }
 
         // Bloo, the defender (#48, #49): offered once Chomper has appeared, one per tank.
@@ -862,7 +879,11 @@ namespace AquaHaven
         {
             bool bought = Simulation.BuyUpgrade(upgrade);
             sound.Purchase(bought);
-            if (!bought) return;
+            if (!bought)
+            {
+                hud.UpgradeRefused(upgrade);
+                return;
+            }
             dirty = true;
             metrics?.Bought(upgrade.ToString(), Simulation.Level(upgrade));
             // Lumi's ring flashes at its new size or strength once the shop closes.
@@ -1060,7 +1081,7 @@ namespace AquaHaven
         {
             if (!suspended || Simulation == null) return;
             metrics?.Leave("hidden");
-            if (hud.AtStart || hud.PractisedShowing || hud.StoryShowing || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
+            if (hud.AtStart || hud.PractisedShowing || hud.StoryShowing || hud.MomoIntroShowing || hud.WinShowing || hud.StrandedShowing || hud.MissionShowing || Shopping) Save();
             else Pause(true);
         }
 

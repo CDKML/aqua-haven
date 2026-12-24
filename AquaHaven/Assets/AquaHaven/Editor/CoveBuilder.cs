@@ -734,6 +734,7 @@ namespace AquaHaven.Editor
             Object Pose(string name) => Need(SpriteOf(name),name);
             Edit(Prefabs+"Tank.prefab", root => Link(root.GetComponent<TankView>(),
                 "eelSwim",Pose("EelshadeSwim"),"eelCoil",Pose("EelshadeCoil"),"eelStartled",Pose("EelshadeStartled"),
+                "bites",new[] { Pose("ChomperHalf"),Pose("ChomperWide"),Pose("Strong/StrongChomperHalf"),Pose("Strong/StrongChomperWide") },
                 "strong",new[] { Pose("Strong/StrongChomper"),Pose("Strong/StrongEelshadeSwim"),Pose("Strong/StrongEelshadeCoil"),
                     Pose("Strong/StrongEelshadeStartled"),Pose("Strong/StrongReefcrabWalk"),Pose("Strong/StrongReefcrabBoth"),
                     Pose("Strong/StrongReefcrabLeft"),Pose("Strong/StrongReefcrabRight"),Pose("Strong/StrongReefcrabStartled") },

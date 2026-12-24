@@ -34,6 +34,7 @@ namespace AquaHaven
             foreach (Transform child in settingsPlate) if (!title) child.TryGetComponent(out title);
             BuildStory(title);
             BuildHelp(title);
+            BuildMomoIntro(title);
             BuildLanguages(title);
             BuildOnward(title);
             BuildShell(title);

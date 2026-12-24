@@ -370,7 +370,7 @@ namespace AquaHaven
             ["Start round {0}"] = "Inizia il giro {0}",
             ["Round {0}! Your permanent upgrades are with you"] = "Giro {0}! Le tue migliorie permanenti sono con te",
             ["You keep: {0}"] = "Conservi: {0}",
-            ["Still to choose in later rounds: {0}"] = "Ancora da scegliere nei prossimi giri: {0}",
+            ["You pick 1 each round. You have {0} of {1} permanent upgrades."] = "Ne scegli 1 per giro. Hai {0} di {1} miglioramenti permanenti.",
             ["Savings"] = "Risparmi",
             ["First shoal"] = "Primo banco",
             ["Golden scales"] = "Squame dorate",
@@ -401,7 +401,11 @@ namespace AquaHaven
             ["Keepsake workshop"] = "Laboratorio dei ricordi",
             ["Keepsakes are ready again in half the time"] = "I ricordi si ricaricano in metà tempo",
             ["Your research is ready! Collect it on the start screen"] = "La tua ricerca è pronta! Ritirala nella schermata iniziale",
-            ["First: {0}, level {1}"] = "Prima: {0}, livello {1}",
+            ["Unlocks with {0}, level {1}"] = "Si sblocca con {0}, livello {1}",
+            ["Meet Momo!"] = "Ti presento Momo!",
+            ["When a fish gets very hungry, Momo feeds it by herself."] = "Quando un pesce ha molta fame, Momo gli dà da mangiare da sola.",
+            ["Show me"] = "Guarda Momo",
+            ["This fish is very hungry. Momo is bringing it food!"] = "Questo pesce ha molta fame. Momo gli porta da mangiare!",
             ["Pickup time"] = "Tempo di raccolta",
             ["Landing sense"] = "Anticipo",
             ["Glow size"] = "Ampiezza della luce",
@@ -463,7 +467,7 @@ namespace AquaHaven
                 "Confronta il tuo punteggio con quello degli altri. Se partecipi, il tuo punteggio, un numero giocatore casuale e il tuo nome utente, se " +
                 "ne scrivi uno, vanno a Unity, che gestisce la classifica per noi, e li vedono tutti i partecipanti. Unity riceve anche il tuo indirizzo IP.\n" +
                 "Puoi uscire quando vuoi. Così il tuo nome viene tolto; scrivici per eliminare anche il punteggio.",
-            [CoveHud.ScoreText] = "{0} punti per round completato e fino a {0} in più per la velocità",
+            [CoveHud.ScoreText] = "{0} punti per giro completato e fino a {0} in più per la velocità",
             [CoveHud.NameText] = "Da {0} a {1} lettere o numeri. Non usare il tuo vero nome. Lascialo vuoto per restare anonimo.",
             [CoveHud.NameRefused] = "Scegli un altro nome utente.",
             [CoveHud.ReportText] = "Non vedrai più il nome di questo giocatore. Se lo segnali, il suo numero giocatore viene copiato e si apre " +

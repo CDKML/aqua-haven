@@ -56,6 +56,7 @@ namespace AquaHaven
             }
             if (sim.MomoGuest != null) spot = sim.MomoGuest.pos + Vector2.up * 1.65f;
             lookOnly = true;
+            if (sim.MomoGuest != null) return Say("This fish is very hungry. Momo is bringing it food!");
             return Say("Momo feeds fish that are very hungry, all by herself. Watch!");
         }
 

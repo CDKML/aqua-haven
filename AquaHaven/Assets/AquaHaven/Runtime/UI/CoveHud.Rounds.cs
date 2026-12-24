@@ -25,7 +25,7 @@ namespace AquaHaven
         void BuildRound(Text title)
         {
             var plate = Question("Next round", title, "Restart", "Your aquarium begins again and keeps every permanent upgrade. " +
-                "Enemies are a little stronger each round. Choose one more:", 850, 358, 268, 90);
+                "Enemies are a little stronger each round. Choose one more:", 850, 358, 262, 116);
             roundPanel = plate.parent.gameObject;
             roundHeading = plate.Find("Heading").GetComponent<Text>();
             int cards = AquariumSimulation.BoonsOffered;
@@ -41,7 +41,7 @@ namespace AquaHaven
                 boonPictures[i] = Picture("Picture", button.transform, null, 0, 76, 130, 130);
                 boonPictures[i].preserveAspect = true;
                 var name = button.GetComponentInChildren<Text>();
-                Place(name, 0, -20, 272, 46, 33);
+                Place(name, 0, -20, 256, 46, 32);
                 boonNotes[i] = Caption(button.transform, "", 0, -94, 260, 92, 27);
                 boonNotes[i].color = name.color;
             }
@@ -80,10 +80,14 @@ namespace AquaHaven
                     boonNotes[i].text = BoonDetail(offered[i], level);
                 }
                 var kept = new List<string>();
+                int have = 0;
                 for (int i = 0; i < AquariumSimulation.BoonCount; i++)
+                {
+                    have += sim.BoonLevel((Boon)i);
                     if (sim.BoonLevel((Boon)i) > 0) kept.Add(BoonName((Boon)i, sim.BoonLevel((Boon)i)));
+                }
                 roundKept.text = (kept.Count > 0 ? Say("You keep: {0}", string.Join(", ", kept)) + "\n" : "") +
-                    Say("Still to choose in later rounds: {0}", sim.BoonsLeft - 1);
+                    Say("You pick 1 each round. You have {0} of {1} permanent upgrades.", have, have + sim.BoonsLeft);
             }
             ShowQuestion(roundPanel, active);
         }

@@ -6,7 +6,7 @@ namespace AquaHaven
 {
     // The upgrade shop (#114): a panel over the frozen tank with the balance, a tab per group that has something open
     // (Food, Koro, Lumi, Bloo, Reef, Momo) and a row per upgrade. Groups still to come show dimmed with a padlock (#333). Each row says what the next level changes, now → next, and its price
-    // pill buys it; a dim pill can't be afforded yet, and "Max" means the top level. Text changes only on open, on a
+    // pill buys it; a dim pill can't be afforded yet, a padlock waits for another upgrade (CoveHud.Locks), and "Max" means the top level. Text changes only on open, on a
     // tab press and on a purchase.
     public sealed partial class CoveHud
     {
@@ -64,7 +64,7 @@ namespace AquaHaven
             }
         }
         public string UpgradeRowText(int row) => $"{upgradeNames[row].text} | {upgradeDetails[row].text} | {upgradePrices[row].text}";
-        public bool UpgradeRowAffordable(int row) => upgradeBuys[row].interactable;
+        public bool UpgradeRowAffordable(int row) => lockedRows != null && lockedRows[row].ready;
         public void PressUpgrades() => game.ShowUpgrades(true);
         public void PressUpgradeClose() => game.ShowUpgrades(false);
         public void PressUpgradeTab(int tab) => ChooseTab(tab);
@@ -162,6 +162,8 @@ namespace AquaHaven
                 {
                     var text = upgradeLevels[i] = Instantiate(upgradeNames[i], upgradeNames[i].transform.parent);
                     text.name = "Level";
+                    // Clear of the longest names.
+                    text.rectTransform.anchoredPosition += new Vector2(56, 0);
                     text.alignment = TextAnchor.MiddleRight;
                     text.fontSize = text.resizeTextMaxSize = Mathf.RoundToInt(upgradeNames[i].fontSize * .75f);
                     text.color = new Color(text.color.r, text.color.g, text.color.b, .75f);
@@ -202,6 +204,7 @@ namespace AquaHaven
 
         void DrawShop()
         {
+            if (lockedRows == null) BuildLocks();
             DrawTabDots();
             DrawTabLocks();
             var sim = game.Simulation;
@@ -211,14 +214,16 @@ namespace AquaHaven
             int slot = 0;
             // Six tabs only fit a little closer together (#280).
             float step = shown > 5 ? 200 : TabStep;
+            tabScale = step / TabStep;
             for (int i = 0; i < upgradeTabs.Length; i++)
             {
                 bool open = TabOpen(i), coming = TabComing(i);
+                SetTabLock(i, coming);
                 upgradeTabs[i].gameObject.SetActive(open || coming);
                 if (!open && !coming) continue;
                 var rect = (RectTransform)upgradeTabs[i].transform;
                 rect.anchoredPosition = new Vector2((slot++ - (shown - 1) * .5f) * step, rect.anchoredPosition.y);
-                rect.localScale = Vector3.one * (step / TabStep);
+                rect.localScale = Vector3.one * tabScale;
                 upgradeTabs[i].targetGraphic.color = i == upgradeTab ? TabChosen : open ? TabOther : TabAhead;
             }
             var list = TabUpgrades[upgradeTab];
@@ -238,15 +243,13 @@ namespace AquaHaven
                     : InKingdom && upgrade == Upgrade.KoroSpeed ? SpeedDetail(level, price <= 0, sim.PalacePath) : InForest && upgrade == Upgrade.LumiRadius
                     ? GlowDetail(level, price <= 0, sim.KelpReach) : UpgradeDetail(rules, upgrade, level);
                 // Locked, the row says what opens it (#322).
-                if (sim.UpgradeLock(upgrade) is { } need) upgradeDetails[row].text = Say("First: {0}, level {1}", UpgradeName(need.upgrade), need.level);
+                if (sim.UpgradeLock(upgrade) is { } need) upgradeDetails[row].text = Say("Unlocks with {0}, level {1}", UpgradeName(need.upgrade), need.level);
                 if (opener != null) upgradeDetails[row].text = opener;
                 DrawLevel(row, upgrade, level);
                 upgradePrices[row].text = price > 0 ? price.ToString(Numbers) : upgrade == Upgrade.Reef ? Say("Done") : Say("Max");
-                // The coin beside the price goes away at the top level.
-                upgradePrices[row].transform.parent.GetChild(0).gameObject.SetActive(price > 0);
-                bool affordable = sim.CanAffordUpgrade(upgrade);
-                upgradeBuys[row].interactable = affordable;
+                bool shut = opener != null || sim.UpgradeLock(upgrade) != null, affordable = !shut && sim.CanAffordUpgrade(upgrade);
                 upgradePrices[row].color = affordable || price <= 0 ? PriceReady : PriceShort;
+                SetLock(row, upgrade, shut, affordable, price > 0);
             }
         }
 

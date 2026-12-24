@@ -34,7 +34,7 @@ namespace AquaHaven
         public (Upgrade upgrade, int level)? UpgradeLock(Upgrade upgrade)
         {
             if (UpgradePrice(upgrade) <= 0) return null;
-            var need = rules.UpgradeNeeds(upgrade, Level(upgrade) + 1);
+            var need = rules.UpgradeNeeds(upgrade);
             return Level(need.upgrade) >= need.level ? null : need;
         }
 

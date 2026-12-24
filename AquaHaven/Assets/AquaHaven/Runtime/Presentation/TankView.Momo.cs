@@ -57,6 +57,42 @@ namespace AquaHaven
             }
         }
 
+        // Her pictures for the window that introduces her (#344): with a pellet, winding up, letting go.
+        public Sprite MomoScene(int step) => step == 0 ? momoCarries[0] : step == 1 ? momoThrows[0] : momoThrows[2];
+
+        // While she shows what she does, moving dots lead from her to the fish she is about to feed.
+        const int MomoPathDots = 9;
+        SpriteRenderer[] momoPath;
+        public bool MomoPathShowing => momoPath != null && momoPath[0].enabled;
+
+        void DrawMomoPath(AquariumSimulation sim, Vector2 at, bool calm)
+        {
+            var guest = sim.MomoGuest;
+            bool shows = guest != null && sim.State.momoLesson == AquariumSimulation.MomoShows && sim.MomoThrowing < 0 && sim.MomoLessonQuiet;
+            if (momoPath == null)
+            {
+                if (!shows) return;
+                pipSprite ??= Dot(32);
+                momoPath = new SpriteRenderer[MomoPathDots];
+                for (int i = 0; i < MomoPathDots; i++)
+                {
+                    momoPath[i] = Layer("Momo's way " + i, MomoOrder - 1);
+                    momoPath[i].sprite = pipSprite;
+                }
+            }
+            for (int i = 0; i < MomoPathDots; i++)
+            {
+                momoPath[i].enabled = shows;
+                if (!shows) continue;
+                float t = (i + (calm ? .5f : Mathf.Repeat(clock * 1.6f, 1))) / MomoPathDots;
+                var spot = Vector2.Lerp(at, guest.pos, t) + Vector2.up * (2.4f * t * (1 - t));
+                momoPath[i].transform.position = World(spot) + Vector3.back * .45f;
+                momoPath[i].transform.localScale = Vector3.one * ((.13f + .09f * t) * ToWorldUnit() / pipSprite.bounds.size.x);
+                // Hidden under Momo and the fish.
+                momoPath[i].color = new Color(1, .85f, .36f, .95f * Mathf.Clamp01(t * 6 - .8f) * Mathf.Clamp01((1 - t) * 6));
+            }
+        }
+
         // She joins with a loop.
         public void MomoJoined() => momoTrick = 1.2f;
 
@@ -69,7 +105,11 @@ namespace AquaHaven
                 BuildMomoView();
             }
             momoView.enabled = shows;
-            if (!shows) return;
+            if (!shows)
+            {
+                if (momoPath != null) foreach (var dot in momoPath) dot.enabled = false;
+                return;
+            }
             bool calm = sim.State.reducedMotion;
             Vector2 at = sim.State.momoPos, way = sim.MomoVelocity;
             float throwing = sim.MomoThrowing;
@@ -127,6 +167,7 @@ namespace AquaHaven
             SwayPart(momoView, MomoTail, momoPhase, calm || tucked ? 0 : Mathf.Lerp(.03f, .06f, momoPace), 0);
 
             DrawMomoPellet(at, guest, throwing, calm);
+            DrawMomoPath(sim, at, calm);
             momoTrail -= dt * (momoPace + (loop > 0 ? 1 : 0));
             if (!calm && momoTrail <= 0 && (momoPace > .35f || loop > 0))
             {

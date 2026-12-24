@@ -1144,7 +1144,7 @@ namespace AquaHaven.Tests
             for (int row = 0; row < 3; row++) Assert.False(hud.UpgradeRowAffordable(row));
             hud.PressUpgradeTab(0);
             Assert.AreEqual(2, hud.UpgradeRowsShown);
-            Assert.AreEqual("Richer food | First: Food limit, level 1 | 100", hud.UpgradeRowText(1));
+            Assert.AreEqual("Richer food | Unlocks with Food limit, level 1 | 100", hud.UpgradeRowText(1));
             Assert.AreEqual("Food limit | 1 → 2 pellets in the water at once | 25", hud.UpgradeRowText(0));
             Assert.True(hud.UpgradeRowAffordable(0));
             float age = State.fish[0].age;
@@ -1248,16 +1248,16 @@ namespace AquaHaven.Tests
             hud.PressUpgradeTab(3);
             yield return null;
             Assert.AreEqual("Guard range | Guard radius 1.8 → 2.2 | 150", hud.UpgradeRowText(0));
-            Assert.AreEqual("Recharge | First: Guard range, level 1 | 150", hud.UpgradeRowText(1));
-            Assert.AreEqual("Shove power | First: Recharge, level 2 | 3000", hud.UpgradeRowText(2));
+            Assert.AreEqual("Recharge | Unlocks with Guard range, level 1 | 150", hud.UpgradeRowText(1));
+            Assert.AreEqual("Shove power | Unlocks with Recharge, level 2 | 3000", hud.UpgradeRowText(2));
             yield return Capture("UpgradeShopBlooPhone",848,477);
             hud.PressUpgradeTab(1);
             yield return null;
             Assert.AreEqual(1, hud.UpgradeTab);
             Assert.AreEqual(3, hud.UpgradeRowsShown);
             Assert.AreEqual("Swim speed | 4 → 5 units/s | 150", hud.UpgradeRowText(0));
-            Assert.AreEqual("Pickup time | First: Swim speed, level 1 | 150", hud.UpgradeRowText(1));
-            Assert.AreEqual("Landing sense | First: Pickup time, level 2 | 2000", hud.UpgradeRowText(2));
+            Assert.AreEqual("Pickup time | Unlocks with Swim speed, level 1 | 150", hud.UpgradeRowText(1));
+            Assert.AreEqual("Landing sense | Unlocks with Pickup time, level 2 | 2000", hud.UpgradeRowText(2));
             yield return Capture("UpgradeShopKoro",1600,900);
             yield return Capture("UpgradeShopKoroPhone",848,477);
             Assert.False(hud.UpgradeRowAffordable(2), "locked, however many coins there are (#322)");
@@ -1274,7 +1274,7 @@ namespace AquaHaven.Tests
             yield return null;
             Assert.AreEqual(2, hud.UpgradeRowsShown);
             Assert.AreEqual("Glow size | Ring radius 2.5 → 3.4 | 120", hud.UpgradeRowText(0));
-            Assert.AreEqual("Coin boost | First: Glow size, level 1 | 120", hud.UpgradeRowText(1));
+            Assert.AreEqual("Coin boost | Unlocks with Glow size, level 1 | 120", hud.UpgradeRowText(1));
             State.balance = 100;
             hud.PressUpgradeTab(2);
             yield return null;
@@ -1469,6 +1469,14 @@ namespace AquaHaven.Tests
                         string plain = System.Text.RegularExpressions.Regex.Replace(text.text, "<[^>]*>", "");
                         if (text.verticalOverflow == VerticalWrapMode.Truncate && plain == text.text &&
                             text.cachedTextGenerator.characterCountVisible < plain.TrimEnd().Length) cut.Add(screen + ": " + plain);
+                        else if (text.verticalOverflow == VerticalWrapMode.Truncate && plain == text.text && !text.resizeTextForBestFit)
+                        {
+                            // Phones draw letters a little wider than the editor.
+                            var size = text.rectTransform.rect.size;
+                            var wider = new TextGenerator();
+                            wider.Populate(plain, text.GetGenerationSettings(new Vector2(size.x * .93f, size.y)));
+                            if (wider.characterCountVisible < plain.TrimEnd().Length) cut.Add(screen + ": on a phone " + plain);
+                        }
                         var button = text.GetComponentInParent<Button>();
                         if (button && text.horizontalOverflow == HorizontalWrapMode.Overflow &&
                             text.preferredWidth > ((RectTransform)button.transform).rect.width) cut.Add(screen + ": wide " + plain);
@@ -1550,13 +1558,19 @@ namespace AquaHaven.Tests
             while (State.fish.Count < 3) Assert.True(game.Simulation.Buy());
             foreach (var f in State.fish) f.stage = 1;
             hud.PressUpgrades();
-            for (int tab = 0; tab < 5; tab++)
+            for (int tab = 0; tab < 6; tab++)
             {
                 hud.PressUpgradeTab(tab);
                 yield return Look("Shop" + tab);
             }
             hud.PressUpgradeClose();
             game.Best.Record(game.Simulation.Mode, 3600 + 25 * 60);
+            hud.ShowMomoIntro(true);
+            yield return Look("MomoIntro");
+            hud.ShowMomoIntro(false);
+            hud.ShowRound(true);
+            yield return Look("Round");
+            hud.ShowRound(false);
             hud.ShowWin(true);
             yield return Look("Win");
             hud.ShowOnward(true);
@@ -2978,6 +2992,109 @@ namespace AquaHaven.Tests
             Assert.AreEqual(0, view.ChomperWindup, "no wind-up while the lunge recharges");
             sim.Paused = false;
         }
+        // #343: he draws back, darts at the fish with his mouth open, snaps it shut and is back in place.
+        [UnityTest] public IEnumerator ChomperDartsAndSnaps()
+        {
+            var sim = game.Simulation;
+            var c = sim.Chomper;
+            c.phase = (int)ChomperPhase.Active;
+            c.health = 8;
+            c.pos = Vector2.zero;
+            c.target = 1;
+            c.retarget = 1000;
+            c.lungeCooldown = 0;
+            var prey = State.fish[0];
+            // Both held in place, a little further apart than he bites from.
+            void Hold()
+            {
+                c.pos = Vector2.zero;
+                prey.pos = prey.goal = new Vector2(.95f, .3f);
+            }
+            for (float t = 0; t < .5f; t += Time.unscaledDeltaTime)
+            {
+                Hold();
+                yield return null;
+            }
+            Assert.AreEqual("ChomperWide", view.ChomperLook, "ready to bite");
+            Assert.Less(view.ChomperOffset.x, -.2f, "drawn back");
+            yield return Capture("ChomperDrawsBack",1067,480);
+            Hold();
+            c.lungeCooldown = 1000;
+            view.ChomperLunge(c, prey.pos);
+            Assert.True(view.ChomperStriking);
+            float furthest = 0;
+            bool snapped = false;
+            for (float t = 0; t < 1.5f && view.ChomperStriking; t += Time.unscaledDeltaTime)
+            {
+                Hold();
+                yield return null;
+                furthest = Mathf.Max(furthest, view.ChomperOffset.x);
+                snapped |= view.ChomperStriking && view.ChomperLook == "Chomper";
+            }
+            Assert.Greater(furthest, .25f, "darts at the fish");
+            Assert.True(snapped, "his jaws close");
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.Less(view.ChomperOffset.magnitude, .05f, "back in place");
+            Assert.AreEqual("Chomper", view.ChomperLook);
+            // The same again, for the captures.
+            Hold();
+            view.ChomperLunge(c, prey.pos);
+            for (int shot = 0; shot < 5; shot++)
+            {
+                Hold();
+                yield return Capture("ChomperStrike" + shot,1067,480);
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(.6f);
+            State.reducedMotion = true;
+            view.ChomperLunge(c, prey.pos);
+            yield return null;
+            Assert.AreEqual(Vector2.zero, view.ChomperOffset, "calm: only his mouth");
+            State.reducedMotion = false;
+        }
+
+        // #342: a locked upgrade looks locked, says why when tapped, and opens with a moment of its own.
+        [UnityTest] public IEnumerator LockedUpgradesOpenOneAfterAnother()
+        {
+            var sim = game.Simulation;
+            if (!sim.Ecosystem) Assert.Ignore("Ecosystem experiment only");
+            sim.EncountersEnabled = false;
+            var hud = Object.FindAnyObjectByType<CoveHud>();
+            State.lumi = State.koro = State.momo = State.linkSeen = State.firstMeal = true;
+            State.momoLesson = AquariumSimulation.MomoKnown;
+            State.balance = 645;
+            yield return null;
+            hud.PressUpgrades();
+            hud.PressUpgradeTab(5);
+            yield return null;
+            Assert.False(hud.UpgradeRowLocked(0));
+            Assert.True(hud.UpgradeRowAffordable(0));
+            Assert.True(hud.UpgradeRowLocked(1), "the coins are there, the padlock says why not");
+            Assert.True(hud.UpgradeRowLocked(2));
+            yield return Capture("LocksPhone",1067,480);
+            hud.PressUpgradeBuy(1);
+            yield return null;
+            Assert.AreEqual(645, State.balance);
+            Assert.True(hud.UpgradeRowPointedAt(0), "lights up the one to buy first");
+            yield return Capture("LocksPointPhone",1067,480);
+            hud.PressUpgradeBuy(0);
+            yield return null;
+            Assert.True(hud.UpgradeRowOpening(1));
+            Assert.False(hud.UpgradeRowOpening(2));
+            for (int i = 0; i < 6; i++)
+            {
+                yield return Capture("LocksOpen" + i,1067,480);
+                yield return new WaitForSecondsRealtime(.12f);
+            }
+            yield return new WaitForSecondsRealtime(1);
+            Assert.False(hud.UpgradeRowLocked(1));
+            Assert.True(hud.UpgradeRowAffordable(1));
+            hud.PressUpgradeBuy(1);
+            yield return null;
+            Assert.False(hud.UpgradeRowLocked(1), "open for good");
+            hud.PressUpgradeClose();
+        }
+
         [UnityTest] public IEnumerator TapsDriveChomperOff()
         {
             var sim = game.Simulation;
@@ -3343,7 +3460,20 @@ namespace AquaHaven.Tests
             Assert.True(GameObject.Find("Buy Momo"), "in the shop once Lumi and Koro are here");
             yield return Capture("MomoShopPhone",1067,480);
             Assert.IsNull(view.MomoLook);
+            PlayerPrefs.DeleteKey("AquaHaven.MomoMet");
             game.BuyMomo();
+            yield return null;
+            // #344: the first time, a window shows what she does.
+            Assert.True(hud.MomoIntroShowing);
+            Assert.True(sim.Paused);
+            for (int i = 0; i < 4; i++)
+            {
+                yield return Capture("MomoIntro" + i,1067,480);
+                yield return new WaitForSecondsRealtime(.55f);
+            }
+            GameObject.Find("Show me").GetComponent<Button>().onClick.Invoke();
+            Assert.False(hud.MomoIntroShowing);
+            Assert.False(sim.Paused);
             yield return null;
             yield return null;
             Assert.IsNull(GameObject.Find("Buy Momo"), "one per tank");
@@ -3362,7 +3492,8 @@ namespace AquaHaven.Tests
                 State.momoPos = new Vector2(3, -1);
                 yield return null;
             }
-            Assert.AreEqual(Words.Say("Momo feeds fish that are very hungry, all by herself. Watch!"), hud.LessonText);
+            Assert.AreEqual(Words.Say("This fish is very hungry. Momo is bringing it food!"), hud.LessonText);
+            Assert.True(view.MomoPathShowing, "dots lead to the fish");
             Assert.True(hud.ArrowShowing);
             fish.pos = fish.goal = new Vector2(-3, .5f);
             State.momoPos = new Vector2(.6f, .5f);

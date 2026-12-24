@@ -2,7 +2,19 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.16 · A leaderboard inside the game (#324)
+## 0.2.17 · Locks, a real bite and Momo's introduction (#342, #343, #344)
+
+From the owner's feedback of 24 December 2026.
+
+**What changed.**
+- **A locked upgrade looks locked.** Its row is dark, with a padlock where the price was, and says "Unlocks with ...". A tap on it shakes the padlock and lights up the upgrade to buy first. A tap on one that costs too much shakes the coin counter.
+- **Opening one is a moment.** The padlock rattles and bursts, and the row lights up with a sound. A tab that opens jumps.
+- **Once open, it stays open.** Before, an upgrade could lock again after each level.
+- **Chomper bites.** He draws back trembling while his mouth opens, darts at the fish, and snaps his jaws shut in a burst of bubbles, with a small camera shake. The fierce Chomper does the same. How strong he is and when he bites did not change.
+- **Meet Momo.** The first time she joins, a small scene shows a hungry fish asking for food and Momo throwing it a pellet. Then moving dots lead from her to the real fish she is about to feed.
+- **The round window** no longer loses the end of its text on phones, and says how many permanent upgrades you have instead of how many are "still to choose".
+
+**Checks.** Tests cover the locks, the bite, Momo's scene and every window in Spanish and Italian. The text check now allows for phones, which draw letters wider than the editor. Not tried on a phone yet.## 0.2.16 · A leaderboard inside the game (#324)
 
 From the owner's request of 24 December 2026. It replaces the Google Play Games boards (#300).
 
