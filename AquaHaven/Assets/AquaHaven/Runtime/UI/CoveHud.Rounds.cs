@@ -36,8 +36,9 @@ namespace AquaHaven
             {
                 int card = i;
                 float x = (i - (cards - 1) * .5f) * BoonStep;
-                ShareButton(plate, "Permanent upgrade " + (i + 1), 296, 330, x, 34, () => PressBoon(card));
+                ShareButton(plate, "Upgrade", 296, 330, x, 34, () => PressBoon(card));
                 var button = boonCards[i] = plate.GetChild(plate.childCount - 1).GetComponent<Button>();
+                button.name = "Permanent upgrade " + (i + 1);
                 boonPictures[i] = Picture("Picture", button.transform, null, 0, 76, 130, 130);
                 boonPictures[i].preserveAspect = true;
                 var name = button.GetComponentInChildren<Text>();

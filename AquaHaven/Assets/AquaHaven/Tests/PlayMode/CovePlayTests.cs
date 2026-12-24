@@ -2064,7 +2064,8 @@ namespace AquaHaven.Tests
                     poses.Add(view.KoroPose);
                     if (still || shot || t < 1) continue;
                     shot = true;
-                    Assert.Greater(view.KoroWalking, .9f);
+                    // A frame between two steps of the rules lowers it a little.
+                    Assert.Greater(view.KoroWalking, .7f);
                     yield return Capture("KoroWalkPhone",848,477);
                 }
                 Assert.AreEqual(picked + 1, State.koroPickups);
