@@ -117,6 +117,8 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-24 | 0.2.22 (222), #323 | Restored pieces of the Sunlit Cove reef give gameplay bonuses, bought with coins earned in the game. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
 | 2026-12-24 | 0.2.23 (223), #353 | The player chooses which saved aquarium pays for research, with coins earned in the game. The saves stay on the device. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
 
+#226 adds local Koro poses and idle timing only. No new data, services, permissions, store claims or policy text.
+
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
 
 ### Play Games leaderboard icons (#308)

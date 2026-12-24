@@ -594,3 +594,6 @@ Unity 6000.3.15f1 imported the embedded package in a clean project. All 15 check
 ## Research art (#336)
 
 Eleven distinct 512 px RGBA renders, transparent perimeter and identical repeated hashes. Compared at 848 × 477 across three aquarium paintings. Unity import and device playback pending.
+## Koro glance · #226
+
+Unity 6000.3.15f1 PlayMode KoroWalksGrabsAndRests passed (1/1, D3D11) on the 0.1.96 base after #270. Covers the idle sequence, tuck, walk, catch and Reduced Motion pose. The initial headless graphics run crashed during RenderTexture capture. Pixel comparison found 507 changed pixels in the left eye, 713 in the right and none outside the eyes. Reviewed the [phone-size pose strip](Koro/GlancePhone.png). Device and full suites pending.
