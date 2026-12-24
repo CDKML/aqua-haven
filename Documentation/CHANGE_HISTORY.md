@@ -2,7 +2,20 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.19 · Research costs coins, and a tidier start screen (#347)
+## 0.2.20 · Reefcrab shows how to beat him (#349)
+
+From the owner's feedback of 24 December 2026: it was not clear how many times his claws have to be hit.
+
+**What changed.**
+- **Dots over each claw** show how many hits it still takes: three, or four when he is stronger. A hit lights one.
+- **The new dot drains** until that claw grabs on again. Knock the other claw loose before that and both dots stay lit; too late and it goes out. When all are lit, he flees.
+- **A ring marks each claw.** It turns gold and hurries on the claw to hit next. Around a loose claw it closes as the time runs out.
+- A claw that holds a Goldie keeps its own white marks.
+- He stands a little further from the screen edge, so nothing is cut off.
+
+The rules and the number of hits did not change.
+
+**Checks.** Affected play tests, with captures on two screen shapes. Not tried on a phone yet.## 0.2.19 · Research costs coins, and a tidier start screen (#347)
 
 From the owner's feedback of 24 December 2026.
 

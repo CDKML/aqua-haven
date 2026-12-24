@@ -14,8 +14,8 @@ namespace AquaHaven
         // The middles of the gate and the mosaic on the plate, from KingdomLayout.
         static readonly Vector2 GatePlate = new Vector2(1488, 586);
         const float MosaicPlate = 508;
-        // The right claw and room for a finger, from his middle, in world units.
-        const float ClawReach = 1.95f;
+        // The right claw with its ring and dots, from his middle, in world units.
+        const float ClawReach = 2.25f;
 
         public void CrabHit() => crabJolt = 1;
         // The pose on screen, or null while he is away, and whether the ring closing on the gate shows (test hooks).
@@ -124,6 +124,7 @@ namespace AquaHaven
             if (!show)
             {
                 HideHitMarks();
+                foreach (var marks in clawMarks) HideClaw(marks);
                 return;
             }
             var at = World(sim.CrabPos);
@@ -137,6 +138,7 @@ namespace AquaHaven
                 crabRing.color = tint;
             }
             DrawCatch(sim);
+            DrawClaws(sim, dt);
             bool gripping = c.Phase == CrabPhase.Gripping, reeling = gripping && c.stagger > 0;
             bool fierce = sim.Fierce(sim.CrabPower);
             crab.sprite = reeling || (c.Phase == CrabPhase.Leaving && c.beaten) ? Look(crabStartled, 8, fierce)
