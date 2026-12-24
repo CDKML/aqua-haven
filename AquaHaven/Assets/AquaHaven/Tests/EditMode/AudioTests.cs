@@ -15,7 +15,10 @@ namespace AquaHaven.Tests
         const string Cove = "Assets/AquaHaven/Content/Prefabs/Sunlit Cove.prefab";
 
         static bool IsLoop(string path) =>
-            Path.GetFileNameWithoutExtension(path) is "Undertow" or "Shallows" || IsTankLoop(path);
+            Path.GetFileNameWithoutExtension(path) is "Shallows" || IsTankLoop(path) || IsTheme(path);
+
+        // Attack music (#330).
+        static bool IsTheme(string path) => Path.GetFileNameWithoutExtension(path).StartsWith("Rock");
 
         // The calm loops, one per tank (#198).
         static bool IsTankLoop(string path) =>
@@ -34,13 +37,14 @@ namespace AquaHaven.Tests
                 Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, settings.loadType, path);
                 Assert.AreEqual(IsLoop(path) ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM, settings.compressionFormat, path);
                 Assert.AreEqual(!IsLoop(path), importer.forceToMono, path);
-                Assert.AreEqual(!IsTankLoop(path), settings.preloadAudioData, path);
+                Assert.AreEqual(!IsTankLoop(path) && !IsTheme(path), settings.preloadAudioData, path);
             }
         }
 
         // Compression must not shorten a loop or leave a click where it starts again (#329): the step across the seam is no
         // larger than the steps the music makes anyway.
-        [UnityTest] public IEnumerator CompressedLoopsKeepTheirLengthAndSeam([Values("Afterglow", "Canopy", "Terrace", "Undertow", "Shallows")] string name)
+        [UnityTest] public IEnumerator CompressedLoopsKeepTheirLengthAndSeam([Values("Afterglow", "Canopy", "Terrace", "Shallows",
+            "RockChomperLoop", "RockEelshadeLoop", "RockReefcrabLoop")] string name)
         {
             string path = Folder + "/" + name + ".wav";
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
@@ -63,19 +67,51 @@ namespace AquaHaven.Tests
             Assert.Greater(largest, 0, "there is sound");
         }
 
-        // What one tank holds in memory, at source size: every clip the prefab references, but only one calm loop.
+        // Each start runs into its loop, and the loop into its end, without a click (#330).
+        [UnityTest] public IEnumerator AttackThemesJoinTheirParts([Values("Chomper", "Eelshade", "Reefcrab")] string enemy)
+        {
+            var parts = new float[3][];
+            for (int i = 0; i < 3; i++)
+            {
+                string path = Folder + "/Rock" + enemy + new[] { "Warning", "Loop", "Retreat" }[i] + ".wav";
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                Assert.AreEqual(2, clip.channels, path);
+                Assert.AreEqual(48000, clip.frequency, path);
+                Assert.AreEqual((new FileInfo(path).Length - 44) / 4, clip.samples, path);
+                if (i == 0) Assert.AreEqual(3 * 48000, clip.samples, "as long as Chomper's warning");
+                clip.LoadAudioData();
+                double limit = EditorApplication.timeSinceStartup + 20;
+                while (clip.loadState != AudioDataLoadState.Loaded && EditorApplication.timeSinceStartup < limit) yield return null;
+                parts[i] = new float[clip.samples * 2];
+                Assert.True(clip.GetData(parts[i], 0));
+            }
+            for (int channel = 0; channel < 2; channel++)
+            {
+                float step = 0;
+                for (int i = channel + 2; i < parts[1].Length; i += 2) step = Mathf.Max(step, Mathf.Abs(parts[1][i] - parts[1][i - 2]));
+                Assert.LessOrEqual(Mathf.Abs(parts[1][channel] - parts[0][parts[0].Length - 2 + channel]), step, "start to loop");
+                Assert.LessOrEqual(Mathf.Abs(parts[2][channel] - parts[1][parts[1].Length - 2 + channel]), step, "loop to end");
+            }
+        }
+
+        // What one tank holds in memory, at source size: every clip the prefab references, but only one calm loop,
+        // Chomper's theme and that of one more enemy.
         [Test] public void AudioOfOneTankStaysSmall()
         {
-            long bytes = 0, loop = 0;
+            long bytes = 0, loop = 0, chomper = 0, eel = 0, crab = 0;
             foreach (var dependency in AssetDatabase.GetDependencies(Cove, true))
                 if (AssetImporter.GetAtPath(dependency) is AudioImporter)
                 {
                     long size = new FileInfo(dependency).Length;
                     if (IsTankLoop(dependency)) loop = System.Math.Max(loop, size);
+                    else if (dependency.Contains("RockChomper")) chomper += size;
+                    else if (dependency.Contains("RockEelshade")) eel += size;
+                    else if (dependency.Contains("RockReefcrab")) crab += size;
                     else bytes += size;
                 }
             Assert.Greater(loop, 0);
-            Assert.Less(bytes + loop, 8 * 1048576L, "a tank's audio should stay under 8 MB; move loops to Vorbis if it grows");
+            Assert.Greater(System.Math.Min(chomper, System.Math.Min(eel, crab)), 0);
+            Assert.Less(bytes + loop + chomper + System.Math.Max(eel, crab), 20 * 1048576L, "a tank's audio in memory");
         }
 
         [Test] public void CoveUsesTheNewCuesAndAfterglowMusic()
@@ -114,29 +150,31 @@ namespace AquaHaven.Tests
             Assert.AreEqual("Afterglow", music.clip.name);
             Assert.True(music.loop);
             Assert.Less(music.volume, effects.volume, "music sits under the effects");
-            var undertow = (AudioSource)data.FindProperty("undertow").objectReferenceValue;
-            Assert.NotNull(undertow);
-            Assert.AreEqual("Undertow", undertow.clip.name);
-            Assert.AreSame(music.outputAudioMixerGroup, undertow.outputAudioMixerGroup);
-            Assert.True(undertow.loop);
-            Assert.False(undertow.playOnAwake);
-            Assert.Zero(undertow.volume);
-            Assert.AreEqual(music.pitch, undertow.pitch);
+            var attack = (AudioSource)data.FindProperty("attackLoop").objectReferenceValue;
+            Assert.NotNull(attack);
+            Assert.AreSame(music.outputAudioMixerGroup, attack.outputAudioMixerGroup);
+            Assert.True(attack.loop);
+            Assert.False(attack.playOnAwake);
+            Assert.Zero(attack.volume);
             Assert.AreEqual(2, music.clip.channels);
-            Assert.AreEqual(music.clip.channels, undertow.clip.channels);
-            Assert.AreEqual(music.clip.samples, undertow.clip.samples);
-            Assert.AreEqual(music.clip.frequency, undertow.clip.frequency);
+            var themes = data.FindProperty("themes");
+            Assert.AreEqual(3, themes.arraySize);
+            for (int i = 0; i < 3; i++)
+            {
+                string enemy = "Rock" + new[] { "Chomper", "Eelshade", "Reefcrab" }[i], at = $"themes.Array.data[{i}].";
+                Expect(at + "start", enemy + "Warning");
+                Expect(at + "loop", enemy + "Loop");
+                Expect(at + "end", enemy + "Retreat");
+                Assert.That(data.FindProperty(at + "gain").floatValue, Is.InRange(.5f, .7f));
+            }
             Expect("forestMusic", "Canopy");
             Expect("kingdomMusic", "Terrace");
-            // Every calm loop lines up with Undertow and is loaded in one go, ready for the shared start (#198).
-            foreach (var clip in new[] { music.clip, undertow.clip, (AudioClip)data.FindProperty("forestMusic").objectReferenceValue,
+            // Every calm loop is loaded in one go, ready when its tank opens (#198).
+            foreach (var clip in new[] { music.clip, (AudioClip)data.FindProperty("forestMusic").objectReferenceValue,
                 (AudioClip)data.FindProperty("kingdomMusic").objectReferenceValue })
             {
                 var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip));
                 Assert.False(importer.loadInBackground, clip.name);
-                Assert.AreEqual(undertow.clip.samples, clip.samples, clip.name);
-                Assert.AreEqual(undertow.clip.frequency, clip.frequency, clip.name);
-                Assert.AreEqual(undertow.clip.channels, clip.channels, clip.name);
             }
             var voices = data.FindProperty("voices");
             Assert.AreEqual(3, voices.arraySize);

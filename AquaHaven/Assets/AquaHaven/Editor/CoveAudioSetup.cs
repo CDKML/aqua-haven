@@ -66,9 +66,19 @@ namespace AquaHaven.Editor
             Channel("Ambient","ambient",.32f,true).clip = Clip("Shallows.wav");
             // Music sits under the ambience and effects: a lower trim than SFX (#21).
             Channel("Music","music",.25f,true).clip = Clip("Afterglow.wav");
-            var undertow = Source("Undertow", "Music", 0, true);
-            undertow.clip = Clip("Undertow.wav");
-            data.FindProperty("undertow").objectReferenceValue = undertow;
+            // Attack music (#330): the theme is chosen when an enemy comes.
+            data.FindProperty("attackLoop").objectReferenceValue = Source("Attack loop", "Music", 0, true);
+            var themes = data.FindProperty("themes");
+            var enemies = new[] { ("RockChomper", .61f), ("RockEelshade", .59f), ("RockReefcrab", .59f) };
+            themes.arraySize = enemies.Length;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var one = themes.GetArrayElementAtIndex(i);
+                one.FindPropertyRelative("start").objectReferenceValue = Clip(enemies[i].Item1 + "Warning.wav");
+                one.FindPropertyRelative("loop").objectReferenceValue = Clip(enemies[i].Item1 + "Loop.wav");
+                one.FindPropertyRelative("end").objectReferenceValue = Clip(enemies[i].Item1 + "Retreat.wav");
+                one.FindPropertyRelative("gain").floatValue = enemies[i].Item2;
+            }
             Channel("UI","ui",.5f,false);
             Channel("SFX","effects",.76f,false);
             var warning = Source("Chomper warning", "SFX", .48f, false);

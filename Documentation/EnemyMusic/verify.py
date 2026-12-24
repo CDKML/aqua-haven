@@ -6,7 +6,7 @@ import wave
 
 
 def read(name, part, expected):
-    path = Path(__file__).parent / name / ("Rock" + name + part + ".wav")
+    path = Path(__file__).parents[2] / "AquaHaven/Assets/AquaHaven/Content/Audio" / ("Rock" + name + part + ".wav")
     with wave.open(str(path), "rb") as f:
         if f.getparams()[:4] != (2, 2, 48000, expected):
             raise ValueError(f"{path}: unexpected PCM format or frame count")

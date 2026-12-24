@@ -2,7 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.24 · Codex's work brought in: Koro's eyes, new creatures, enemy music, reusable kit (#226, #336, #330, #315)
+## 0.2.25 · Every enemy brings its own rock theme (#330)
+
+**What changed.**
+- **Chomper, Eelshade and Reefcrab** each have their own music, composed by Codex and approved by the owner. It builds up while the enemy approaches, breaks out when it attacks, and ends when it leaves.
+- The aquarium's own music goes quiet meanwhile and returns over three seconds, from where it was.
+- A second enemy does not restart the music. The music slider and the pause menu work as before.
+- The earlier attack layer, the same for everyone, is gone.
+
+**For the developers.** Each aquarium loads only the themes of its own enemies. Unity's compressed copies keep their length and join without a click. The new creature drawings took the project's import settings.
+
+**Checks.** Audio edit tests, and play tests for the whole visit, a pause in the middle, a visit cut short, and each aquarium. **How it sounds on a phone still has to be judged by ear.**## 0.2.24 · Codex's work brought in: Koro's eyes, new creatures, enemy music, reusable kit (#226, #336, #330, #315)
 
 **What changed in the game.**
 - While **Koro** waits, his eyes wander one after the other. With reduced motion he looks as before.
