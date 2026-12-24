@@ -31,6 +31,7 @@ namespace AquaHaven
 
         void LookAtLeaderboard()
         {
+            hud.LiftForKeyboard(Time.unscaledDeltaTime);
             if ((boardLookIn -= Time.unscaledDeltaTime) > 0) return;
             boardLookIn = BoardLook;
             hud.DrawLeaderboard();

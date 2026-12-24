@@ -2,7 +2,13 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.20 · Reefcrab shows how to beat him (#349)
+## 0.2.21 · The username stays above the keyboard (#351)
+
+Found by the owner on a phone on 24 December 2026: the keyboard covered the username box, so nobody could see what they typed.
+
+**What changed.** While a username is typed, its window moves up, so that the box and the buttons under it stay in sight. It comes back when the keyboard closes. This covers both joining the leaderboard and changing the username.
+
+**Checks.** Leaderboard play test, with captures of both windows.## 0.2.20 · Reefcrab shows how to beat him (#349)
 
 From the owner's feedback of 24 December 2026: it was not clear how many times his claws have to be hit.
 
