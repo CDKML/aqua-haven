@@ -117,6 +117,7 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-24 | 0.2.22 (222), #323 | Restored pieces of the Sunlit Cove reef give gameplay bonuses, bought with coins earned in the game. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
 | 2026-12-24 | 0.2.23 (223), #353 | The player chooses which saved aquarium pays for research, with coins earned in the game. The saves stay on the device. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
 | 2026-12-24 | 0.2.24 (224), #226, #315, #330, #336 | Koro's idle eye movement. Creature drawings, enemy music files and a reusable kit are in the repository but not in the app. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. |
+| 2026-12-24 | 0.2.25 (225), #330 | Three original instrumental themes, generated with OpenAI Sound and edited by Codex, play during enemy visits. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. If this music is used in a trailer, review the AI disclosure first. |
 
 #226 adds local Koro poses and idle timing only. No new data, services, permissions, store claims or policy text.
 

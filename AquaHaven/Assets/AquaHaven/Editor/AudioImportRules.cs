@@ -11,18 +11,21 @@ namespace AquaHaven.Editor
     public sealed class AudioImportRules : AssetPostprocessor
     {
         public const string Folder = "Assets/AquaHaven/Content/Audio/";
-        static readonly string[] Loops = { "Afterglow", "Canopy", "Terrace", "Undertow", "Shallows" };
+        static readonly string[] Loops = { "Afterglow", "Canopy", "Terrace", "Shallows" };
         // One of these plays per tank; CoveAudio loads it.
         static readonly string[] TankLoops = { "Afterglow", "Canopy", "Terrace" };
 
         public static bool IsLoop(string path) =>
             System.Array.IndexOf(Loops, System.IO.Path.GetFileNameWithoutExtension(path)) >= 0;
 
+        // The attack themes (#330) are music too: stereo, compressed, and loaded in the background by the tanks that need them.
+        public static bool IsTheme(string path) => System.IO.Path.GetFileNameWithoutExtension(path).StartsWith("Rock");
+
         public static bool IsTankLoop(string path) =>
             System.Array.IndexOf(TankLoops, System.IO.Path.GetFileNameWithoutExtension(path)) >= 0;
 
         // Raise when a rule changes, so every clip is imported again.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         // High enough that the soft pads keep their air.
         const float LoopQuality = .7f;
@@ -35,15 +38,15 @@ namespace AquaHaven.Editor
 
         public static void Apply(AudioImporter importer, string path)
         {
-            bool loop = IsLoop(path);
+            bool loop = IsLoop(path) || IsTheme(path);
             importer.forceToMono = !loop;
-            // Both music layers must be ready for the same scheduled start.
-            importer.loadInBackground = loop && System.IO.Path.GetFileNameWithoutExtension(path) == "Shallows";
+            // A tank's calm loop must be ready when it opens.
+            importer.loadInBackground = IsTheme(path) || loop && System.IO.Path.GetFileNameWithoutExtension(path) == "Shallows";
             var settings = importer.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.DecompressOnLoad;
             settings.compressionFormat = loop ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM;
             settings.quality = loop ? LoopQuality : 1;
-            settings.preloadAudioData = !IsTankLoop(path);
+            settings.preloadAudioData = !IsTankLoop(path) && !IsTheme(path);
             settings.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
             importer.defaultSampleSettings = settings;
         }

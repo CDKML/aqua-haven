@@ -452,7 +452,7 @@ MonoBehaviour:
   effects: {fileID: 3101061934962391484}
   ui: {fileID: 3296522461249533072}
   music: {fileID: 7641342130552349331}
-  undertow: {fileID: 8317426325146905078}
+  attackLoop: {fileID: 8317426325146905078}
   chomperWarning: {fileID: 7755847052979774210}
   voices:
   - {fileID: 1062561176093394547}
@@ -488,6 +488,19 @@ MonoBehaviour:
    strongEnemy: {fileID: 8300000, guid: d7f1d9b6e5ce4bbca5557744a7d48c71, type: 3}
   forestMusic: {fileID: 8300000, guid: 1094bf8b1ebd40899073439e143ce73e, type: 3}
   kingdomMusic: {fileID: 8300000, guid: fdae4c6d683b40e49729961565ecb1e6, type: 3}
+  themes:
+  - start: {fileID: 8300000, guid: ce14ac87b371c82751000cfe261ae62b, type: 3}
+    loop: {fileID: 8300000, guid: 1d04a6a2acdd45f47f327fa7453b42a4, type: 3}
+    end: {fileID: 8300000, guid: 41572928588d6c24cbaa53d2d22e5496, type: 3}
+    gain: 0.61
+  - start: {fileID: 8300000, guid: dc7c6c0b67035e2d71579046f9016144, type: 3}
+    loop: {fileID: 8300000, guid: d6869100583f2d8dd27cc220443c50eb, type: 3}
+    end: {fileID: 8300000, guid: fc84991b8d95895729baf52fde813aa9, type: 3}
+    gain: 0.59
+  - start: {fileID: 8300000, guid: 6525cfac5af6ba015014c3e15930d5f3, type: 3}
+    loop: {fileID: 8300000, guid: 79812aaedbe4dac7f8668fd2baaa727d, type: 3}
+    end: {fileID: 8300000, guid: 96f133a1ee082243fdaa4081761d83fe, type: 3}
+    gain: 0.59
   coinGain: 0.34
   chainWindow: 0.7
   chainCap: 5
@@ -506,7 +519,7 @@ GameObject:
   - component: {fileID: 857186427155670333}
   - component: {fileID: 8317426325146905078}
   m_Layer: 0
-  m_Name: Undertow
+  m_Name: Attack loop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -538,7 +551,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -4374050807967250683, guid: 3ecfcc05bfab00240a1dba25a953b2c6, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 09f539080fe015c47b89d741e74a6d29, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 0
   m_Pitch: 1

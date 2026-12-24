@@ -1,12 +1,14 @@
 # Enemy music · #330
 
+Integrated in 0.2.25: `CoveAudio.Attack.cs` plays the themes, and the files live in the game's `Content/Audio`. They replace the earlier Undertow layer. Listening on a phone is pending.
+
 Approved instrumental directions for Claude to integrate on develop. These are isolated music cues. The aquarium recordings and gameplay effects stay in their own channels.
 
 | Enemy | Aquarium bed | Warning | Repeat | Frames per repeat | Tail | Loop loudness |
 | --- | --- | --- | --- | ---: | --- | ---: |
-| Chomper | Afterglow | [Warning](Chomper/RockChomperWarning.wav) | [Snap Attack](Chomper/RockChomperLoop.wav) | 1,152,000 | [Retreat](Chomper/RockChomperRetreat.wav) | −14.6 LUFS |
-| Eelshade | Canopy | [Warning](Eelshade/RockEelshadeWarning.wav) | [Electric Undertow](Eelshade/RockEelshadeLoop.wav) | 1,152,000 | [Retreat](Eelshade/RockEelshadeRetreat.wav) | −14.7 LUFS |
-| Reefcrab | Terrace | [Warning](Reefcrab/RockReefcrabWarning.wav) | [Iron Claws](Reefcrab/RockReefcrabLoop.wav) | 1,097,143 | [Retreat](Reefcrab/RockReefcrabRetreat.wav) | −14.7 LUFS |
+| Chomper | Afterglow | [Warning](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockChomperWarning.wav) | [Snap Attack](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockChomperLoop.wav) | 1,152,000 | [Retreat](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockChomperRetreat.wav) | −14.6 LUFS |
+| Eelshade | Canopy | [Warning](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockEelshadeWarning.wav) | [Electric Undertow](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockEelshadeLoop.wav) | 1,152,000 | [Retreat](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockEelshadeRetreat.wav) | −14.7 LUFS |
+| Reefcrab | Terrace | [Warning](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockReefcrabWarning.wav) | [Iron Claws](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockReefcrabLoop.wav) | 1,097,143 | [Retreat](../../AquaHaven/Assets/AquaHaven/Content/Audio/RockReefcrabRetreat.wav) | −14.7 LUFS |
 
 ## Unity handoff
 
