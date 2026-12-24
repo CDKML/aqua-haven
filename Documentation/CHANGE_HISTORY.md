@@ -2,7 +2,17 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
-## 0.2.23 · You choose which aquarium pays for research (#353)
+## 0.2.24 · Codex's work brought in: Koro's eyes, new creatures, enemy music, reusable kit (#226, #336, #330, #315)
+
+**What changed in the game.**
+- While **Koro** waits, his eyes wander one after the other. With reduced motion he looks as before.
+
+**Brought in, not used by the game yet.**
+- Drawings of **Moonfin**, a second kind of fish in three sizes, and a **seahorse** helper. They wait for their gameplay.
+- Three **rock themes** for Chomper, Eelshade and Reefcrab, approved by the owner. Next step: playing them during attacks.
+- A **reusable kit** for other games, and a map of the project. It is outside the game.
+
+**Checks.** Koro's play test. Codex's pull requests [231](https://github.com/CDKML/aqua-haven/pull/231), [316](https://github.com/CDKML/aqua-haven/pull/316), [335](https://github.com/CDKML/aqua-haven/pull/335) and [339](https://github.com/CDKML/aqua-haven/pull/339) were reviewed first. Not tried on a phone yet.## 0.2.23 · You choose which aquarium pays for research (#353)
 
 From the owner's feedback of 24 December 2026: it was not clear which aquarium's coins paid for research, or where it works.
 

@@ -116,9 +116,20 @@ Google exempts apps distributed exclusively through internal testing from the [D
 | 2026-12-24 | 0.2.21 (221), #351 | The leaderboard's username windows move up while the keyboard is open. The leaderboard is still in test builds only. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected from this fix. The approvals the leaderboard itself needs before it opens to Play players stay pending. |
 | 2026-12-24 | 0.2.22 (222), #323 | Restored pieces of the Sunlit Cove reef give gameplay bonuses, bought with coins earned in the game. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
 | 2026-12-24 | 0.2.23 (223), #353 | The player chooses which saved aquarium pays for research, with coins earned in the game. The saves stay on the device. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. Patch notes needed for the next release. |
+| 2026-12-24 | 0.2.24 (224), #226, #315, #330, #336 | Koro's idle eye movement. Creature drawings, enemy music files and a reusable kit are in the repository but not in the app. No SDK, permission or data-flow change. | No declaration, policy or content rating change expected. |
+
+#226 adds local Koro poses and idle timing only. No new data, services, permissions, store claims or policy text.
 
 #223 removes painted bubbles with eight AI-assisted water patches. Existing artwork disclosure guidance applies to future captures. No data, permissions, SDK or policy changes.
 
 ### Play Games leaderboard icons (#308)
 
 Three original vector designs drawn in PowerShell, with [upload mapping](PLAY_GAMES_SETUP.md). No external artwork or fonts. Uploaded to the three draft boards on 23 December 2026, at the owner's request; nothing is published. These files are outside the game and add no data collection, permissions or SDK. Reassess Play Games separately before enabling it.
+
+## Mobile Kit (#315)
+
+Reusable is outside AquaHaven and changes no declarations, player data, permissions or store assets. Each adopting game should review local storage and check its Android manifest for VIBRATE if CDK_MOBILE_HAPTICS is enabled.
+
+## Research art (#336)
+
+Original local vector sprites only. No permissions, data use, SDK, ratings or listing changes. Review new screenshots if these creatures appear in a later listing.
