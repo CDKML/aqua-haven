@@ -2,6 +2,21 @@
 
 Changes Claude merged into `develop` on its own, newest first, for the owner to review. Each entry lists what changed, why, how it was checked and anything that needs your attention.
 
+## 0.2.14 · Research: start it, come back later, and meet Tula (#326)
+
+From the owner's request of 24 December 2026: a research system with a countdown, as the reason to come back.
+
+**What changed.**
+- **A Research button on the start screen,** once the player has an aquarium. It shows the time left, and a red dot when there is something to start or collect.
+- **Five investigations, one after the other:** 20 minutes, then 3, 8, 16 and 24 hours. All five are on show from the beginning, the later ones with a padlock. The countdown goes on while the game is closed.
+- **What they find works in every aquarium.** Coins that last longer on the sand, twice the pearls, a new friend, more sunken treasure, and keepsakes that recharge in half the time.
+- **Tula the turtle is the new friend.** She swims around by herself, digs up a pearl about every 40 seconds, and Goldies frightened by Chomper calm down faster beside her.
+- **A message in the aquarium** says when research is ready.
+
+**Good to know.** This is the owner's exception to the rule that nothing waits on a clock. No goal needs research, coming back late loses nothing, and there are no ads, purchases, chance or phone notifications. Moving the phone's clock can end an investigation early, but never makes it longer. Tula was drawn with the project's own drawing script (`ArtSource/Tula.ps1`).
+
+**Checks.** The affected EditMode tests pass, with new ones for the clock, the save and every effect. PlayMode goes from the button to Tula digging up a pearl; captures reviewed. Not tried on a phone.
+
 ## 0.2.13 · Rounds: begin again with permanent upgrades (#332, #328)
 
 From the owner's request of 24 December 2026: a restart should not feel like starting over, and there should be more to do after 12 grown Goldies and a restored reef.

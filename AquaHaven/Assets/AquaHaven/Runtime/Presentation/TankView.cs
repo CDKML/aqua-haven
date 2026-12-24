@@ -142,6 +142,9 @@ namespace AquaHaven
             return lens.WorldToScreenPoint(World(f.pos) + Vector3.up * (size * .93f + .3f));
         }
 
+        // Seconds a coin stays on the sand; research makes it longer (#326).
+        public float CoinLife { get; set; }
+
         Vector3 World(Vector2 p)
         {
             Vector2 screen = ToScreen(p);
@@ -290,7 +293,7 @@ namespace AquaHaven
                 view.transform.localScale = new Vector3(spin ? .9f + .1f*Mathf.Cos(pool[i].age*6) : shimmer, spin ? 1 : shimmer, 1);
                 Color tint = prefab.color;
                 tint.a *= coin
-                    ? CoinExpiry.Alpha(pool[i].floor, rules.FloorLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple)
+                    ? CoinExpiry.Alpha(pool[i].floor, CoinLife > 0 ? CoinLife : rules.FloorLife, rules.CoinWarning, rules.CoinPulse, rules.CoinDim, simple)
                     : PelletFade.Alpha(pool[i].floor, rules.FoodOnSand, simple);
                 view.color = tint;
             }

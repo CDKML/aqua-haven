@@ -2537,6 +2537,71 @@ namespace AquaHaven.Tests
             CoveGame.ForestOpen = false;
         }
 
+        // #326: research starts on the start screen, goes on by the clock, and what it finds joins the aquariums.
+        [UnityTest] public IEnumerator ResearchBringsTulaAfterAWait()
+        {
+            CoveGame.ClockAhead = 0;
+            CoveGame.Mode = GameMode.Adventure;
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            hud.ShowStart(true, new bool[4], false, false);
+            yield return null;
+            Assert.False(hud.ResearchOffered, "a new player starts with the game itself");
+            hud.ShowStart(true, new[] { false, true, false, false }, true, false);
+            yield return null;
+            yield return null;
+            Assert.True(hud.ResearchOffered);
+            Assert.True(hud.ResearchDotShowing, "something to start");
+            Assert.AreEqual(GameObject.Find("How to play").transform.Find("Face").GetComponent<Image>().color,
+                GameObject.Find("Research").transform.Find("Face").GetComponent<Image>().color, "like its neighbours");
+            yield return Capture("StartResearchPhone",848,477);
+            hud.ShowResearch(true);
+            yield return null;
+            Assert.AreEqual("Slow currents | Coins stay on the sand 50% longer | Start: 20 min", hud.StudyText(0));
+            StringAssert.EndsWith("| 8 h", hud.StudyText(2));
+            yield return Capture("ResearchPhone",848,477);
+            hud.PressResearch();
+            yield return null;
+            Assert.False(hud.ResearchDotShowing);
+            Assert.AreEqual("Research: 20 min", hud.ResearchLabel);
+            for (int i = 0; i < 3; i++)
+            {
+                if (!game.Research.Running) hud.PressResearch();
+                CoveGame.ClockAhead += Research.Minutes[i] * 60 + 1;
+                yield return null;
+                Assert.True(hud.ResearchDotShowing);
+                if (i == 1) yield return Capture("ResearchReadyPhone",848,477);
+                hud.PressResearch();
+            }
+            Assert.AreEqual(3, game.Research.Done);
+            Assert.AreEqual(3, game.Simulation.Studied);
+            hud.PressResearch();
+            CoveGame.ClockAhead += 3 * 3600 + 60 * 25;
+            Words.Language = Language.Spanish;
+            yield return null;
+            yield return Capture("ResearchSpanishPhone",848,477);
+            Words.Language = Language.English;
+            hud.ShowResearch(false);
+            hud.ShowStart(false, new bool[4], true, false);
+            game.Simulation.Paused = false;
+            view = Object.FindFirstObjectByType<TankView>();
+            bool dug = false;
+            game.Simulation.TulaFound += _ => dug = true;
+            yield return new WaitForSecondsRealtime(4);
+            Assert.True(view.TulaShowing);
+            yield return Capture("TulaPhone",848,477);
+            for (int i = 0; i < 60 * 90 && !game.Simulation.TulaDigging; i++)
+            {
+                State.fish[0].fullness = 1;
+                game.Simulation.Tick();
+            }
+            yield return new WaitForSecondsRealtime(.7f);
+            yield return Capture("TulaDigsPhone",848,477);
+            yield return new WaitForSecondsRealtime(1.6f);
+            Assert.True(dug);
+            yield return Capture("TulaPearlPhone",848,477);
+            CoveGame.ClockAhead = 0;
+        }
+
         // #332: from the win screen, a restored aquarium begins again with a permanent upgrade the player chooses.
         [UnityTest] public IEnumerator ARestoredAquariumStartsTheNextRound()
         {

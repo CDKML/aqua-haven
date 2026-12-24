@@ -25,7 +25,7 @@ namespace AquaHaven
         public Keepsake Keepsake { get; set; } = Keepsake.None;
         public float KeepsakeLeft => State.keepsakeIn;
         // 0 just after use, 1 when it can be used again.
-        public float KeepsakeCharge => Keepsake == Keepsake.None ? 0 : 1 - Mathf.Clamp01(State.keepsakeIn / Recharge(Keepsake));
+        public float KeepsakeCharge => Keepsake == Keepsake.None ? 0 : 1 - Mathf.Clamp01(State.keepsakeIn / KeepsakeRest(Keepsake));
         public bool KeepsakeReady => Keepsake != Keepsake.None && !Guiding && State.keepsakeIn <= 0;
         // Ready, and a tap would do something now.
         public bool KeepsakeHelps => KeepsakeReady && Useful();
@@ -79,7 +79,7 @@ namespace AquaHaven
             if (Paused || Guiding || Keepsake == Keepsake.None) return KeepsakeUse.Nothing;
             if (State.keepsakeIn > 0) return KeepsakeUse.Resting;
             if (!Useful()) return KeepsakeUse.Nothing;
-            State.keepsakeIn = Recharge(Keepsake);
+            State.keepsakeIn = KeepsakeRest(Keepsake);
             State.keepsakeUses++;
             switch (Keepsake)
             {

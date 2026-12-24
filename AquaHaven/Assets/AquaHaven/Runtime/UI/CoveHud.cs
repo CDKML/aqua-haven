@@ -387,6 +387,7 @@ namespace AquaHaven
             DrawGuide();
             DrawOnward();
             DrawShell();
+            DrawResearch();
             DrawSpent();
             DrawQuiet(first == null ? EmptyTankHint() : Instruction(first));
             DrawWarnings();

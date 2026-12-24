@@ -165,6 +165,7 @@ namespace AquaHaven
             sound.LoadVolumes(store != null);
             Shell = new DailyShell(store != null);
             Best = new BestTimes(store != null);
+            OpenResearch();
             OpenLeaderboard();
             view.Keepsake = Shell.Shown;
             hud.Bind(this, rules, view);
@@ -311,13 +312,14 @@ namespace AquaHaven
         {
             view.Layout();
             bool closed = false;
-            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing)
+            if (hud.HelpShowing || hud.StoryShowing || hud.LanguagesShowing || hud.ShellShowing || hud.UpdateShowing || hud.RoundShowing || hud.ResearchShowing)
             {
                 bool closes = closed = back.WasPressedThisFrame();
                 if (closes && hud.HelpShowing) hud.ShowHelp(false);
                 if (closes && hud.LanguagesShowing) hud.ShowLanguages(false);
                 if (closes && hud.ShellShowing) hud.ShowShell(false);
                 if (closes && hud.RoundShowing) hud.ShowRound(false);
+                if (closes && hud.ResearchShowing) hud.ShowResearch(false);
                 if (closes && hud.UpdateShowing) AnswerUpdate(false);
             }
             // Back on the start screen leaves the game, as its Exit button does (#164).
@@ -349,6 +351,8 @@ namespace AquaHaven
             view.DrawCrab(Simulation, dt);
             view.DrawBloo(Simulation, dt);
             view.DrawMomo(Simulation, dt);
+            view.DrawTula(Simulation, dt);
+            WatchResearch(dt);
             view.DrawDying(Mathf.Min(.1f, Time.unscaledDeltaTime));
             if (strandedPending && view.Dying == 0)
             {

@@ -841,6 +841,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 571b78cd09f74fd3b14de37cc385bd55, type: 3}
   - {fileID: 21300000, guid: 1bf6e8fcaf944d00b7912fb7ccd70a8b, type: 3}
   momoBlink: {fileID: 21300000, guid: 5ff30478e09f4e18bd1593c2dca354b3, type: 3}
+  tula: {fileID: 21300000, guid: 3b7d1c9e5a624f08b1d4e7f20a96c835, type: 3}
+  tulaFlipper: {fileID: 21300000, guid: 8c2f64a1d0b94e57a36f1b8e47d25c90, type: 3}
   koroStepA: {fileID: 21300000, guid: 2a3b4be7ed7447019110bc24e0918928, type: 3}
   koroStepB: {fileID: 21300000, guid: 37db27f382064668884bab4dd8e5bffd, type: 3}
   koroGrab: {fileID: 21300000, guid: 0b8efb3f019e45ddb794bfe95845f409, type: 3}

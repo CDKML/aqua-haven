@@ -41,6 +41,7 @@ namespace AquaHaven
             if (test) allTanks = StartButton("All tanks", Say("Test: open all"), game.ToggleAllTanks);
             StartButton("How to play", Say("How to play"), OpenHelp);
             leaderboard = StartButton("Leaderboard", Say("Leaderboard"), OpenLeaderboard);
+            ResearchButton();
             LanguageButton();
         }
 
