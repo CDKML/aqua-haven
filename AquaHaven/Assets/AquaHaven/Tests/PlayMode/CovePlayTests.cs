@@ -1181,6 +1181,7 @@ namespace AquaHaven.Tests
             hud.PressUpgrades();
             yield return null;
             Assert.True(hud.UpgradeTabShowing(0) && hud.UpgradeTabShowing(1) && hud.UpgradeTabShowing(2));
+            for (int i = 0; i < 4; i++) Assert.True(hud.UpgradeTabDot(i), "a dot where something can be bought (#320)");
             hud.PressUpgradeTab(3);
             yield return null;
             Assert.AreEqual("Guard range | Guard radius 1.8 → 2.2 | 150", hud.UpgradeRowText(0));
@@ -1211,6 +1212,8 @@ namespace AquaHaven.Tests
             hud.PressUpgradeTab(2);
             yield return null;
             Assert.False(hud.UpgradeRowAffordable(0), "a dim pill until the coins are there");
+            Assert.True(hud.UpgradeTabDot(0), "food is still within reach");
+            Assert.False(hud.UpgradeTabDot(1) || hud.UpgradeTabDot(2) || hud.UpgradeTabDot(3), "no dot without the coins");
             yield return Capture("UpgradeShopLumiPhone",848,477);
             hud.PressUpgradeClose();
             hud.PressUpgrades();
@@ -2022,7 +2025,7 @@ namespace AquaHaven.Tests
             hud.PressUpgrades();
             yield return null;
             hud.PressUpgradeTab(4);
-            Assert.AreEqual("Restore the palace | Stage 1 of 3: royal mosaic. Koro +20% speed | 120", hud.UpgradeRowText(0));
+            Assert.AreEqual("Restore the palace | Stage 1 of 3: shell gate. Koro +20% speed | 120", hud.UpgradeRowText(0));
             for (int i = 0; i < 3; i++) hud.PressUpgradeBuy(0);
             Assert.AreEqual("Restore the palace | The palace is fully restored | Done", hud.UpgradeRowText(0));
             hud.PressUpgradeClose();
@@ -2054,6 +2057,7 @@ namespace AquaHaven.Tests
             while (State.fish.Count < 3) Assert.True(sim.Buy());
             var c = sim.Crab;
             c.phase = (int)CrabPhase.Gripping;
+            c.count = 1; // the first visit has a lesson of its own
             c.grabIn = 100;
             yield return null;
             var fish = State.fish[1];
@@ -2203,6 +2207,45 @@ namespace AquaHaven.Tests
                 InputSystem.RemoveDevice(mouse);
                 Object.DestroyImmediate(tuning);
             }
+        }
+
+        // #321: his first visit is taught claw by claw, and "How to play" has him too.
+        [UnityTest] public IEnumerator ReefcrabsFirstVisitIsTaught()
+        {
+            CoveGame.Mode = GameMode.Kingdom;
+            yield return SceneManager.LoadSceneAsync("SunlitCove");
+            yield return null;
+            game = Object.FindFirstObjectByType<CoveGame>();
+            var hud = Object.FindFirstObjectByType<CoveHud>();
+            var sim = game.Simulation;
+            State.goals |= 7;
+            State.chomper.count = State.drivenOff = 1;
+            State.chomper.nextIn = 1e6f;
+            State.koro = true;
+            State.reefLevel = 1;
+            State.fish[0].fullness = 1;
+            var c = sim.Crab;
+            c.phase = (int)CrabPhase.Approaching;
+            yield return null;
+            yield return null;
+            StringAssert.StartsWith("Reefcrab wants the shell gate!", hud.LessonText);
+            c.phase = (int)CrabPhase.Gripping;
+            c.grabIn = 100;
+            yield return null;
+            yield return null;
+            Assert.AreEqual("Hit one claw, then the other right away. 3 more times and he flees", hud.LessonText);
+            yield return Capture("CrabLessonPhone",848,477);
+            c.left = 5;
+            yield return null;
+            yield return null;
+            StringAssert.StartsWith("Quick, the other claw", hud.LessonText);
+            c.count = 1;
+            yield return null;
+            yield return null;
+            Assert.False(hud.LessonShowing, "once is enough");
+            hud.ShowHelp(true);
+            yield return null;
+            yield return Capture("HelpReefcrabPhone",848,477);
         }
 
         // #194: restoring Emerald Forest opens the way to the Forgotten Kingdom.

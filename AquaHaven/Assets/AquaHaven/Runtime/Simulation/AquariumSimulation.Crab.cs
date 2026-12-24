@@ -3,8 +3,9 @@ using UnityEngine;
 
 namespace AquaHaven
 {
-    // The Forgotten Kingdom's shell gate and its visitor (#196, HABITATS). Once restored, the gate opens a passage to
-    // the mosaic, and Koro takes it whenever that is quicker. Reefcrab grips the gate, shuts that passage and stays until
+    // The Forgotten Kingdom's shell gate and its visitor (#196, HABITATS). The gate is the palace's first piece (#321)
+    // and Reefcrab comes for it soon after. With the mosaic back too, a passage joins them, and Koro takes it whenever
+    // that is quicker. Reefcrab grips the gate, shuts that passage and stays until
     // he is beaten. A claw that is hit lets go for a moment; freeing both at once breaks his grip, and he takes hold
     // again faster until it was broken often enough. A Goldie that swims within reach is grabbed (#209, see
     // AquariumSimulation.CrabGrab.cs). Pure rules on the fixed clock.
@@ -21,8 +22,8 @@ namespace AquaHaven
         public float GateDoor { get; set; } = 6.95f;
         public float MosaicDoor { get; set; } = -3.5f;
 
-        bool GateRestored => Mode == GameMode.Kingdom && ReefRestored;
-        public bool ShortcutOpen => GateRestored && State.crab.Phase != CrabPhase.Gripping;
+        bool GateRestored => Mode == GameMode.Kingdom && ReefStages >= 1;
+        public bool ShortcutOpen => GateRestored && ReefStages >= 2 && State.crab.Phase != CrabPhase.Gripping;
 
         // How far Koro has to go to x, in floor lengths, and the doors to use when the passage is quicker.
         float KoroRoute(float x, float speed, out float door, out float exit)
@@ -59,8 +60,8 @@ namespace AquaHaven
             State.koroPassages++;
         }
 
-        // He comes only after Koro has used the shortcut, so its loss means something.
-        bool CrabDue => GateRestored && EncountersEnabled && State.koro && State.koroPassages > 0;
+        // He comes soon after the gate is back, early in the aquarium (#321).
+        bool CrabDue => GateRestored && EncountersEnabled;
 
         void UpdateCrab()
         {

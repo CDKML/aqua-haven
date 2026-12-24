@@ -941,7 +941,7 @@ namespace AquaHaven
             if (to == CrabPhase.Approaching) hud.Notify(Simulation.Fierce(Simulation.CrabPower) ? Say("Reefcrab is back, and stronger!") : Say("Reefcrab is after the shell gate!"), 3);
             else if (to == CrabPhase.Gripping) hud.Notify(Say("He grabs fish! Knock both claws loose"), 4);
             else if (to == CrabPhase.Leaving) hud.Notify(Simulation.Crab.beaten
-                ? Say("The gate is free! Koro's shortcut is back") : Say("Reefcrab let go. Koro's shortcut is back"), 2.5f);
+                ? Simulation.ShortcutOpen ? Say("The gate is free! Koro's shortcut is back") : Say("The gate is free!") : Say("Reefcrab let go. Koro's shortcut is back"), 2.5f);
         }
 
         // Every hit bends him from the tap point and buzzes the phone; the hit that drives him off buzzes harder.

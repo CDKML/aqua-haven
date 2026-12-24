@@ -70,7 +70,7 @@ namespace AquaHaven.Tests
             Assert.True(sim.UpgradeOpen(Upgrade.Reef));
             Assert.True(sim.BuyUpgrade(Upgrade.Reef));
             sim.Tick();
-            Assert.True(sim.IsDone(2), "Royal mosaic");
+            Assert.True(sim.IsDone(2), "Shell gate");
         }
 
         [Test] public void LumiJoinsOnceTheShoalHasGrown()
@@ -117,7 +117,7 @@ namespace AquaHaven.Tests
 
         [Test] public void RowsNameThePalacePieces()
         {
-            Assert.AreEqual("Stage 1 of 3: royal mosaic. Koro +20% speed", CoveHud.KingdomStage(0, .2f));
+            Assert.AreEqual("Stage 1 of 3: shell gate. Koro +20% speed", CoveHud.KingdomStage(0, .2f));
             Assert.AreEqual("The palace is fully restored", CoveHud.KingdomStage(3, .2f));
         }
     }

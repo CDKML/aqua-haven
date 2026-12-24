@@ -69,7 +69,7 @@ namespace AquaHaven
             new Mission { title = "First sweep", goal = "Koro catches 10 coins", kind = MissionGoal.KoroCatch, count = 10,
                 requires = MissionUnlock.Koro, reward = 40, grants = MissionUnlock.Chomper | MissionUnlock.Bloo,
                 tip = "Restore the palace in Upgrades" },
-            new Mission { title = "Royal mosaic", goal = "Restore the first piece of the palace", kind = MissionGoal.Regrow,
+            new Mission { title = "Shell gate", goal = "Restore the shell gate", kind = MissionGoal.Regrow,
                 count = 1, reward = 60, requires = MissionUnlock.Chomper },
             new Mission { title = "Palace guard", goal = "Bonus: chase Chomper away 3 times", kind = MissionGoal.DriveOffChomper,
                 count = 3, reward = 100, requires = MissionUnlock.Chomper, bonus = true },
