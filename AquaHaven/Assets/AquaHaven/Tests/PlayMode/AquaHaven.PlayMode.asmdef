@@ -3,6 +3,8 @@
   "references": [
     "AquaHaven",
     "Unity.InputSystem",
+    "Unity.Services.Authentication",
+    "Unity.Services.Core",
     "UnityEngine.UI"
   ],
   "optionalUnityReferences": [

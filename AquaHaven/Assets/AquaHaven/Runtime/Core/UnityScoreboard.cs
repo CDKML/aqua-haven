@@ -12,13 +12,13 @@ namespace AquaHaven
     // Starting Unity's services does not turn on play data, which has its own answer (UnityTelemetry).
     public sealed class UnityScoreboard : IScoreboard
     {
-        // On once the tables below exist in Unity's dashboard; until then the button stays hidden.
-        public static readonly bool SetUp = false;
+        // Test builds have it. Play builds wait for the policy, Data safety and content rating (LEADERBOARD_SETUP.md).
+        public static readonly bool OpenToPlayers = false;
         // Both: highest score first, the best one is kept, never reset. Test builds have their own table.
         const string Table = "scores", TestTable = "scores_test";
         static string Id => Debug.isDebugBuild ? TestTable : Table;
 
-        public bool Available => SetUp && !Application.isEditor;
+        public bool Available => !Application.isEditor && (Debug.isDebugBuild || OpenToPlayers);
 
         public async Task<string> Join()
         {
